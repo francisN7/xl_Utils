@@ -70,7 +70,7 @@ docs/               mapa, estado, roadmap (ativo e ciclos), guias, ADRs
   regra específica; quebras de linha são preservadas.
 - Nunca renomear o arquivo original do usuário; detectar o tipo real e ler.
 - Arquivos gerados não são editados à mão: `uv.lock`, `output/`, `dist/`.
-- Commits pequenos, um por sessão.
+- Commits pequenos: um por sessão; em sessão grande, um por lote, com `SNN:`.
 
 ## Comandos
 

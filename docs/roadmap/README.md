@@ -66,5 +66,7 @@ Status: `[ ]` pendente · `[~]` em andamento · `[x]` concluída.
 
 ## Numeração
 
-- Sessão dentro da mesma fase usa letra: `S0a`, `S0b`, `S1a`.
+- Sessão é `SNN` sequencial. **Letra** (`S21a`, `S21b`…) só para sessão longa
+  dividida em partes ou sessão extra que surge no meio do ciclo; as seguintes
+  não são renumeradas.
 - Ciclos fechados ganham quatro dígitos no arquivo: `0007-versoes-e-distribuicao.md`.
