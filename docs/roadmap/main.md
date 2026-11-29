@@ -55,6 +55,16 @@ Botão ( i ) em cada ferramenta que abre uma página web local explicando o uso
 (a UI) e a lógica aplicada por trás. Tema Dracula e Alucard, acompanhando o
 escuro e o claro do app, com animação de cara tecnológica e transições.
 
+### Plugin instalado como cartão no Início
+
+Hoje o plugin instalado só aparece dentro da área “Plugins”. Cada plugin
+válido deve virar também um cartão na tela inicial, igual aos das ferramentas
+nativas, que abre direto a ferramenta. O cartão é do plugin, não da área
+“Plugins”, que continua só no rodapé da sidebar. Hoje o `home.py` monta os
+cartões uma única vez, a partir do `TOOLS` fixo; eles precisam passar a
+acompanhar a instalação e a remoção sem reiniciar o app. O cartão sai do
+manifesto, sem importar o código do plugin na abertura (ADR 0024).
+
 ## Manutenção
 
 - Rodar `uv lock --upgrade` no início do ciclo e validar pandas/Flet — critério:
