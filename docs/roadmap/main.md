@@ -65,6 +65,21 @@ cartões uma única vez, a partir do `TOOLS` fixo; eles precisam passar a
 acompanhar a instalação e a remoção sem reiniciar o app. O cartão sai do
 manifesto, sem importar o código do plugin na abertura (ADR 0024).
 
+### OCR: PDF escaneado ou imagem para planilha
+
+Ferramenta nova: recebe PDF escaneado ou imagem, sem texto selecionável,
+reconhece o texto por OCR e gera `.xlsx` ou `.csv`. O motor de OCR, o peso dele
+no instalador e o formato da saída se decidem na sessão.
+
+### Extrator de CNJ aceitar PDF
+
+O extrator de CNJ passa a aceitar PDF com texto selecionável, lendo somente o
+texto, sem OCR. A leitura deve cobrir CNJ quebrado entre linhas. PDF ou página
+sem texto gera aviso, para não parecer que não há CNJ. Um PDF real de 1852
+páginas, convertido por fora com `pdftotext`, mostrou dois cuidados: aguentar
+arquivo grande (107 MB, 185 mil linhas de texto) e CNJ fora do padrão na origem,
+com dígito faltando, que o extrator ignora sem avisar.
+
 ## Manutenção
 
 - Rodar `uv lock --upgrade` no início do ciclo e validar pandas/Flet — critério:
