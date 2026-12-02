@@ -1,4 +1,4 @@
-# SXX — Título da sessão
+# SNN — Título da sessão
 
 ## Objetivo
 
@@ -19,9 +19,9 @@ O que **não** será feito para manter a sessão pequena.
 - [ ]
 - [ ]
 
-## Orçamento de contexto (≤90 linhas)
+## Orçamento de contexto (~N linhas, ponto de partida)
 
-Quais arquivos/seções o agente deve ler e o limite. Nada além disso.
+Por onde o agente começa: arquivos/seções e uma estimativa de linhas. Se a qualidade exigir mais, ele lê o necessário e diz o que leu além.
 
 ## Arquivos prováveis
 
@@ -33,4 +33,4 @@ O que pode dar errado e como detectar cedo.
 
 ## Próximo depois desta
 
-Uma linha do que vem.
+SNN — uma linha do que vem (conferir `docs/roadmap/main.md`).

@@ -35,13 +35,19 @@ texto seguro antes de chegar à ferramenta.
 O tema segue o seu GitHub: Dracula no escuro, Alucard no claro. As capturas usam
 dados fictícios.
 
-## Instalação (Windows)
+## Instalação
 
-Baixe o instalador da última versão em
+Baixe a última versão em
 [Releases](https://github.com/francisN7/xl_Utils/releases/latest) e confira o
-SHA-256 publicado junto. É uma instalação por usuário (sem administrador), com
-entrada no menu Iniciar e atalho opcional na área de trabalho; Python e `uv` não
-são necessários na máquina de destino.
+SHA-256 publicado junto. Python e `uv` não são necessários na máquina de
+destino.
+
+- **Windows 10/11 x64:** instalador por usuário (sem administrador), com entrada
+  no menu Iniciar e atalho opcional na área de trabalho.
+- **Linux x86_64:** AppImage para glibc 2.39 ou mais nova (Ubuntu 24.04,
+  Fedora 40, Debian 13). Rode `chmod +x xl_Utils-<versão>-x86_64.AppImage` e
+  abra o arquivo; requisitos e problemas comuns estão em
+  [`release-linux.md`](docs/guide/release-linux.md#requisitos-do-sistema).
 
 ## Ferramentas
 
@@ -117,8 +123,10 @@ src/xl_utils/
   configs/       modelo do cliente OAuth do Drive (padrão, não estado)
   shared/        log, progresso, preferências, contas e Drive, plugins
 tests/           testes do core e da UI (headless)
-scripts/         check de docs, build Windows, CLI de plugin e amostras
+scripts/         check de docs, builds Windows/Linux, CLI de plugin e amostras
 assets/          ícones do app
+installer/       script do Inno Setup (instalador Windows)
+packaging/       AppRun e .desktop do AppImage Linux
 docs/            documentação e memória entre sessões
 ```
 

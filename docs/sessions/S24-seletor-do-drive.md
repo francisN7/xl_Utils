@@ -45,12 +45,13 @@ usando o token de acesso da conta do app. Consentimento só no login, escopo
 - [ ] Sem API key configurada, o app usa o Picker de desktop.
 - [ ] `ruff`, `pytest` e `uv run python scripts/check_docs.py` verdes.
 
-## Orçamento de contexto (≤90 linhas)
+## Orçamento de contexto (~90 linhas, ponto de partida)
 
 Ler o ADR 0026, o adendo S9b/S9c do ADR 0018, `shared/drive_pick.py`,
 `drive_auth.py`, `drive.py` → `token_provider`, `ui/drive.py` e
 `docs/reference/architecture.md` → **Drive**. O spike da S16 ficou fora do Git;
-o desenho da página está no ADR 0026.
+o desenho da página está no ADR 0026. Se a qualidade exigir mais, leia o
+necessário e diga o que leu além.
 
 ## Arquivos prováveis
 
@@ -70,4 +71,5 @@ o desenho da página está no ADR 0026.
 
 ## Próximo depois desta
 
-Embutir cliente OAuth, API key e número do projeto no build para distribuir.
+Embutir cliente OAuth, API key e número do projeto no build para distribuir
+(conferir `docs/roadmap/main.md`).

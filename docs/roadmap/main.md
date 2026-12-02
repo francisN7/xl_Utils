@@ -88,6 +88,8 @@ com dígito faltando, que o extrator ignora sem avisar.
 - Atualizar o code tour quando um módulo do core mudar de papel.
 - Refazer o instalador e a validação no Sandbox quando a versão ou o ícone
   mudar; o roteiro está em [`../guide/release-windows.md`](../guide/release-windows.md).
+- Revalidar o AppImage numa distro limpa (Podman) quando a versão, o Flet ou o
+  ícone mudar; o roteiro está em [`../guide/release-linux.md`](../guide/release-linux.md).
 - Fechar o ciclo transformando esta página em `docs/roadmap/NNNN-titulo.md`; as
   specs já saíram a cada encerramento.
 

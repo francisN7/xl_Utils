@@ -8,12 +8,12 @@ mesclagem; ferramentas específicas entram como plugins (`xl_U-Plugins`).
 
 ## Protocolo de contexto
 
-1. No início da sessão, leia **só**: este arquivo, `docs/state/CURRENT.md` e a
-   spec da sessão em `docs/sessions/`.
-2. Para qualquer outro assunto, ache a **seção** em `docs/README.md` e leia só
-   ela. Nunca despeje um arquivo grande no contexto.
-3. Prefira `grep`/`glob` e leituras parciais (`offset`/`limit`).
-4. No fim da sessão, obrigatoriamente:
+1. Abertura: este arquivo, `docs/state/CURRENT.md` e a spec da sessão em
+   `docs/sessions/`. É ponto de partida, não teto: se não bastar, leia o
+   necessário e diga o que leu além; nunca troque leitura por suposição.
+2. Outro assunto: ache a **seção** em `docs/README.md` e comece por ela, com
+   `grep`/`glob` e leituras parciais (`offset`/`limit`).
+3. No fim da sessão, obrigatoriamente:
    - rodar `uv run ruff check src tests`, `uv run pytest` e o check de docs;
    - atualizar `CURRENT.md`; no roadmap, preencher entrega e aceite da sessão
      e tirar a spec (`git rm`); `CHANGELOG.md` só com mudança visível;
@@ -21,19 +21,17 @@ mesclagem; ferramentas específicas entram como plugins (`xl_U-Plugins`).
    - criar/atualizar um ADR se a decisão for relevante;
    - escrever a spec da próxima sessão;
    - commitar com `SNN: resumo curto`.
-5. Se o contexto encher no meio, salve o estado em `CURRENT.md` e recomece.
-6. Revisão profunda de todos os `.md` é a skill `docs-review`: só sob pedido
+4. Se o contexto encher no meio, salve o estado em `CURRENT.md` e recomece.
+5. Revisão profunda de todos os `.md` é a skill `docs-review`: só sob pedido
    explícito, nunca no fim da sessão.
 
 ## Entrega final
 
 Toda resposta que conclui trabalho termina com uma linha de estado:
 
-- **Sessão fechada** — protocolo do item 4 aplicado; nada pendente. Não peça
-  encerramento.
+- **Sessão fechada** — protocolo do item 3 aplicado; não peça encerramento.
 - **Sessão aberta** — a entrega não rodou o protocolo; peça “encerrar sessão”.
-- **Sem sessão** — ajuste de processo/docs que não mexe em `CURRENT.md` nem no
-  roadmap.
+- **Sem sessão** — ajuste de processo/docs fora de `CURRENT.md` e roadmap.
 
 Nunca esconder validação vermelha atrás do selo.
 
@@ -47,24 +45,25 @@ Estado: `docs/state/CURRENT.md` · futuro: `docs/roadmap/main.md` · decisões:
 ```text
 src/xl_utils/
   app.py            shell Flet e navegação
-  core/             regras puras: io, mime, paths, text, tools/, plugins/
+  plugin_cli.py     CLI de autoria de plugins (`xl-utils-plugin`)
+  core/             regras puras: io, mime, paths, text, save, tools/, plugins/
   controllers/      ponte entre UI e core
-  ui/pages/         Início + uma página por ferramenta
+  ui/pages/         Início, uma página por ferramenta e Plugins
   ui/components/    entrada, resultado, prévia, layout e menu do Drive
-  ui/theme.py       tokens e temas (Dracula/Alucard)
+  ui/               theme (Dracula/Alucard), state, drive e assets
   configs/          drive_client.json modelo (padrão, não estado)
-  shared/           log, config, contas, Drive e plugins/
+  shared/           log, progresso, preferências, contas, Drive e plugins/
 tests/              testes do core e da UI (headless)
-scripts/            automação de docs
+scripts/            check de docs, builds, CLI de plugin, fixture e ícones
+assets/ installer/ packaging/   ícone, Inno Setup (Windows) e AppImage (Linux)
 docs/               mapa, estado, roadmap (ativo e ciclos), guias, ADRs
 ```
 
 ## Convenções
 
-- Identificadores e código em inglês; comentários, docstrings, UI e docs em
-  PT-BR. Core, controllers, `ui/`, `shared/` e o shell já estão traduzidos.
-- `core/` não importa Flet, não abre diálogos e não imprime no terminal.
-- Página Flet coleta entrada, chama controller e exibe; regra fica em função pura.
+- Identificadores em inglês; comentários, docstrings, UI e docs em PT-BR.
+- `core/` não importa Flet, não abre diálogo nem imprime; a página coleta,
+  chama o controller e exibe, e a regra fica em função pura.
 - Decisão em aberto vira questionário; não espalhar perguntas no texto.
 - Toda ferramenta lê pelo pipeline do `all_str` (texto + emojis), antes da
   regra específica; quebras de linha são preservadas.
@@ -81,8 +80,7 @@ docs/               mapa, estado, roadmap (ativo e ciclos), guias, ADRs
 | format | `uv run ruff format src tests` |
 | test | `uv run pytest` |
 | docs | `uv run python scripts/check_docs.py` |
-| sync | `uv sync` |
-| nova dependência | `uv add <pacote>` |
+| sync / dependência | `uv sync` · `uv add <pacote>` |
 
 ## Definition of Done
 
