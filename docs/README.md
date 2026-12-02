@@ -2,16 +2,18 @@
 
 Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro**.
 
-> **Orçamento por sessão:** `AGENTS.md` (≤100 linhas) + `docs/state/CURRENT.md`
-> (≤60) + a spec da sessão (≤90). Tudo além disso é consulta pontual. Se a
-> informação não está aqui, ela vive no Git (`git log`, `git show`) ou num ADR.
+> **Orçamento por sessão (ponto de partida, não teto):** `AGENTS.md` (≤100
+> linhas) + `docs/state/CURRENT.md` (≤60) + a spec da sessão (≤90). Tudo além
+> disso é consulta pontual; `plugins/` (manual do autor de plugin) e `rules/`
+> (regras gerais) só entram quando a tarefa pede. Se a informação não está
+> aqui, ela vive no Git (`git log`, `git show`) ou num ADR.
 
 ## Quem lê o quê
 
 | Público | Documentos |
 |---|---|
 | 🤖 agente | `AGENTS.md`, `state/CURRENT.md`, `sessions/` (spec da vez) |
-| 🤝 ambos | este mapa, `guide/`, `reference/`, `plugins/`, `roadmap/`, `adr/` |
+| 🤝 ambos | este mapa, `guide/`, `reference/`, `plugins/`, `rules/`, `roadmap/`, `adr/` |
 | 👤 pessoas | `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`, o site (`index.html`) |
 
 ## Por pergunta
@@ -27,6 +29,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | entender o processo do roadmap | [`roadmap/README.md`](roadmap/README.md) |
 | ver o que já foi entregue | [`roadmap/README.md`](roadmap/README.md) |
 | entender as regras do agente | [`../AGENTS.md`](../AGENTS.md) |
+| seguir as regras gerais de código e design | [`rules/README.md`](rules/README.md) |
 | relatar uma falha de segurança | [`../SECURITY.md`](../SECURITY.md) |
 | rodar o projeto | [`guide/setup.md`](guide/setup.md) |
 | gerar e publicar o instalador | [`guide/release-windows.md`](guide/release-windows.md) |

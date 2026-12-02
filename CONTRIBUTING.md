@@ -37,6 +37,8 @@ uv run python scripts/check_docs.py
 ## Convenções
 
 - Identificadores em inglês; comentários, docstrings, UI e docs em PT-BR.
+- Código e visual seguem as regras gerais de [`docs/rules/`](docs/rules/README.md);
+  as decisões do projeto (ADRs) vêm antes delas.
 - Toda ferramenta lê pelo pipeline `all_str` (`prepare_workbook`); quebras de
   linha e zeros à esquerda são preservados.
 - O arquivo do usuário nunca é renomeado nem alterado.
