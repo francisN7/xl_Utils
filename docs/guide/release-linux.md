@@ -7,6 +7,9 @@ Linux x86_64. Não precisa de Flutter, de FUSE nem de root.
 
 - `uv` e Python 3.15, `curl` e `sha256sum` na máquina de build.
 - Ícone em `assets/icon.png`, o mesmo do Windows.
+- Credenciais do Google (cliente OAuth, API key do Picker e número do
+  projeto) nos arquivos locais ou, no CI, no Environment `release`: sem
+  elas o build não segue. Ver [`credenciais-google.md`](credenciais-google.md).
 - Rede no primeiro build: `appimagetool` 1.9.1 e o runtime type2 `20251108` vêm
   do GitHub da organização AppImage. Versão e SHA-256 estão fixos em
   `scripts/build_linux.sh` e o script confere o hash antes de executar.
@@ -23,12 +26,15 @@ bash scripts/build_linux.sh
 
 O script limpa `artifacts/linux/` e gera o wheel. Em seguida cria
 `artifacts/linux/venv`, instala o wheel com o PyInstaller e o `flet-cli` nas
-versões do `uv.lock` e empacota com `flet pack` em modo onedir. Antes de montar o AppDir, confere no
+versões do `uv.lock`, embute as credenciais do Google na cópia do venv
+(`scripts/embed_credentials.py embed`; um `trap` devolve os modelos vazios ao
+sair) e empacota com `flet pack` em modo onedir. Antes de montar o AppDir, confere no
 bundle:
 
 - `_lzma`, que no Python do uv é built-in;
 - `assets/icon.png`;
 - o cliente Flet embutido;
+- as credenciais embutidas (`embed_credentials.py check`, sem imprimir valor);
 - a metadata e os backends do `keyring` (Secret Service e KWallet), junto com
   `secretstorage`, `jeepney` e `cryptography`.
 
@@ -50,8 +56,10 @@ Windows. Ele só roda por disparo manual: **Actions → Release → Run workflow
 com o campo `confirmar` igual a `build`. Com qualquer outro texto, o job
 `guarda` falha e nada é compilado. Push, tag e PR não disparam o workflow.
 
-O job roda `scripts/build_linux.sh` e, para o smoke test, instala `xvfb` e as
-bibliotecas da seção abaixo. Depois abre o AppImage num `Xvfb` com
+O job usa o Environment `release`: só o passo **Build** recebe os segredos
+`GOOGLE_*`. Ele roda `scripts/build_linux.sh` e, para o smoke test, instala
+`xvfb` e as bibliotecas da seção abaixo, extrai o AppImage e confere as
+credenciais embutidas (`check`). Depois abre o AppImage num `Xvfb` com
 `APPIMAGE_EXTRACT_AND_RUN=1` (o runner não tem FUSE) e GL por software. O app e
 o cliente Flet (processo `flet`) precisam ficar vivos por 10 s, sem `Traceback`
 no log. O artefato `xl_Utils-<versão>-linux` traz o AppImage e o

@@ -7,6 +7,9 @@ Windows x64, e não depende de Flutter nem de certificado de assinatura.
 
 - `uv` e Python 3.15 na máquina de build.
 - Inno Setup 6 (`iscc`): `choco install innosetup -y`.
+- Credenciais do Google (cliente OAuth, API key do Picker e número do
+  projeto) nos arquivos locais ou, no CI, no Environment `release`: sem
+  elas o build não segue. Ver [`credenciais-google.md`](credenciais-google.md).
 - Ícone em `assets/icon.ico` — gerado por
   `uv run python scripts/make_icons.py --pick conceito_2b_x_planilha_vazada`
   (arte completa em 48–256 px e versão simplificada em 16–32 px).
@@ -21,8 +24,10 @@ powershell -ExecutionPolicy Bypass -File scripts/build_windows.ps1
 ```
 
 O script limpa `artifacts/`, gera o wheel, cria `artifacts/venv`, instala o wheel
-e o PyInstaller (nas versões do `uv.lock`), empacota com `flet pack` (onedir,
-entrada em `scripts/pack_entry.py`) e compila o Inno Setup.
+e o PyInstaller (nas versões do `uv.lock`), embute as credenciais do Google
+na cópia de `artifacts/venv` (`scripts/embed_credentials.py embed`), empacota
+com `flet pack` (onedir, entrada em `scripts/pack_entry.py`), devolve os
+modelos vazios ao venv, confere o bundle (`check`) e compila o Inno Setup.
 Saídas:
 
 - `artifacts/app/xl_Utils/xl_Utils.exe` — executável empacotado;
@@ -42,9 +47,11 @@ Remover o patch quando o Flet corrigir.
 Com qualquer outro texto, o job `guarda` falha e nada é compilado. Push, tag e
 PR não disparam o workflow.
 
-O job instala o Inno Setup 6 (`choco`) se ele não estiver no runner e roda
-`scripts/build_windows.ps1`. No smoke test, instala em silêncio
-(`/VERYSILENT /CURRENTUSER`), abre `xl_Utils.exe` e exige que o app e o cliente
+O job usa o Environment `release`: só o passo **Build** recebe os segredos
+`GOOGLE_*`, por variável de ambiente. Ele instala o Inno Setup 6 (`choco`) se
+não estiver no runner e roda `scripts/build_windows.ps1`. No smoke test,
+instala em silêncio (`/VERYSILENT /CURRENTUSER`), confere as credenciais no
+app instalado (`embed_credentials.py check`), abre `xl_Utils.exe` e exige que o app e o cliente
 Flet (`~/.flet/client`) fiquem vivos por 10 s, sem `Traceback`. O artefato
 `xl_Utils-<versão>-windows` traz o instalador e o `SHA256SUMS.txt` e fica 7
 dias no run. O workflow não publica release: a publicação segue abaixo, com o

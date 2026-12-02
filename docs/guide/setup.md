@@ -63,35 +63,28 @@ diff e valide com lint, testes e check de docs antes de commitar.
 ## Google Drive (opcional)
 
 Todo app com “Entrar com Google” tem um cliente OAuth registrado no Google
-Cloud — é ele que o Google usa para identificar o app. O xl_Utils não traz um
-cliente embutido (o repositório é público), então o **primeiro** login pede o
-arquivo uma única vez:
+Cloud — é ele que o Google usa para identificar o app. O instalador e o AppImage
+já saem com o cliente, a API key do Picker e o número do projeto embutidos no
+build (S25): quem instala só clica em **Entrar com Google**. O repositório é
+público e os modelos de `src/xl_utils/configs/` ficam vazios; criar, guardar,
+recuperar e trocar essas credenciais está em
+[`credenciais-google.md`](credenciais-google.md).
 
-1. No Google Cloud Console, crie um projeto e ative a **Google Drive API** e a
-   **Google Picker API** — o seletor de arquivos do Drive usa as duas.
-2. Em **Credenciais**, crie um cliente **App para computador** e baixe o JSON.
-   No consentimento, os escopos são `openid`,
-   `https://www.googleapis.com/auth/userinfo.email` e
-   `https://www.googleapis.com/auth/drive.file`.
-3. No app, clique em **Entrar com Google** no canto superior direito e
-   selecione o JSON baixado.
+Rodando do código (`uv run xl-utils`), o app lê os arquivos locais, que também
+vencem o que veio embutido:
+
+- `%LOCALAPPDATA%/xl_utils/drive_client.json` (Linux: `~/.xl_utils/`): sem
+  ele, o primeiro **Entrar com Google** pede o JSON do cliente “App para
+  computador” uma única vez;
+- `%LOCALAPPDATA%/xl_utils/drive_picker.json` (Linux: `~/.xl_utils/`):
+  `{"api_key": "...", "project_number": "..."}`, no formato do modelo.
 
 Depois disso o fluxo é sempre o mesmo: canto superior direito → **Entrar com
-Google** → navegador → pronto. Não há cartão nem item de configuração na tela; o pedido do arquivo
-só aparece se ainda não houver cliente.
+Google** → navegador → pronto. Não há cartão nem item de configuração na tela.
 
 Para escolher arquivos e pastas sem consentimento repetido, o app usa o
-**Picker JavaScript** (ADR 0026), que precisa de mais dois valores do mesmo
-projeto:
-
-1. Em **Credenciais**, crie uma **chave de API** e restrinja-a por API à
-   **Google Picker API** (não por referenciador HTTP: a página é local).
-2. Copie o **número do projeto** (só dígitos, no painel do projeto; não é o ID).
-3. Grave os dois em `%LOCALAPPDATA%/xl_utils/drive_picker.json` (Linux:
-   `~/.xl_utils/drive_picker.json`), no formato do modelo
-   `src/xl_utils/configs/drive_picker.json`:
-   `{"api_key": "...", "project_number": "..."}`. Nunca faça commit desse
-   arquivo preenchido.
+**Picker JavaScript** (ADR 0026), com a API key restrita à Picker API e o
+número do projeto.
 
 Com eles, o botão do Drive abre uma página em `127.0.0.1` no navegador padrão:
 o Picker usa o token da conta do app, abre no Meu Drive e mostra só pastas e
@@ -107,7 +100,8 @@ O app valida o arquivo (tamanho, UTF-8, HTTPS, domínio do Google), guarda só o
 campos que usa em `%LOCALAPPDATA%/xl_utils/drive_client.json` e não move nem
 altera o original. No Windows, o `client_secret` é gravado cifrado por DPAPI
 (campo `client_secret_dpapi`); em texto ele só existe em memória durante o
-login. As contas ficam em `%LOCALAPPDATA%/xl_utils/drive/`, com o
+login. No pacote do build ele vai em texto, porque cliente de desktop é
+público (adendo S25 do ADR 0018). As contas ficam em `%LOCALAPPDATA%/xl_utils/drive/`, com o
 `refresh_token` também protegido por DPAPI. No Linux, a pasta é
 `~/.xl_utils/drive/` e o `refresh_token` vai para o chaveiro do sistema (KWallet
 ou GNOME Keyring, via Secret Service), que precisa estar ativo (ADR 0030). Depois de importar, apague o JSON

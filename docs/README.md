@@ -32,6 +32,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | seguir as regras gerais de código e design | [`rules/README.md`](rules/README.md) |
 | relatar uma falha de segurança | [`../SECURITY.md`](../SECURITY.md) |
 | rodar o projeto | [`guide/setup.md`](guide/setup.md) |
+| criar, guardar ou trocar as credenciais do Google | [`guide/credenciais-google.md`](guide/credenciais-google.md) |
 | gerar e publicar o instalador | [`guide/release-windows.md`](guide/release-windows.md) |
 | gerar e publicar o AppImage Linux | [`guide/release-linux.md`](guide/release-linux.md) |
 | testar | [`guide/testing.md`](guide/testing.md) |
@@ -46,7 +47,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a política de privacidade | [`privacy.html`](privacy.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S25-credenciais-no-build.md`](sessions/S25-credenciais-no-build.md) |
+| ler a spec da próxima sessão | [`sessions/S26-sobre-o-app.md`](sessions/S26-sobre-o-app.md) |
 
 ## Por seção (atalho)
 

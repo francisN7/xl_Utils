@@ -12,9 +12,10 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
 | S24 | Picker JS em página efêmera de `127.0.0.1` com o token da conta (`drive_web_pick.py`), `drive_picker.json`, Picker de desktop como fallback, só planilhas nos dois e recusa antes de baixar, botão × e Cancelar da pasta, adendo do ADR 0026 | teste real sem consentimento após o login (arquivo, vários, pasta, três jeitos de cancelar); `files.list` na pasta concedida: 1 item, 1,35 s; 687 testes | [x] |
-| S25 | Credenciais do Google no build | — | [ ] |
+| S25 | `scripts/embed_credentials.py` (embed/restore/check) só na cópia do build, falha dura com o guia `credenciais-google.md`, Environment `release` no CI com `check` no smoke test, testes de modelos vazios e varredura de segredos, adendo do ADR 0018 | build Linux sem credenciais para com o guia; com as do dono, `check` ok no bundle e no AppImage extraído, venv volta vazio, 0 valor real no log e nos arquivos; teste real: Google exige `client_secret` mesmo com PKCE; 702 testes. Pendente com o dono: Environment + `release.yml` (Windows) e login no artefato limpo | [x] |
+| S26 | Sobre o app | — | [ ] |
 
-A S25 segue ([spec](../sessions/S25-credenciais-no-build.md)). As próximas
+A S26 segue ([spec](../sessions/S26-sobre-o-app.md)). As próximas
 sessões saem do backlog abaixo, na ordem que o dono definir.
 
 ## Backlog
@@ -26,17 +27,11 @@ e "a estimar". A ordem do ciclo segue a lista anterior e o dono pode trocá-la.
 
 | # | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|---|
-| 1 | Credenciais do Google no build | a definir | a estimar | S24 (feita) |
 | 2 | Sobre o app | a definir | a estimar | — |
 | 3 | Ajuda ( i ) em cada ferramenta | a definir | a estimar | — |
 
-O item “Picker do Drive só com planilhas” foi entregue na S24.
-
-#### 1. Credenciais do Google no build
-
-O build não embute o cliente OAuth: quem recebe o instalador teria de importar
-o JSON. Embutir cliente, API key e número do projeto no build, sem commitar
-nada, antes de distribuir para terceiros (ADR 0026).
+O item “Picker do Drive só com planilhas” foi entregue na S24 e “Credenciais do
+Google no build”, na S25.
 
 #### 2. Sobre o app
 

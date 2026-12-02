@@ -1,7 +1,7 @@
 # ADR 0018 — Autenticação no Google Drive
 
-- **Status:** aceita; conta ativa e “Sair” detalhados no ADR 0029; token
-  fora do Windows no ADR 0030
+- **Status:** aceita, com adendo (S25); conta ativa e “Sair” detalhados no
+  ADR 0029; token fora do Windows no ADR 0030
 - **Data:** 2026-11-08
 
 ## Contexto
@@ -174,3 +174,35 @@ Nada é sobrescrito: antes de criar, `files.list` procura o nome na pasta e
 ficou fora do escopo. Limitação conhecida: com `drive.file`, a listagem pode
 mostrar apenas arquivos que o app criou ou escolheu; arquivos do usuário com o
 mesmo nome podem coexistir, mas nunca são alterados.
+
+## Adendo S25 — credenciais embutidas no build
+
+O instalador e o AppImage passam a sair com o cliente OAuth, a API key do
+Picker e o número do projeto embutidos, só na cópia do build. Regras:
+
+- **Cliente público:** pela RFC 8252 (§8.5) e pelo guia do Google para apps
+  nativos, segredo embutido em app distribuído não é confidencial. Ofuscar ou
+  cifrar com chave que vai no pacote não protege nada e não é feito. Segredo
+  de verdade continua sendo o `refresh_token` (DPAPI ou chaveiro), o access
+  token (memória e página efêmera do Picker) e os segredos do CI.
+- **O segredo é exigido:** teste real em 2026-12-02 com o cliente “App para
+  computador” do projeto: sem `client_secret` (ausente ou vazio), a troca do
+  código e o refresh respondem `400 invalid_request: client_secret is missing`,
+  mesmo com PKCE; com ele, 200. Por isso ele vai no pacote, em texto.
+- **Só no build:** `scripts/embed_credentials.py` grava `configs/*.json` no
+  venv de `artifacts/`, confere com `load_client`/`load_picker_config`,
+  devolve os modelos vazios depois do `flet pack` e confere o bundle
+  (`check`). Fonte: variáveis `GOOGLE_*` (CI) ou os arquivos locais do dono
+  (no Windows o segredo sai do DPAPI). Valor nunca vai para saída, argumento
+  de comando ou mensagem de erro.
+- **Falha dura:** sem cliente e Picker completos o build não segue e aponta
+  `docs/guide/credenciais-google.md` (gerar, guardar, recuperar, trocar).
+- **CI:** segredos num Environment `release` restrito à `main`; só o passo
+  Build os recebe. O smoke test repete o `check` no app instalado/extraído.
+- **Git:** os modelos seguem vazios (`tests/test_config_models.py`) e
+  `tests/test_no_secrets.py` varre os arquivos versionados atrás de client id,
+  segredo e API key com formato real. O override local continua vencendo o
+  embutido.
+- **Contenção:** escopo `drive.file`, PKCE, API key restrita à Picker API e
+  projeto sem faturamento limitam o que alguém faz com os valores extraídos;
+  rotação descrita no guia.

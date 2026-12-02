@@ -74,6 +74,7 @@ e o Google diz que o Picker não pode mais ser exibido em webview embutida.
 - Hoje o build não embute o cliente OAuth: quem recebe o instalador teria de
   importar o JSON. Embutir cliente, API key e número do projeto no build entra
   no backlog antes da distribuição.
+  Feito na S25: ver o adendo S25 do ADR 0018.
 - O projeto já está em produção; com só `drive.file`, o refresh token não vence
   em 7 dias e não há avaliação de segurança.
 

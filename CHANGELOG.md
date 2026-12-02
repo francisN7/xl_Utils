@@ -17,6 +17,10 @@ decisões nos ADRs.
 
 ### Added
 
+- O instalador e o AppImage já vêm com o cliente do Google embutido no build:
+  **Entrar com Google** não pede mais o JSON do cliente, e o Picker JS funciona
+  sem `drive_picker.json` local. Nada disso fica no repositório; o passo a
+  passo das credenciais está em `docs/guide/credenciais-google.md`.
 - Botão **×** no lugar do botão do Drive enquanto a escolha está no navegador, e
   o **Cancelar** do topo durante a escolha da pasta; fechar a aba também
   cancela.
