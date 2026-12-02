@@ -47,7 +47,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a política de privacidade | [`privacy.html`](privacy.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S26-sobre-o-app.md`](sessions/S26-sobre-o-app.md) |
+| ler a spec da próxima sessão | [`sessions/S27-ajuda-nas-ferramentas.md`](sessions/S27-ajuda-nas-ferramentas.md) |
 
 ## Por seção (atalho)
 

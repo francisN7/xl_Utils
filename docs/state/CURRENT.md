@@ -4,33 +4,33 @@
 
 ## Sessão
 
-- **Última concluída:** S25 — Credenciais do Google no build (ciclo 0010)
-- **Próxima:** S26 — Sobre o app (`docs/sessions/S26-sobre-o-app.md`)
+- **Última concluída:** S26 — Sobre o app e licença GPL (ciclo 0010)
+- **Próxima:** S27 — Ajuda ( i ) nas ferramentas (`docs/sessions/S27-ajuda-nas-ferramentas.md`)
 - **Ciclo:** 0010 — Drive e ajuda no app (0009 em `docs/roadmap/0009-investigacoes-de-ui.md`)
-- **Retorno:** `add54c0` — S25: builds embutem e conferem as credenciais
-- **Decisões:** ADRs 0015–0032 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
+- **Retorno:** `6039612` — S25: encerra a sessão
+- **Decisões:** ADRs 0015–0033 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
+- S26: GPL-3.0-or-later + `LICENSE-EXCEPTION` (plugins, ADR 0033); Sobre pela versão no rodapé (`shared/about.py`).
 - S25: `scripts/embed_credentials.py` embute cliente + Picker só no build; sem eles não segue.
 - S24: Picker JS (`shared/drive_web_pick.py`) sem consentimento; desktop é fallback; só planilhas.
 
 ## Próximo passo
 
-Executar a S26. Dono: criar o Environment `release` (4 segredos `GOOGLE_*`,
-branch `main`), rodar o `release.yml` e testar o login no artefato limpo.
+Executar a S27 (última do ciclo 0010). Dono: Sobre no desktop e no build;
+Environment `release` + `release.yml` e login no artefato limpo.
 `uv lock --upgrade` do ciclo ainda não rodou (Manutenção).
 
 ## Arquivos-chave
 
-- Versão: `pyproject.toml`, `src/xl_utils/__init__.py`, `installer/xl_utils.iss`
+- Versão: `pyproject.toml`, `__init__.py` (o Sobre lê), `installer/xl_utils.iss`; licença: `LICENSE` (FSF, não editar), `LICENSE-EXCEPTION`
 - Release: `.github/workflows/release.yml`, `scripts/build_{windows.ps1,linux.sh}`, `packaging/linux/`, `docs/guide/release-{windows,linux}.md`
 - Contas: `shared/{accounts,profiles}.py`, `ui/components/{top_menu,account_settings}.py`
 
 ## Armadilhas
 
-- `PopupMenuItem` sem submenu (painel é `MenuBar`; tema chama `refresh()`);
-  `SubmenuButton` sem `close()`: diálogo via `MenuItemButton` (`--web`: ~1 s).
+- `PopupMenuItem` sem submenu; `SubmenuButton` sem `close()`: diálogo via `MenuItemButton` (`--web`: ~1 s).
 - Cabeçalhos reservam `theme.TOP_MENU_RESERVE`; nome/apelido no topo ≤16;
   `account_for` sem a conta de origem dá `None`; fakes de sessão têm `profile_for`.
 - `drive.file` só vê o que o app criou ou o Picker concedeu (até em pasta
@@ -40,7 +40,7 @@ branch `main`), rodar o `release.yml` e testar o login no artefato limpo.
   testes nunca o tocam (`conftest` troca `KeyringVault` por um em memória).
 - `check_docs.py` exige todo `src/xl_utils/**/*.py` citado pelo caminho em
   `architecture.md` → **Mapa dos módulos** ou no code tour.
-- Spikes em `artifacts/`, nunca commitados.
+- Spikes em `artifacts/` (galeria da S26 em `spike_s26/`), nunca commitados.
 - `docs/assets/` (README e site): mudar republica o Pages (ADR 0019).
 - `assets/` na raiz, fora do wheel; `ft.Image` recebe bytes. Diálogo: largura por `page.width`.
 - Plugins: `check` recebe o `.tar.xz`; só o primeiro Executar importa `lib/`;
