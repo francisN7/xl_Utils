@@ -138,6 +138,7 @@ class ToolLayout:
         self._formats: dict[Path, FormatCheck] = {}
         self._sheet_loading = False
         self._running = False
+        self._picking_folder = False
         self._token: CancelToken | None = None
         self._save_picker = ft.FilePicker()
         self._save_picker_attached = False
@@ -515,8 +516,18 @@ class ToolLayout:
         self.result.start_progress(len(self.state.files))
         self._set_busy(True)
 
+    def _show_pick_cancel(self, waiting: bool) -> None:
+        """O Cancelar do topo também desiste da pasta escolhida no navegador."""
+        self._picking_folder = waiting
+        self._cancel_button.visible = waiting or self._running
+        self._cancel_button.disabled = not (waiting or self._running)
+        self._refresh()
+
     def _cancel_clicked(self, _event=None) -> None:
         """Pede a parada cooperativa; o item em curso termina antes."""
+        if self._picking_folder and self._drive is not None:
+            self._drive.cancel_pick()
+            return
         if not self._running or self._token is None:
             return
         self._token.cancel()
@@ -819,7 +830,8 @@ class ToolLayout:
         """Abre o seletor de pasta e tenta gravar de novo com a concessão."""
         if self._drive is None:
             return
-        self.result.set_saving("Autorizando a pasta no Drive...")
+        self.result.set_saving("Escolha a pasta no navegador que abriu...")
+        self._show_pick_cancel(True)
         try:
             grant = await self._drive.authorize_folder(account)
         except drive_auth.DriveError as error:
@@ -828,6 +840,8 @@ class ToolLayout:
         except Exception as error:  # noqa: BLE001 - falha de autorização
             self._save_failed(SaveError(f"Falha ao autorizar a pasta: {error}"))
             return
+        finally:
+            self._show_pick_cancel(False)
         if grant is None:
             await self._drive_upload(
                 account,

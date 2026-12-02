@@ -103,17 +103,28 @@ class _Browser:
         self.request = request
         self.page = ""
         self.statuses: list[int] = []
+        self.finished = threading.Event()
 
     def __call__(self, url: str) -> None:
         threading.Thread(target=self._run, args=(url,), daemon=True).start()
 
     def _run(self, url: str) -> None:
-        self.page = _get(url)
-        if self.event is None:
-            return
-        done = url.split("/p/")[0] + _config_of(self.page)["done"]
-        body = self.event if isinstance(self.event, bytes) else json.dumps(self.event)
-        self.statuses.append(_post(done, body, **self.request))
+        try:
+            self.page = _get(url)
+            if self.event is None:
+                return
+            done = url.split("/p/")[0] + _config_of(self.page)["done"]
+            body = (
+                self.event if isinstance(self.event, bytes) else json.dumps(self.event)
+            )
+            self.statuses.append(_post(done, body, **self.request))
+        finally:
+            self.finished.set()
+
+    def answered(self) -> list[int]:
+        """Status das respostas, depois que a thread do navegador terminou."""
+        assert self.finished.wait(5)
+        return self.statuses
 
 
 def _get(url: str, headers: dict[str, str] | None = None) -> str:
@@ -163,7 +174,7 @@ def test_the_chosen_ids_come_back_without_a_second_token(
 
     assert picked.ids == ("id-1", "id-2")
     assert picked.access_token == ""
-    assert browser.statuses == [204]
+    assert browser.answered() == [204]
 
 
 def test_the_file_view_opens_in_my_drive_with_folders_and_only_spreadsheets(
@@ -289,7 +300,7 @@ def test_a_malformed_answer_is_refused_and_does_not_end_the_wait(
     with pytest.raises(DriveAuthError):
         _pick(monkeypatch, browser, timeout=1)
 
-    assert browser.statuses == [400]
+    assert browser.answered() == [400]
 
 
 def test_another_host_or_origin_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -338,4 +349,4 @@ def test_an_oversized_event_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(DriveAuthError):
         _pick(monkeypatch, browser, timeout=1)
 
-    assert browser.statuses == [413]
+    assert browser.answered() == [413]

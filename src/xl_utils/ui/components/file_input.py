@@ -33,6 +33,7 @@ class FileInput:
         self._files: list[Path] = []
         self._formats: dict[Path, FormatCheck] = {}
         self._busy = False
+        self._drive_waiting = False
         self._picker = ft.FilePicker()
         self._picker_attached = False
 
@@ -74,7 +75,7 @@ class FileInput:
         )
 
         self._drive_button = ft.Container(
-            content=ft.Icon(ft.Icons.ADD_TO_DRIVE, size=22, color=theme.PURPLE),
+            content=_drive_icon(),
             width=DRIVE_BUTTON_SIZE,
             height=DRIVE_BUTTON_SIZE,
             border=ft.Border.all(1, theme.BORDER),
@@ -145,24 +146,50 @@ class FileInput:
         """Baixa as planilhas escolhidas e entrega ao mesmo fluxo do local."""
         if self._drive is None:
             return
-        self._drive_button.disabled = True
-        self._render_drive()
+        self._set_drive_waiting(True)
         try:
             paths = await self._drive.open_from_drive(
                 account,
                 multiple=self._multiple,
             )
         finally:
-            self._drive_button.disabled = self._busy
-            self._render_drive()
+            self._set_drive_waiting(False)
         if paths:
             self.set_files(paths)
         elif self._drive.error:
             self._show_error(self._drive.error)
 
+    def _set_drive_waiting(self, waiting: bool) -> None:
+        """Enquanto a escolha está no navegador, o botão do Drive vira Cancelar.
+
+        O Picker não avisa o app quando o Google recusa o token ou a aba fica
+        aberta esquecida; o botão dá a saída sem esperar o tempo-limite.
+        """
+        self._drive_waiting = waiting
+        if waiting:
+            self._drive_button.content = ft.Icon(
+                ft.Icons.CLOSE, size=22, color=theme.RED
+            )
+            self._drive_button.tooltip = "Cancelar a escolha no Google Drive"
+            self._drive_button.on_click = self._cancel_drive
+            self._drive_button.disabled = False
+            self._hint.value = "Escolha no navegador que abriu, ou cancele no ×."
+            self._hint.color = theme.MUTED
+            self._refresh()
+            return
+        self._drive_button.content = _drive_icon()
+        self._drive_button.tooltip = _drive_tooltip(self._drive)
+        self._drive_button.on_click = self._open_drive
+        self._drive_button.disabled = self._busy
+        self._render()
+
+    def _cancel_drive(self, _event=None) -> None:
+        if self._drive is not None:
+            self._drive.cancel_pick()
+
     def _drive_changed(self) -> None:
         """Reaparece ou some o botão quando contas entram ou saem."""
-        if self._drive is None:
+        if self._drive is None or self._drive_waiting:
             return
         self._drive_button.visible = bool(self._drive.accounts)
         self._drive_button.disabled = self._busy or self._drive.busy
@@ -196,9 +223,10 @@ class FileInput:
     def set_busy(self, busy: bool) -> None:
         """Bloqueia a troca de arquivos enquanto uma execução está em andamento."""
         self._busy = busy
-        self._drive_button.disabled = busy or bool(
-            self._drive is not None and self._drive.busy
-        )
+        if not self._drive_waiting:
+            self._drive_button.disabled = busy or bool(
+                self._drive is not None and self._drive.busy
+            )
         self._render()
 
     def _remove(self, path: Path) -> None:
@@ -297,6 +325,10 @@ class FileInput:
     def _refresh(self) -> None:
         with contextlib.suppress(RuntimeError):
             self.control.update()
+
+
+def _drive_icon() -> ft.Icon:
+    return ft.Icon(ft.Icons.ADD_TO_DRIVE, size=22, color=theme.PURPLE)
 
 
 def _drive_tooltip(drive: DriveSession | None) -> str:

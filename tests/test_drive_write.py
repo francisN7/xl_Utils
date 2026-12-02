@@ -287,7 +287,8 @@ def test_authorize_folder_stores_the_grant(tmp_path: Path) -> None:
 
     assert grant == FolderGrant("pasta", "Teste")
     assert session.folder_grant(_account(), "pasta") == grant
-    assert calls == [{"folders": True, "login_hint": "ana@example.com"}]
+    assert calls[0]["folders"] is True
+    assert calls[0]["login_hint"] == "ana@example.com"
 
 
 def test_authorize_folder_rejects_a_file_and_cancel_returns_none(

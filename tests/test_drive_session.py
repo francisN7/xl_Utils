@@ -1,17 +1,19 @@
 import asyncio
 import json
+import threading
 from types import SimpleNamespace
 
 import flet as ft
 import pytest
 
-from xl_utils.shared import accounts, drive_cache, drive_pick
+from xl_utils.shared import accounts, drive_auth, drive_cache, drive_pick
 from xl_utils.shared.drive import (
     PDF_MIME,
     SPREADSHEET_MIMES,
     DriveApiError,
     DriveFile,
 )
+from xl_utils.shared.drive_web_pick import PickerConfig
 from xl_utils.ui.components.top_menu import TopMenu
 from xl_utils.ui.drive import DriveSession
 
@@ -497,13 +499,13 @@ def test_open_from_drive_leaves_a_local_copy_with_the_real_name(
     assert paths[0].read_bytes() == b"conteudo"
     assert paths[0].parent.parent == tmp_path
     assert client.calls == ["id-1"]
-    assert calls == [
-        {
-            "multiple": False,
-            "mimetypes": SPREADSHEET_MIMES,
-            "login_hint": "ana@example.com",
-        }
-    ]
+    options = dict(calls[0])
+    assert isinstance(options.pop("cancel"), threading.Event)
+    assert options == {
+        "multiple": False,
+        "mimetypes": SPREADSHEET_MIMES,
+        "login_hint": "ana@example.com",
+    }
     assert session.error is None
 
 
@@ -645,3 +647,143 @@ def test_pdf_only_passes_when_the_tool_accepts_it(
     assert refused == []
     assert [path.name for path in accepted] == ["autos.pdf"]
     assert calls[1]["mimetypes"] == (*SPREADSHEET_MIMES, PDF_MIME)
+
+
+# --- Picker JS (ADR 0026) ---------------------------------------------------
+
+_PICKER = PickerConfig(
+    api_key="AIzaFicticia-0123456789abcdefghijklmno",
+    project_number="123456789012",
+)
+
+
+def _web_session(
+    store: accounts.AccountStore,
+    cache_root,
+    *,
+    web_picker,
+    token_for=lambda account: "acesso-da-conta",
+    config: PickerConfig | None = _PICKER,
+) -> tuple[DriveSession, list[dict[str, object]]]:
+    desktop: list[dict[str, object]] = []
+
+    def picker(**kwargs: object) -> drive_pick.PickedFiles:
+        desktop.append(kwargs)
+        return drive_pick.PickedFiles()
+
+    session = DriveSession(
+        store=store,
+        authorize=lambda: _account("ana@example.com"),
+        configured=True,
+        picker=picker,
+        web_picker=web_picker,
+        picker_config=lambda: config,
+        token_for=token_for,
+        cache_root=cache_root,
+    )
+    asyncio.run(session.connect())
+    session._client_factory = lambda account: _FakeClient()
+    return session, desktop
+
+
+def test_with_a_picker_key_the_js_picker_uses_the_account_token(
+    store: accounts.AccountStore,
+    tmp_path,
+) -> None:
+    calls: list[tuple[PickerConfig, str, dict[str, object]]] = []
+
+    def web_picker(config, token, **kwargs):
+        calls.append((config, token, kwargs))
+        return drive_pick.PickedFiles(ids=("id-1",))
+
+    session, desktop = _web_session(store, tmp_path, web_picker=web_picker)
+
+    paths = asyncio.run(session.open_from_drive())
+
+    assert [path.name for path in paths] == ["AGENDA.xlsx"]
+    assert desktop == []
+    config, token, options = calls[0]
+    assert config == _PICKER
+    assert token == "acesso-da-conta"
+    assert options["mimetypes"] == SPREADSHEET_MIMES
+    assert "login_hint" not in options
+
+
+def test_without_a_picker_key_the_desktop_picker_is_used(
+    store: accounts.AccountStore,
+    tmp_path,
+) -> None:
+    web: list[object] = []
+    session, desktop = _web_session(
+        store,
+        tmp_path,
+        web_picker=lambda *args, **kwargs: web.append(args),
+        config=None,
+    )
+
+    asyncio.run(session.open_from_drive())
+
+    assert web == []
+    assert desktop[0]["login_hint"] == "ana@example.com"
+
+
+def test_a_refused_token_is_a_message_before_the_browser_opens(
+    store: accounts.AccountStore,
+    tmp_path,
+) -> None:
+    web: list[object] = []
+
+    def refused(account: accounts.Account) -> str:
+        raise drive_auth.DriveAuthError("O Google recusou a renovação desta conta.")
+
+    session, _ = _web_session(
+        store,
+        tmp_path,
+        web_picker=lambda *args, **kwargs: web.append(args),
+        token_for=refused,
+    )
+
+    paths = asyncio.run(session.open_from_drive())
+
+    assert paths == []
+    assert web == []
+    assert session.error == "O Google recusou a renovação desta conta."
+
+
+def test_a_half_filled_picker_config_is_explained(
+    store: accounts.AccountStore,
+    tmp_path,
+) -> None:
+    def broken() -> PickerConfig | None:
+        raise drive_auth.DriveConfigError("drive_picker.json: preencha os dois.")
+
+    session = DriveSession(
+        store=store,
+        authorize=lambda: _account("ana@example.com"),
+        configured=True,
+        picker_config=broken,
+        cache_root=tmp_path,
+    )
+    asyncio.run(session.connect())
+
+    asyncio.run(session.open_from_drive())
+
+    assert session.error == "drive_picker.json: preencha os dois."
+
+
+def test_cancel_pick_releases_the_waiting_picker(
+    store: accounts.AccountStore,
+    tmp_path,
+) -> None:
+    def web_picker(config, token, *, cancel, **kwargs):
+        session.cancel_pick()
+        assert cancel.is_set()
+        return drive_pick.PickedFiles()
+
+    session, _ = _web_session(store, tmp_path, web_picker=web_picker)
+
+    paths = asyncio.run(session.open_from_drive())
+
+    assert paths == []
+    assert session.error is None
+    session.cancel_pick()  # sem escolha em curso: nada a fazer

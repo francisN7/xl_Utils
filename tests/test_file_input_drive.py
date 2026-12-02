@@ -228,3 +228,48 @@ def test_tool_layout_hands_the_session_to_every_labeled_input() -> None:
     )
 
     assert all(input_._drive is drive for input_ in layout._file_inputs.values())
+
+
+class _WaitingSession(_FakeSession):
+    """Sessão cuja escolha fica pendente até o teste cancelar."""
+
+    def __init__(self, accounts: list[Account]) -> None:
+        super().__init__(accounts)
+        self.cancelled = 0
+        self.seen_during_wait: tuple[object, str, bool] | None = None
+        self.control: FileInput | None = None
+
+    def cancel_pick(self) -> None:
+        self.cancelled += 1
+
+    async def open_from_drive(
+        self,
+        account: Account,
+        *,
+        multiple: bool = False,
+    ) -> list[Path]:
+        button = self.control._drive_button  # type: ignore[union-attr]
+        self.busy = True
+        self.notify()
+        self.seen_during_wait = (button.content.icon, button.tooltip, button.disabled)
+        button.on_click(None)
+        self.busy = False
+        return []
+
+
+def test_the_drive_button_becomes_cancel_while_the_browser_waits() -> None:
+    session = _WaitingSession([_account("ana@example.com")])
+    control, _ = _input(session)
+    session.control = control
+
+    asyncio.run(control._drive_open(session.accounts[0]))
+
+    assert session.seen_during_wait == (
+        ft.Icons.CLOSE,
+        "Cancelar a escolha no Google Drive",
+        False,
+    )
+    assert session.cancelled == 1
+    assert control._drive_button.content.icon == ft.Icons.ADD_TO_DRIVE
+    assert control._drive_button.on_click == control._open_drive
+    assert control._hint.value == "Nenhum arquivo selecionado."

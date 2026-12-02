@@ -60,6 +60,7 @@ def pick_files(
     mimetypes: Sequence[str] = SPREADSHEET_MIMES,
     login_hint: str = "",
     timeout: int = PICK_TIMEOUT,
+    cancel: threading.Event | None = None,
     open_browser: bool = True,
 ) -> PickedFiles:
     """Abre o seletor do Drive e devolve os arquivos escolhidos.
@@ -71,7 +72,8 @@ def pick_files(
     ``folders`` liga ``allow_folder_selection`` e restringe o seletor ao MIME de
     pasta, para o usuário não escolher um arquivo por engano. Na escolha de
     arquivo, ``mimetypes`` diz o que a ferramenta lê; o MIME de pasta entra junto
-    para as pastas continuarem navegáveis.
+    para as pastas continuarem navegáveis. ``cancel`` deixa o app desistir da
+    espera; vira escolha vazia, como fechar o seletor.
     """
     client = client or load_client()
     server = _PickerServer(
@@ -106,7 +108,9 @@ def pick_files(
         except DriveAuthError:
             server.close()
             raise
-    query = server.wait(timeout)
+    query = server.wait(timeout, cancel or threading.Event())
+    if cancel is not None and cancel.is_set():
+        return PickedFiles()
     if query is None:
         raise DriveAuthError(
             "Tempo esgotado esperando o seletor do Drive. Tente de novo."
@@ -195,11 +199,19 @@ class _PickerServer:
         """Fecha a porta sem esperar um redirecionamento."""
         self._server.server_close()
 
-    def wait(self, timeout: int) -> dict[str, list[str]] | None:
-        """Serve o redirecionamento até ele chegar ou o tempo acabar."""
+    def wait(
+        self,
+        timeout: int,
+        cancel: threading.Event,
+    ) -> dict[str, list[str]] | None:
+        """Serve o redirecionamento até ele chegar, o app cancelar ou o tempo acabar."""
         deadline = time.monotonic() + timeout
         try:
-            while not self._done.is_set() and time.monotonic() < deadline:
+            while (
+                not self._done.is_set()
+                and not cancel.is_set()
+                and time.monotonic() < deadline
+            ):
                 self._server.handle_request()
         finally:
             self._server.server_close()

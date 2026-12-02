@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import shutil
+import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,7 +12,13 @@ from pathlib import Path
 from xl_utils.core.io import dump_workbook
 from xl_utils.core.paths import free_name
 from xl_utils.core.save import SaveError, SaveItem, split_item
-from xl_utils.shared import accounts, drive_auth, drive_cache, drive_pick
+from xl_utils.shared import (
+    accounts,
+    drive_auth,
+    drive_cache,
+    drive_pick,
+    drive_web_pick,
+)
 from xl_utils.shared.accounts import Account, AccountStore
 from xl_utils.shared.drive import (
     SPREADSHEET_MIMES,
@@ -23,6 +30,7 @@ from xl_utils.shared.drive import (
     token_provider,
 )
 from xl_utils.shared.drive_store import FolderGrant, FolderStore
+from xl_utils.shared.drive_web_pick import PickerConfig
 from xl_utils.shared.profiles import Profile, ProfileStore
 
 
@@ -50,6 +58,9 @@ class DriveSession:
         *,
         configured: bool | None = None,
         picker: Callable[..., drive_pick.PickedFiles] | None = None,
+        web_picker: Callable[..., drive_pick.PickedFiles] | None = None,
+        picker_config: Callable[[], PickerConfig | None] | None = None,
+        token_for: Callable[[Account], str] | None = None,
         client_factory: Callable[[Account], DriveClient] | None = None,
         cache_root: Path | None = None,
         folders: FolderStore | None = None,
@@ -58,6 +69,10 @@ class DriveSession:
         self._store = store or AccountStore()
         self._authorize = authorize or drive_auth.authorize
         self._picker = picker or drive_pick.pick_files
+        self._web_picker = web_picker or drive_web_pick.pick_in_browser
+        self._picker_config = picker_config or drive_web_pick.load_picker_config
+        self._token_for = token_for or _fresh_token
+        self._pick_cancel: threading.Event | None = None
         self._client_factory = client_factory or _client_for
         self._cache_root = cache_root
         self._folders = folders or FolderStore(root=self._store.root)
@@ -172,11 +187,7 @@ class DriveSession:
         mimetypes: Sequence[str],
     ) -> list[Path]:
         """Parte bloqueante de :meth:`open_from_drive`."""
-        selection = self._picker(
-            multiple=multiple,
-            mimetypes=mimetypes,
-            login_hint=account.email,
-        )
+        selection = self._pick(account, multiple=multiple, mimetypes=mimetypes)
         if selection.cancelled:
             return []
         client = (
@@ -205,6 +216,31 @@ class DriveSession:
             shutil.rmtree(directory, ignore_errors=True)
             raise
         return paths
+
+    def _pick(self, account: Account, **options: object) -> drive_pick.PickedFiles:
+        """Escolhe no Picker JS quando há API key; senão, no Picker de desktop.
+
+        O Picker JS usa o token da conta, renovado antes de abrir a página: a
+        concessão vale para ele e não há tela de consentimento (ADR 0026). Sem
+        a config do Picker, o de desktop pede um consentimento por escolha.
+        Roda fora da UI thread; :meth:`cancel_pick` interrompe a espera.
+        """
+        cancel = threading.Event()
+        self._pick_cancel = cancel
+        try:
+            config = self._picker_config()
+            if config is None:
+                return self._picker(login_hint=account.email, cancel=cancel, **options)
+            token = self._token_for(account)
+            return self._web_picker(config, token, cancel=cancel, **options)
+        finally:
+            self._pick_cancel = None
+
+    def cancel_pick(self) -> None:
+        """Desiste da escolha em curso no navegador; vira escolha vazia."""
+        cancel = self._pick_cancel
+        if cancel is not None:
+            cancel.set()
 
     def _client_for_pick(self, token: str) -> DriveClient:
         """Cliente que usa o token curto devolvido pelo próprio Picker."""
@@ -257,7 +293,7 @@ class DriveSession:
             self.notify()
 
     def _authorize_folder_sync(self, account: Account) -> FolderGrant | None:
-        selection = self._picker(folders=True, login_hint=account.email)
+        selection = self._pick(account, folders=True)
         if selection.cancelled:
             return None
         folder_id = selection.ids[0]
@@ -412,6 +448,11 @@ def _refuse_other_types(files: Sequence[DriveFile], mimetypes: Sequence[str]) ->
                 f"“{file.name}” não é de um tipo que esta ferramenta lê; "
                 "nada foi baixado."
             )
+
+
+def _fresh_token(account: Account) -> str:
+    """Token de acesso da conta, renovado agora, para entregar ao Picker JS."""
+    return token_provider(account, drive_auth.load_client())(False)
 
 
 def _client_for(account: Account) -> DriveClient:
