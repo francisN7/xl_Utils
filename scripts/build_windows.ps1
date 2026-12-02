@@ -81,6 +81,8 @@ $configs = Join-Path $venv "Lib/site-packages/xl_utils/configs"
 # Os ícones da sidebar e da janela são lidos de assets/ ao lado do bundle
 # (sys._MEIPASS/assets); o --icon só vale para o .exe.
 $assets = Join-Path $root "assets"
+$license = Join-Path $root "LICENSE"
+$licenseException = Join-Path $root "LICENSE-EXCEPTION"
 # O _rust.pyd do cryptography importa python3t.dll, que o Python 3.15 instala
 # em abi3t-compat/ e só adiciona ao path no interpretador normal. Sem copiar
 # esse shim, o app empacotado morre no import do google-auth.
@@ -105,6 +107,8 @@ try {
         --icon "assets/icon.ico" `
         --add-data "$configs;xl_utils/configs" `
         --add-data "$assets;assets" `
+        --add-data "$license;." `
+        --add-data "$licenseException;." `
         --add-binary "$python3t;." `
         --product-name "xl_Utils" `
         --file-description "Utilitários de planilha" `

@@ -1,0 +1,31 @@
+xl_Utils plugin exception
+Additional permission under GNU GPL version 3 section 7
+
+Copyright (C) 2026 francisN7
+
+As a special exception, the copyright holder of xl_Utils gives you
+permission to create, use and distribute a plugin under terms of your
+choice, provided that the plugin interacts with xl_Utils only through the
+public plugin interface: the plugin package format and manifest, and the
+module `xl_utils.shared.plugins.api` with the objects it exports.
+
+A plugin covered by this exception is not considered a work based on
+xl_Utils solely because it uses that interface or is loaded by xl_Utils at
+run time.
+
+This exception does not apply to:
+
+  a) modified versions of xl_Utils itself;
+  b) code copied from xl_Utils into a plugin, which remains under the
+     GNU General Public License.
+
+If you modify xl_Utils, you may extend this exception to your version, but
+you are not obligated to do so. If you do not wish to do so, delete this
+exception statement from your version.
+
+---
+
+Resumo em português (sem valor legal; vale o texto em inglês acima):
+plugins que usam só a interface pública de plugins (pacote, manifesto e
+`xl_utils.shared.plugins.api`) podem ter a licença que o autor quiser. Quem
+modificar o próprio xl_Utils, ou copiar código dele, segue a GPL.

@@ -1,10 +1,10 @@
 # Contribuindo
 
-O xl_Utils é um projeto pessoal com código público para consulta. Não há
-licença de uso (ver [README → Licença](README.md#licença)), então este guia é
-para quem foi **convidado** a contribuir. Quer sugerir algo sem convite? Abra
-uma issue ou fale com o dono pelo perfil do GitHub **antes** de mandar um pull
-request.
+O xl_Utils é um projeto pessoal sob a GPL-3.0-or-later (ver
+[README → Licença](README.md#licença)); contribuições entram sob a mesma
+licença. Este guia é para quem foi **convidado** a contribuir. Quer sugerir
+algo sem convite? Abra uma issue ou fale com o dono pelo perfil do GitHub
+**antes** de mandar um pull request.
 
 Primeira vez aqui? Comece pela [trilha de onboarding](docs/guide/onboarding.md).
 

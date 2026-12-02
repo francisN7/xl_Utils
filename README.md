@@ -11,7 +11,7 @@
   <a href="https://francisn7.github.io/xl_Utils/"><img alt="Pages" src="https://img.shields.io/github/actions/workflow/status/francisN7/xl_Utils/pages.yml?branch=main&label=Pages"></a>
   <a href="https://github.com/francisN7/xl_Utils/releases/latest"><img alt="Última release" src="https://img.shields.io/github/v/release/francisN7/xl_Utils?label=release"></a>
   <img alt="Python 3.15" src="https://img.shields.io/badge/python-3.15-3776AB">
-  <a href="#licença"><img alt="Todos os direitos reservados" src="https://img.shields.io/badge/licen%C3%A7a-todos%20os%20direitos%20reservados-6272A4"></a>
+  <a href="#licença"><img alt="Licença GPL-3.0-or-later" src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--or--later-6272A4"></a>
 </p>
 
 Aplicativo desktop que reúne pequenos utilitários de planilha em uma única
@@ -164,7 +164,10 @@ como issue; antes de mandar um pull request sem convite, fale com o dono.
 
 ## Licença
 
-O código é público para consulta, mas **não há licença de uso**. Todos os
-direitos são reservados: não é permitido copiar, modificar ou distribuir sem
-autorização por escrito. Para reutilizar, entre em contato pelo perfil do
-GitHub.
+O xl_Utils é software livre sob a [GNU GPL 3.0 ou posterior](LICENSE)
+(`GPL-3.0-or-later`): pode usar, estudar, modificar e redistribuir, desde que
+versões modificadas distribuídas também saiam sob a GPL, com o código-fonte.
+
+Plugins que usam só a interface pública de plugins podem ter a licença que o
+autor quiser: é a [exceção de plugins](LICENSE-EXCEPTION), uma permissão
+adicional da seção 7 da GPL (ADR 0033).

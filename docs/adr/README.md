@@ -37,6 +37,7 @@ consequências; ele não muda depois de aceito (adendos entram no próprio ADR).
 | [0030](0030-token-no-chaveiro-fora-do-windows.md) | Token do Drive no chaveiro do sistema fora do Windows | Aceita |
 | [0031](0031-perfil-local-da-conta.md) | Perfil local da conta: foto e apelido | Aceita |
 | [0032](0032-appimage-linux.md) | AppImage como formato da versão Linux | Aceita |
+| [0033](0033-licenca-gpl-com-excecao-de-plugins.md) | Licença GPL-3.0-or-later com exceção de plugins | Aceita |
 
 ## Como ler
 

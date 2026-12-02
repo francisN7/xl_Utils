@@ -88,6 +88,8 @@ trap '"${embed[@]}" restore --target "$configs" >/dev/null 2>&1 || true' EXIT
     --icon "assets/icon.png" \
     --add-data "$configs:xl_utils/configs" \
     --add-data "$root/assets:assets" \
+    --add-data "$root/LICENSE:." \
+    --add-data "$root/LICENSE-EXCEPTION:." \
     --product-name "xl_Utils" \
     --file-description "Utilitários de planilha" \
     --product-version "$version" \
