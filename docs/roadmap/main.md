@@ -49,6 +49,9 @@ galeria de opções antes de escolher e pergunta sobre movimento constante.
 | Plugin instalado como cartão no Início | a definir | a estimar | — |
 | OCR: PDF escaneado ou imagem para planilha | a definir | a estimar | — |
 | Extrator de CNJ aceitar PDF | a definir | a estimar | — |
+| Cartões do Início sem corte de texto | a definir | a estimar | — |
+| Prévia do resultado expansível e com 15 linhas | a definir | a estimar | — |
+| Reordenar antes de recortar | a definir | a estimar | — |
 
 #### Revisão completa do código
 
@@ -95,6 +98,39 @@ com dígito faltando, que o extrator ignora sem avisar. Para o PDF vir do Drive,
 a ferramenta passa `(*SPREADSHEET_MIMES, PDF_MIME)` em `mimetypes` até
 `DriveSession.open_from_drive`; o filtro do Picker e a recusa antes de baixar
 já respeitam a lista (S24).
+
+#### Cartões do Início sem corte de texto
+
+Nos cartões do Início, o título sai cortado (“Tratamento...”) e a descrição
+corta na 2ª linha mesmo com espaço sobrando no cartão. O título deve quebrar
+linha, sem reticências; a descrição deve quebrar e usar o espaço do cartão,
+com reticências só quando o texto não couber mais. Hoje `ui/pages/home.py`
+fixa `max_lines=1` no título e `max_lines=2` na descrição, ambos com
+`ELLIPSIS`. Conferir em janela estreita e larga, nos dois temas.
+
+#### Prévia do resultado expansível e com 15 linhas
+
+Com a janela em meia tela, o painel “3. Resultado” fica pequeno demais para a
+prévia da planilha de saída. Acrescentar a opção de expandir a prévia, como o
+botão de tela cheia (`FULLSCREEN`/`FULLSCREEN_EXIT`) que o Mesclar já tem em
+`ui/pages/merge.py`, valendo para todas as ferramentas que usam o
+`result_panel`. A prévia passa a mostrar só as 15 primeiras linhas (hoje
+`MAX_ROWS = 100` em `ui/components/preview_table.py`).
+
+#### Reordenar antes de recortar
+
+Opção no Recortar para ordenar a planilha antes de dividi-la. Ao ligar, o
+usuário escolhe as colunas, o tipo de valor de cada uma (texto, número, data…)
+e a prioridade, que é a ordem de execução da ordenação (1ª coluna, desempate
+pela 2ª e assim por diante), com crescente/decrescente por coluna.
+
+O tipo escolhido vale só para comparar, nunca para gravar: a ordenação usa uma
+chave derivada (ex.: data em texto “31/12/2024” interpretada como data só na
+chave) e a saída mantém o valor e o tipo originais da célula. A regra fica pura
+em `core/tools/cut.py` (ou módulo vizinho) e passa pelo pipeline do `all_str`
+como as demais. A sessão decide: formatos aceitos por tipo (datas BR/ISO,
+número com vírgula decimal), onde vão os valores que não convertem (fim, com
+aviso da contagem), ordenação estável e se a ordem vale por aba ou para todas.
 
 ## Manutenção
 
