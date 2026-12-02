@@ -6,6 +6,21 @@ decisões nos ADRs.
 
 ## Não lançado
 
+### Changed
+
+- Abrir uma planilha ou escolher a pasta no Drive não pede mais consentimento a
+  cada vez: com API key e número do projeto em `drive_picker.json`, o app usa o
+  Picker JavaScript no navegador com o token do login (ADR 0026). Sem eles,
+  continua o Picker de desktop.
+- O Picker do Drive mostra só pastas e planilhas (`.xlsx`, `.xlsm`, `.xls`,
+  `.csv` e Planilha Google); um item de outro tipo é recusado antes de baixar.
+
+### Added
+
+- Botão **×** no lugar do botão do Drive enquanto a escolha está no navegador, e
+  o **Cancelar** do topo durante a escolha da pasta; fechar a aba também
+  cancela.
+
 ## v0.4.0 — 2026-11-25
 
 ### Added

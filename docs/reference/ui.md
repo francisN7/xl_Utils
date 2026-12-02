@@ -95,10 +95,13 @@ baixado para o cache local com o nome real e entra na lista como qualquer
 arquivo do computador.
 
 Arquivo local continua sempre no seletor nativo do sistema operacional. No
-Drive, o ADR 0026 troca o Picker de desktop, que pede consentimento a cada
-escolha, pelo Picker JavaScript aberto no navegador com o token do login:
-consentimento só no login, abrindo no Meu Drive com pastas e filtro de
-planilhas. A troca é a S24; até lá o app usa o Picker de desktop.
+Drive, com API key configurada, o app usa o Picker JavaScript no navegador com o
+token do login (ADR 0026): consentimento só no login, abrindo no Meu Drive com
+pastas e só planilhas (`.xlsx`, `.xlsm`, `.xls`, `.csv` e Planilha Google). Sem
+API key, usa o Picker de desktop, que pede consentimento a cada escolha.
+Enquanto a escolha está no navegador, o botão do Drive vira **×** (vermelho) e a
+dica diz para escolher ou cancelar; fechar a aba também cancela, e cancelar não
+é erro. Um item fora dos tipos aceitos é recusado com aviso antes de baixar.
 
 Cada arquivo da lista mostra o tamanho e, quando o conteúdo diverge da
 extensão, uma linha discreta com o tipo real (ex.: `conteúdo: .xlsx · nome:
@@ -204,7 +207,8 @@ output/** por **Salvar no Drive**. A gravação usa sempre a conta que abriu o
 arquivo, mesmo com outra selecionada; o tooltip do botão diz qual. Se essa conta
 saiu do app, o botão fica desabilitado e pede para entrar de novo com ela. A
 primeira gravação pede a pasta no Picker e lembra a concessão por conta; as
-seguintes gravam direto. Recusar a pasta manda
+seguintes gravam direto. Enquanto a pasta é escolhida no navegador, o
+**Cancelar** do topo desiste da escolha. Recusar a pasta manda
 o resultado para a raiz do Meu Drive, com aviso. O sucesso mostra o nome, a
 pasta e o botão **Abrir no Drive**.
 

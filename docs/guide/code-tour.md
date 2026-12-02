@@ -154,8 +154,10 @@ app — plugin é código confiável, sem sandbox.
 
 ### 10. Drive — `shared/` e `ui/drive.py`
 
-`drive_auth.py` e `accounts.py` cuidam do OAuth e das contas; `drive_pick.py`
-faz o Picker de arquivo e de pasta; `drive.py` é o cliente REST (leitura,
+`drive_auth.py` e `accounts.py` cuidam do OAuth e das contas;
+`drive_web_pick.py` faz o Picker JavaScript (página efêmera em `127.0.0.1` com o
+token da conta) e `drive_pick.py`, o Picker de desktop usado sem API key;
+`DriveSession._pick` escolhe entre os dois; `drive.py` é o cliente REST (leitura,
 `files.create` multipart, nomes livres e `webViewLink`); `drive_cache.py` grava
 a cópia local e o manifesto de origem; `drive_store.py` guarda as pastas
 autorizadas por conta; `profiles.py` guarda o apelido e a foto (PNG 256 px)
@@ -185,7 +187,8 @@ nada é sobrescrito.
 | `test_ui_state.py` | trocar o arquivo reseta o resultado sem perder opções |
 | `test_integration.py` | as ferramentas de lote rodam nos quatro formatos |
 | `test_drive_api.py` | metadados, download, export, multipart e erro de pasta |
-| `test_drive_pick.py` | Picker de arquivo e pasta, PKCE/`state` e cancelamento |
+| `test_drive_pick.py` | Picker de desktop: arquivo, pasta, filtro, PKCE/`state` e cancelamento |
+| `test_drive_web_pick.py` | config do Picker JS, página, nonce, Host, cancelar, timeout e token fora de log |
 | `test_drive_session.py` | login, contas, leitura e cópia no cache |
 | `test_drive_write.py` | gravação, sufixo `_001`, pasta e diálogo de concessão |
 | `test_plugin_loader.py` | import sob demanda, pacote sintético e erros isolados |
@@ -227,7 +230,7 @@ nada é sobrescrito.
 | mudar a leitura de texto/emojis | `core/tools/all_str.py` + `core/text.py` |
 | mudar nome de arquivo de saída | `controllers/cut.py` ou `core/paths.py` |
 | mudar a tela de salvar | `ui/components/result_panel.py` + `core/save.py` |
-| mudar a gravação no Drive | `shared/drive.py` + `drive_pick.py` + `drive_store.py` + `ui/drive.py` + `tool_layout.py` |
+| mudar a gravação no Drive | `shared/drive.py` + `drive_web_pick.py` + `drive_store.py` + `ui/drive.py` + `tool_layout.py` |
 | mudar a regra do merge | `core/tools/merge.py` |
 | mudar a regra do recorte | `core/tools/cut.py` + `controllers/cut.py` + `ui/pages/cut.py` |
 | mudar o aviso de formato | `core/mime.py` + `ui/components/tool_layout.py` |

@@ -357,10 +357,19 @@ escrita atômica; o e-mail selecionado fica em `drive/active.json`. `ui/drive.py
 é o estado compartilhado pelo menu de perfis no canto superior direito, e o
 login roda fora da thread da UI (ADR 0018).
 
-A leitura de planilhas usa três peças. `shared/drive_pick.py` faz o Picker de
-apps desktop: uma autorização separada, só com `drive.file` e sem acesso
-offline, escuta um único redirecionamento em `127.0.0.1`, confere `state` e PKCE
-e devolve os `picked_file_ids`. `shared/drive.py` é o cliente REST (metadados,
+A leitura de planilhas usa três peças. A escolha é do Picker JavaScript
+(`shared/drive_web_pick.py`, ADR 0026) quando há API key e número do projeto em
+`drive_picker.json`: um servidor efêmero em `127.0.0.1` serve, num caminho com
+nonce e `no-store`, uma página que recebe o token da conta já renovado
+(`setOAuthToken`); os IDs, o cancelar e a falha de carga voltam por POST no
+mesmo caminho, que confere `Host` e `Origin`; fechar a aba avisa por
+`sendBeacon`, e há tempo-limite e cancelar pelo app. Sem a config,
+`shared/drive_pick.py` faz o Picker de apps desktop: uma autorização separada,
+só com `drive.file` e sem acesso offline, escuta um único redirecionamento em
+`127.0.0.1`, confere `state` e PKCE e devolve os `picked_file_ids`.
+`DriveSession._pick` decide entre os dois. Os dois mostram só os tipos que a
+ferramenta lê (`SPREADSHEET_MIMES`; o PDF está no catálogo, desligado) e
+`DriveFile.accepted_by` recusa o resto antes de baixar. `shared/drive.py` é o cliente REST (metadados,
 `alt=media`, `files.export` para planilha nativa, renovação única em 401), com
 transporte injetável para os testes. `shared/drive_cache.py` grava os bytes em
 `%LOCALAPPDATA%/xl_utils/drive/cache/<sessão>/` com o nome real, limpa a pasta
@@ -380,11 +389,10 @@ não foi autorizada e cai na raiz se o usuário recusar. Ver o adendo da S9c ao
 ADR 0018.
 
 Com `drive.file`, a Drive API só enxerga o que o app criou ou o usuário
-escolheu; listar o Drive com o token do login devolve 0 itens. Por isso não há
-seletor próprio: o ADR 0026 decide trocar `drive_pick.py` pelo Picker
-JavaScript, servido em `127.0.0.1` com nonce e aberto no navegador padrão com o
-token da conta (`setOAuthToken`), mais API key e número do projeto. Isso tira o
-`prompt=consent` de cada escolha sem mudar escopo. A troca é a S24.
+escolheu; listar o Drive com o token do login devolve 0 itens, e dentro de uma
+pasta concedida só aparece o que o app criou ou o Picker concedeu (adendo S24 do
+ADR 0026). Por isso não há seletor próprio: o Picker JavaScript tira o
+`prompt=consent` de cada escolha sem mudar escopo.
 
 ## Recorte
 

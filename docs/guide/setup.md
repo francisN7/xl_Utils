@@ -80,12 +80,28 @@ Depois disso o fluxo é sempre o mesmo: canto superior direito → **Entrar com
 Google** → navegador → pronto. Não há cartão nem item de configuração na tela; o pedido do arquivo
 só aparece se ainda não houver cliente.
 
-Ao abrir uma planilha do Drive, o app usa o **Picker de apps desktop**: uma
-segunda autorização, só com `drive.file` e sem acesso offline, abre o seletor no
-navegador e devolve o arquivo escolhido. Isso não muda o login nem as contas já
-salvas; sem a Picker API ativa, o Google recusa o seletor. Cada escolha mostra o
-consentimento de novo — exigência do Picker —, com a conta escolhida no app já
-pré-selecionada (`login_hint`).
+Para escolher arquivos e pastas sem consentimento repetido, o app usa o
+**Picker JavaScript** (ADR 0026), que precisa de mais dois valores do mesmo
+projeto:
+
+1. Em **Credenciais**, crie uma **chave de API** e restrinja-a por API à
+   **Google Picker API** (não por referenciador HTTP: a página é local).
+2. Copie o **número do projeto** (só dígitos, no painel do projeto; não é o ID).
+3. Grave os dois em `%LOCALAPPDATA%/xl_utils/drive_picker.json` (Linux:
+   `~/.xl_utils/drive_picker.json`), no formato do modelo
+   `src/xl_utils/configs/drive_picker.json`:
+   `{"api_key": "...", "project_number": "..."}`. Nunca faça commit desse
+   arquivo preenchido.
+
+Com eles, o botão do Drive abre uma página em `127.0.0.1` no navegador padrão:
+o Picker usa o token da conta do app, abre no Meu Drive e mostra só pastas e
+planilhas. O consentimento aparece só no login. Enquanto a escolha está aberta,
+o botão do Drive vira **×** para cancelar; fechar a aba também cancela.
+
+Sem o `drive_picker.json` (ou com os dois campos vazios), o app cai no **Picker
+de apps desktop**: uma segunda autorização, só com `drive.file` e sem acesso
+offline, que mostra o consentimento a cada escolha, com a conta do app
+pré-selecionada (`login_hint`). Sem a Picker API ativa, o Google recusa os dois.
 
 O app valida o arquivo (tamanho, UTF-8, HTTPS, domínio do Google), guarda só os
 campos que usa em `%LOCALAPPDATA%/xl_utils/drive_client.json` e não move nem

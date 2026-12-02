@@ -81,3 +81,25 @@ e o Google diz que o Picker não pode mais ser exibido em webview embutida.
 
 Ver a tabela: A (como está), C (escopo restrito) e D (sem efeito) foram
 preteridas pelos motivos acima.
+
+## Adendo — implementação e teste real (S24, 2026-12-02)
+
+- `shared/drive_web_pick.py` serve a página do Picker JS como na decisão
+  (nonce, `no-store`, `Referrer-Policy: no-referrer`, `Host` e `Origin`
+  conferidos, corpo ≤ 16 KiB) e espera um único evento: IDs, cancelar (botão do
+  Picker, `sendBeacon` ao fechar a aba ou o app) ou falha ao carregar `api.js`.
+  Tempo-limite de 300 s, porque o Picker não chama o callback com token
+  recusado. O token da conta é renovado antes de servir a página.
+- API key e número do projeto ficam num arquivo irmão do cliente OAuth,
+  `drive_picker.json` (modelo vazio em `configs/`); vazio, o app cai no Picker
+  de desktop, que fica como fallback.
+- Os dois Picker mostram só os tipos que a ferramenta lê (planilhas por
+  padrão; PDF no catálogo, ligado só quando houver leitura de PDF) e o app
+  recusa o resto antes de baixar.
+- Teste real com a conta de teste: abrir uma e várias planilhas, escolher pasta
+  e cancelar pelos três caminhos funcionaram sem tela de consentimento após o
+  login.
+- Medição que faltava: `files.list` na pasta concedida com o token da conta
+  devolveu **1 item** em 1.354 ms — só o que o app criou ou o Picker concedeu,
+  não o conteúdo da pasta. Confirma que `drive.file` não permite seletor
+  próprio, nem dentro de pasta concedida.

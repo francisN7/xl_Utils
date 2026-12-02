@@ -11,11 +11,11 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
-| S24 | Picker JavaScript do Drive no navegador, com o token do login (ADR 0026) | — | [ ] |
+| S24 | Picker JS em página efêmera de `127.0.0.1` com o token da conta (`drive_web_pick.py`), `drive_picker.json`, Picker de desktop como fallback, só planilhas nos dois e recusa antes de baixar, botão × e Cancelar da pasta, adendo do ADR 0026 | teste real sem consentimento após o login (arquivo, vários, pasta, três jeitos de cancelar); `files.list` na pasta concedida: 1 item, 1,35 s; 687 testes | [x] |
+| S25 | Credenciais do Google no build | — | [ ] |
 
-A S24 abre o ciclo
-([spec](../sessions/S24-seletor-do-drive.md)). As próximas sessões saem do
-backlog abaixo, na ordem que o dono definir.
+A S25 segue ([spec](../sessions/S25-credenciais-no-build.md)). As próximas
+sessões saem do backlog abaixo, na ordem que o dono definir.
 
 ## Backlog
 
@@ -26,35 +26,25 @@ e "a estimar". A ordem do ciclo segue a lista anterior e o dono pode trocá-la.
 
 | # | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|---|
-| 1 | Picker do Drive só com planilhas | a definir | a estimar | S24 (mesmo Picker; pode entrar nela) |
-| 2 | Credenciais do Google no build | a definir | a estimar | S24 |
-| 3 | Sobre o app | a definir | a estimar | — |
-| 4 | Ajuda ( i ) em cada ferramenta | a definir | a estimar | — |
+| 1 | Credenciais do Google no build | a definir | a estimar | S24 (feita) |
+| 2 | Sobre o app | a definir | a estimar | — |
+| 3 | Ajuda ( i ) em cada ferramenta | a definir | a estimar | — |
 
-#### 1. Picker do Drive só com planilhas
+O item “Picker do Drive só com planilhas” foi entregue na S24.
 
-Hoje o Picker de abrir aceita qualquer arquivo (vídeo, `.rar`, `.zip`…). Ele
-deve mostrar e deixar escolher só planilhas (`.xlsx`, `.xls`, `.csv` e Planilha
-Google), com as pastas visíveis para navegar. O Picker de desktop
-(`shared/drive_pick.py`) já usa o parâmetro `mimetypes` na escolha de pasta;
-falta passar a lista de MIME de planilha na escolha de arquivo e conferir que
-as pastas continuam navegáveis. No Picker JS (S24) o equivalente é
-`DocsView.setMimeTypes`. Rede de segurança: rejeitar com aviso o arquivo
-escolhido que não for planilha, antes de baixar.
-
-#### 2. Credenciais do Google no build
+#### 1. Credenciais do Google no build
 
 O build não embute o cliente OAuth: quem recebe o instalador teria de importar
 o JSON. Embutir cliente, API key e número do projeto no build, sem commitar
 nada, antes de distribuir para terceiros (ADR 0026).
 
-#### 3. Sobre o app
+#### 2. Sobre o app
 
 Mostrar o número da versão, os créditos, a licença e o link para o repositório
 no GitHub. O menu hambúrguer saiu na S21a; o lugar (painel de perfil ou rodapé
 da sidebar) se decide na sessão.
 
-#### 4. Ajuda ( i ) em cada ferramenta
+#### 3. Ajuda ( i ) em cada ferramenta
 
 Botão ( i ) em cada ferramenta que abre uma página web local explicando o uso
 (a UI) e a lógica aplicada por trás. Tema Dracula e Alucard, acompanhando o
@@ -101,7 +91,10 @@ manifesto, sem importar o código do plugin na abertura (ADR 0024).
 
 Ferramenta nova: recebe PDF escaneado ou imagem, sem texto selecionável,
 reconhece o texto por OCR e gera `.xlsx` ou `.csv`. O motor de OCR, o peso dele
-no instalador e o formato da saída se decidem na sessão.
+no instalador e o formato da saída se decidem na sessão. Para aceitar PDF do
+Drive, a ferramenta passa `(*SPREADSHEET_MIMES, PDF_MIME)` em `mimetypes` até
+`DriveSession.open_from_drive` (o catálogo já tem `PDF_MIME`, S24); imagem pede
+MIME novo no catálogo de `shared/drive.py`.
 
 #### Extrator de CNJ aceitar PDF
 
@@ -110,7 +103,10 @@ texto, sem OCR. A leitura deve cobrir CNJ quebrado entre linhas. PDF ou página
 sem texto gera aviso, para não parecer que não há CNJ. Um PDF real de 1852
 páginas, convertido por fora com `pdftotext`, mostrou dois cuidados: aguentar
 arquivo grande (107 MB, 185 mil linhas de texto) e CNJ fora do padrão na origem,
-com dígito faltando, que o extrator ignora sem avisar.
+com dígito faltando, que o extrator ignora sem avisar. Para o PDF vir do Drive,
+a ferramenta passa `(*SPREADSHEET_MIMES, PDF_MIME)` em `mimetypes` até
+`DriveSession.open_from_drive`; o filtro do Picker e a recusa antes de baixar
+já respeitam a lista (S24).
 
 ## Manutenção
 

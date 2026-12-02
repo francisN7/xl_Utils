@@ -4,21 +4,20 @@
 
 ## Sessão
 
-- **Última concluída:** S23c — Release 0.4.0 (fecha o ciclo 0009)
-- **Próxima:** S24 — Picker JS do Drive (`docs/sessions/S24-seletor-do-drive.md`)
+- **Última concluída:** S24 — Picker JS do Drive (ciclo 0010)
+- **Próxima:** S25 — Credenciais no build (`docs/sessions/S25-credenciais-no-build.md`)
 - **Ciclo:** 0010 — Drive e ajuda no app (0009 em `docs/roadmap/0009-investigacoes-de-ui.md`)
-- **Retorno:** `5060dc2` — S23b: encerra a sessão (roadmap, CURRENT e spec)
+- **Retorno:** `12dacb0` — S24: Picker JS na sessão do Drive e botão Cancelar
 - **Decisões:** ADRs 0015–0032 (adendos: 0019 S22b, 0021 S23b; 0032: AppImage).
 
 ## Pronto
 
+- S24: Picker JS (`shared/drive_web_pick.py`) sem consentimento; desktop é fallback; só planilhas.
 - S23c: `v0.4.0` publicada (Latest) com instalador, AppImage e `SHA256SUMS.txt`.
-- S23b: `release.yml` manual (`confirmar=build`) gera instalador e AppImage com smoke test.
 
 ## Próximo passo
 
-Abrir o ciclo 0010 com `uv lock --upgrade` (Manutenção do roadmap; subir o
-Flet exige conferir o patch do `flet-cli`) e executar a S24.
+Executar a S25. `uv lock --upgrade` do ciclo ainda não rodou (Manutenção).
 
 ## Arquivos-chave
 
@@ -34,8 +33,9 @@ Flet exige conferir o patch do `flet-cli`) e executar a S24.
   é `MenuItemButton`; no `--web` o diálogo chega cerca de 1 s depois.
 - Cabeçalhos reservam `theme.TOP_MENU_RESERVE`; nome/apelido no topo ≤16;
   `account_for` sem a conta de origem dá `None`; fakes de sessão têm `profile_for`.
-- `drive.file` só vê o que o app criou ou o Picker concedeu; Picker JS com
-  token inválido dá 403 sem callback (precisa de tempo-limite).
+- `drive.file` só vê o que o app criou ou o Picker concedeu (até em pasta
+  concedida); `drive_picker.json` vazio = Picker de desktop; testes isolam
+  `LOCALAPPDATA` no `conftest`. Picker JS com token ruim: 403 sem callback.
 - No Linux tudo fica em `~/.xl_utils/`; o token vai para o chaveiro e os
   testes nunca o tocam (`conftest` troca `KeyringVault` por um em memória).
 - `check_docs.py` exige todo `src/xl_utils/**/*.py` citado pelo caminho em
