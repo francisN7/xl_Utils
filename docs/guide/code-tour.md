@@ -253,8 +253,4 @@ nada é sobrescrito.
 
 ## Limites conhecidos
 
-- Datas do Excel viram texto ISO (`2024-01-02 00:00:00`), não o formato exibido.
-- `.xls` não tem leitor alternativo; se o calamine falhar, o erro é final.
-- A detecção de separador de CSV pode errar em arquivo atípico com aspas
-  inconsistentes; o fallback tenta o motor Python.
-- HTML sem tabela e planilha sem aba útil falham com mensagem, nunca em silêncio.
+Estão em [`architecture.md` → **Limites conhecidos**](../reference/architecture.md#limites-conhecidos).

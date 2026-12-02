@@ -422,23 +422,10 @@ quando arquivos ou abas mudam.
 
 ## Testes
 
-O core é testado com `pytest` e `tmp_path`; a UI tem testes headless (layout,
-tema, navegação, menu do topo, quadro do merge), além do smoke manual para o
-visual. A lista completa, com o que cada arquivo prova, está no
-[code tour](../guide/code-tour.md#11-testes--tests). O teste funcional do `all_str` gera 1.000 linhas fictícias em
-memória, roda em CSV e XLSX e confere zeros à esquerda, numeração CNJ-like,
-remoção de emojis e quebras de linha.
-
-`tests/test_formats.py` percorre `.xlsx`, `.xls`, `.csv` e `.html` com as mesmas
-linhas fictícias e confere `read_workbook`, `list_sheets`, `read_headers` e
-`prepare_workbook`; também cobre CSV com `;`, tab e `|`, preservação de
-`NA`/`N/A`, cabeçalho HTML de dois níveis e a falha explícita de `.xls`.
-`tests/test_integration.py` roda as quatro ferramentas sobre os quatro formatos,
-incluindo origens mistas no merge e a imutabilidade das origens.
-`tests/test_save.py` cobre controllers sem escrita, arquivo único, pasta, nome
-livre, cancelamento, `SaveError` e recusa de arquivo no lote. O `.xls` é uma
-fixture binária mínima em `tests/fixtures/minimo.xls`, gerada uma vez com `xlwt`
-e **sem** adicionar a dependência ao projeto.
+O core é testado com `pytest` e `tmp_path`; a UI tem testes headless, além do
+smoke manual para o visual. O que cada arquivo de teste prova está no
+[code tour](../guide/code-tour.md#11-testes--tests); como rodar e escrever, em
+[`guide/testing.md`](../guide/testing.md).
 
 ## Limites conhecidos
 

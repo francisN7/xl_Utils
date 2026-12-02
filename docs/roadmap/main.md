@@ -1,7 +1,8 @@
 # Roadmap atual
 
-Ciclo ativo: **0010 — Drive e ajuda no app**. Os ciclos fechados estão em
-[`README.md`](README.md), nesta mesma pasta.
+Ciclo ativo: **0010 — Drive e ajuda no app**. Objetivo: escolher arquivos do
+Drive sem consentimento repetido (ADR 0026) e explicar o app dentro dele. Os
+ciclos fechados estão em [`README.md`](README.md), nesta mesma pasta.
 
 ## Sessões
 
@@ -18,7 +19,19 @@ backlog abaixo, na ordem que o dono definir.
 
 ## Backlog
 
-### Picker do Drive só com planilhas
+Valor e custo ainda não foram definidos pelo dono: ficam como "a definir"
+e "a estimar". A ordem do ciclo segue a lista anterior e o dono pode trocá-la.
+
+### Do ciclo, em ordem
+
+| # | Item | Valor | Custo | Pré-requisito |
+|---|---|---|---|---|
+| 1 | Picker do Drive só com planilhas | a definir | a estimar | S24 (mesmo Picker; pode entrar nela) |
+| 2 | Credenciais do Google no build | a definir | a estimar | S24 |
+| 3 | Sobre o app | a definir | a estimar | — |
+| 4 | Ajuda ( i ) em cada ferramenta | a definir | a estimar | — |
+
+#### 1. Picker do Drive só com planilhas
 
 Hoje o Picker de abrir aceita qualquer arquivo (vídeo, `.rar`, `.zip`…). Ele
 deve mostrar e deixar escolher só planilhas (`.xlsx`, `.xls`, `.csv` e Planilha
@@ -29,13 +42,37 @@ as pastas continuam navegáveis. No Picker JS (S24) o equivalente é
 `DocsView.setMimeTypes`. Rede de segurança: rejeitar com aviso o arquivo
 escolhido que não for planilha, antes de baixar.
 
-### Credenciais do Google no build
+#### 2. Credenciais do Google no build
 
 O build não embute o cliente OAuth: quem recebe o instalador teria de importar
 o JSON. Embutir cliente, API key e número do projeto no build, sem commitar
 nada, antes de distribuir para terceiros (ADR 0026).
 
-### Revisão completa do código
+#### 3. Sobre o app
+
+Mostrar o número da versão, os créditos, a licença e o link para o repositório
+no GitHub. O menu hambúrguer saiu na S21a; o lugar (painel de perfil ou rodapé
+da sidebar) se decide na sessão.
+
+#### 4. Ajuda ( i ) em cada ferramenta
+
+Botão ( i ) em cada ferramenta que abre uma página web local explicando o uso
+(a UI) e a lógica aplicada por trás. Tema Dracula e Alucard, acompanhando o
+escuro e o claro do app, com animação de cara tecnológica e transições.
+
+Quando virar sessão, segue as [regras de design](../rules/regras-de-design.md):
+galeria de opções antes de escolher e pergunta sobre movimento constante.
+
+### Sem ordem definida
+
+| Item | Valor | Custo | Pré-requisito |
+|---|---|---|---|
+| Revisão completa do código | a definir | a estimar | — |
+| Plugin instalado como cartão no Início | a definir | a estimar | — |
+| OCR: PDF escaneado ou imagem para planilha | a definir | a estimar | — |
+| Extrator de CNJ aceitar PDF | a definir | a estimar | — |
+
+#### Revisão completa do código
 
 Revisar o repo inteiro atrás de bugs de lógica e execução, decisões ruins ou
 contraditórias, código mal otimizado, funções que deveriam ser separadas e
@@ -43,19 +80,14 @@ reaproveitadas, nomes pouco intuitivos, código não idiomático ou fora de clea
 code e trechos sem comentário ou explicação. Primeiro sai um relatório com
 evidências; depois, sessões de correção.
 
-### Sobre o app
+O checklist são as [regras gerais](../rules/README.md). A revisão de docs de
+2026-12-02 já mediu: sem imports cíclicos e sem violação de camada, mas nada
+confere isso no CI; não há verificador de tipos; `ui/components/tool_layout.py`
+(1047 linhas), `core/plugins/manifest.py` (774), `core/plugins/package.py`
+(685), `ui/components/result_panel.py` (553) e `ui/pages/plugins.py` (537)
+passam do alerta de 500 linhas.
 
-Mostrar o número da versão, os créditos, a licença e o link para o repositório
-no GitHub. O menu hambúrguer saiu na S21a; o lugar (painel de perfil ou rodapé
-da sidebar) se decide na sessão.
-
-### Ajuda ( i ) em cada ferramenta
-
-Botão ( i ) em cada ferramenta que abre uma página web local explicando o uso
-(a UI) e a lógica aplicada por trás. Tema Dracula e Alucard, acompanhando o
-escuro e o claro do app, com animação de cara tecnológica e transições.
-
-### Plugin instalado como cartão no Início
+#### Plugin instalado como cartão no Início
 
 Hoje o plugin instalado só aparece dentro da área “Plugins”. Cada plugin
 válido deve virar também um cartão na tela inicial, igual aos das ferramentas
@@ -65,13 +97,13 @@ cartões uma única vez, a partir do `TOOLS` fixo; eles precisam passar a
 acompanhar a instalação e a remoção sem reiniciar o app. O cartão sai do
 manifesto, sem importar o código do plugin na abertura (ADR 0024).
 
-### OCR: PDF escaneado ou imagem para planilha
+#### OCR: PDF escaneado ou imagem para planilha
 
 Ferramenta nova: recebe PDF escaneado ou imagem, sem texto selecionável,
 reconhece o texto por OCR e gera `.xlsx` ou `.csv`. O motor de OCR, o peso dele
 no instalador e o formato da saída se decidem na sessão.
 
-### Extrator de CNJ aceitar PDF
+#### Extrator de CNJ aceitar PDF
 
 O extrator de CNJ passa a aceitar PDF com texto selecionável, lendo somente o
 texto, sem OCR. A leitura deve cobrir CNJ quebrado entre linhas. PDF ou página
