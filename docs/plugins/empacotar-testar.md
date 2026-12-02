@@ -119,7 +119,7 @@ jobs:
             build/plugin.tar.xz.sha256
 ```
 
-- Para fixar a versão do host, acrescente `@v0.3.0` (ou outra tag) ao fim da
+- Para fixar a versão do host, acrescente `@v0.4.0` (ou outra tag) ao fim da
   URL do Git.
 - O job não abre o app: valida o pacote e publica o `.tar.xz` com o sidecar.
 - Para um teste real de execução, instale em `.tmp/plugins` com `--root` e abra

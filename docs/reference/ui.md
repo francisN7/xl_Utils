@@ -81,7 +81,7 @@ remover. Abrir a ferramenta também não lê planilha; a leitura começa no cliq
 
 ### Entrada de arquivos
 
-O Flet 1.0 não expõe arrastar e soltar arquivos do sistema operacional. O
+O Flet 1.1 não expõe arrastar e soltar arquivos do sistema operacional. O
 dropzone é uma área clicável que abre o `FilePicker` nativo; o texto "clique
 para selecionar" substitui a promessa de drop. As ferramentas em lote aceitam
 vários arquivos: depois do primeiro, o dropzone vira “Adicionar outro arquivo” e

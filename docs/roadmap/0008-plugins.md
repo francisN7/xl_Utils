@@ -1,7 +1,8 @@
 # Ciclo 0008 — Plugins
 
 Fechado em 2026-11-11. Ciclo anterior:
-[`0007-versoes-e-distribuicao.md`](0007-versoes-e-distribuicao.md).
+[`0007-versoes-e-distribuicao.md`](0007-versoes-e-distribuicao.md) · seguinte:
+[`0009-investigacoes-de-ui.md`](0009-investigacoes-de-ui.md).
 
 ## Sessões
 

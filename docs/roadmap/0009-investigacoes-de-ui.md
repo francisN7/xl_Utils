@@ -1,7 +1,7 @@
 # Ciclo 0009 — Investigações de UI
 
 Fechado em 2026-11-25 com a release 0.4.0. Ciclo anterior:
-[`0008-plugins.md`](0008-plugins.md).
+[`0008-plugins.md`](0008-plugins.md) · seguinte: [`main.md`](main.md).
 
 ## Sessões
 

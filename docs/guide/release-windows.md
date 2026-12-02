@@ -21,8 +21,8 @@ powershell -ExecutionPolicy Bypass -File scripts/build_windows.ps1
 ```
 
 O script limpa `artifacts/`, gera o wheel, cria `artifacts/venv`, instala o wheel
-e o PyInstaller (nas versões do `uv.lock`), empacota com `flet pack` (onedir) e
-compila o Inno Setup.
+e o PyInstaller (nas versões do `uv.lock`), empacota com `flet pack` (onedir,
+entrada em `scripts/pack_entry.py`) e compila o Inno Setup.
 Saídas:
 
 - `artifacts/app/xl_Utils/xl_Utils.exe` — executável empacotado;
@@ -64,7 +64,7 @@ Roteiro em `C:\Windows\System32\WindowsSandbox.exe`:
 
 1. Copiar o instalador e o `SHA256SUMS.txt` para a área compartilhada
    (`artifacts/share`, que o build não apaga).
-2. Conferir o checksum: `Get-FileHash .\xl_Utils-0.3.0-setup.exe -Algorithm SHA256`.
+2. Conferir o checksum: `Get-FileHash .\xl_Utils-<versão>-setup.exe -Algorithm SHA256`.
 3. Instalar, escolher o atalho opcional e abrir pelo menu Iniciar.
 4. Rodar uma ferramenta com planilha fictícia e abrir o menu de perfis.
 5. Desinstalar em Configurações → Aplicativos; confirmar o aviso.
@@ -79,10 +79,10 @@ exportadas pelo usuário para pastas próprias ficam intactas.
 ## Publicação
 
 ```powershell
-gh release create v0.3.0 `
-  artifacts/installer/xl_Utils-0.3.0-setup.exe `
+gh release create v<versão> `
+  artifacts/installer/xl_Utils-<versão>-setup.exe `
   artifacts/installer/SHA256SUMS.txt `
-  --title "xl_Utils 0.3.0" `
+  --title "xl_Utils <versão>" `
   --notes-file artifacts/installer/notes.md
 ```
 

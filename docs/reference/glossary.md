@@ -37,7 +37,7 @@ dizer neste projeto. **O que não responde:** como as peças se ligam (ver
 | Termo | Significado |
 |---|---|
 | **`drive.file`** | O único escopo de arquivos pedido: o app só enxerga o que criou ou o que o usuário escolheu no Picker. |
-| **Picker** | O seletor do Google que abre no navegador para escolher arquivo ou pasta. Hoje é o de apps desktop; o Picker JS está no backlog (ADR 0026). |
+| **Picker** | O seletor do Google que abre no navegador para escolher arquivo ou pasta. Hoje é o de apps desktop; a troca pelo Picker JS é a S24 (ADR 0026). |
 | **conta selecionada** | A conta mostrada no topo; “Abrir do Drive” usa essa (ADR 0029). |
 | **conta de origem** | A conta que abriu o arquivo; “Salvar no Drive” grava sempre nela, mesmo com outra selecionada. |
 | **concessão de pasta** | A pasta do Drive que o usuário autorizou uma vez para receber gravações, guardada por conta em `folders.json`. |

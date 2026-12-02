@@ -88,7 +88,8 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | por que os ciclos fechados ficam no roadmap | `adr/0022-ciclos-no-roadmap.md` | 35 |
 | por que plugins usam `.tar.xz` e mesmo processo | `adr/0023-contrato-de-plugins.md` | 120 |
 | por que o plugin só é importado ao executar | `adr/0024-carregamento-sob-demanda.md` | 45 |
-| por que o seletor do Drive é Flet puro e paginado | `adr/0025-seletor-de-arquivos.md` | 115 |
+| por que o seletor interno em Flet foi medido e descartado no Drive | `adr/0025-seletor-de-arquivos.md` | 115 |
+| por que o Drive vai usar o Picker JS com o token do login | `adr/0026-drive-sem-consentimento.md` | 85 |
 | por que a vinculação saiu do app | `adr/0027-vinculacao-vira-plugin.md` | 45 |
 | por que o plugin lê por `request.reader` e a API 1 saiu | `adr/0028-api-2-reader.md` | 70 |
 | por que o Drive tem painel de perfil e conta selecionada | `adr/0029-painel-de-perfis-do-drive.md` | 68 |
