@@ -91,3 +91,12 @@ def _no_real_keyring(monkeypatch: pytest.MonkeyPatch) -> None:
     from xl_utils.shared import accounts
 
     monkeypatch.setattr(accounts, "KeyringVault", _MemoryVault)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_app_data(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path_factory: pytest.TempPathFactory,
+) -> None:
+    """Nenhum teste lê a pasta real do app (cliente OAuth, Picker, contas)."""
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path_factory.mktemp("appdata")))

@@ -14,6 +14,7 @@ from __future__ import annotations
 import threading
 import time
 import webbrowser
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -21,6 +22,7 @@ from urllib.parse import parse_qs, urlparse
 from google_auth_oauthlib.flow import InstalledAppFlow
 from requests import RequestException
 
+from xl_utils.shared.drive import FOLDER_MIME, SPREADSHEET_MIMES
 from xl_utils.shared.drive_auth import (
     ClientConfig,
     DriveAuthError,
@@ -29,7 +31,6 @@ from xl_utils.shared.drive_auth import (
 
 PICK_SCOPE = "https://www.googleapis.com/auth/drive.file"
 PICK_TIMEOUT = 180
-FOLDER_MIME = "application/vnd.google-apps.folder"
 SUCCESS_MESSAGE = "Arquivo escolhido. Volte ao xl_Utils e feche esta aba."
 CANCELLED_MESSAGE = "Nenhum arquivo escolhido. Volte ao xl_Utils e feche esta aba."
 FOLDER_SUCCESS_MESSAGE = "Escolha concluída. Volte ao xl_Utils e feche esta aba."
@@ -56,6 +57,7 @@ def pick_files(
     *,
     multiple: bool = False,
     folders: bool = False,
+    mimetypes: Sequence[str] = SPREADSHEET_MIMES,
     login_hint: str = "",
     timeout: int = PICK_TIMEOUT,
     open_browser: bool = True,
@@ -67,7 +69,9 @@ def pick_files(
     depois da troca pelo token. ``login_hint`` leva o e-mail da conta escolhida
     no app para o Google pré-selecionar a mesma conta no navegador.
     ``folders`` liga ``allow_folder_selection`` e restringe o seletor ao MIME de
-    pasta, para o usuário não escolher um arquivo por engano.
+    pasta, para o usuário não escolher um arquivo por engano. Na escolha de
+    arquivo, ``mimetypes`` diz o que a ferramenta lê; o MIME de pasta entra junto
+    para as pastas continuarem navegáveis.
     """
     client = client or load_client()
     server = _PickerServer(
@@ -90,6 +94,8 @@ def pick_files(
     if folders:
         extra["allow_folder_selection"] = "true"
         extra["mimetypes"] = FOLDER_MIME
+    else:
+        extra["mimetypes"] = ",".join((*mimetypes, FOLDER_MIME))
     if login_hint:
         extra["login_hint"] = login_hint
     url, state = flow.authorization_url(**extra)

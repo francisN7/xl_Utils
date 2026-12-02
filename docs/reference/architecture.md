@@ -91,7 +91,8 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `shared/system.py` | abrir pasta e URL no sistema operacional |
 | `shared/accounts.py` | contas do Drive, cofre do token (DPAPI ou chaveiro) e conta selecionada |
 | `shared/drive_auth.py` | cliente OAuth, importação do JSON e login no navegador |
-| `shared/drive_pick.py` | Picker de apps desktop (arquivo e pasta) |
+| `shared/drive_pick.py` | Picker de apps desktop (arquivo e pasta), fallback sem API key |
+| `shared/drive_web_pick.py` | Picker JavaScript em `127.0.0.1` com o token da conta (ADR 0026) |
 | `shared/drive.py` | cliente REST da Drive API (ler, exportar, criar) |
 | `shared/drive_cache.py` | cópia local do arquivo aberto e `_origins.json` |
 | `shared/drive_store.py` | pastas concedidas por conta (`folders.json`) |

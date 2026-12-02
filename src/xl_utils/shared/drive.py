@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import threading
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -41,17 +41,25 @@ SHEET_MIME = "application/vnd.google-apps.spreadsheet"
 FOLDER_MIME = "application/vnd.google-apps.folder"
 NATIVE_PREFIX = "application/vnd.google-apps."
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+XLS_MIME = "application/vnd.ms-excel"
+XLSM_MIME = "application/vnd.ms-excel.sheet.macroenabled.12"
+CSV_MIME = "text/csv"
+PDF_MIME = "application/pdf"
+#: O que o Picker mostra por padrão: planilhas que o pipeline lê. O PDF fica no
+#: catálogo, mas só a ferramenta que o ler (Extrair CNJs, OCR) o liga.
+SPREADSHEET_MIMES = (SHEET_MIME, XLSX_MIME, XLSM_MIME, XLS_MIME, CSV_MIME)
 METADATA_FIELDS = "id,name,mimeType,size,parents,webViewLink"
 REQUEST_TIMEOUT = (10, 60)
 EXPORT_LIMIT = 10 * 1024 * 1024
 
 _MIME_SUFFIXES = {
     XLSX_MIME: ".xlsx",
-    "application/vnd.ms-excel": ".xls",
-    "application/vnd.ms-excel.sheet.macroenabled.12": ".xlsm",
-    "text/csv": ".csv",
+    XLS_MIME: ".xls",
+    XLSM_MIME: ".xlsm",
+    CSV_MIME: ".csv",
     "text/html": ".html",
     "application/xhtml+xml": ".html",
+    PDF_MIME: ".pdf",
 }
 
 #: Recebe ``force`` e devolve um token de acesso válido.
@@ -108,6 +116,20 @@ class DriveFile:
             ".html",
             ".htm",
         }
+
+    def accepted_by(self, mimetypes: Collection[str]) -> bool:
+        """Diz se o item é de um tipo que a ferramenta aceita.
+
+        Vale o MIME ou, quando o Drive guardou um MIME genérico (como
+        ``application/octet-stream``), a extensão que corresponde a um MIME
+        aceito. Rede de segurança antes de baixar o que o Picker devolveu.
+        """
+        if self.mime_type in mimetypes:
+            return True
+        accepted = {
+            _MIME_SUFFIXES[mime] for mime in mimetypes if mime in _MIME_SUFFIXES
+        }
+        return Path(self.name).suffix.lower() in accepted
 
     @property
     def suffix(self) -> str:

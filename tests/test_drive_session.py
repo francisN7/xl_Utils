@@ -6,7 +6,12 @@ import flet as ft
 import pytest
 
 from xl_utils.shared import accounts, drive_cache, drive_pick
-from xl_utils.shared.drive import DriveApiError, DriveFile
+from xl_utils.shared.drive import (
+    PDF_MIME,
+    SPREADSHEET_MIMES,
+    DriveApiError,
+    DriveFile,
+)
 from xl_utils.ui.components.top_menu import TopMenu
 from xl_utils.ui.drive import DriveSession
 
@@ -424,16 +429,27 @@ class _FakeClient:
     def __init__(self, *, fail: bool = False) -> None:
         self.fail = fail
         self.calls: list[str] = []
+        self.downloads: list[str] = []
+        self.files = {
+            "video": DriveFile(id="video", name="aula.mp4", mime_type="video/mp4"),
+            "pdf": DriveFile(id="pdf", name="autos.pdf", mime_type=PDF_MIME),
+            "solto": DriveFile(
+                id="solto",
+                name="AGENDA.xlsx",
+                mime_type="application/octet-stream",
+            ),
+        }
 
     def metadata(self, file_id: str) -> DriveFile:
         self.calls.append(file_id)
-        return DriveFile(
+        return self.files.get(file_id) or DriveFile(
             id=file_id,
             name="AGENDA.xlsx",
             mime_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
 
     def payload(self, file: DriveFile) -> tuple[bytes, str]:
+        self.downloads.append(file.id)
         if self.fail:
             raise DriveApiError("falha fictícia")
         return b"conteudo", file.name
@@ -481,7 +497,13 @@ def test_open_from_drive_leaves_a_local_copy_with_the_real_name(
     assert paths[0].read_bytes() == b"conteudo"
     assert paths[0].parent.parent == tmp_path
     assert client.calls == ["id-1"]
-    assert calls == [{"multiple": False, "login_hint": "ana@example.com"}]
+    assert calls == [
+        {
+            "multiple": False,
+            "mimetypes": SPREADSHEET_MIMES,
+            "login_hint": "ana@example.com",
+        }
+    ]
     assert session.error is None
 
 
@@ -497,7 +519,7 @@ def test_open_from_drive_asks_for_multiple_when_the_tool_accepts_it(
 
     asyncio.run(session.open_from_drive(multiple=True))
 
-    assert calls == [{"multiple": True, "login_hint": "ana@example.com"}]
+    assert calls[0]["multiple"] is True
 
 
 def test_cancelled_picker_is_silent(
@@ -567,3 +589,59 @@ def test_open_from_drive_is_ignored_while_busy(
 
     assert paths == []
     assert calls == []
+
+
+def test_a_file_that_is_not_a_spreadsheet_is_refused_before_download(
+    store: accounts.AccountStore,
+    tmp_path,
+) -> None:
+    cache = tmp_path / "cache"
+    session, client, _ = _drive_session(
+        store,
+        cache,
+        drive_pick.PickedFiles(ids=("id-1", "video"), access_token="curto"),
+    )
+
+    paths = asyncio.run(session.open_from_drive(multiple=True))
+
+    assert paths == []
+    assert client.downloads == []
+    assert session.error is not None
+    assert "aula.mp4" in session.error
+    assert not cache.exists()
+
+
+def test_a_spreadsheet_with_a_generic_mime_is_accepted_by_its_extension(
+    store: accounts.AccountStore,
+    tmp_path,
+) -> None:
+    session, client, _ = _drive_session(
+        store,
+        tmp_path,
+        drive_pick.PickedFiles(ids=("solto",), access_token="curto"),
+    )
+
+    paths = asyncio.run(session.open_from_drive())
+
+    assert [path.name for path in paths] == ["AGENDA.xlsx"]
+    assert client.downloads == ["solto"]
+
+
+def test_pdf_only_passes_when_the_tool_accepts_it(
+    store: accounts.AccountStore,
+    tmp_path,
+) -> None:
+    session, client, calls = _drive_session(
+        store,
+        tmp_path,
+        drive_pick.PickedFiles(ids=("pdf",), access_token="curto"),
+    )
+
+    refused = asyncio.run(session.open_from_drive())
+    accepted = asyncio.run(
+        session.open_from_drive(mimetypes=(*SPREADSHEET_MIMES, PDF_MIME))
+    )
+
+    assert refused == []
+    assert [path.name for path in accepted] == ["autos.pdf"]
+    assert calls[1]["mimetypes"] == (*SPREADSHEET_MIMES, PDF_MIME)

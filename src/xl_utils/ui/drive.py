@@ -14,8 +14,10 @@ from xl_utils.core.save import SaveError, SaveItem, split_item
 from xl_utils.shared import accounts, drive_auth, drive_cache, drive_pick
 from xl_utils.shared.accounts import Account, AccountStore
 from xl_utils.shared.drive import (
+    SPREADSHEET_MIMES,
     DriveApiError,
     DriveClient,
+    DriveFile,
     FolderPermissionError,
     static_token,
     token_provider,
@@ -129,10 +131,13 @@ class DriveSession:
         account: Account | None = None,
         *,
         multiple: bool = False,
+        mimetypes: Sequence[str] = SPREADSHEET_MIMES,
     ) -> list[Path]:
         """Escolhe planilhas no Drive e devolve cópias locais temporárias.
 
-        O Picker, o download e a gravação no cache rodam fora da UI thread. Um
+        ``mimetypes`` é o que a ferramenta lê: o Picker só mostra esses tipos
+        (e as pastas), e o que vier fora deles é recusado antes de baixar. O
+        Picker, o download e a gravação no cache rodam fora da UI thread. Um
         cancelamento não é erro: devolve lista vazia e nenhuma mensagem.
         """
         if self.busy:
@@ -146,7 +151,9 @@ class DriveSession:
         self.error = None
         self.notify()
         try:
-            paths = await asyncio.to_thread(self._open_sync, target, multiple)
+            paths = await asyncio.to_thread(
+                self._open_sync, target, multiple, mimetypes
+            )
         except (drive_auth.DriveError, accounts.AccountsError) as error:
             self.error = str(error)
             paths = []
@@ -158,9 +165,18 @@ class DriveSession:
             self.notify()
         return paths
 
-    def _open_sync(self, account: Account, multiple: bool) -> list[Path]:
+    def _open_sync(
+        self,
+        account: Account,
+        multiple: bool,
+        mimetypes: Sequence[str],
+    ) -> list[Path]:
         """Parte bloqueante de :meth:`open_from_drive`."""
-        selection = self._picker(multiple=multiple, login_hint=account.email)
+        selection = self._picker(
+            multiple=multiple,
+            mimetypes=mimetypes,
+            login_hint=account.email,
+        )
         if selection.cancelled:
             return []
         client = (
@@ -168,11 +184,14 @@ class DriveSession:
             if selection.access_token
             else self._client_factory(account)
         )
+        # Todos os metadados antes de qualquer download: um item fora do tipo
+        # recusa a escolha inteira, sem deixar cópia parcial no cache.
+        files = [client.metadata(file_id) for file_id in selection.ids]
+        _refuse_other_types(files, mimetypes)
         directory = drive_cache.new_session(self._cache_root)
         try:
             paths: list[Path] = []
-            for file_id in selection.ids:
-                metadata = client.metadata(file_id)
+            for metadata in files:
                 data, name = client.payload(metadata)
                 origin = drive_cache.DriveOrigin(
                     file_id=metadata.id,
@@ -383,6 +402,16 @@ class DriveSession:
             self._store.clear_active()
         self.reload()
         self.notify()
+
+
+def _refuse_other_types(files: Sequence[DriveFile], mimetypes: Sequence[str]) -> None:
+    """Rede de segurança do filtro do Picker: nada fora do tipo é baixado."""
+    for file in files:
+        if not file.accepted_by(mimetypes):
+            raise DriveApiError(
+                f"“{file.name}” não é de um tipo que esta ferramenta lê; "
+                "nada foi baixado."
+            )
 
 
 def _client_for(account: Account) -> DriveClient:

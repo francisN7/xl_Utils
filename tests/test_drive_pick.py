@@ -19,6 +19,7 @@ from urllib.request import urlopen
 import pytest
 
 from xl_utils.shared import drive_pick
+from xl_utils.shared.drive import FOLDER_MIME, SPREADSHEET_MIMES
 from xl_utils.shared.drive_auth import ClientConfig, DriveAuthError
 from xl_utils.shared.drive_pick import pick_files
 
@@ -213,6 +214,17 @@ def test_login_hint_preselects_the_account_chosen_in_the_app(
     assert google.query["login_hint"] == ["ana@example.com"]
 
 
+def test_file_picker_shows_only_spreadsheets_and_navigable_folders(
+    google: _FakeGoogle,
+    browser: _Browser,
+) -> None:
+    pick_files(_client(google), timeout=10)
+
+    shown = google.query["mimetypes"][0].split(",")
+    assert set(shown) == {*SPREADSHEET_MIMES, FOLDER_MIME}
+    assert "allow_folder_selection" not in google.query
+
+
 def test_folder_picker_restricts_the_results_to_folders(
     google: _FakeGoogle,
     browser: _Browser,
@@ -220,7 +232,7 @@ def test_folder_picker_restricts_the_results_to_folders(
     pick_files(_client(google), folders=True, timeout=10)
 
     assert google.query["allow_folder_selection"] == ["true"]
-    assert google.query["mimetypes"] == [drive_pick.FOLDER_MIME]
+    assert google.query["mimetypes"] == [FOLDER_MIME]
     assert "allow_multiple" not in google.query
 
 
