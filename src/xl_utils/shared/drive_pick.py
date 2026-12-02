@@ -102,7 +102,7 @@ def pick_files(
 
     if open_browser:
         try:
-            _open(url)
+            open_in_browser(url)
         except DriveAuthError:
             server.close()
             raise
@@ -141,7 +141,8 @@ def _exchange(flow: InstalledAppFlow, code: str) -> str:
     return access if isinstance(access, str) else ""
 
 
-def _open(url: str) -> None:
+def open_in_browser(url: str) -> None:
+    """Abre ``url`` numa aba nova do navegador padrão ou explica a falha."""
     try:
         browser = webbrowser.get()
         opened = browser.open(url, new=2)
@@ -241,4 +242,4 @@ class _PickerServer:
         return Handler
 
 
-__all__ = ["PickedFiles", "pick_files"]
+__all__ = ["PickedFiles", "open_in_browser", "pick_files"]
