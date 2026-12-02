@@ -5,6 +5,7 @@ from collections.abc import Callable, Sequence
 
 import flet as ft
 
+from xl_utils.shared import about
 from xl_utils.ui import theme
 from xl_utils.ui.assets import asset_path
 from xl_utils.ui.pages.registry import ToolPage
@@ -13,7 +14,7 @@ LOGO_SIZE = 36
 HOME_ID = "home"
 
 
-def _logo_mark() -> ft.Control:
+def logo_mark() -> ft.Control:
     """Ícone do app em `assets/icon.png`; sem o arquivo, o quadrado com “x”."""
     icon = asset_path("icon.png")
     if icon is not None:
@@ -55,8 +56,10 @@ class Sidebar:
         selected: str = HOME_ID,
         theme_mode: str = "dark",
         on_theme_change: Callable[[str], None] | None = None,
+        on_about: Callable[[], None] | None = None,
     ) -> None:
         self._on_select = on_select
+        self._on_about = on_about
         self._theme_mode = theme_mode
         self._on_theme_change = on_theme_change
         self._footer_pages = tuple(footer)
@@ -152,7 +155,7 @@ class Sidebar:
             spacing=0,
             expand=True,
         )
-        controls = [_logo_mark(), title]
+        controls = [logo_mark(), title]
         return ft.Container(
             content=ft.Row(
                 controls=controls,
@@ -177,32 +180,43 @@ class Sidebar:
         footer_items = [
             self._item(page.id, page.icon, page.label) for page in self._footer_pages
         ]
+        self._version_button = ft.TextButton(
+            content=ft.Row(
+                controls=[
+                    ft.Container(
+                        width=7,
+                        height=7,
+                        border_radius=999,
+                        bgcolor=theme.GREEN,
+                    ),
+                    ft.Text(
+                        about.version_label(),
+                        size=theme.FONT_XS,
+                        color=theme.MUTED,
+                    ),
+                ],
+                spacing=7,
+                tight=True,
+            ),
+            tooltip="Sobre o xl_Utils",
+            on_click=self._open_about,
+            style=ft.ButtonStyle(
+                padding=ft.Padding.symmetric(horizontal=8, vertical=4),
+                overlay_color=theme.SELECTED_BG,
+            ),
+        )
         status = ft.Container(
             content=ft.Column(
-                controls=[
-                    ft.Row(
-                        controls=[
-                            ft.Container(
-                                width=7,
-                                height=7,
-                                border_radius=999,
-                                bgcolor=theme.GREEN,
-                            ),
-                            ft.Text(
-                                "uv · Python 3.15",
-                                size=theme.FONT_XS,
-                                color=theme.MUTED,
-                            ),
-                        ],
-                        spacing=7,
-                    ),
-                    self._theme_button,
-                ],
+                controls=[self._theme_button, self._version_button],
                 spacing=2,
             ),
-            padding=ft.Padding.only(left=10, top=10),
+            padding=ft.Padding.only(left=2, top=6),
         )
         return ft.Column(controls=[*footer_items, status], spacing=2)
+
+    def _open_about(self, _event: object = None) -> None:
+        if self._on_about is not None:
+            self._on_about()
 
     def _theme_action_label(self) -> str:
         return "Tema claro" if self._theme_mode == "dark" else "Tema escuro"

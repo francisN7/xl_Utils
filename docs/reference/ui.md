@@ -9,8 +9,9 @@ responde:** regras de negócio (ver `architecture.md`) nem o porquê (ver
 Sidebar fixa de 260 px + área de conteúdo. A sidebar é um `Column` próprio, não
 um `NavigationRail`: assim ícones, rótulos e o item ativo ficam alinhados de
 forma consistente. Ela tem o logo, o item **Início** e as quatro ferramentas
-nativas; **Plugins** fica fixo no rodapé, acima de `uv · Python 3.15` e do
-botão de tema, com o mesmo realce de selecionado. Os itens são identificados
+nativas. O rodapé tem, nesta ordem, **Plugins** (com o mesmo realce de
+selecionado), o botão de tema e a versão do app (`xl_Utils 0.4.0`, com a
+bolinha verde), que abre o **Sobre**. Os itens são identificados
 pelo `id` da página (`registry.TOOLS` e `registry.FOOTER_PAGES`), não pela
 posição. No
 canto superior direito da área de conteúdo fica o painel de perfil do Google
@@ -42,6 +43,18 @@ O conteúdo abre em uma das duas formas:
 │ Plugins  │ [resumo]                    [Executar]     │
 └──────────┴────────────────────────────────────────────┘
 ```
+
+### Sobre
+
+Diálogo compacto (`ui/components/about_dialog.py`, ADR 0033 para a licença)
+aberto pela versão no rodapé: logo, `xl_Utils` e `Versão X.Y.Z`, e as linhas
+Autor (francisN7), Tema (Dracula / Alucard), Licença (`GPL-3.0-or-later`, link
+para o `LICENSE` no GitHub) e Ambiente (Python da execução). Ações: **Fechar** e
+**Abrir no GitHub**, que abre o repositório no navegador padrão. A largura
+segue `page.width` (até 340 px). Os textos vêm de `shared/about.py`, e a versão
+de `xl_utils.__version__`; o uv não aparece porque não vai no app instalado.
+Escolhido na galeria da S26: a entrada pela linha de versão venceu o item
+próprio, o painel de perfil e o clique no logo.
 
 ## Navegação e estado
 

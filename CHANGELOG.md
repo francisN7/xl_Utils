@@ -8,6 +8,8 @@ decisões nos ADRs.
 
 ### Changed
 
+- O rodapé da sidebar ficou na ordem Plugins, tema e versão do app; o
+  `uv · Python 3.15` saiu dele e o Python passou para o Sobre.
 - Abrir uma planilha ou escolher a pasta no Drive não pede mais consentimento a
   cada vez: com API key e número do projeto em `drive_picker.json`, o app usa o
   Picker JavaScript no navegador com o token do login (ADR 0026). Sem eles,
@@ -17,6 +19,10 @@ decisões nos ADRs.
 
 ### Added
 
+- **Sobre** o app: clique na versão no rodapé da sidebar para ver a versão, o
+  autor, o tema, a licença e o Python, e abrir o repositório no GitHub.
+- Licença **GPL-3.0-or-later** com exceção para plugins (`LICENSE` e
+  `LICENSE-EXCEPTION`); o instalador e o AppImage levam os dois arquivos.
 - O instalador e o AppImage já vêm com o cliente do Google embutido no build:
   **Entrar com Google** não pede mais o JSON do cliente, e o Picker JS funciona
   sem `drive_picker.json` local. Nada disso fica no repositório; o passo a

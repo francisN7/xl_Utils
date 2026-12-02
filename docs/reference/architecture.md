@@ -89,6 +89,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `shared/progress.py` | `ProgressReporter`, `ProgressEvent`, `CancelToken` |
 | `shared/settings.py` | preferência de tema em `settings.json` |
 | `shared/system.py` | abrir pasta e URL no sistema operacional |
+| `shared/about.py` | versão, créditos, licença e endereços do Sobre |
 | `shared/accounts.py` | contas do Drive, cofre do token (DPAPI ou chaveiro) e conta selecionada |
 | `shared/drive_auth.py` | cliente OAuth, importação do JSON e login no navegador |
 | `shared/drive_pick.py` | Picker de apps desktop (arquivo e pasta), fallback sem API key |
@@ -123,6 +124,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/components/top_menu.py` | painel de perfis do Drive |
 | `ui/components/account_label.py` | nome, e-mail curto e avatar de uma conta |
 | `ui/components/account_settings.py` | diálogo “Configurar conta” |
+| `ui/components/about_dialog.py` | diálogo Sobre (versão, créditos, licença) |
 | `ui/components/client_import.py` | seletor do JSON do cliente OAuth |
 
 Erros tipados: `WorkbookReadError` (leitura) e `SaveError` (gravação), além

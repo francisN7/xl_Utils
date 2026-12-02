@@ -9,6 +9,7 @@ import flet as ft
 from xl_utils.shared import drive_cache, settings
 from xl_utils.ui import theme
 from xl_utils.ui.assets import window_icon
+from xl_utils.ui.components.about_dialog import AboutDialog
 from xl_utils.ui.components.client_import import ClientImport
 from xl_utils.ui.components.sidebar import HOME_ID, Sidebar
 from xl_utils.ui.components.top_menu import TopMenu
@@ -24,6 +25,7 @@ def main(page: ft.Page) -> None:
     drive_cache.reset()
     drive = DriveSession()
     client_import = ClientImport(drive)
+    about_dialog = AboutDialog()
 
     page.title = "xl_Utils"
     page.padding = 0
@@ -84,6 +86,7 @@ def main(page: ft.Page) -> None:
         footer=FOOTER_PAGES,
         theme_mode=mode,
         on_theme_change=change_theme,
+        on_about=lambda: about_dialog.open(page),
     )
     home = build_home(open_tool)
     top_menu = TopMenu(drive, importer=client_import)
