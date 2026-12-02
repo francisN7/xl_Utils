@@ -88,25 +88,42 @@ $python3t = (& (Join-Path $venv "Scripts/python.exe") -c "import pathlib, sys; p
 if (-not (Test-Path $python3t)) {
     throw "python3t.dll não encontrado em $python3t (abi3t-compat do Python 3.15)."
 }
-& (Join-Path $venv "Scripts/flet.exe") pack scripts/pack_entry.py `
-    -n "xl_Utils" `
-    -D `
-    --distpath $app `
-    --icon "assets/icon.ico" `
-    --add-data "$configs;xl_utils/configs" `
-    --add-data "$assets;assets" `
-    --add-binary "$python3t;." `
-    --product-name "xl_Utils" `
-    --file-description "Utilitários de planilha" `
-    --product-version $version `
-    --file-version $version `
-    --company-name "francisN7" `
-    -y `
-    -- --copy-metadata xl-utils --copy-metadata flet --copy-metadata pandas
+# Credenciais do Google só na cópia do build, nunca no repositório (S25): sem
+# elas o build não segue. O finally devolve os modelos vazios ao venv; o bundle
+# e o instalador levam a cópia preenchida.
+$venvPython = Join-Path $venv "Scripts/python.exe"
+$embed = Join-Path $root "scripts/embed_credentials.py"
+& $venvPython -I $embed embed --target $configs
+if ($LASTEXITCODE -ne 0) {
+    throw "Credenciais do Google incompletas: veja a mensagem acima e docs/guide/credenciais-google.md."
+}
+try {
+    & (Join-Path $venv "Scripts/flet.exe") pack scripts/pack_entry.py `
+        -n "xl_Utils" `
+        -D `
+        --distpath $app `
+        --icon "assets/icon.ico" `
+        --add-data "$configs;xl_utils/configs" `
+        --add-data "$assets;assets" `
+        --add-binary "$python3t;." `
+        --product-name "xl_Utils" `
+        --file-description "Utilitários de planilha" `
+        --product-version $version `
+        --file-version $version `
+        --company-name "francisN7" `
+        -y `
+        -- --copy-metadata xl-utils --copy-metadata flet --copy-metadata pandas
+} finally {
+    & $venvPython -I $embed restore --target $configs | Out-Null
+}
 
 $exe = Join-Path $app "xl_Utils/xl_Utils.exe"
 if (-not (Test-Path $exe)) {
     throw "O executável não foi gerado em $exe."
+}
+& $venvPython -I $embed check --bundle (Join-Path $app "xl_Utils")
+if ($LASTEXITCODE -ne 0) {
+    throw "Credenciais do Google fora do bundle do app."
 }
 
 # A área de plugins usa tarfile + lzma no mesmo processo. O PyInstaller precisa

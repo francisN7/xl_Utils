@@ -70,6 +70,12 @@ echo "Flet $flet_version (uv.lock)"
 echo "== Empacotando com flet pack (onedir) =="
 configs="$("$venv/bin/python" -c 'import pathlib, xl_utils; print(pathlib.Path(xl_utils.__file__).parent / "configs")')"
 [ -d "$configs" ] || die "configs/ não está no wheel ($configs)."
+# Credenciais do Google só na cópia do build, nunca no repositório (S25): sem
+# elas o build não segue. O trap devolve os modelos vazios ao venv ao sair, com
+# ou sem erro; o bundle e o AppImage levam a cópia preenchida.
+embed=(env -u PYTHONPATH "$venv/bin/python" -I "$root/scripts/embed_credentials.py")
+trap '"${embed[@]}" restore --target "$configs" >/dev/null 2>&1 || true' EXIT
+"${embed[@]}" embed --target "$configs" || exit 1
 # Os ícones da sidebar e da janela são lidos de assets/ ao lado do bundle
 # (sys._MEIPASS/assets). Sem --bundle-id: o cliente Flet 1.1.x ignora a
 # identidade e a janela sai como com.appveyor.flet (ver packaging/linux).
@@ -95,6 +101,7 @@ configs="$("$venv/bin/python" -c 'import pathlib, xl_utils; print(pathlib.Path(x
 bundle="$app/xl_Utils"
 exe="$bundle/xl_Utils"
 [ -x "$exe" ] || die "o executável não foi gerado em $exe."
+"${embed[@]}" check --bundle "$bundle" || die "credenciais do Google fora do bundle."
 
 echo "== Conferindo o bundle =="
 # A área de plugins usa tarfile + lzma no mesmo processo. No Python do uv

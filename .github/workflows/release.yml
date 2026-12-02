@@ -37,6 +37,9 @@ jobs:
   windows:
     needs: guarda
     runs-on: windows-2025
+    # Segredos do Google só neste Environment (branch main); ver
+    # docs/guide/credenciais-google.md.
+    environment: release
     timeout-minutes: 45
     defaults:
       run:
@@ -56,6 +59,13 @@ jobs:
           (Get-Item $iscc).VersionInfo.ProductVersion
 
       - name: Build
+        # Só este passo recebe os segredos; o script nunca os imprime e o
+        # GitHub mascara cada valor no log.
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
+          GOOGLE_PROJECT_NUMBER: ${{ secrets.GOOGLE_PROJECT_NUMBER }}
         run: powershell -ExecutionPolicy Bypass -File scripts/build_windows.ps1
 
       - name: Smoke test
@@ -71,6 +81,10 @@ jobs:
           }
           $exe = Join-Path $env:LOCALAPPDATA "Programs\xl_Utils\xl_Utils.exe"
           if (-not (Test-Path $exe)) { throw "Executável não instalado em $exe." }
+          # O app instalado lê as credenciais embutidas (sem imprimir valor).
+          & artifacts/venv/Scripts/python.exe -I scripts/embed_credentials.py check `
+            --bundle (Split-Path $exe)
+          if ($LASTEXITCODE -ne 0) { throw "Credenciais do Google fora do app instalado." }
 
           $out = Join-Path $env:RUNNER_TEMP "app.out.log"
           $err = Join-Path $env:RUNNER_TEMP "app.err.log"
@@ -112,6 +126,7 @@ jobs:
   linux:
     needs: guarda
     runs-on: ubuntu-24.04
+    environment: release
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -119,6 +134,13 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
 
       - name: Build
+        # Só este passo recebe os segredos; o script nunca os imprime e o
+        # GitHub mascara cada valor no log.
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
+          GOOGLE_PROJECT_NUMBER: ${{ secrets.GOOGLE_PROJECT_NUMBER }}
         run: bash scripts/build_linux.sh
 
       - name: Dependências do smoke test
@@ -137,6 +159,11 @@ jobs:
           image="$(find artifacts/linux/dist -name '*.AppImage' | head -n 1)"
           [ -n "$image" ] || { echo "::error::AppImage não encontrado."; exit 1; }
           chmod +x "$image"
+          image="$(realpath "$image")"
+          # O AppImage lê as credenciais embutidas (sem imprimir valor).
+          (cd "$RUNNER_TEMP" && "$image" --appimage-extract >/dev/null)
+          artifacts/linux/venv/bin/python -I scripts/embed_credentials.py check \
+            --bundle "$RUNNER_TEMP/squashfs-root"
           log="$RUNNER_TEMP/app.log"
 
           Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
