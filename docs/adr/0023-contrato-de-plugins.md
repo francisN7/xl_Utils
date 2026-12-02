@@ -1,6 +1,8 @@
 # ADR 0023 — Contrato de plugins e pacote `.tar.xz`
 
-**Status:** Aceita · **Data:** 2026-11-11 · **Sessão:** S13
+- **Status:** aceita; API 1 substituída pela [ADR 0028](0028-api-2-reader.md)
+- **Data:** 2026-11-11
+- **Sessão:** S13
 
 ## Contexto
 

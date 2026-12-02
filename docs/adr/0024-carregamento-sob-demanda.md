@@ -1,6 +1,8 @@
 # ADR 0024 — Plugin carregado só na primeira execução
 
-**Status:** aceita · **Data:** 2026-11-11 · **Contexto:** ciclo 0008, S14
+- **Status:** aceita
+- **Data:** 2026-11-11
+- **Sessão:** ciclo 0008, S14
 
 ## Contexto
 

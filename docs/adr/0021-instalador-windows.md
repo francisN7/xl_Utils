@@ -1,6 +1,8 @@
-# 0021 — Instalador Windows com PyInstaller e Inno Setup
+# ADR 0021 — Instalador Windows com PyInstaller e Inno Setup
 
-**Status:** Aceita · **Data:** 2026-11-09 · **Sessão:** S12
+- **Status:** aceita, com adendo (S23b)
+- **Data:** 2026-11-09
+- **Sessão:** S12
 
 ## Contexto
 

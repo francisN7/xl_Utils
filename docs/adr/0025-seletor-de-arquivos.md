@@ -1,6 +1,8 @@
 # ADR 0025 — Seletor de arquivos próprio em Flet
 
-**Status:** aceita, com adendo · **Data:** 2026-11-11 · **Contexto:** ciclo 0009, S15
+- **Status:** aceita, com adendos; seletor do Drive substituído pela [ADR 0026](0026-drive-sem-consentimento.md)
+- **Data:** 2026-11-11
+- **Sessão:** ciclo 0009, S15
 
 ## Contexto
 
