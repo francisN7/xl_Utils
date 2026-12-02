@@ -209,6 +209,9 @@ nada é sobrescrito.
 | `test_accounts.py` | contas, conta selecionada e cofre (DPAPI ou chaveiro) |
 | `test_drive_auth.py` | importação do cliente OAuth e login sem vazar segredo |
 | `test_drive_flow.py` | login de ponta a ponta contra um Google falso |
+| `test_embed_credentials.py` | credenciais só na cópia do build, sem valor em saída |
+| `test_config_models.py` | os modelos de `configs/` no Git seguem vazios |
+| `test_no_secrets.py` | nenhum arquivo versionado tem credencial com formato real |
 | `test_drive_cache.py` | cópia local do Drive com nome seguro e limpeza |
 | `test_profiles.py` | apelido e foto em `drive/profiles/` |
 | `test_plugin_manifest.py` | validação pura do `plugin.toml` |
