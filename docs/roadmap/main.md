@@ -13,7 +13,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
-| S28 | Verificação do sistema de plugins com o plugin de Vínculo | — | [ ] |
+| S28 | Verificação do sistema de plugins com o plugin de Vínculo | — | [~] |
 | S29 | Plugin instalado como cartão no Início | — | [ ] |
 | S30 | Salvar com nome trocado sem arquivo vazio nem `_001` | — | [ ] |
 | S31 | Cartões do Início sem corte de texto | — | [ ] |
