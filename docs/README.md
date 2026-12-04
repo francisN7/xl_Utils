@@ -48,7 +48,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S27-ajuda-nas-ferramentas.md`](sessions/S27-ajuda-nas-ferramentas.md) |
+| ler a spec da próxima sessão | nenhuma ainda: o dono escolhe o ciclo 0011 em [`roadmap/main.md`](roadmap/main.md) |
 
 ## Por seção (atalho)
 

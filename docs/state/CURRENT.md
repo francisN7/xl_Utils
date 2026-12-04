@@ -4,23 +4,22 @@
 
 ## Sessão
 
-- **Última concluída:** S26 — Sobre o app e licença GPL (ciclo 0010)
-- **Próxima:** S27 — Ajuda no site, aberta pelo Sobre (`docs/sessions/S27-ajuda-nas-ferramentas.md`)
-- **Ciclo:** 0010 — Drive e ajuda no app (0009 em `docs/roadmap/0009-investigacoes-de-ui.md`)
-- **Retorno:** `6039612` — S25: encerra a sessão
-- **Decisões:** ADRs 0015–0033 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
+- **Última concluída:** S27 — Ajuda no site, aberta pelo Sobre (fecha o ciclo 0010)
+- **Próxima:** a definir — o dono escolhe os itens do ciclo 0011 no backlog (`docs/roadmap/main.md`)
+- **Ciclo:** 0011 — a definir (0010 em `docs/roadmap/0010-drive-e-ajuda-no-app.md`)
+- **Retorno:** `01d286f` — docs: backlog (último commit antes da S27)
+- **Decisões:** ADRs 0015–0034 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
+- S27: ajuda de uso em `docs/ajuda.html` (fonte única das regras; `architecture.md` cita), aberta por Ajuda no Sobre (ADR 0034).
 - S26: GPL-3.0-or-later + `LICENSE-EXCEPTION` (plugins, ADR 0033); Sobre pela versão no rodapé (`shared/about.py`).
-- S25: `scripts/embed_credentials.py` embute cliente + Picker só no build; sem eles não segue.
-- S24: Picker JS (`shared/drive_web_pick.py`) sem consentimento; desktop é fallback; só planilhas.
 
 ## Próximo passo
 
-Executar a S27 (última do ciclo 0010). Dono: Sobre no desktop e no build;
+Dono escolhe e ordena os itens do ciclo 0011; depois, spec da 1ª sessão e `uv lock --upgrade`.
+Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
 Environment `release` + `release.yml` e login no artefato limpo.
-`uv lock --upgrade` do ciclo ainda não rodou (Manutenção).
 
 ## Arquivos-chave
 
@@ -40,8 +39,9 @@ Environment `release` + `release.yml` e login no artefato limpo.
   testes nunca o tocam (`conftest` troca `KeyringVault` por um em memória).
 - `check_docs.py` exige todo `src/xl_utils/**/*.py` citado pelo caminho em
   `architecture.md` → **Mapa dos módulos** ou no code tour.
-- Spikes em `artifacts/` (galeria da S26 em `spike_s26/`), nunca commitados.
-- `docs/assets/` (README e site): mudar republica o Pages (ADR 0019).
+- Spikes em `artifacts/` (S27: `spike_s27/`), fora do Git e já limpos por fora: não conte com spike antigo.
+- `docs/assets/` e `docs/*.html` (site): mudar republica o Pages (ADR 0019).
+- Regra de uso mudou: atualizar `docs/ajuda.html`, não a prosa do `architecture.md` (ADR 0034).
 - `assets/` na raiz, fora do wheel; `ft.Image` recebe bytes. Diálogo: largura por `page.width`.
 - Plugins: `check` recebe o `.tar.xz`; só o primeiro Executar importa `lib/`;
   sem sandbox; sidecar SHA-256; nada de `extractall`.

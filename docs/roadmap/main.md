@@ -1,8 +1,8 @@
 # Roadmap atual
 
-Ciclo ativo: **0010 — Drive e ajuda no app**. Objetivo: escolher arquivos do
-Drive sem consentimento repetido (ADR 0026) e explicar o app dentro dele. Os
-ciclos fechados estão em [`README.md`](README.md), nesta mesma pasta.
+Ciclo ativo: **0011 — a definir pelo dono**. O ciclo 0010 fechou em 2026-12-04
+([`0010-drive-e-ajuda-no-app.md`](0010-drive-e-ajuda-no-app.md)); os ciclos
+fechados estão em [`README.md`](README.md), nesta mesma pasta.
 
 ## Sessões
 
@@ -11,37 +11,17 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
-| S24 | Picker JS em página efêmera de `127.0.0.1` com o token da conta (`drive_web_pick.py`), `drive_picker.json`, Picker de desktop como fallback, só planilhas nos dois e recusa antes de baixar, botão × e Cancelar da pasta, adendo do ADR 0026 | teste real sem consentimento após o login (arquivo, vários, pasta, três jeitos de cancelar); `files.list` na pasta concedida: 1 item, 1,35 s; 687 testes | [x] |
-| S25 | `scripts/embed_credentials.py` (embed/restore/check) só na cópia do build, falha dura com o guia `credenciais-google.md`, Environment `release` no CI com `check` no smoke test, testes de modelos vazios e varredura de segredos, adendo do ADR 0018 | build Linux sem credenciais para com o guia; com as do dono, `check` ok no bundle e no AppImage extraído, venv volta vazio, 0 valor real no log e nos arquivos; teste real: Google exige `client_secret` mesmo com PKCE; 702 testes. Pendente com o dono: Environment + `release.yml` (Windows) e login no artefato limpo | [x] |
-| S26 | Licença GPL-3.0-or-later com exceção de plugins (`LICENSE`, `LICENSE-EXCEPTION`, PEP 639 no `pyproject`, builds levam os dois, README, CONTRIBUTING, site, ADR 0033); Sobre como diálogo compacto aberto pela versão no rodapé (`shared/about.py`, `about_dialog.py`), rodapé na ordem Plugins → tema → versão, Python só no Sobre | galeria com 4 entradas × 3 formatos e rodada 2 aprovada pelo dono (A + 1); `--web` nos dois temas: abre, mostra 0.4.0, Python 3.15.2, fecha; wheel com `License-Expression` e os dois arquivos; links por teste com `open_url` falso (o clique real no desktop e no navegador padrão não foi feito); 710 testes | [x] |
-| S27 | Ajuda no site, aberta pelo Sobre | — | [~] |
 
-A S27 segue ([spec](../sessions/S27-ajuda-nas-ferramentas.md)).
+Nenhuma sessão ainda: o dono escolhe os itens do ciclo 0011 no backlog.
 
 ## Backlog
 
 Valor e custo ainda não foram definidos pelo dono: ficam como "a definir"
-e "a estimar". A ordem do ciclo segue a lista anterior e o dono pode trocá-la.
+e "a estimar".
 
 ### Do ciclo, em ordem
 
-| # | Item | Valor | Custo | Pré-requisito |
-|---|---|---|---|---|
-| 3 | Ajuda no site, aberta pelo Sobre | a definir | a estimar | — |
-
-O item “Picker do Drive só com planilhas” foi entregue na S24 e “Credenciais do
-Google no build”, na S25; “Sobre o app”, na S26.
-
-#### 3. Ajuda no site, aberta pelo Sobre
-
-Página `docs/ajuda.html` no site do Pages, com uma aba por ferramenta e uma de
-Plugins, aberta por um link "Ajuda" no Sobre. É a fonte única das regras de
-uso; o `architecture.md` cita a página. Substitui o ( i ) por ferramenta com
-página empacotada, recusado pelo dono em 2026-12-02 por custo maior que o
-ganho.
-
-Quando virar sessão, segue as [regras de design](../rules/regras-de-design.md):
-galeria de opções antes de escolher e pergunta sobre movimento constante.
+Vazio até o dono escolher, com a posição, os itens do ciclo 0011.
 
 ### Sem ordem definida
 
@@ -213,6 +193,7 @@ terminar e mostrar o andamento da leitura.
 - Nuitka no empacotamento — sem integração com o cliente desktop do Flet; ver
   ADR 0021.
 - Importar todos os plugins na abertura do app — ver ADR 0024.
+- Botão ( i ) em cada ferramenta com página de ajuda empacotada — ver ADR 0034.
 - Migrar a stack para PySide6 ou embutir webview só para ter seletor de arquivos
   — preterido no ADR 0025.
 - Seletor do Drive em Flet e escopo `drive`/`drive.readonly` — exigiriam escopo

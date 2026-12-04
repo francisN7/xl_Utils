@@ -25,6 +25,7 @@ Status: `[ ]` pendente · `[~]` em andamento · `[x]` concluída.
 | [`0007-versoes-e-distribuicao.md`](0007-versoes-e-distribuicao.md) | fechado | Versão e distribuição | 2026-11-09 |
 | [`0008-plugins.md`](0008-plugins.md) | fechado | Plugins | 2026-11-11 |
 | [`0009-investigacoes-de-ui.md`](0009-investigacoes-de-ui.md) | fechado | Investigações de UI | 2026-11-25 |
+| [`0010-drive-e-ajuda-no-app.md`](0010-drive-e-ajuda-no-app.md) | fechado | Drive e ajuda no app | 2026-12-04 |
 
 ## Convenção de nomes
 
