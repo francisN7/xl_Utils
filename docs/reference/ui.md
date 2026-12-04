@@ -49,7 +49,8 @@ O conteúdo abre em uma das duas formas:
 Diálogo compacto (`ui/components/about_dialog.py`, ADR 0033 para a licença)
 aberto pela versão no rodapé: logo, `xl_Utils` e `Versão X.Y.Z`, e as linhas
 Autor (francisN7), Tema (Dracula / Alucard), Licença (`GPL-3.0-or-later`, link
-para o `LICENSE` no GitHub) e Ambiente (Python da execução). Ações: **Fechar** e
+para o `LICENSE` no GitHub), Ajuda (**Como usar**, que abre `ajuda.html` no
+site, ADR 0034) e Ambiente (Python da execução). Ações: **Fechar** e
 **Abrir no GitHub**, que abre o repositório no navegador padrão. A largura
 segue `page.width` (até 340 px). Os textos vêm de `shared/about.py`, e a versão
 de `xl_utils.__version__`; o uv não aparece porque não vai no app instalado.

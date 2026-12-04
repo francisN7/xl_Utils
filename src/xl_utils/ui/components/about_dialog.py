@@ -1,4 +1,4 @@
-"""Diálogo “Sobre”: versão, autor, tema, licença e ambiente do app.
+"""Diálogo “Sobre”: versão, autor, tema, licença, ajuda e ambiente do app.
 
 Abre pela versão no rodapé da sidebar. Os controles nascem a cada abertura,
 com os tokens do tema atual: trocar o tema não precisa repintar o diálogo.
@@ -46,6 +46,7 @@ class AboutDialog:
                         _row(
                             "Licença", self._link(about.LICENSE_ID, about.LICENSE_URL)
                         ),
+                        _row("Ajuda", self._link(about.HELP_LABEL, about.HELP_URL)),
                         _row(
                             "Ambiente",
                             ft.Text(about.runtime_label(), size=theme.FONT_SM),
@@ -75,6 +76,10 @@ class AboutDialog:
     def open_license(self) -> bool:
         """Abre o texto da licença no GitHub."""
         return self._open(about.LICENSE_URL)
+
+    def open_help(self) -> bool:
+        """Abre a ajuda de uso no site."""
+        return self._open(about.HELP_URL)
 
     def close(self, page: ft.Page) -> None:
         """Fecha o diálogo aberto."""

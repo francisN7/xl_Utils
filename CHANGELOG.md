@@ -19,6 +19,9 @@ decisões nos ADRs.
 
 ### Added
 
+- **Ajuda** de uso no site, aberta pelo Sobre (**Ajuda → Como usar**): uma
+  página com o que vale para todas as ferramentas e uma seção para cada uma e
+  para os plugins. A home e a privacidade do site também apontam para ela.
 - **Sobre** o app: clique na versão no rodapé da sidebar para ver a versão, o
   autor, o tema, a licença e o Python, e abrir o repositório no GitHub.
 - Licença **GPL-3.0-or-later** com exceção para plugins (`LICENSE` e

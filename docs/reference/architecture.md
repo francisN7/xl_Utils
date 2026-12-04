@@ -89,7 +89,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `shared/progress.py` | `ProgressReporter`, `ProgressEvent`, `CancelToken` |
 | `shared/settings.py` | preferência de tema em `settings.json` |
 | `shared/system.py` | abrir pasta e URL no sistema operacional |
-| `shared/about.py` | versão, créditos, licença e endereços do Sobre |
+| `shared/about.py` | versão, créditos, licença e endereços do Sobre (repositório, licença, ajuda) |
 | `shared/accounts.py` | contas do Drive, cofre do token (DPAPI ou chaveiro) e conta selecionada |
 | `shared/drive_auth.py` | cliente OAuth, importação do JSON e login no navegador |
 | `shared/drive_pick.py` | Picker de apps desktop (arquivo e pasta), fallback sem API key |
@@ -124,7 +124,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/components/top_menu.py` | painel de perfis do Drive |
 | `ui/components/account_label.py` | nome, e-mail curto e avatar de uma conta |
 | `ui/components/account_settings.py` | diálogo “Configurar conta” |
-| `ui/components/about_dialog.py` | diálogo Sobre (versão, créditos, licença) |
+| `ui/components/about_dialog.py` | diálogo Sobre (versão, créditos, licença, ajuda) |
 | `ui/components/client_import.py` | seletor do JSON do cliente OAuth |
 
 Erros tipados: `WorkbookReadError` (leitura) e `SaveError` (gravação), além
@@ -159,6 +159,10 @@ flowchart TD
 ```
 
 ## Leitura segura
+
+As regras de uso (formatos, abas, texto, salvar e garantias) estão na ajuda do
+site, [`ajuda.html#comum`](../ajuda.html#comum), fonte única para o usuário (ADR
+0034). Esta seção e as próximas descrevem só como o código as cumpre.
 
 Toda ferramenta começa pelo pipeline do `all_str`, sempre antes da regra
 específica:
@@ -332,12 +336,10 @@ os chips de abas e “Executar” ficam desabilitados até `_finish`. Ver ADR 00
 
 ## Extração de CNJ
 
-`core/tools/cnj.py` reconhece 20 dígitos com separadores flexíveis (ponto,
-barra, hífen, espaço, travessão e quebra de linha) ou a sequência contínua, sem
-aceitar trecho de número maior nem CPF. Antes da busca, remove invisíveis
-(zero-width, BOM), troca NBSP por espaço e uniformiza travessões, só na cópia
-usada pela regex. O dígito verificador **não** é validado: o valor é extraído e
-padronizado mesmo inválido. `normalize_cnj` devolve sempre o formato pontuado;
+O que conta como CNJ e o que sai: [`ajuda.html#cnj`](../ajuda.html#cnj).
+`core/tools/cnj.py` faz isso com uma regex sobre uma cópia da célula da qual
+tirou invisíveis (zero-width, BOM), trocou NBSP por espaço e uniformizou
+travessões. `normalize_cnj` devolve sempre o formato pontuado;
 `summarize_cnjs` percorre todas as abas e célula a célula **uma vez** e devolve
 `(achados, únicos ordenados)`. `collect_cnjs` e `count_cnjs` continuam como
 atalhos. `controllers/cnj.py` prepara `SaveItem` com `<nome> lista cnj.xlsx` na
@@ -398,30 +400,21 @@ ADR 0026). Por isso não há seletor próprio: o Picker JavaScript tira o
 
 ## Recorte
 
-`core/tools/cut.py` divide cada aba de dois modos: blocos de N linhas
-(`split_frame`) ou uma quantidade de arquivos por aba (`split_frame_by_parts`).
-No modo por quantidade, os blocos são equilibrados com diferença de no máximo
-uma linha; quantidade acima do total de linhas é reduzida para não gerar arquivo
-vazio, e uma aba vazia ainda gera um arquivo. `controllers/cut.py` lê pelo
-`prepare_workbook`, filtra as abas escolhidas e prepara um `SaveItem` por bloco,
-com `<stem>_Recorte_NNN.xlsx` (ou `<stem>_<aba>_Recorte_NNN.xlsx` com várias
-abas processadas). O nome da aba passa por `core/paths.safe_file_part`, que troca
-caracteres inválidos de arquivo. O seletor de modo e os dois campos numéricos
+Modos, nomes de saída e casos-limite: [`ajuda.html#recortar`](../ajuda.html#recortar).
+`core/tools/cut.py` implementa os dois modos: `split_frame` (N linhas) e
+`split_frame_by_parts` (N arquivos, equilibrados). `controllers/cut.py` lê pelo
+`prepare_workbook`, filtra as abas escolhidas e prepara um `SaveItem` por bloco;
+o nome da aba passa por `core/paths.safe_file_part`. O seletor de modo e os dois campos numéricos
 vivem em `ToolState.options`; só o campo do modo ativo aparece.
 
 ## Mesclagem
 
-`core/tools/merge.py` recebe uma sequência de `(arquivo, aba, DataFrame)` e uma
-lista de `ColumnGroup`, concatena na mesma ordem e descarta apenas abas sem
-linhas. Cada grupo vira uma coluna de saída: o primeiro `ColumnRef` define o
-cabeçalho e os demais alimentam a mesma coluna; `group_by_name` agrupa
-automaticamente colunas de mesmo nome. O núcleo valida que uma aba contribui com
-no máximo uma coluna por saída, preenche lacunas com `pd.NA`, insere `ORIGEM` e
-`LINHA_ORIGEM` como duas primeiras colunas e desempata cabeçalhos repetidos com
-sufixo `_2`. `ORIGEM` é `<stem do arquivo> - <aba>`. `LINHA_ORIGEM` numera as
-linhas de dados do resultado inteiro, com zeros à esquerda na largura do total
-(12 linhas → `01`..`12`), preservando a ordenação lexical. Uma coluna de origem
-com esses nomes vira `<nome>_original`.
+Regras de alinhamento, `ORIGEM`, `LINHA_ORIGEM` e desempates:
+[`ajuda.html#mesclar`](../ajuda.html#mesclar). `core/tools/merge.py` recebe uma
+sequência de `(arquivo, aba, DataFrame)` e uma lista de `ColumnGroup` (cada
+grupo é uma coluna de saída feita de `ColumnRef`s); `group_by_name` monta os
+grupos iniciais por nome. O núcleo valida os grupos, preenche lacunas com
+`pd.NA` e insere as duas colunas de origem.
 
 `controllers/merge.py` lê cada fonte pelo `prepare_workbook`, filtra as abas com
 `filter_sheets` e chama `merge_sheets`; exige ao menos duas abas com dados e

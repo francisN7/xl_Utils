@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ajuda — xl_Utils</title>
+    <meta name="description" content="Como usar cada ferramenta do xl_Utils e o que ela faz com a sua planilha." />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #21222c;
+        --surface: #282a36;
+        --code: #343746;
+        --border: #44475a;
+        --text: #f8f8f2;
+        --muted: #b8b9c4;
+        --purple: #bd93f9;
+        --sel: #2d2a47;
+        --green: #50fa7b;
+        --fade: 150ms ease-out;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px 20px 72px;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main { width: min(880px, 100%); margin: 0 auto; }
+      a { color: var(--purple); }
+      p { margin: 0 0 12px; color: var(--muted); }
+      ul { margin: 0 0 12px; padding-left: 20px; color: var(--muted); }
+      li { margin: 4px 0; }
+      li:last-child, p:last-child, ul:last-child { margin-bottom: 0; }
+      b, strong { color: var(--text); }
+      code {
+        background: var(--code);
+        color: var(--text);
+        padding: 1px 6px;
+        border-radius: 5px;
+        font-size: 0.88em;
+        overflow-wrap: anywhere;
+      }
+      h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.3; }
+      h3 { margin: 18px 0 6px; font-size: 15px; }
+      :focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; border-radius: 4px; }
+
+      .back { display: inline-block; margin: 0 0 16px; font-size: 14px; }
+
+      /* Cabeçalho com a grade de células que desliza devagar (só clima). */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 26px 22px;
+        margin: 0 0 8px;
+      }
+      .hero > :not(.cells) { position: relative; }
+      .cells {
+        position: absolute;
+        inset: 0;
+        opacity: 0.35;
+        pointer-events: none;
+        background-image:
+          linear-gradient(var(--border) 1px, transparent 1px),
+          linear-gradient(90deg, var(--border) 1px, transparent 1px);
+        background-size: 48px 24px;
+        animation: drift 40s linear infinite;
+      }
+      @keyframes drift {
+        from { background-position: 0 0; }
+        to { background-position: 480px 240px; }
+      }
+      .hero h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.2; }
+      .hero p { margin: 0; }
+      .version { margin-top: 8px; font-size: 13px; }
+
+      /* Índice fixo: chips que levam a cada seção e marcam onde você está. */
+      .chips {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 12px 0;
+        margin: 0 0 8px;
+        background: var(--bg);
+        scrollbar-width: thin;
+      }
+      .chips a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 6px 14px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--muted);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: color var(--fade), background-color var(--fade), border-color var(--fade);
+      }
+      .chips a:hover { color: var(--text); }
+      .chips a[aria-current="true"] {
+        color: var(--text);
+        border-color: var(--purple);
+        background: var(--sel);
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px;
+        margin: 0 0 16px;
+        scroll-margin-top: 72px;
+      }
+      .lead { color: var(--text); }
+
+      footer { margin-top: 24px; color: var(--muted); font-size: 13px; }
+
+      /* Pausa da animação: checkbox + label, funciona sem JavaScript. */
+      #pause { position: absolute; opacity: 0; pointer-events: none; }
+      .pause {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 3;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .pause:hover { color: var(--text); }
+      #pause:focus-visible + .pause { outline: 2px solid var(--purple); outline-offset: 2px; }
+      .pause svg { width: 14px; height: 14px; fill: currentColor; }
+      .pause .play { display: none; }
+      #pause:checked + .pause .play { display: block; }
+      #pause:checked + .pause .bars { display: none; }
+      #pause:checked ~ main .cells { animation-play-state: paused; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip: rect(0 0 0 0); white-space: nowrap;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cells { animation: none; }
+        .pause { display: none; }
+        .chips a { transition: none; }
+      }
+      @media (max-width: 640px) {
+        body { padding: 20px 16px 72px; }
+        .hero h1 { font-size: 26px; }
+        .card { padding: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <input type="checkbox" id="pause" />
+    <label class="pause" for="pause" title="Pausar ou continuar a animação do cabeçalho">
+      <span class="sr-only">Pausar a animação do cabeçalho</span>
+      <svg class="bars" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" /></svg>
+      <svg class="play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z" /></svg>
+    </label>
+
+    <main>
+      <a class="back" href="./">← xl_Utils</a>
+
+      <header class="hero">
+        <div class="cells" aria-hidden="true"></div>
+        <h1>Ajuda do xl_Utils</h1>
+        <p>Como usar cada ferramenta e o que ela faz com a sua planilha.</p>
+        <p class="version">Descreve a versão 0.4. Recursos mais novos trazem “desde a versão X”.</p>
+      </header>
+
+      <nav class="chips" aria-label="Seções da ajuda">
+        <a href="#comum">Antes de começar</a>
+        <a href="#tratamento">Tratamento</a>
+        <a href="#cnj">Extrair CNJs</a>
+        <a href="#recortar">Recortar</a>
+        <a href="#mesclar">Mesclar</a>
+        <a href="#plugins">Plugins</a>
+      </nav>
+
+      <section class="card" id="comum">
+        <h2>Antes de começar</h2>
+        <p class="lead">Todas as ferramentas seguem o mesmo caminho: escolher a planilha, ajustar as opções, executar, conferir a prévia e só então salvar.</p>
+        <h3>Entrada</h3>
+        <ul>
+          <li>Planilhas <code>.xlsx</code>, <code>.xlsm</code>, <code>.xls</code>, <code>.csv</code>, <code>.html</code> e <code>.htm</code>, do computador ou do Google Drive (botão ao lado da área de seleção).</li>
+          <li>O app olha o conteúdo, não só a extensão: um <code>.xls</code> que na verdade é <code>.xlsx</code> é lido do jeito certo, e o aviso mostra os dois tipos. Formato que não dá para identificar é recusado antes de ler.</li>
+          <li>Depois de escolher o arquivo, marque as abas. Cada ferramenta já vem com um padrão: todas as abas, menos no Mesclar, que começa pela primeira de cada arquivo.</li>
+          <li>CSV exportado pelo Excel em português (separado por <code>;</code>) é reconhecido sozinho.</li>
+        </ul>
+        <h3>O que acontece com o texto</h3>
+        <ul>
+          <li>Toda célula é lida como texto: zeros à esquerda, CPF, CNJ e números longos não viram notação científica.</li>
+          <li>Emojis saem; quebras de linha dentro da célula ficam.</li>
+          <li><code>NA</code>, <code>N/A</code>, <code>NULL</code> e <code>None</code> continuam como texto, não viram célula vazia.</li>
+        </ul>
+        <h3>Salvar</h3>
+        <ul>
+          <li>Executar não grava nada: o resultado fica na prévia até você escolher onde salvar.</li>
+          <li><b>Salvar</b> abre o seletor do sistema: um arquivo quando há uma saída, uma pasta quando há várias.</li>
+          <li><b>Salvar em output/</b> grava na pasta <code>output</code> ao lado da planilha original, sem perguntar.</li>
+          <li>Se a planilha veio do Drive, esse botão vira <b>Salvar no Drive</b> e grava na mesma conta. Na primeira vez, você escolhe a pasta; depois, ele grava direto.</li>
+          <li>Nome que já existe na pasta ganha <code>_001</code>, <code>_002</code>…</li>
+          <li>Aba com mais de 1.000.000 de linhas sai em várias partes (<code>_parte1</code>, <code>_parte2</code>…), cada uma com o cabeçalho, porque o Excel não abre mais que isso numa aba.</li>
+          <li>A saída é sempre <code>.xlsx</code>.</li>
+        </ul>
+        <h3>Garantias</h3>
+        <ul>
+          <li>A planilha original nunca é alterada nem renomeada.</li>
+          <li>Tudo é processado no seu computador. O que vai para o Drive é só o que você mandou salvar lá.</li>
+          <li>Se algo der errado, <b>Copiar diagnóstico</b> junta versões, arquivos, opções e o erro para enviar a quem for ajudar.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="tratamento">
+        <h2>Tratamento de Texto</h2>
+        <p class="lead">Converte todas as células para texto, remove emojis e tenta recuperar planilhas que não abrem do jeito normal.</p>
+        <h3>Entrada</h3>
+        <ul>
+          <li>Um ou mais arquivos; por padrão, todas as abas de cada um.</li>
+        </ul>
+        <h3>O que faz</h3>
+        <ul>
+          <li>Aplica o tratamento de texto descrito em <a href="#comum">Antes de começar</a> e mais nada: é a ferramenta para “limpar” uma planilha.</li>
+          <li>Se a leitura normal falhar, tenta uma vez um leitor mais tolerante, de acordo com o formato real. Se também falhar, avisa e não mexe no arquivo.</li>
+        </ul>
+        <h3>Saída</h3>
+        <ul>
+          <li>Um arquivo por planilha de entrada, com o mesmo nome e as abas escolhidas: <code>clientes.csv</code> vira <code>clientes.xlsx</code>.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="cnj">
+        <h2>Extrair CNJs</h2>
+        <p class="lead">Encontra numerações de processo no padrão CNJ, em qualquer célula das abas escolhidas, e devolve uma lista padronizada e sem repetição.</p>
+        <h3>Entrada</h3>
+        <ul>
+          <li>Um ou mais arquivos; por padrão, todas as abas de cada um.</li>
+        </ul>
+        <h3>O que conta como CNJ</h3>
+        <ul>
+          <li>Os 20 dígitos do número, com ou sem separadores: ponto, barra, hífen, travessão, espaço ou até quebra de linha no meio.</li>
+          <li>Pedaço de um número maior e CPF não contam.</li>
+          <li>O dígito verificador <b>não</b> é conferido: um número com dígito errado ainda sai na lista, padronizado.</li>
+          <li>Um número com dígito faltando na origem não é reconhecido.</li>
+        </ul>
+        <h3>Saída</h3>
+        <ul>
+          <li>Arquivo <code>&lt;nome&gt; lista cnj.xlsx</code>, com os números na coluna <code>PROCESSOS</code>, sempre no formato <code>0000000-00.0000.0.00.0000</code>.</li>
+          <li>Repetidos aparecem uma vez só. O registro da execução conta quantos foram encontrados, quantos se repetiam e quantos sobraram.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="recortar">
+        <h2>Recortar Planilha</h2>
+        <p class="lead">Divide cada aba escolhida em vários arquivos <code>.xlsx</code>.</p>
+        <h3>Entrada</h3>
+        <ul>
+          <li>Um ou mais arquivos; por padrão, todas as abas de cada um.</li>
+        </ul>
+        <h3>Opções</h3>
+        <ul>
+          <li><b>Linhas por arquivo:</b> cada arquivo leva esse número de linhas; o que sobrar vai para o último.</li>
+          <li><b>Quantidade de arquivos:</b> divide cada aba nesse número de partes, com no máximo uma linha de diferença entre elas. Se pedir mais arquivos do que linhas, o número é reduzido para não sair arquivo vazio.</li>
+        </ul>
+        <h3>Saída</h3>
+        <ul>
+          <li>Arquivos <code>planilha_Recorte_001.xlsx</code>, <code>planilha_Recorte_002.xlsx</code>… Todos levam o cabeçalho.</li>
+          <li>Com várias abas, o nome da aba entra no meio: <code>planilha_Vendas_Recorte_001.xlsx</code>. Caracteres que não podem ir em nome de arquivo são trocados.</li>
+          <li>Uma aba vazia ainda gera um arquivo.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="mesclar">
+        <h2>Mesclar Planilhas</h2>
+        <p class="lead">Junta abas de vários arquivos numa planilha só, uma embaixo da outra, e marca de onde veio cada linha.</p>
+        <h3>Entrada</h3>
+        <ul>
+          <li>Dois ou mais arquivos, ou abas suficientes para somar pelo menos duas com dados. Por padrão, entra a primeira aba de cada arquivo.</li>
+        </ul>
+        <h3>Alinhamento de colunas</h3>
+        <ul>
+          <li>Cada coluna do quadro vira uma coluna da saída. Colunas com o mesmo nome já começam juntas.</li>
+          <li>Arraste os chips para juntar colunas de nomes diferentes (ex.: <code>CPF</code> e <code>Documento</code>) ou para separá-las. O primeiro chip da coluna dá o nome do cabeçalho.</li>
+          <li>Uma aba entra com no máximo uma coluna em cada coluna da saída.</li>
+          <li>Dá para criar uma coluna vazia à esquerda ou à direita e abrir o quadro em tela cheia.</li>
+        </ul>
+        <h3>Saída</h3>
+        <ul>
+          <li>Arquivo <code>Merge.xlsx</code>, na pasta da primeira planilha quando salvo em <code>output/</code>.</li>
+          <li>Duas colunas novas no começo: <code>ORIGEM</code> (<code>arquivo - aba</code>) e <code>LINHA_ORIGEM</code>, que numera as linhas do resultado com zeros à esquerda (<code>01</code>…<code>12</code>), para ordenar certo.</li>
+          <li>Se a planilha já tiver uma coluna com um desses nomes, a sua vira <code>ORIGEM_original</code> ou <code>LINHA_ORIGEM_original</code>.</li>
+          <li>Abas sem linhas ficam de fora. Onde uma aba não tem a coluna, a célula fica vazia. Cabeçalhos repetidos ganham <code>_2</code>.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="plugins">
+        <h2>Plugins</h2>
+        <p class="lead">Ferramentas extras, feitas por outras pessoas, que rodam no seu computador como as nativas.</p>
+        <h3>Instalar e usar</h3>
+        <ul>
+          <li>Abra <b>Plugins</b>, no rodapé da barra lateral, e instale o pacote <code>.tar.xz</code>. O arquivo de verificação <code>.sha256</code> que vem com ele precisa estar na mesma pasta.</li>
+          <li>A lista mostra cada plugin com as permissões que ele declara. Pacote com problema aparece separado, com o motivo.</li>
+          <li><b>Abrir</b> mostra a ferramenta com a mesma tela das nativas: entrada, opções, resultado e salvar.</li>
+          <li><b>Remover</b> pede confirmação e apaga também os dados que o plugin guardou.</li>
+        </ul>
+        <h3>Segurança</h3>
+        <ul>
+          <li>O código do plugin só carrega quando você clica em <b>Executar</b> pela primeira vez.</li>
+          <li>O plugin roda com as mesmas permissões do app, sem isolamento. Instale só plugins de quem você confia.</li>
+        </ul>
+        <p>Quer criar um plugin? Veja o <a href="https://github.com/francisN7/xl_Utils/blob/main/docs/plugins/README.md">guia do autor</a>.</p>
+      </section>
+
+      <footer>
+        <a href="./">Início</a> · <a href="./privacy.html">Política de Privacidade</a> ·
+        <a href="https://github.com/francisN7/xl_Utils">Código-fonte</a><br />
+        © 2026 francisN7. Licença <a href="https://github.com/francisN7/xl_Utils/blob/main/LICENSE">GPL-3.0-or-later</a>.
+      </footer>
+    </main>
+
+    <script>
+      // Melhorias opcionais: sem JS a página funciona igual, só sem o realce
+      // do chip atual e sem lembrar a pausa.
+      (() => {
+        const pause = document.getElementById("pause");
+        try {
+          pause.checked = localStorage.getItem("xl-ajuda-pausa") === "1";
+          pause.addEventListener("change", () => {
+            try { localStorage.setItem("xl-ajuda-pausa", pause.checked ? "1" : "0"); } catch {}
+          });
+        } catch {}
+
+        const chips = [...document.querySelectorAll(".chips a")];
+        const byId = new Map(chips.map((a) => [a.getAttribute("href").slice(1), a]));
+        const mark = (id) => chips.forEach((a) => a.setAttribute("aria-current", String(a === byId.get(id))));
+        const sections = [...document.querySelectorAll("main section[id]")];
+        const update = () => {
+          let current = sections[0].id;
+          for (const s of sections) {
+            if (s.getBoundingClientRect().top <= 96) current = s.id;
+          }
+          if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) {
+            current = sections[sections.length - 1].id;
+          }
+          mark(current);
+          byId.get(current)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        };
+        addEventListener("scroll", update, { passive: true });
+        addEventListener("hashchange", update);
+        addEventListener("resize", update);
+        update();
+      })();
+    </script>
+  </body>
+</html>

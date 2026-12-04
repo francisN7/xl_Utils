@@ -14,7 +14,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 |---|---|
 | 🤖 agente | `AGENTS.md`, `state/CURRENT.md`, `sessions/` (spec da vez) |
 | 🤝 ambos | este mapa, `guide/`, `reference/`, `plugins/`, `rules/`, `roadmap/`, `adr/` |
-| 👤 pessoas | `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`, o site (`index.html`) |
+| 👤 pessoas | `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`, o site (`index.html`, `ajuda.html`) |
 
 ## Por pergunta
 
@@ -45,6 +45,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ver o site público | [`index.html`](index.html) |
 | trocar banner ou capturas (README e site) | [`assets/`](assets/) e [`guide/setup.md` → Site público](guide/setup.md#site-público) |
 | ler a política de privacidade | [`privacy.html`](privacy.html) |
+| ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
 | ler a spec da próxima sessão | [`sessions/S27-ajuda-nas-ferramentas.md`](sessions/S27-ajuda-nas-ferramentas.md) |
@@ -100,6 +101,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | por que o token do Drive vai para o chaveiro fora do Windows | `adr/0030-token-no-chaveiro-fora-do-windows.md` | 53 |
 | por que a foto e o apelido da conta ficam em `drive/profiles/` | `adr/0031-perfil-local-da-conta.md` | 60 |
 | por que o Linux sai em AppImage | `adr/0032-appimage-linux.md` | 43 |
+| por que a ajuda de uso fica no site | `adr/0034-ajuda-no-site.md` | 85 |
 
 ## Regras do mapa
 

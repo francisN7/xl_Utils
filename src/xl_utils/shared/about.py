@@ -14,6 +14,10 @@ THEME_CREDIT = "Dracula / Alucard"
 LICENSE_ID = "GPL-3.0-or-later"
 REPO_URL = "https://github.com/francisN7/xl_Utils"
 LICENSE_URL = f"{REPO_URL}/blob/main/LICENSE"
+SITE_URL = "https://francisn7.github.io/xl_Utils/"
+HELP_URL = f"{SITE_URL}ajuda.html"
+"""Ajuda de uso no site do Pages (``docs/ajuda.html``), fonte única das regras."""
+HELP_LABEL = "Como usar"
 
 
 def app_version() -> str:

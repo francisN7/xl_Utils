@@ -106,6 +106,29 @@ def test_license_link_opens_the_license_file() -> None:
     assert urls == ["https://github.com/francisN7/xl_Utils/blob/main/LICENSE"]
 
 
+def test_help_link_opens_the_help_page() -> None:
+    dialog, _page, urls = _open()
+
+    link = _find(dialog.dialog.content, ft.TextButton, about.HELP_LABEL)
+    link.on_click(None)
+
+    assert urls == ["https://francisn7.github.io/xl_Utils/ajuda.html"]
+    assert dialog.open_help() is True
+
+
+def test_help_page_exists_in_the_site() -> None:
+    from pathlib import Path
+
+    page = (
+        Path(__file__).resolve().parents[1] / "docs" / about.HELP_URL.rsplit("/", 1)[1]
+    )
+    html = page.read_text(encoding="utf-8")
+
+    for anchor in ("comum", "tratamento", "cnj", "recortar", "mesclar", "plugins"):
+        assert f'id="{anchor}"' in html
+        assert f'href="#{anchor}"' in html
+
+
 def test_close_pops_the_dialog() -> None:
     dialog, page, _urls = _open()
 
