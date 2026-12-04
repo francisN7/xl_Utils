@@ -1,6 +1,6 @@
 # Regras de Design
 
-**Versão:** 1.0 · **Atualizado em:** 30/11/2026
+**Versão:** 1.1 · **Atualizado em:** 04/12/2026
 
 Regras para pessoas e IAs criarem telas bonitas, modernas, fáceis de usar e acessíveis, em qualquer projeto. Valem para interface, experiência de uso, cores, letras, ícones, documentos visuais e animações. Leia este arquivo **antes de propor ou mudar o design**.
 
@@ -15,11 +15,11 @@ Regras para pessoas e IAs criarem telas bonitas, modernas, fáceis de usar e ace
 Use uma página interativa, no navegador, para o responsável **ver, testar e escolher**. São protótipos descartáveis, com dados fictícios, e não código do produto. Uma mudança pequena pode ter uma galeria pequena.
 
 1. **Entenda:** quem vai usar, em que aparelho e situação, qual tarefa importa mais, que sensação passar e o que evitar. Veja o que já foi aprovado. Na primeira galeria do projeto, ou se isso nunca foi decidido, pergunte também sobre os [elementos opcionais](#elementos-opcionais).
-2. **Pesquise antes de desenhar:** veja [Pesquisa e referências](#pesquisa-e-referências).
+2. **Pesquise antes de desenhar:** veja [Pesquisa e referências](#pesquisa-e-referências). Se a ferramenta de IA tiver um subagente de pesquisa de referências, delegue a coleta a ele. Confira o dossiê antes de usá-lo; quem escolhe a direção continua sendo o responsável.
 3. **Crie de 3 a 5 direções realmente diferentes** no layout e na hierarquia, não só nas cores. Use mais só quando isso ajudar a comparar. Em elementos e animações, ofereça de 3 a 5 opções e, quando fizer sentido, uma discreta e outra sem efeito.
 4. **Deixe comparar:** use o mesmo conteúdo em todas as opções. Inclua os temas, tamanhos de letra e de tela e a opção de menos movimento que o projeto usa. Mostre um botão para ver o grid e outro para repetir cada animação.
 5. **Não influencie:** não marque nada de início. Inclua "Nenhuma, quero outras" e um campo de comentário em cada grupo. Permita misturar opções e mostre o que falta. Uma recomendação precisa de um motivo e nunca vem marcada.
-6. **Confira antes de mostrar:** veja a lista no fim deste arquivo. Olhe a página; testes automáticos não mostram tudo.
+6. **Confira antes de mostrar:** veja a lista no fim deste arquivo. Se a ferramenta de IA tiver um subagente de conferência visual, use-o para a primeira passada e corrija o que ele apontar. Depois, olhe a página você também; testes automáticos não mostram tudo.
 7. **Leia as escolhas e todos os comentários.** Uma escolha pode contradizer um comentário: aponte isso. Mantenha o que foi aprovado e refaça o que foi recusado. Guarde as rodadas anteriores.
 8. **Junte as melhores ideias** de opções diferentes e mostre o resultado. Repita até o responsável aprovar.
 9. **Peça a aprovação final do conjunto:** telas, peças, temas e animações juntos. **Marcar uma opção na página não é aprovação final.**

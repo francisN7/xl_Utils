@@ -64,8 +64,8 @@ docs/               mapa, estado, roadmap (ativo e ciclos), guias, ADRs
 - Identificadores em inglês; comentários, docstrings, UI e docs em PT-BR.
 - `core/` não importa Flet, não abre diálogo nem imprime; a página coleta,
   chama o controller e exibe, e a regra fica em função pura.
-- Antes de mudar código, leia as regras de `docs/rules/` (manifesto e código
-  limpo; no visual, também design). Em conflito, o projeto vence.
+- Antes de mudar código ou design, leia `docs/rules/` (design: subagentes de
+  `.claude/agents/`). O projeto vence; cópias só via `sincronizar-regras`.
 - Decisão em aberto vira questionário; não espalhar perguntas no texto.
 - Toda ferramenta lê pelo pipeline do `all_str` (texto + emojis), antes da
   regra específica; quebras de linha são preservadas.

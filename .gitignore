@@ -76,4 +76,5 @@ Thumbs.db
 desktop.ini
 
 # Configuração local do Claude Code
-.claude/
+.claude/*
+!.claude/agents/
