@@ -5,8 +5,8 @@
 ## Sessão
 
 - **Última concluída:** S27 — Ajuda no site, aberta pelo Sobre (fecha o ciclo 0010)
-- **Próxima:** a definir — o dono escolhe os itens do ciclo 0011 no backlog (`docs/roadmap/main.md`)
-- **Ciclo:** 0011 — a definir (0010 em `docs/roadmap/0010-drive-e-ajuda-no-app.md`)
+- **Próxima:** S28 — Verificação de plugins com o Vínculo (`docs/sessions/S28-verificar-plugins-com-vinculos.md`)
+- **Ciclo:** 0011 — Plugins no Início e correções (0010 em `docs/roadmap/0010-drive-e-ajuda-no-app.md`)
 - **Retorno:** `01d286f` — docs: backlog (último commit antes da S27)
 - **Decisões:** ADRs 0015–0034 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
@@ -17,7 +17,7 @@
 
 ## Próximo passo
 
-Dono escolhe e ordena os itens do ciclo 0011; depois, spec da 1ª sessão e `uv lock --upgrade`.
+Executar a S28 (ciclo 0011: S28 → S29 → S30 → S31); `uv lock --upgrade` abre o ciclo.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
 Environment `release` + `release.yml` e login no artefato limpo.
 

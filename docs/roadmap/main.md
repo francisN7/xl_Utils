@@ -1,6 +1,8 @@
 # Roadmap atual
 
-Ciclo ativo: **0011 — a definir pelo dono**. O ciclo 0010 fechou em 2026-12-04
+Ciclo ativo: **0011 — Plugins no Início e correções**. Objetivo: validar o
+sistema de plugins com um plugin real, mostrar plugins no Início e corrigir o
+salvar com nome trocado e o corte de texto nos cartões. O ciclo 0010 fechou em 2026-12-04
 ([`0010-drive-e-ajuda-no-app.md`](0010-drive-e-ajuda-no-app.md)); os ciclos
 fechados estão em [`README.md`](README.md), nesta mesma pasta.
 
@@ -11,8 +13,12 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
+| S28 | Verificação do sistema de plugins com o plugin de Vínculo | — | [ ] |
+| S29 | Plugin instalado como cartão no Início | — | [ ] |
+| S30 | Salvar com nome trocado sem arquivo vazio nem `_001` | — | [ ] |
+| S31 | Cartões do Início sem corte de texto | — | [ ] |
 
-Nenhuma sessão ainda: o dono escolhe os itens do ciclo 0011 no backlog.
+A S28 segue ([spec](../sessions/S28-verificar-plugins-com-vinculos.md)).
 
 ## Backlog
 
@@ -21,22 +27,62 @@ e "a estimar".
 
 ### Do ciclo, em ordem
 
-Vazio até o dono escolher, com a posição, os itens do ciclo 0011.
+Escolhidos e ordenados pelo dono em 2026-12-04.
+
+| # | Item | Valor | Custo | Pré-requisito |
+|---|---|---|---|---|
+| 1 | Verificação do sistema de plugins com o plugin de Vínculo → S28 | a definir | a estimar | plugin pronto no `xl_U-Plugins` (dono, 2026-12-04) |
+| 2 | Plugin instalado como cartão no Início → S29 | a definir | a estimar | — |
+| 3 | Salvar com nome trocado gera um arquivo vazio e um `_001` → S30 | a definir | a estimar | — |
+| 4 | Cartões do Início sem corte de texto → S31 | a definir | a estimar | — |
+
+#### 1. Verificação do sistema de plugins com o plugin de Vínculo → S28
+
+Era gatilho; o dono avisou em 2026-12-04 que o plugin está pronto no
+`xl_U-Plugins`. Instalar, conferir permissões, executar com arquivo real e
+anotar o que o sistema de plugins não cobriu.
+
+#### 2. Plugin instalado como cartão no Início → S29
+
+Hoje o plugin instalado só aparece dentro da área “Plugins”. Cada plugin
+válido deve virar também um cartão na tela inicial, igual aos das ferramentas
+nativas, que abre direto a ferramenta. O cartão é do plugin, não da área
+“Plugins”, que continua só no rodapé da sidebar. Hoje o `home.py` monta os
+cartões uma única vez, a partir do `TOOLS` fixo; eles precisam passar a
+acompanhar a instalação e a remoção sem reiniciar o app. O cartão sai do
+manifesto, sem importar o código do plugin na abertura (ADR 0024).
+
+#### 3. Salvar com nome trocado gera um arquivo vazio e um `_001` → S30
+
+Ao trocar o nome no diálogo “Salvar” antes de gravar, saem dois arquivos:
+`115009 - Agenda concluídos.xlsx` vazio e `115009 - Agenda concluídos_001.xlsx`
+com o conteúdo (visto no Mesclar). Hipótese a confirmar: o seletor nativo do
+Linux cria o arquivo vazio ao confirmar, e `core/save.save_item` não
+sobrescreve, então desvia para `_001`. Se for isso, não é só do Mesclar: vale
+para toda saída única (`ToolLayout._pick_and_save` → `save_chosen`). O
+diálogo já pergunta antes de substituir, então o caminho escolhido nele
+deveria ser gravado como está; o “nunca sobrescrever” continua valendo para
+“Salvar em output” e para várias saídas na pasta. Conferir no Windows também.
+
+#### 4. Cartões do Início sem corte de texto → S31
+
+Nos cartões do Início, o título sai cortado (“Tratamento...”) e a descrição
+corta na 2ª linha mesmo com espaço sobrando no cartão. O título deve quebrar
+linha, sem reticências; a descrição deve quebrar e usar o espaço do cartão,
+com reticências só quando o texto não couber mais. Hoje `ui/pages/home.py`
+fixa `max_lines=1` no título e `max_lines=2` na descrição, ambos com
+`ELLIPSIS`. Conferir em janela estreita e larga, nos dois temas.
 
 ### Sem ordem definida
 
 | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|
 | Revisão completa do código | a definir | a estimar | — |
-| Plugin instalado como cartão no Início | a definir | a estimar | — |
 | OCR: PDF escaneado ou imagem para planilha | a definir | a estimar | — |
 | Extrator de CNJ aceitar PDF | a definir | a estimar | — |
-| Cartões do Início sem corte de texto | a definir | a estimar | — |
 | Prévia do resultado expansível e com 15 linhas | a definir | a estimar | — |
 | Reordenar antes de recortar | a definir | a estimar | — |
-| Salvar com nome trocado gera um arquivo vazio e um `_001` | a definir | a estimar | — |
 | Prévia com largura de coluna limitada | a definir | a estimar | — |
-| Verificação do sistema de plugins com o plugin de Vínculo | a definir | a estimar | plugin pronto no `xl_U-Plugins` (dono, 2026-12-04) |
 | Aviso de “Lendo as abas...” não some nem mostra progresso | a definir | a estimar | — |
 
 #### Revisão completa do código
@@ -53,16 +99,6 @@ confere isso no CI; não há verificador de tipos; `ui/components/tool_layout.py
 (1047 linhas), `core/plugins/manifest.py` (774), `core/plugins/package.py`
 (685), `ui/components/result_panel.py` (553) e `ui/pages/plugins.py` (537)
 passam do alerta de 500 linhas.
-
-#### Plugin instalado como cartão no Início
-
-Hoje o plugin instalado só aparece dentro da área “Plugins”. Cada plugin
-válido deve virar também um cartão na tela inicial, igual aos das ferramentas
-nativas, que abre direto a ferramenta. O cartão é do plugin, não da área
-“Plugins”, que continua só no rodapé da sidebar. Hoje o `home.py` monta os
-cartões uma única vez, a partir do `TOOLS` fixo; eles precisam passar a
-acompanhar a instalação e a remoção sem reiniciar o app. O cartão sai do
-manifesto, sem importar o código do plugin na abertura (ADR 0024).
 
 #### OCR: PDF escaneado ou imagem para planilha
 
@@ -84,15 +120,6 @@ com dígito faltando, que o extrator ignora sem avisar. Para o PDF vir do Drive,
 a ferramenta passa `(*SPREADSHEET_MIMES, PDF_MIME)` em `mimetypes` até
 `DriveSession.open_from_drive`; o filtro do Picker e a recusa antes de baixar
 já respeitam a lista (S24).
-
-#### Cartões do Início sem corte de texto
-
-Nos cartões do Início, o título sai cortado (“Tratamento...”) e a descrição
-corta na 2ª linha mesmo com espaço sobrando no cartão. O título deve quebrar
-linha, sem reticências; a descrição deve quebrar e usar o espaço do cartão,
-com reticências só quando o texto não couber mais. Hoje `ui/pages/home.py`
-fixa `max_lines=1` no título e `max_lines=2` na descrição, ambos com
-`ELLIPSIS`. Conferir em janela estreita e larga, nos dois temas.
 
 #### Prévia do resultado expansível e com 15 linhas
 
@@ -118,18 +145,6 @@ como as demais. A sessão decide: formatos aceitos por tipo (datas BR/ISO,
 número com vírgula decimal), onde vão os valores que não convertem (fim, com
 aviso da contagem), ordenação estável e se a ordem vale por aba ou para todas.
 
-#### Salvar com nome trocado gera um arquivo vazio e um `_001`
-
-Ao trocar o nome no diálogo “Salvar” antes de gravar, saem dois arquivos:
-`115009 - Agenda concluídos.xlsx` vazio e `115009 - Agenda concluídos_001.xlsx`
-com o conteúdo (visto no Mesclar). Hipótese a confirmar: o seletor nativo do
-Linux cria o arquivo vazio ao confirmar, e `core/save.save_item` não
-sobrescreve, então desvia para `_001`. Se for isso, não é só do Mesclar: vale
-para toda saída única (`ToolLayout._pick_and_save` → `save_chosen`). O
-diálogo já pergunta antes de substituir, então o caminho escolhido nele
-deveria ser gravado como está; o “nunca sobrescrever” continua valendo para
-“Salvar em output” e para várias saídas na pasta. Conferir no Windows também.
-
 #### Prévia com largura de coluna limitada
 
 Na prévia, uma coluna de texto longo (ex.: `DESCRIÇÃO`) estica a célula por
@@ -137,12 +152,6 @@ todo o conteúdo e a tabela fica impossível de ler. Limitar a largura das
 colunas em `ui/components/preview_table.py` e cortar com reticências só na
 prévia; a célula da planilha de saída não muda. Combina com o item “Prévia do
 resultado expansível e com 15 linhas” e pode entrar na mesma sessão.
-
-#### Verificação do sistema de plugins com o plugin de Vínculo
-
-Era gatilho; o dono avisou em 2026-12-04 que o plugin está pronto no
-`xl_U-Plugins`. Instalar, conferir permissões, executar com arquivo real e
-anotar o que o sistema de plugins não cobriu.
 
 #### Aviso de “Lendo as abas...” não some nem mostra progresso
 
