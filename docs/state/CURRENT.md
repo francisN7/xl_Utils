@@ -5,7 +5,7 @@
 ## Sessão
 
 - **Última concluída:** S26 — Sobre o app e licença GPL (ciclo 0010)
-- **Próxima:** S27 — Ajuda ( i ) nas ferramentas (`docs/sessions/S27-ajuda-nas-ferramentas.md`)
+- **Próxima:** S27 — Ajuda no site, aberta pelo Sobre (`docs/sessions/S27-ajuda-nas-ferramentas.md`)
 - **Ciclo:** 0010 — Drive e ajuda no app (0009 em `docs/roadmap/0009-investigacoes-de-ui.md`)
 - **Retorno:** `6039612` — S25: encerra a sessão
 - **Decisões:** ADRs 0015–0033 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
