@@ -4,20 +4,20 @@
 
 ## Sessão
 
-- **Última concluída:** S27 — Ajuda no site, aberta pelo Sobre (fecha o ciclo 0010)
-- **Em andamento:** S28 — Verificação de plugins com o Vínculo (`docs/sessions/S28-verificar-plugins-com-vinculos.md`)
+- **Última concluída:** S28 — Verificação de plugins com o Vínculo
+- **Próxima:** S28a — Chips de abas nos plugins e flag de primeira aba (`docs/sessions/S28a-abas-nos-plugins.md`)
 - **Ciclo:** 0011 — Plugins no Início e correções (0010 em `docs/roadmap/0010-drive-e-ajuda-no-app.md`)
-- **Retorno:** `d791e3f` — S28: planeja o ciclo 0011 (início da S28)
+- **Retorno:** `d791e3f` — S28: planeja o ciclo 0011 (último antes da S28)
 - **Decisões:** ADRs 0015–0034 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
-- S27: ajuda de uso em `docs/ajuda.html` (fonte única das regras; `architecture.md` cita), aberta por Ajuda no Sobre (ADR 0034).
-- S26: GPL-3.0-or-later + `LICENSE-EXCEPTION` (plugins, ADR 0033); Sobre pela versão no rodapé (`shared/about.py`).
+- S28: `vinculos` 1.1.0 passa por check, instalar, abrir, executar, salvar e remover no `--web`; lacuna das abas com entradas nomeadas → S28a.
 
 ## Próximo passo
 
-S28 em andamento (ciclo 0011: S28 → S29 → S30 → S31); lock do ciclo atualizado.
+Executar a S28a (→ S29 → S30 → S31); 2.x da API e nome da flag se decidem nela (ADR).
+Dono, no `xl_U-Plugins`: nota do Vínculo × recusa de “só CLIENTES”; adotar a flag após a S28a.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
 Environment `release` + `release.yml` e login no artefato limpo.
 
@@ -39,7 +39,7 @@ Environment `release` + `release.yml` e login no artefato limpo.
   testes nunca o tocam (`conftest` troca `KeyringVault` por um em memória).
 - `check_docs.py` exige todo `src/xl_utils/**/*.py` citado pelo caminho em
   `architecture.md` → **Mapa dos módulos** ou no code tour.
-- Spikes em `artifacts/` (S27: `spike_s27/`), fora do Git e já limpos por fora: não conte com spike antigo.
+- Spikes em `artifacts/` (fora do Git, podem sumir). `spike_s28/web.py`: `--web` com `LOCALAPPDATA` isolado e seletores via `picks.txt`.
 - `docs/assets/` e `docs/*.html` (site): mudar republica o Pages (ADR 0019).
 - Regra de uso mudou: atualizar `docs/ajuda.html`, não a prosa do `architecture.md` (ADR 0034).
 - `assets/` na raiz, fora do wheel; `ft.Image` recebe bytes. Diálogo: largura por `page.width`.

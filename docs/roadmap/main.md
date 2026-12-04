@@ -13,12 +13,13 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
-| S28 | Verificação do sistema de plugins com o plugin de Vínculo | — | [~] |
+| S28 | Verificação do sistema de plugins com o plugin de Vínculo: `vinculos` 1.1.0 (API 2, SHA-256 `d19edb88…`) passa por `check`, instalar (lista com “lê arquivos”), abrir (nota, 4 entradas, 4 opções), executar, salvar e remover sem falha do host; lacuna das abas com entradas nomeadas → S28a; 2 itens no backlog; `uv lock --upgrade` do ciclo | `--web` com `LOCALAPPDATA` isolado e seletores trocados por fila (`artifacts/spike_s28/`, fora do Git): AGENDA+PROCESSOS, FINANCEIRO+PROCESSOS e FINANCEIRO+CLIENTES (com opção) com prévia, log e salvar pelo seletor e em `output/` (abas `Notas` e `Dados` preservadas); só CLIENTES e só AGENDA recusados com “Confira a seleção”; remover apagou pasta e `data/`; mesmos fluxos pelo controller. Para o dono: a nota do plugin promete “só CLIENTES” e o `run` recusa; execução no desktop com arquivo real fica com ele. ruff, pytest (712) e docs verdes | [x] |
+| S28a | Chips de abas nos plugins e flag de primeira aba (API 2.x) | — | [ ] |
 | S29 | Plugin instalado como cartão no Início | — | [ ] |
 | S30 | Salvar com nome trocado sem arquivo vazio nem `_001` | — | [ ] |
 | S31 | Cartões do Início sem corte de texto | — | [ ] |
 
-A S28 segue ([spec](../sessions/S28-verificar-plugins-com-vinculos.md)).
+A S28a segue ([spec](../sessions/S28a-abas-nos-plugins.md)).
 
 ## Backlog
 
@@ -32,6 +33,7 @@ Escolhidos e ordenados pelo dono em 2026-12-04.
 | # | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|---|
 | 1 | Verificação do sistema de plugins com o plugin de Vínculo → S28 | a definir | a estimar | plugin pronto no `xl_U-Plugins` (dono, 2026-12-04) |
+| 1a | Chips de abas nos plugins e flag de primeira aba → S28a | a definir | a estimar | S28 |
 | 2 | Plugin instalado como cartão no Início → S29 | a definir | a estimar | — |
 | 3 | Salvar com nome trocado gera um arquivo vazio e um `_001` → S30 | a definir | a estimar | — |
 | 4 | Cartões do Início sem corte de texto → S31 | a definir | a estimar | — |
@@ -41,6 +43,29 @@ Escolhidos e ordenados pelo dono em 2026-12-04.
 Era gatilho; o dono avisou em 2026-12-04 que o plugin está pronto no
 `xl_U-Plugins`. Instalar, conferir permissões, executar com arquivo real e
 anotar o que o sistema de plugins não cobriu.
+
+#### 1a. Chips de abas nos plugins e flag de primeira aba → S28a
+
+Decidido pelo dono em 2026-12-04, a partir da S28. Hoje, com entradas nomeadas
+(`[[ui.inputs]]`), o `ToolLayout` esconde o `SheetSelector`, mas a seleção
+padrão (`core/tools/sheets.py:default_selection`: um arquivo → todas as abas;
+dois ou mais → a primeira de cada) continua valendo sem o usuário ver. Quem lê
+com `request.reader.read(path)` recebe abas diferentes conforme quantas
+entradas foram preenchidas. O "todas as abas com um arquivo" servia ao Mesclar
+quando ele ainda não tinha chips e não deveria valer para o plugin.
+
+- Plugins em geral mostram os chips como as nativas, também com entradas
+  nomeadas.
+- Flag no `[ui]`, para o plugin inteiro: o plugin declara que lê sempre e só a
+  primeira aba de cada arquivo; o host entrega só essa aba e esconde os chips.
+  Tem de ficar evidente para quem lê o manifesto e o código. Nome e regra com
+  `default_all_sheets` se fecham na sessão.
+- Versão da API: o dono quer **2.x**, não 3, por ser mudança pequena. Hoje
+  `api_version` é inteiro e `versionamento.md` exige versão nova para campo
+  opcional novo; a S28a decide como o host aceita a 2.x (ADR) e atualiza o
+  `check`, o `_molde` e `docs/plugins/`.
+- O Alinhamento de colunas do Mesclar não muda; conferir que segue funcionando.
+- Depois, no `xl_U-Plugins` (dono): o Vínculo passa a declarar a flag.
 
 #### 2. Plugin instalado como cartão no Início → S29
 
@@ -84,6 +109,8 @@ fixa `max_lines=1` no título e `max_lines=2` na descrição, ambos com
 | Reordenar antes de recortar | a definir | a estimar | — |
 | Prévia com largura de coluna limitada | a definir | a estimar | — |
 | Aviso de “Lendo as abas...” não some nem mostra progresso | a definir | a estimar | — |
+| Plugins na sidebar não volta para a lista quando um plugin está aberto | a definir | a estimar | — |
+| Textos do painel de resultado fora do estado real | a definir | a estimar | — |
 
 #### Revisão completa do código
 
@@ -99,6 +126,23 @@ confere isso no CI; não há verificador de tipos; `ui/components/tool_layout.py
 (1047 linhas), `core/plugins/manifest.py` (774), `core/plugins/package.py`
 (685), `ui/components/result_panel.py` (553) e `ui/pages/plugins.py` (537)
 passam do alerta de 500 linhas.
+
+#### Plugins na sidebar não volta para a lista quando um plugin está aberto
+
+Visto na S28 (`--web`): com um plugin aberto, clicar em **Plugins** na sidebar
+não faz nada, porque o item já está ativo e `app.show` reaproveita a página
+em cache, que continua na ferramenta. Só o “← Plugins” do topo volta. Para
+reproduzir: Plugins → Abrir um plugin → clicar em Plugins na sidebar. Falta
+decidir se o clique no item ativo volta para a lista (e descarta as entradas
+do plugin, já que `_open` remonta a página) ou se continua como está. Mexe na
+mesma navegação da S29, então pode entrar nela se o dono quiser.
+
+#### Textos do painel de resultado fora do estado real
+
+Visto na S28, mas vale para todas as ferramentas (`ui/components/tool_layout.py`):
+depois de anexar um arquivo, o painel ainda diz “Selecione um arquivo para
+começar.” (`ResultPanel.set_idle`), e “Salvar em output/” mostra “Arquivo
+gravado no destino escolhido.”, embora nenhum destino tenha sido escolhido.
 
 #### OCR: PDF escaneado ou imagem para planilha
 
