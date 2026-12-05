@@ -34,6 +34,7 @@ class PageSpec:
     note: str
     multiple_files: bool
     default_all_sheets: bool
+    first_sheet_only: bool
     inputs: tuple[InputSpec, ...]
     options: tuple[OptionSpec, ...]
 
@@ -46,6 +47,7 @@ class PageSpec:
             note=manifest.ui.note,
             multiple_files=manifest.ui.multiple_files,
             default_all_sheets=manifest.ui.default_all_sheets,
+            first_sheet_only=manifest.ui.first_sheet_only,
             inputs=manifest.ui.inputs,
             options=manifest.options,
         )

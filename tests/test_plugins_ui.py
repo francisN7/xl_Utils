@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import flet as ft
+import pandas as pd
 import pytest
 from plugin_helpers import (
     VALID_MANIFEST,
@@ -388,3 +389,94 @@ def test_scan_does_not_run_plugin_code(tmp_path: Path) -> None:
 
     assert [item.id for item in result.valid] == ["autor.teste"]
     assert not (tmp_path / "autor.teste" / "data" / "imported.txt").exists()
+
+
+SLOTS_MANIFEST = """\
+[plugin]
+id = "autor.slots"
+name = "Slots"
+version = "1.0.0"
+api_version = {api}
+entrypoint = "main:run"
+description = "Plugin com entradas nomeadas."
+
+[ui]
+{flag}
+[[ui.inputs]]
+key = "agenda"
+label = "AGENDA"
+"""
+
+SHEETS_ECHO = """\
+from xl_utils.shared.plugins.api import PluginResult
+
+
+def run(request):
+    path = request.inputs["agenda"]
+    picked = ",".join(request.sheets[path])
+    read = ",".join(request.reader.read(path, all_sheets=True))
+    return PluginResult(message=f"sheets={picked}|read={read}")
+"""
+
+
+def _two_sheets(tmp_path: Path) -> Path:
+    path = tmp_path / "agenda.xlsx"
+    with pd.ExcelWriter(path) as writer:
+        for name in ("Primeira", "Segunda"):
+            pd.DataFrame({"x": [name]}).to_excel(writer, sheet_name=name, index=False)
+    return path
+
+
+def _slots_page(tmp_path: Path, *, flag: bool) -> object:
+    manifest = SLOTS_MANIFEST.format(
+        api='"2.1"' if flag else "2",
+        flag="first_sheet_only = true\n" if flag else "",
+    )
+    plugin = installed_plugin(
+        tmp_path / "plugins",
+        plugin_id="autor.slots",
+        manifest=manifest,
+        files={"main.py": SHEETS_ECHO},
+    )
+    return build_plugin_page(plugin, loader=PluginLoader()).data["layout"]
+
+
+def _contains(root: object, target: object) -> bool:
+    return any(found is target for found in _find(root, type(target)))
+
+
+def test_named_inputs_show_the_sheet_chips(tmp_path: Path) -> None:
+    layout = _slots_page(tmp_path, flag=False)
+    path = _two_sheets(tmp_path)
+
+    layout._labeled_changed("AGENDA", [path])
+
+    assert _contains(layout.control, layout.sheet_selector.control)
+    assert layout.state.selected_sheets == {path: {"Primeira", "Segunda"}}
+    assert "AGENDA · agenda.xlsx · 2 aba(s)" in _texts(layout.sheet_selector.control)
+
+    layout.sheet_selector._toggle(path, "Primeira")
+    layout._run()
+
+    message = " ".join(_texts(layout.result.control))
+    assert "sheets=Segunda" in message
+    assert "read=Primeira,Segunda" in message
+
+
+def test_first_sheet_only_hides_the_chips_and_reads_one_sheet(
+    tmp_path: Path,
+) -> None:
+    layout = _slots_page(tmp_path, flag=True)
+    path = _two_sheets(tmp_path)
+
+    layout._labeled_changed("AGENDA", [path])
+
+    assert not _contains(layout.control, layout.sheet_selector.control)
+    assert layout.state.selected_sheets == {path: {"Primeira"}}
+
+    layout._run()
+
+    message = " ".join(_texts(layout.result.control))
+    assert "sheets=Primeira" in message
+    assert "read=Primeira" in message
+    assert "Segunda" not in message

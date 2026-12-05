@@ -47,7 +47,12 @@ def execute_plugin(
         files=tuple(files),
         inputs=dict(inputs),
         sheets=selection,
-        reader=WorkbookReader(selection, log=log, progress=progress),
+        reader=WorkbookReader(
+            selection,
+            log=log,
+            progress=progress,
+            first_sheet_only=_first_sheet_only(plugin),
+        ),
         options=dict(options),
         log=log,
         progress=progress,
@@ -57,6 +62,12 @@ def execute_plugin(
         app_version=app_version,
     )
     return _outcome(loaded.run(request))
+
+
+def _first_sheet_only(plugin: InstalledPlugin) -> bool:
+    """Lê a flag do manifesto; plugin sem manifesto não tem a restrição."""
+    manifest = plugin.manifest
+    return manifest is not None and manifest.ui.first_sheet_only
 
 
 def _outcome(result: object) -> PluginOutcome:

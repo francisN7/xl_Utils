@@ -4,20 +4,20 @@
 
 ## Sessão
 
-- **Última concluída:** S28 — Verificação de plugins com o Vínculo
-- **Próxima:** S28a — Chips de abas nos plugins e flag de primeira aba (`docs/sessions/S28a-abas-nos-plugins.md`)
+- **Última concluída:** S28a — Chips de abas nos plugins e flag de primeira aba
+- **Próxima:** S29 — Plugin instalado como cartão no Início (`docs/sessions/S29-plugin-no-inicio.md`)
 - **Ciclo:** 0011 — Plugins no Início e correções (0010 em `docs/roadmap/0010-drive-e-ajuda-no-app.md`)
-- **Retorno:** `d791e3f` — S28: planeja o ciclo 0011 (último antes da S28)
-- **Decisões:** ADRs 0015–0034 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
+- **Retorno:** `4e43c33` — docs: subagentes e hooks (último antes da S28a)
+- **Decisões:** ADRs 0015–0035 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
-- S28: `vinculos` 1.1.0 passa por check, instalar, abrir, executar, salvar e remover no `--web`; lacuna das abas com entradas nomeadas → S28a.
+- S28a: chips de abas também com entradas nomeadas; `[ui] first_sheet_only` (API `"2.1"`) entrega só a primeira aba e esconde os chips (ADR 0035).
 
 ## Próximo passo
 
-Executar a S28a (→ S29 → S30 → S31); 2.x da API e nome da flag se decidem nela (ADR).
-Dono, no `xl_U-Plugins`: nota do Vínculo × recusa de “só CLIENTES”; adotar a flag após a S28a.
+Executar a S29 (→ S30 → S31).
+Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.1"` + `first_sheet_only`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
 Environment `release` + `release.yml` e login no artefato limpo.
 
@@ -30,8 +30,7 @@ Environment `release` + `release.yml` e login no artefato limpo.
 ## Armadilhas
 
 - `PopupMenuItem` sem submenu; `SubmenuButton` sem `close()`: diálogo via `MenuItemButton` (`--web`: ~1 s).
-- Cabeçalhos reservam `theme.TOP_MENU_RESERVE`; nome/apelido no topo ≤16;
-  `account_for` sem a conta de origem dá `None`; fakes de sessão têm `profile_for`.
+- Cabeçalhos reservam `theme.TOP_MENU_RESERVE`; nome/apelido no topo ≤16; `account_for` sem a conta de origem dá `None`; fakes de sessão têm `profile_for`.
 - `drive.file` só vê o que o app criou ou o Picker concedeu (até em pasta
   concedida); `drive_picker.json` vazio = Picker de desktop; testes isolam
   `LOCALAPPDATA` no `conftest`. Picker JS com token ruim: 403 sem callback.
@@ -39,12 +38,13 @@ Environment `release` + `release.yml` e login no artefato limpo.
   testes nunca o tocam (`conftest` troca `KeyringVault` por um em memória).
 - `check_docs.py` exige todo `src/xl_utils/**/*.py` citado pelo caminho em
   `architecture.md` → **Mapa dos módulos** ou no code tour.
-- Spikes em `artifacts/` (fora do Git, podem sumir). `spike_s28/web.py`: `--web` com `LOCALAPPDATA` isolado e seletores via `picks.txt`.
+- Spikes em `artifacts/` (fora do Git, podem sumir). `spike_s28/web.py`: `--web` isolado, seletores via `picks.txt`; `spike_s28a/`: Vínculo com a flag.
 - `docs/assets/` e `docs/*.html` (site): mudar republica o Pages (ADR 0019).
 - Regra de uso mudou: atualizar `docs/ajuda.html`, não a prosa do `architecture.md` (ADR 0034).
 - `assets/` na raiz, fora do wheel; `ft.Image` recebe bytes. Diálogo: largura por `page.width`.
-- Plugins: `check` recebe o `.tar.xz`; só o primeiro Executar importa `lib/`;
-  sem sandbox; sidecar SHA-256; nada de `extractall`.
+- Plugins: `check` recebe o `.tar.xz`; só o primeiro Executar importa `lib/`; sem sandbox;
+  sidecar SHA-256; nada de `extractall`. `api_version` = major + `api_minor` (ADR 0035).
+- `xl-utils-plugin check`, ruff e pytest inteiro só pelo `verificador` (hook).
 - `flet pack` apaga `build/`; exige `_lzma.pyd` e `python3t.dll`; `.iss` é
   UTF-8 com BOM. Flet não é thread-safe: trabalho pesado fora da UI thread.
 - AppImage: piso glibc 2.39; janela é `com.appveyor.flet` (Flet ignora

@@ -53,6 +53,7 @@ def build_plugin_page(
         note=spec.note,
         multiple_files=spec.multiple_files,
         default_all_sheets=spec.default_all_sheets,
+        first_sheet_only=spec.first_sheet_only,
         inputs=labels or None,
         ready=ready if labels else None,
         run_handler=lambda state, result, progress, token: _run(

@@ -62,6 +62,13 @@ class InstalledPlugin:
     data_dir: Path
     manifest: PluginManifest | None = None
 
+    @property
+    def api_label(self) -> str:
+        """Versão da API para a tela: ``2`` ou ``2.1``."""
+        if self.manifest is not None:
+            return self.manifest.api_label
+        return str(self.api_version)
+
 
 @dataclass(frozen=True, slots=True)
 class InvalidPlugin:
@@ -348,6 +355,7 @@ def _write_record(
         "id": info.manifest.id,
         "version": info.manifest.version,
         "api_version": info.manifest.api_version,
+        "api_minor": info.manifest.api_minor,
         "sha256": digest,
         "archive_size": info.archive_size,
         "installed_at": datetime.now(UTC).isoformat(),

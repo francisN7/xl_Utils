@@ -116,3 +116,13 @@ def test_default_selection_can_keep_every_sheet_for_many_files() -> None:
         Path("a.xlsx"): {"Uma", "Outra"},
         Path("b.xlsx"): {"Terceira"},
     }
+
+
+def test_default_selection_first_only_marks_the_first_even_for_one_file() -> None:
+    selection = default_selection(
+        {Path("a.xlsx"): ["Uma", "Outra"], Path("b.xlsx"): ["Três"]},
+        all_sheets=True,
+        first_only=True,
+    )
+
+    assert selection == {Path("a.xlsx"): {"Uma"}, Path("b.xlsx"): {"Três"}}

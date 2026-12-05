@@ -30,8 +30,9 @@ Importe de `xl_utils.shared.plugins.api`:
 | `app_version` | `str` | versão do xl_Utils em execução |
 
 `files` e `inputs` são alternativas: com `[[ui.inputs]]`, o seletor genérico não
-aparece. `sheets` cobre os arquivos escolhidos nos dois modos; abas não se
-aplicam a formatos que não são planilha.
+aparece. `sheets` cobre os arquivos escolhidos nos dois modos, com as abas que
+o usuário deixou marcadas nos chips; abas não se aplicam a formatos que não são
+planilha. Com `first_sheet_only` (API 2.1), `sheets` traz só a primeira aba.
 
 ## Ler planilhas: `request.reader`
 
@@ -51,6 +52,8 @@ livro = request.reader.read(path, all_sheets=True)   # todas as abas
   cada tabela HTML vira `PáginaN`.
 - Sem `all_sheets`, valem as abas de `request.sheets[path]`. Um arquivo que
   não veio da tela (por exemplo, uma tabela em `data_dir`) volta inteiro.
+- Com `first_sheet_only` no `[ui]`, arquivo vindo da tela volta só com a
+  primeira aba, mesmo com `all_sheets=True`.
 - Cada arquivo é lido uma vez por execução; as chamadas seguintes saem do
   cache. Cada chamada devolve um dicionário novo: alterar os DataFrames não
   muda a próxima leitura.

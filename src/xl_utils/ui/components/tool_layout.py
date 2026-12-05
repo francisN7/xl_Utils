@@ -96,6 +96,7 @@ class ToolLayout:
         note: str = "",
         multiple_files: bool = False,
         default_all_sheets: bool = False,
+        first_sheet_only: bool = False,
         inputs: Sequence[str] | None = None,
         ready: ReadyCheck | None = None,
         hint: Hint | None = None,
@@ -109,6 +110,8 @@ class ToolLayout:
         self._hint = hint
         self._drive = drive
         self._default_all_sheets = default_all_sheets
+        # Plugin que lê só a primeira aba: seleção fixa e chips ocultos.
+        self._first_sheet_only = first_sheet_only
         self._input_labels = tuple(inputs or ())
         self._input_files: dict[str, Path | None] = {
             label: None for label in self._input_labels
@@ -145,6 +148,7 @@ class ToolLayout:
         self.sheet_selector = SheetSelector(
             self.state,
             on_change=self._selection_changed,
+            labels=self._slot_labels,
         )
 
         initial_summary = (
@@ -233,8 +237,9 @@ class ToolLayout:
                 for label in self._input_labels
             ]
         else:
-            entrada_controls = [
-                self.file_input.control,
+            entrada_controls = [self.file_input.control]
+        if not self._first_sheet_only:
+            entrada_controls += [
                 ft.Divider(height=1, color=theme.BORDER),
                 self.sheet_selector.control,
             ]
@@ -352,6 +357,14 @@ class ToolLayout:
         self._refresh()
         self._start_sheet_load()
 
+    def _slot_labels(self) -> dict[Path, str]:
+        """Rótulo de cada arquivo de entrada nomeada, para os grupos de chips."""
+        labels: dict[Path, str] = {}
+        for label, path in self._input_files.items():
+            if path is not None:
+                labels[path] = f"{labels[path]} + {label}" if path in labels else label
+        return labels
+
     def _ready(self) -> bool:
         """Diz se as entradas exigidas pelo fluxo atual estão prontas."""
         if not self._input_labels:
@@ -441,6 +454,7 @@ class ToolLayout:
         self.state.set_sheet_names(
             names,
             all_sheets=self._default_all_sheets,
+            first_only=self._first_sheet_only,
         )
         self.sheet_selector.set_failures(failures)
         self._sheet_loading = False

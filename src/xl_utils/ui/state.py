@@ -71,11 +71,16 @@ class ToolState:
         sheets: Mapping[Path, Sequence[str]],
         *,
         all_sheets: bool = False,
+        first_only: bool = False,
     ) -> None:
         """Guarda as abas dos arquivos atuais e aplica a regra padrão."""
         names = {path: list(values) for path, values in sheets.items()}
         self.sheet_names = names
-        self.selected_sheets = default_selection(names, all_sheets=all_sheets)
+        self.selected_sheets = default_selection(
+            names,
+            all_sheets=all_sheets,
+            first_only=first_only,
+        )
 
     def reset(self) -> None:
         """Limpa tudo desta ferramenta."""

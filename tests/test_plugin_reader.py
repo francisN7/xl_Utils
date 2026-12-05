@@ -178,3 +178,26 @@ def test_drive_cache_file_reads_like_a_local_one(
     reader = make_reader({cached: ("Dados",), xlsx_file: ("Dados",)})
 
     assert_same_book(reader.read(cached), reader.read(xlsx_file))
+
+
+def test_first_sheet_only_ignores_the_selection_and_all_sheets(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "abas.xlsx"
+    extra = tmp_path / "tabela.xlsx"
+    with pd.ExcelWriter(path) as writer:
+        for name in ("C", "A", "B"):
+            pd.DataFrame({"x": [name]}).to_excel(writer, sheet_name=name, index=False)
+    with pd.ExcelWriter(extra) as writer:
+        for name in ("Um", "Dois"):
+            pd.DataFrame({"x": [name]}).to_excel(writer, sheet_name=name, index=False)
+    reader = WorkbookReader(
+        {path: ("A", "B")},
+        log=RunLog(),
+        progress=NullReporter(),
+        first_sheet_only=True,
+    )
+
+    assert list(reader.read(path)) == ["C"]
+    assert list(reader.read(path, all_sheets=True)) == ["C"]
+    assert list(reader.read(extra)) == ["Um", "Dois"]

@@ -14,12 +14,12 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
 | S28 | Verificação do sistema de plugins com o plugin de Vínculo: `vinculos` 1.1.0 (API 2, SHA-256 `d19edb88…`) passa por `check`, instalar (lista com “lê arquivos”), abrir (nota, 4 entradas, 4 opções), executar, salvar e remover sem falha do host; lacuna das abas com entradas nomeadas → S28a; 2 itens no backlog; `uv lock --upgrade` do ciclo | `--web` com `LOCALAPPDATA` isolado e seletores trocados por fila (`artifacts/spike_s28/`, fora do Git): AGENDA+PROCESSOS, FINANCEIRO+PROCESSOS e FINANCEIRO+CLIENTES (com opção) com prévia, log e salvar pelo seletor e em `output/` (abas `Notas` e `Dados` preservadas); só CLIENTES e só AGENDA recusados com “Confira a seleção”; remover apagou pasta e `data/`; mesmos fluxos pelo controller. Para o dono: a nota do plugin promete “só CLIENTES” e o `run` recusa; execução no desktop com arquivo real fica com ele. ruff, pytest (712) e docs verdes | [x] |
-| S28a | Chips de abas nos plugins e flag de primeira aba (API 2.x) | — | [ ] |
+| S28a | Chips de abas nos plugins e flag de primeira aba: com entradas nomeadas, o seletor de abas aparece abaixo dos slots (grupo com o rótulo do slot), com a seleção inicial das nativas; `[ui] first_sheet_only = true` (exige `api_version = "2.1"`, recusado com `default_all_sheets`) marca só a primeira aba, esconde os chips e limita o `reader`, mesmo com `all_sheets=True`; `api_version` aceita `2` ou `"MAJOR.MINOR"` até 2.1; ADR 0035 | `--web` com perfil isolado: `vinculos` 1.1.0 (API 2) mostra “AGENDA · AGENDA.xlsx · 2 aba(s)”, chips Notas e Dados e o contador muda ao desmarcar; cópia com `"2.1"` e a flag instala, aparece como “API 2.1” e não mostra chips; Mesclar com Abas e Alinhamento de colunas igual; console limpo. Testes do manifesto, reader, layout e página. ruff, pytest (726) e docs verdes | [x] |
 | S29 | Plugin instalado como cartão no Início | — | [ ] |
 | S30 | Salvar com nome trocado sem arquivo vazio nem `_001` | — | [ ] |
 | S31 | Cartões do Início sem corte de texto | — | [ ] |
 
-A S28a segue ([spec](../sessions/S28a-abas-nos-plugins.md)).
+A S29 segue ([spec](../sessions/S29-plugin-no-inicio.md)).
 
 ## Backlog
 
@@ -111,6 +111,7 @@ fixa `max_lines=1` no título e `max_lines=2` na descrição, ambos com
 | Aviso de “Lendo as abas...” não some nem mostra progresso | a definir | a estimar | — |
 | Plugins na sidebar não volta para a lista quando um plugin está aberto | a definir | a estimar | — |
 | Textos do painel de resultado fora do estado real | a definir | a estimar | — |
+| Rótulos longos das opções de plugin cortados | a definir | a estimar | — |
 
 #### Revisão completa do código
 
@@ -251,3 +252,10 @@ terminar e mostrar o andamento da leitura.
   — preterido no ADR 0025.
 - Seletor do Drive em Flet e escopo `drive`/`drive.readonly` — exigiriam escopo
   restrito e verificação anual; ver ADR 0026.
+
+#### Rótulos longos das opções de plugin cortados
+
+Visto na S28a (`--web`, 800×600, tema escuro): no Vínculo, “Manter apenas um
+campo vinculante — AGENDA” e “— FINANCEIRO” cortam na borda direita do cartão
+de Opções, sem quebra nem reticências (`ui/pages/plugin_tool.py`, `ft.Checkbox`
+com `label`). Já acontecia antes dos chips. Parecido com a S31, mas nas opções.

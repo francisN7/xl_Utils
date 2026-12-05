@@ -15,6 +15,8 @@ from typing import Any, Literal
 from xl_utils.core.plugins.errors import ManifestError
 
 API_VERSION = 2
+# Minor mais nova da major atual: campos opcionais novos sobem a minor (ADR 0035).
+API_MINOR = 1
 SUPPORTED_API_VERSIONS = frozenset({API_VERSION})
 # Versões que já existiram e saíram: o motivo aparece na listagem e no check.
 RETIRED_API_VERSIONS = {
@@ -36,6 +38,7 @@ _ENTRYPOINT_RE = re.compile(
     r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*:"
     r"[A-Za-z_][A-Za-z0-9_]*$"
 )
+_API_TEXT_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 _KEY_RE = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 _DIST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
@@ -83,7 +86,9 @@ _PLUGIN_KEYS = frozenset(
 )
 _TOP_KEYS = frozenset({"options", "permissions", "plugin", "ui"})
 _PERMISSION_KEYS = frozenset({"filesystem", "network", "subprocess"})
-_UI_KEYS = frozenset({"default_all_sheets", "inputs", "multiple_files", "note"})
+_UI_KEYS = frozenset(
+    {"default_all_sheets", "first_sheet_only", "inputs", "multiple_files", "note"}
+)
 _INPUT_KEYS = frozenset({"key", "label", "required"})
 _OPTION_KEYS = frozenset(
     {"choices", "default", "help", "key", "label", "max", "min", "type"}
@@ -128,6 +133,7 @@ class UiSpec:
 
     multiple_files: bool = False
     default_all_sheets: bool = False
+    first_sheet_only: bool = False
     note: str = ""
     inputs: tuple[InputSpec, ...] = ()
 
@@ -150,6 +156,17 @@ class PluginManifest:
     permissions: Permissions = field(default_factory=Permissions)
     ui: UiSpec = field(default_factory=UiSpec)
     options: tuple[OptionSpec, ...] = ()
+    api_minor: int = 0
+
+    @property
+    def api_label(self) -> str:
+        """Versão da API como o autor escreveu: ``2`` ou ``2.1``."""
+        return api_label(self.api_version, self.api_minor)
+
+
+def api_label(major: int, minor: int = 0) -> str:
+    """Formata a versão da API para a tela e a CLI."""
+    return f"{major}.{minor}" if minor else str(major)
 
 
 def validate_id(value: str, *, source: str = "plugin.toml") -> str:
@@ -232,12 +249,7 @@ def _build(
     version = _required_text(plugin, "version", source, max_len=20)
     parse_semver(version, field="version", source=source)
 
-    api_raw = plugin.get("api_version")
-    if type(api_raw) is not int:
-        raise ManifestError(
-            "manifest_invalid",
-            f"{source}: 'api_version' deve ser inteiro.",
-        )
+    api_raw, api_minor = _api_version(plugin.get("api_version"), source)
     if api_raw in RETIRED_API_VERSIONS:
         raise ManifestError(
             "unsupported_api",
@@ -249,6 +261,12 @@ def _build(
             "unsupported_api",
             f"{source}: api_version {api_raw} não é suportado; "
             f"aceito: {sorted(SUPPORTED_API_VERSIONS)}.",
+        )
+    if api_minor > API_MINOR:
+        raise ManifestError(
+            "unsupported_api",
+            f"{source}: api_version {api_label(api_raw, api_minor)} não é "
+            f"suportado; aceito até {api_label(API_VERSION, API_MINOR)}.",
         )
 
     entrypoint = _required_text(plugin, "entrypoint", source, max_len=200)
@@ -297,7 +315,7 @@ def _build(
                 )
 
     permissions = _permissions(data.get("permissions"), source)
-    ui = _ui(data.get("ui"), source)
+    ui = _ui(data.get("ui"), source, api_minor=api_minor)
     options = _options(data.get("options"), source)
 
     return PluginManifest(
@@ -315,6 +333,26 @@ def _build(
         permissions=permissions,
         ui=ui,
         options=tuple(options),
+        api_minor=api_minor,
+    )
+
+
+def _api_version(raw: Any, source: str) -> tuple[int, int]:
+    """Lê ``2`` (inteiro, minor 0) ou ``"2.1"`` (texto MAJOR.MINOR)."""
+    if type(raw) is int:
+        return raw, 0
+    if isinstance(raw, float):
+        raise ManifestError(
+            "manifest_invalid",
+            f"{source}: 'api_version' com minor vai entre aspas, como \"2.1\".",
+        )
+    if isinstance(raw, str):
+        match = _API_TEXT_RE.fullmatch(raw)
+        if match:
+            return int(match[1]), int(match[2])
+    raise ManifestError(
+        "manifest_invalid",
+        f"{source}: 'api_version' deve ser inteiro (2) ou texto \"2.1\".",
     )
 
 
@@ -338,13 +376,24 @@ def _permissions(raw: Any, source: str) -> Permissions:
     )
 
 
-def _ui(raw: Any, source: str) -> UiSpec:
+def _ui(raw: Any, source: str, *, api_minor: int = 0) -> UiSpec:
     if raw is None:
         return UiSpec()
     ui = _table(raw, "[ui]", source, required=False)
     _check_keys(ui, _UI_KEYS, "[ui]", source)
     multiple_files = _bool(ui, "multiple_files", source, default=False)
     default_all_sheets = _bool(ui, "default_all_sheets", source, default=False)
+    first_sheet_only = _bool(ui, "first_sheet_only", source, default=False)
+    if "first_sheet_only" in ui and api_minor < 1:
+        raise ManifestError(
+            "manifest_invalid",
+            f"{source}: 'first_sheet_only' exige api_version = \"2.1\".",
+        )
+    if first_sheet_only and default_all_sheets:
+        raise ManifestError(
+            "manifest_invalid",
+            f"{source}: use first_sheet_only ou default_all_sheets, não os dois.",
+        )
     note = _optional_text(ui, "note", source, max_len=200)
 
     inputs_raw = ui.get("inputs", [])
@@ -383,6 +432,7 @@ def _ui(raw: Any, source: str) -> UiSpec:
     return UiSpec(
         multiple_files=multiple_files,
         default_all_sheets=default_all_sheets,
+        first_sheet_only=first_sheet_only,
         note=note,
         inputs=tuple(inputs),
     )

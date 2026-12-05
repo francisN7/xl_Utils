@@ -37,13 +37,18 @@ def default_selection(
     sheets: Mapping[Path, Sequence[str]],
     *,
     all_sheets: bool = False,
+    first_only: bool = False,
 ) -> dict[Path, set[str]]:
     """Escolhe todas as abas de um arquivo e a primeira quando há vários.
 
     ``all_sheets=True`` marca todas as abas de todos os arquivos. As
     ferramentas em lote usam esse modo para que adicionar arquivo nunca esconda
     abas sem avisar; o merge mantém só a primeira de cada origem.
+    ``first_only=True`` marca só a primeira de cada arquivo, mesmo com um só
+    (plugin com ``first_sheet_only``); vence ``all_sheets``.
     """
+    if first_only:
+        return {path: set(names[:1]) for path, names in sheets.items()}
     if all_sheets or len(sheets) <= 1:
         return {path: set(names) for path, names in sheets.items()}
     return {path: set(names[:1]) for path, names in sheets.items()}

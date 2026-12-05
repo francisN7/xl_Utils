@@ -9,7 +9,8 @@ salvamento consistentes, e evita acoplar o plugin à versão do Flet.
 
 1. Cabeçalho com `name` e `description`.
 2. A dica `note`, se houver.
-3. O seletor de arquivos: genérico ou slots nomeados.
+3. O seletor de arquivos (genérico ou slots nomeados) e, abaixo, os chips de
+   abas, salvo com `first_sheet_only`.
 4. Os controles de `[[options]]`, na ordem do manifesto.
 5. O botão de executar, o painel de resultado e o log.
 
@@ -58,8 +59,27 @@ required = true
   entra no mapping.
 - Com slots nomeados, o seletor genérico não aparece e `multiple_files` deve ser
   `false`.
-- As abas escolhidas para cada slot continuam em `request.sheets`, pela chave
-  `Path`, e `request.reader.read(path)` respeita essa seleção.
+- Os chips de abas aparecem abaixo dos slots, um grupo por arquivo com o rótulo
+  do slot. As abas marcadas chegam em `request.sheets`, pela chave `Path`, e
+  `request.reader.read(path)` respeita essa seleção.
+- A seleção inicial é a das nativas: com `default_all_sheets = true`, todas;
+  sem, um arquivo marca todas e dois ou mais marcam a primeira de cada.
+
+### Só a primeira aba: `first_sheet_only`
+
+```toml
+[plugin]
+api_version = "2.1"
+
+[ui]
+first_sheet_only = true
+```
+
+- Para o plugin que lê sempre e só a primeira aba de cada arquivo.
+- O host marca só a primeira aba, esconde os chips e `request.reader.read(path)`
+  devolve só ela, mesmo com `all_sheets=True`. Arquivo que não veio da tela
+  (tabela em `data_dir`) volta inteiro.
+- Exige `api_version = "2.1"` e não pode vir junto com `default_all_sheets`.
 
 ## Opções
 

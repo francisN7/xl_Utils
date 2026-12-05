@@ -100,7 +100,10 @@ dropzone é uma área clicável que abre o `FilePicker` nativo; o texto "clique
 para selecionar" substitui a promessa de drop. As ferramentas em lote aceitam
 vários arquivos: depois do primeiro, o dropzone vira “Adicionar outro arquivo” e
 a lista permite remover cada um. Um plugin pode declarar entradas rotuladas
-(`[ui].inputs` no manifesto): uma planilha em cada rótulo, sem lista acumulada.
+(`[ui].inputs` no manifesto): uma planilha em cada rótulo, sem lista acumulada,
+com os chips de abas abaixo dos rótulos (cada grupo leva o rótulo antes do nome
+do arquivo). Plugin com `first_sheet_only` não mostra chips: usa só a primeira
+aba de cada arquivo (ADR 0035).
 
 Com uma conta do Drive conectada, um botão quadrado com o ícone do Drive aparece
 à direita da dropzone, na mesma linha e sem texto. Uma conta abre o Picker

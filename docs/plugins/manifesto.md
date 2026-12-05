@@ -51,7 +51,7 @@ help = "Detalhado mantém uma linha por registro."
 | `id` | string | sim | `autor.ferramenta`, 3–64, minúsculas, `[a-z0-9._-]`, sem `..`, sem nome reservado do Windows |
 | `name` | string | sim | 1–80 caracteres, sem controle |
 | `version` | string | sim | SemVer `X.Y.Z` |
-| `api_version` | inteiro | sim | versão da API do host; esta versão aceita `2` |
+| `api_version` | inteiro ou string | sim | versão da API do host; aceita `2` ou `"2.1"` |
 | `entrypoint` | string | sim | `modulo:funcao`, resolvido dentro de `lib/` |
 | `description` | string | sim | 1–500 caracteres |
 | `authors` | lista de strings | não | até 10 nomes, 1–80 cada |
@@ -91,6 +91,7 @@ importa Flet.
 |---|---|---|---|
 | `multiple_files` | booleano | `false` | seletor genérico aceita vários arquivos |
 | `default_all_sheets` | booleano | `false` | marca todas as abas por padrão |
+| `first_sheet_only` | booleano | `false` | lê só a primeira aba de cada arquivo e esconde os chips; exige `"2.1"` |
 | `note` | string | `""` | dica curta, até 200 caracteres |
 
 ### Entradas nomeadas: `[[ui.inputs]]`
@@ -150,7 +151,8 @@ execução; um erro ali isola o plugin e aparece na página e no diagnóstico.
 
 O manifesto é recusado inteiro se qualquer regra falhar. Chaves e tabelas
 desconhecidas são recusadas para pegar erro de digitação; um campo novo exige
-`api_version` novo. O TOML é UTF-8 e chaves duplicadas são erro do parser.
+`api_version` novo (campo opcional sobe a minor, como `"2.1"`).
+`first_sheet_only` junto com `default_all_sheets` é recusado. O TOML é UTF-8 e chaves duplicadas são erro do parser.
 
 | Código | Quando |
 |---|---|
@@ -159,7 +161,7 @@ desconhecidas são recusadas para pegar erro de digitação; um campo novo exige
 | `manifest_invalid` | TOML quebrado, campo faltando, tipo ou valor inválido |
 | `invalid_id` | `id` fora da regra ou nome reservado |
 | `duplicate_option` | `key` repetido em opções ou entradas |
-| `unsupported_api` | `api_version` não suportado pelo host ou aposentado (a `1`) |
+| `unsupported_api` | `api_version` não suportado pelo host (major diferente de 2, minor acima de 1) ou aposentado (a `1`) |
 | `app_too_old` | `min_app_version` maior que a versão do app |
 | `missing_dependency` | distribuição declarada não está instalada |
 | `entrypoint_missing` | arquivo do entrypoint não existe em `lib/` |

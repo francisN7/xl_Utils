@@ -206,7 +206,7 @@ class PluginsPage:
             else "manifesto indisponível"
         )
         description = manifest.description if manifest else ""
-        api = f"API {plugin.api_version}"
+        api = f"API {plugin.api_label}"
         return _card(
             ft.Column(
                 controls=[
@@ -369,7 +369,7 @@ class PluginsPage:
                             weight=ft.FontWeight.BOLD,
                         ),
                         ft.Text(
-                            f"{manifest.id} · API {manifest.api_version}",
+                            f"{manifest.id} · API {manifest.api_label}",
                             size=theme.FONT_XS,
                             color=theme.MUTED,
                         ),

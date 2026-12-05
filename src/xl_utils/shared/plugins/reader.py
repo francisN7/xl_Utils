@@ -37,7 +37,9 @@ class WorkbookReader:
         *,
         log: RunLog,
         progress: NullReporter,
+        first_sheet_only: bool = False,
     ) -> None:
+        self._first_sheet_only = first_sheet_only
         self._selection = {
             Path(path).resolve(): tuple(names) for path, names in sheets.items()
         }
@@ -54,7 +56,9 @@ class WorkbookReader:
         """Devolve as abas marcadas de ``path``, na ordem do livro.
 
         ``all_sheets=True`` devolve todas. Arquivo sem seleção na tela (por
-        exemplo, uma tabela em ``data_dir``) também volta inteiro. Cada
+        exemplo, uma tabela em ``data_dir``) também volta inteiro. Com
+        ``first_sheet_only`` (flag do manifesto), arquivo vindo da tela volta
+        só com a primeira aba, mesmo com ``all_sheets=True``. Cada
         chamada recebe um dicionário novo; alterar os DataFrames não muda a
         próxima leitura.
         """
@@ -62,7 +66,11 @@ class WorkbookReader:
         book = self._books.get(key)
         if book is None:
             book = self._load(Path(path), key)
-        selected = None if all_sheets else self._selection.get(key)
+        if self._first_sheet_only and key in self._selection:
+            first = next(iter(book), None)
+            selected = None if first is None else (first,)
+        else:
+            selected = None if all_sheets else self._selection.get(key)
         chosen = filter_sheets(book, selected)
         return {name: frame.copy(deep=False) for name, frame in chosen.items()}
 

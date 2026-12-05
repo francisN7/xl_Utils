@@ -30,8 +30,15 @@ A API 2 cobre:
 - o schema de `[ui]` e `[[options]]`;
 - o comportamento de instalação e descoberta.
 
-O host declara o conjunto suportado; esta versão aceita só `2`. Um manifesto com
-outro valor é recusado com `unsupported_api`, sem tentativa de adaptação. A
+O host declara o conjunto suportado; esta versão aceita a major `2`, escrita
+como o inteiro `2` (lido como 2.0) ou como texto com a minor, até `"2.1"`. Um
+manifesto com outro valor é recusado com `unsupported_api`, sem tentativa de
+adaptação. A minor vai entre aspas: `2.1` sem aspas é recusado.
+
+| Versão | O que acrescenta |
+|---|---|
+| `2` | contrato da API 2 (`request.reader`) |
+| `"2.1"` | `[ui] first_sheet_only` | A
 API 1 (sem `reader`) foi aposentada: o motivo aparece na área Plugins e no
 `check`.
 
@@ -43,7 +50,9 @@ uma transição.
 
 Campos novos opcionais também exigem versão nova, porque o validador recusa
 chaves desconhecidas de propósito. Preferimos erro cedo a campo ignorado em
-silêncio.
+silêncio. Campo opcional sobe só a **minor** (`"2.1"`) e só vale a partir dela:
+num manifesto `2`, `first_sheet_only` é recusado com a dica de declarar
+`"2.1"` (ADR 0035).
 
 ## `min_app_version`
 

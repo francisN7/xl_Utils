@@ -7,6 +7,7 @@ from xl_utils.core.plugins.errors import (
     PluginError,
 )
 from xl_utils.core.plugins.manifest import (
+    API_MINOR,
     API_VERSION,
     SUPPORTED_API_VERSIONS,
     InputSpec,
@@ -31,6 +32,7 @@ from xl_utils.core.plugins.package import (
 )
 
 __all__ = [
+    "API_MINOR",
     "API_VERSION",
     "DEFAULT_LIMITS",
     "SUPPORTED_API_VERSIONS",

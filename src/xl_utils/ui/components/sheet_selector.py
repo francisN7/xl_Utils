@@ -1,7 +1,7 @@
 """Chips clicáveis para escolher quais abas entram em cada execução."""
 
 import contextlib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import flet as ft
@@ -20,8 +20,10 @@ class SheetSelector:
         state: ToolState,
         *,
         on_change: Callable[[Selection], None] | None = None,
+        labels: Callable[[], Mapping[Path, str]] | None = None,
     ) -> None:
         self._state = state
+        self._labels = labels
         self._on_change = on_change
         self._failures: list[str] = []
         self._loading = False
@@ -128,6 +130,7 @@ class SheetSelector:
     def _render_groups(self) -> None:
         state = self._state
         multiple = len(state.files) > 1
+        labels = self._labels() if self._labels is not None else {}
         groups: list[ft.Control] = []
         for path in state.files:
             names = state.sheet_names.get(path, [])
@@ -135,10 +138,12 @@ class SheetSelector:
                 continue
             selected = state.selected_sheets.get(path, set())
             controls: list[ft.Control] = []
-            if multiple:
+            label = labels.get(path)
+            if multiple or label:
+                prefix = f"{label} · " if label else ""
                 controls.append(
                     ft.Text(
-                        f"{path.name} · {len(names)} aba(s)",
+                        f"{prefix}{path.name} · {len(names)} aba(s)",
                         size=theme.FONT_XS,
                         color=theme.MUTED,
                     )

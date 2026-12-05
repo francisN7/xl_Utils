@@ -118,7 +118,17 @@ def test_labeled_inputs_require_all_entries(
     texts = _texts(layout.control)
     assert "AGENDA" in texts
     assert "PROCESSOS" in texts
-    assert "Abas" not in texts
+    # S28a: entradas nomeadas também mostram os chips (ADR 0035).
+    assert "Abas" in texts
+
+    hidden = ToolLayout(
+        "Primeira aba",
+        "Teste",
+        inputs=("AGENDA",),
+        first_sheet_only=True,
+    )
+    hidden._file_inputs["AGENDA"].set_files([agenda])
+    assert "Abas" not in _texts(hidden.control)
 
 
 def test_custom_ready_and_hint_drive_the_button(

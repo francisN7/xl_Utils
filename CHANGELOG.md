@@ -19,6 +19,10 @@ decisões nos ADRs.
 
 ### Added
 
+- Plugins com entradas nomeadas mostram os **chips de abas**, como as
+  ferramentas nativas: só as abas marcadas chegam ao plugin. Um plugin pode
+  declarar `first_sheet_only` (API `"2.1"`) para ler só a primeira aba de cada
+  arquivo, sem chips (ADR 0035).
 - **Ajuda** de uso no site, aberta pelo Sobre (**Ajuda → Como usar**): uma
   página com o que vale para todas as ferramentas e uma seção para cada uma e
   para os plugins. A home e a privacidade do site também apontam para ela.

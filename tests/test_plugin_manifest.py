@@ -233,3 +233,66 @@ def test_invalid_filesystem_permission_fails() -> None:
 
 def test_entrypoint_parts() -> None:
     assert entrypoint_parts("pkg.mod:run") == ("pkg.mod", "run")
+
+
+def test_api_2_1_as_text_is_accepted() -> None:
+    manifest = parse_manifest(
+        manifest_with(**{"api_version = 2": 'api_version = "2.1"'})
+    )
+    assert (manifest.api_version, manifest.api_minor) == (2, 1)
+    assert manifest.api_label == "2.1"
+
+
+def test_integer_api_2_keeps_minor_zero() -> None:
+    manifest = parse_manifest(VALID_MANIFEST)
+    assert manifest.api_minor == 0
+    assert manifest.api_label == "2"
+    assert manifest.ui.first_sheet_only is False
+
+
+@pytest.mark.parametrize(
+    ("value", "code"),
+    [
+        ('"2.2"', "unsupported_api"),
+        ('"3.0"', "unsupported_api"),
+        ('"1.0"', "unsupported_api"),
+        ("2.1", "manifest_invalid"),
+        ('"2"', "manifest_invalid"),
+        ('"2.1.0"', "manifest_invalid"),
+    ],
+)
+def test_invalid_api_text_fails(value: str, code: str) -> None:
+    with pytest.raises(ManifestError) as error:
+        parse_manifest(manifest_with(**{"api_version = 2": f"api_version = {value}"}))
+    assert error.value.code == code
+
+
+def test_first_sheet_only_needs_api_2_1() -> None:
+    text = manifest_with(
+        **{"default_all_sheets = true": "first_sheet_only = true"},
+    )
+    with pytest.raises(ManifestError) as error:
+        parse_manifest(text)
+    assert error.value.code == "manifest_invalid"
+    assert '"2.1"' in str(error.value)
+
+    manifest = parse_manifest(
+        text.replace("api_version = 2", 'api_version = "2.1"'),
+    )
+    assert manifest.ui.first_sheet_only is True
+    assert manifest.ui.default_all_sheets is False
+
+
+def test_first_sheet_only_conflicts_with_default_all_sheets() -> None:
+    text = manifest_with(
+        **{
+            "api_version = 2": 'api_version = "2.1"',
+            "default_all_sheets = true": (
+                "default_all_sheets = true\nfirst_sheet_only = true"
+            ),
+        },
+    )
+    with pytest.raises(ManifestError) as error:
+        parse_manifest(text)
+    assert error.value.code == "manifest_invalid"
+    assert "não os dois" in str(error.value)

@@ -48,7 +48,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S28a-abas-nos-plugins.md`](sessions/S28a-abas-nos-plugins.md) |
+| ler a spec da próxima sessão | [`sessions/S29-plugin-no-inicio.md`](sessions/S29-plugin-no-inicio.md) |
 
 ## Por seção (atalho)
 
@@ -102,6 +102,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | por que a foto e o apelido da conta ficam em `drive/profiles/` | `adr/0031-perfil-local-da-conta.md` | 60 |
 | por que o Linux sai em AppImage | `adr/0032-appimage-linux.md` | 43 |
 | por que a ajuda de uso fica no site | `adr/0034-ajuda-no-site.md` | 85 |
+| por que plugins têm chips de abas e `first_sheet_only` (API 2.1) | `adr/0035-api-2-1-e-primeira-aba.md` | 48 |
 
 ## Regras do mapa
 

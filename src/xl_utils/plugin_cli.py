@@ -117,8 +117,10 @@ def _check(archive: Path) -> None:
     manifest = info.manifest
     print(f"ID: {manifest.id}")
     print(f"Nome: {manifest.name}")
-    print(f"Versão: {manifest.version} (API {manifest.api_version})")
+    print(f"Versão: {manifest.version} (API {manifest.api_label})")
     print(f"Entrypoint: {manifest.entrypoint}")
+    if manifest.ui.first_sheet_only:
+        print("Abas: só a primeira de cada arquivo (first_sheet_only)")
     print(f"Entradas: {len(info.entries)}")
     print(f"Extraído: {info.total_size} bytes")
     print(f"Pacote: {info.archive_size} bytes")
@@ -138,7 +140,7 @@ def _list(root: Path | None) -> None:
         return
     for plugin in result.valid:
         print(
-            f"{plugin.id}\t{plugin.version}\tAPI {plugin.api_version}\t"
+            f"{plugin.id}\t{plugin.version}\tAPI {plugin.api_label}\t"
             f"{plugin.name}\t{plugin.path}"
         )
     for invalid in result.invalid:
