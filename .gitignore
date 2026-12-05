@@ -78,3 +78,5 @@ desktop.ini
 # Configuração local do Claude Code
 .claude/*
 !.claude/agents/
+!.claude/hooks/
+!.claude/settings.json
