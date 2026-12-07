@@ -153,7 +153,11 @@ comum, nada além do nome e do tamanho aparece.
 
 Texto e CNJ não têm opções editáveis: o card “2. Opções” não aparece e o
 comportamento fixo fica em uma frase no card “1. Entrada” (remoção de emojis e
-quebras preservadas; padronização e deduplicação de CNJ). Recorte e merge
+quebras preservadas; padronização e deduplicação de CNJ). O CNJ aceita PDF:
+a dropzone cita `.pdf`, o PDF ganha um chip só (`PDF`) no seletor de abas, o
+painel mostra “página i de N” durante a leitura e o resumo soma “N página(s)
+sem texto” e “N quase CNJ para revisar (aba REVISAR)”; PDF sem texto em
+nenhuma página mostra o aviso “PDF sem texto selecionável”. Recorte e merge
 mantêm o card, respectivamente com o campo de linhas e o quadro de colunas; sem
 opções, o resultado passa a ser o cartão “2. Resultado”.
 

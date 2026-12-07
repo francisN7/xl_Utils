@@ -31,6 +31,13 @@ decisões nos ADRs.
 
 ### Added
 
+- O **Extrair CNJs** aceita **PDF** com texto selecionável (do computador ou
+  do Drive). A lista ganha a coluna **PÁGINAS**, com onde cada número aparece;
+  número com um bloco partido entre duas linhas também é achado. Número com um
+  dígito faltando vai para a aba **REVISAR**, com a página. PDF escaneado (só
+  imagem) mostra um aviso em vez de “nenhum CNJ”, e o resumo conta as páginas
+  sem texto. PDF grande mostra a página em andamento e pode ser cancelado.
+
 - **Recortar** pode ordenar cada aba antes de dividir: até 3 colunas, cada uma
   como texto, número ou data (dd/mm/aaaa ou mm/dd/aaaa), em ordem crescente ou
   decrescente, com botão para copiar a ordem para as outras abas. Vazios e

@@ -245,22 +245,25 @@
 
       <section class="card" id="cnj">
         <h2>Extrair CNJs</h2>
-        <p class="lead">Encontra numerações de processo no padrão CNJ, em qualquer célula das abas escolhidas, e devolve uma lista padronizada e sem repetição.</p>
+        <p class="lead">Encontra numerações de processo no padrão CNJ, em qualquer célula das abas escolhidas ou no texto de um PDF, e devolve uma lista padronizada e sem repetição.</p>
         <h3>Entrada</h3>
         <ul>
           <li>Um ou mais arquivos; por padrão, todas as abas de cada um.</li>
+          <li><b>PDF</b> também é aceito, desde que tenha texto selecionável (dá para selecionar e copiar o texto num leitor de PDF). PDF escaneado, que é só imagem, ainda não é lido: o resultado avisa em vez de dizer que não há CNJ. O PDF aparece com um chip só, <code>PDF</code>, e é lido página a página; arquivos grandes mostram a página em andamento e podem ser cancelados.</li>
         </ul>
         <h3>O que conta como CNJ</h3>
         <ul>
           <li>Os 20 dígitos do número, com ou sem separadores: ponto, barra, hífen, travessão, espaço ou até quebra de linha no meio.</li>
+          <li>No PDF, vale também o número com um bloco partido entre duas linhas (ex.: <code>00012</code> numa linha e <code>34-56.2024.8.26.0100</code> na seguinte), desde que esteja no formato pontuado.</li>
           <li>Pedaço de um número maior e CPF não contam.</li>
           <li>O dígito verificador <b>não</b> é conferido: um número com dígito errado ainda sai na lista, padronizado.</li>
-          <li>Um número com dígito faltando na origem não é reconhecido.</li>
+          <li>Um número com dígito faltando na origem não entra na lista. No PDF, ele vai para a aba <code>REVISAR</code> quando está no formato pontuado com um bloco de um dígito a menos.</li>
         </ul>
         <h3>Saída</h3>
         <ul>
           <li>Arquivo <code>&lt;nome&gt; lista cnj.xlsx</code>, com os números na coluna <code>PROCESSOS</code>, sempre no formato <code>0000000-00.0000.0.00.0000</code>.</li>
           <li>Repetidos aparecem uma vez só. O registro da execução conta quantos foram encontrados, quantos se repetiam e quantos sobraram.</li>
+          <li>Com PDF, a coluna <code>PÁGINAS</code> diz onde cada número aparece (ex.: <code>3, 17</code>). Os quase CNJ ficam na aba <code>REVISAR</code>, com o valor como veio e a página. O resumo conta as páginas sem texto e os quase CNJ.</li>
         </ul>
       </section>
 

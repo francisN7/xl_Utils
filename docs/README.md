@@ -48,7 +48,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S40-cnj-aceita-pdf.md`](sessions/S40-cnj-aceita-pdf.md) |
+| ler a spec da próxima sessão | [`sessions/S41-revisao-do-codigo.md`](sessions/S41-revisao-do-codigo.md) |
 
 ## Por seção (atalho)
 
@@ -106,6 +106,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | por que plugin vira cartão no Início com página própria e `icon` (API 2.2) | `adr/0036-plugin-no-inicio-e-api-2-2.md` | 55 |
 | por que a sidebar vira trilho e o menu do topo vira faixa em janela estreita | `adr/0037-janela-estreita.md` | 49 |
 | por que o Recortar ordena por aba com chave derivada | `adr/0038-ordenar-antes-de-recortar.md` | 41 |
+| por que o CNJ lê PDF com pypdfium2, páginas e aba REVISAR | `adr/0039-cnj-aceita-pdf.md` | 44 |
 
 ## Regras do mapa
 

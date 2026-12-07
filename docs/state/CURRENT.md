@@ -4,19 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S39 — Reordenar antes de recortar
-- **Próxima:** S40 — Extrator de CNJ aceita PDF (`docs/sessions/S40-cnj-aceita-pdf.md`)
+- **Última concluída:** S40 — Extrator de CNJ aceita PDF
+- **Próxima:** S41 — Revisão completa do código (`docs/sessions/S41-revisao-do-codigo.md`)
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `2180fd0` — chore de dependências (último antes da S39)
-- **Decisões:** ADRs 0015–0038 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
+- **Retorno:** `64fdeaf` — docs: verificadores copiados (último antes da S40)
+- **Decisões:** ADRs 0015–0039 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
-- S39: `core/tools/sort.sort_frame` (chave derivada por tipo, estável, sem chave no fim); `run_cut(..., sort_plan={aba: [SortKey]})`; `CutOptions` em `ui/pages/cut.py` com menu de aba, 3 prioridades e copiar (ADR 0038).
+- S40: `core/pdf.py` (pypdfium2, página a página); `run_cnj` com ramo PDF (`PROCESSOS`+`PÁGINAS`, `REVISAR` de quase CNJ, páginas sem texto, cancelamento por página); `accepts_pdf` só no CNJ (ADR 0039).
 
 ## Próximo passo
 
-Executar a S40 (questionário de biblioteca de PDF, formato da saída e CNJ quase válido no início). Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
+Executar a S41 (questionário de formato do relatório e recorte das correções no início). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
 Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
@@ -42,8 +42,7 @@ Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
 - Início: `set_plugins` refaz o `HomePage.control` inteiro; mexer na grade fora da tela dessincroniza o Flet (cartão duplicado, `IndexError`).
   Flutter só põe `…` com `max_lines`: sem limite, texto em caixa fixa corta ao meio. Cartão: `TITLE_MAX_LINES`/`DESCRIPTION_MAX_LINES` medidos para 200 px.
   `label` de `Checkbox`/`TextField`/`Dropdown` não quebra: rótulo longo vai num `ft.Text` (opção de plugin: máx. 60 caracteres). O `Dropdown` das opções fica estreito (não estica).
-- Plugins: `check` recebe o `.tar.xz`; só o primeiro Executar importa `lib/`; sem sandbox;
-  sidecar SHA-256; nada de `extractall`. `api_version` = major + `api_minor` (ADR 0035).
+- Plugins: `check` recebe o `.tar.xz`; só o primeiro Executar importa `lib/`; sem sandbox; sidecar SHA-256; nada de `extractall`. `api_version` = major + `api_minor` (ADR 0035).
 - `xl-utils-plugin check`, ruff e pytest inteiro só pelo `verificador` (hook).
 - `flet pack` apaga `build/`; exige `_lzma.pyd` e `python3t.dll`; `.iss` é
   UTF-8 com BOM. Flet não é thread-safe: trabalho pesado fora da UI thread.
@@ -51,6 +50,7 @@ Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
   `FLET_APP_ID`); sem `--web` no executável; teste limpo via Podman + X11
   (`--ipc=host`, `XAUTHORITY`). Print do desktop só da janela do app.
 - Google exige `client_secret` no cliente Desktop mesmo com PKCE (S25).
+- PDF só onde a ferramenta passa `accepts_pdf` (`PDF_ACCEPTED` em `check_format`/`resolve_suffix`); PDF tem pseudo-aba `PDF`. Testes escrevem PDF à mão (`tests/pdf_helpers.write_pdf`); spike S28 tem `PROCESSOS.pdf` (60 p.) e `ESCANEADO.pdf`.
 - `.gitignore` tem `*temp*`: arquivo com "temp" no nome (ex.: templates) some do Git.
 - Build usa as versões do `uv.lock` (subir o Flet: conferir o patch do
   `flet-cli`); `.ps1` com BOM, senão o PowerShell 5.1 lê como ANSI.
