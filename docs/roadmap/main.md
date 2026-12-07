@@ -13,7 +13,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
-| S32 | “Entrar com Google” sem cobrir o título do Início | — | [ ] |
+| S32 | Título e subtítulo do Início (e o título de plugin ilegível) reservam a faixa do menu do topo; cartões com a largura toda | Testes do cabeçalho em `test_home.py` e `test_plugins_ui.py`; `verificador-visual` no `--web` em 800/1100/1440 px, dois temas, deslogado: sem sobreposição, console limpo | [x] |
 | S33 | Rótulos longos das opções de plugin sem corte | — | [ ] |
 | S34 | Textos do painel de resultado fiéis ao estado | — | [ ] |
 | S35 | Prévia com largura de coluna limitada | — | [ ] |

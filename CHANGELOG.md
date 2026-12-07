@@ -47,6 +47,9 @@ decisões nos ADRs.
 
 ### Fixed
 
+- O título do **Início** não fica mais sob o botão “Entrar com Google” (ou o
+  nome da conta) no canto superior direito; o mesmo vale para o título de um
+  plugin que não pôde ser lido.
 - **Salvar** com o nome trocado no diálogo grava um só arquivo, com o nome
   escolhido: não sobra mais um `.xlsx` vazio ao lado de um `_001` com o
   conteúdo. Arquivo existente é substituído (o sistema já pergunta antes);

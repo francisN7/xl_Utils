@@ -14,6 +14,7 @@ CARD_HEIGHT = 200
 # linha cortada ao meio (medido no --web, S31). Mudar um pede medir de novo.
 TITLE_MAX_LINES = 2
 DESCRIPTION_MAX_LINES = 4
+HOME_TITLE = "O que você precisa fazer hoje?"
 
 
 def tool_card(
@@ -134,21 +135,26 @@ class HomePage:
         return ft.Container(
             content=ft.Column(
                 controls=[
-                    ft.Column(
-                        controls=[
-                            ft.Text(
-                                "O que você precisa fazer hoje?",
-                                size=theme.FONT_HERO,
-                                weight=ft.FontWeight.BOLD,
-                            ),
-                            ft.Text(
-                                "Escolha uma ferramenta. O estado de cada uma é "
-                                "preservado enquanto você navega.",
-                                size=theme.FONT_SM,
-                                color=theme.MUTED,
-                            ),
-                        ],
-                        spacing=4,
+                    # Cabeçalho reserva a faixa do menu do topo, como as
+                    # demais páginas; a grade abaixo mantém a largura toda.
+                    ft.Container(
+                        content=ft.Column(
+                            controls=[
+                                ft.Text(
+                                    HOME_TITLE,
+                                    size=theme.FONT_HERO,
+                                    weight=ft.FontWeight.BOLD,
+                                ),
+                                ft.Text(
+                                    "Escolha uma ferramenta. O estado de cada uma é "
+                                    "preservado enquanto você navega.",
+                                    size=theme.FONT_SM,
+                                    color=theme.MUTED,
+                                ),
+                            ],
+                            spacing=4,
+                        ),
+                        padding=ft.Padding.only(right=theme.TOP_MENU_RESERVE),
                     ),
                     ft.ResponsiveRow(
                         controls=cards,

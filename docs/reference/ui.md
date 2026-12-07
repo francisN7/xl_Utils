@@ -197,6 +197,12 @@ cabem juntos sem linha cortada ao meio. A caixa da descrição e o cartão recor
 permanece dentro da área mesmo com nome longo ou largura estreita. Novas ferramentas entram da esquerda para a direita; a próxima
 linha também começa à esquerda. As quatro nativas cabem numa linha no desktop.
 
+O título e o subtítulo reservam à direita a faixa do menu do topo
+(`theme.TOP_MENU_RESERVE`), como os cabeçalhos das ferramentas e da área
+Plugins: em janela estreita o título quebra a linha em vez de passar sob
+“Entrar com Google” ou o nome da conta. A grade de cartões fica fora da
+reserva e usa a largura toda.
+
 ## Drive
 
 O canto superior direito mostra a conta selecionada: avatar (a foto escolhida

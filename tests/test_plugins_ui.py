@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -20,6 +21,7 @@ from xl_utils.core.plugins.errors import InstallError
 from xl_utils.core.plugins.page import PageSpec
 from xl_utils.shared.plugins.install import scan_installed
 from xl_utils.shared.plugins.loader import MODULE_PREFIX, PluginLoader
+from xl_utils.ui import theme
 from xl_utils.ui.pages.plugin_tool import build_plugin_page
 from xl_utils.ui.pages.plugins import PluginsPage
 
@@ -395,6 +397,20 @@ def test_broken_plugin_isolates_the_import_error(
     assert "falha ao importar main:run" in layout.result.diagnostics
     assert "import quebrado" in layout.result.diagnostics
     assert not [name for name in sys.modules if name.startswith(MODULE_PREFIX)]
+
+
+def test_unreadable_plugin_title_keeps_clear_of_the_top_menu(
+    tmp_path: Path,
+) -> None:
+    plugin = dataclasses.replace(installed_plugin(tmp_path), manifest=None)
+    page = build_plugin_page(plugin, loader=PluginLoader())
+
+    column = page.content
+    assert isinstance(column, ft.Column)
+    header = column.controls[0]
+    assert isinstance(header, ft.Container)
+    assert header.content.value == plugin.name
+    assert header.padding.right == theme.TOP_MENU_RESERVE
 
 
 def test_remove_drops_the_loaded_module(tmp_path: Path) -> None:

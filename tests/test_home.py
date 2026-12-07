@@ -10,6 +10,7 @@ from plugin_helpers import VALID_MANIFEST, installed_plugin
 
 from xl_utils.shared.plugins.install import scan_installed
 from xl_utils.shared.plugins.loader import MODULE_PREFIX
+from xl_utils.ui import theme
 from xl_utils.ui.components.account_label import (
     EMAIL_LIMIT,
     email_text,
@@ -18,6 +19,7 @@ from xl_utils.ui.components.account_label import (
 from xl_utils.ui.pages.home import (
     CARD_HEIGHT,
     DESCRIPTION_MAX_LINES,
+    HOME_TITLE,
     TITLE_MAX_LINES,
     HomePage,
     build_home,
@@ -139,6 +141,34 @@ def test_email_text_without_truncation_has_no_tooltip() -> None:
 
     assert text.value == "ana@example.com"
     assert text.tooltip is None
+
+
+def _header(control: ft.Control) -> ft.Container | None:
+    """Container mais próximo que envolve o título do Início."""
+    content = getattr(control, "content", None)
+    children = list(getattr(control, "controls", None) or [])
+    if content is not None:
+        children.append(content)
+    for child in children:
+        found = _header(child)
+        if found is not None:
+            return found
+    if isinstance(control, ft.Container) and isinstance(content, ft.Column):
+        texts = [item for item in content.controls if isinstance(item, ft.Text)]
+        if any(text.value == HOME_TITLE for text in texts):
+            return control
+    return None
+
+
+def test_home_header_keeps_clear_of_the_top_menu() -> None:
+    home = build_home(lambda _tool_id: None)
+    header = _header(home)
+
+    assert header is not None
+    assert header.padding.right == theme.TOP_MENU_RESERVE
+    # A grade de cartões fica fora da reserva e mantém a largura toda.
+    assert not _cards(header)
+    assert len(_cards(home)) == len(TOOLS)
 
 
 def test_home_has_no_plugins_card() -> None:
