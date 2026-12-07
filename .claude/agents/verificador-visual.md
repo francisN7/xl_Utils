@@ -34,7 +34,13 @@ Se faltar a URL, pare e diga. Se faltar o resto, confira o que a página mostra 
 6. Se um passo travar, tente uma vez de novo; se continuar, pare o roteiro ali e relate. Não invente outro caminho.
 7. Ao fim, ou quando algo falhar: console (`read_console_messages`) e, se recebeu o `serverId`, os erros do servidor (`preview_logs`).
 
-**Apps Flet** (Flutter na web) desenham a tela num canvas: `read_page`, `find` e `get_page_text` mostram pouco ou nada. Guie-se pelas capturas, clique pelas coordenadas da captura mais recente e confirme cada ação com uma nova captura. Na primeira carga, espere o app conectar antes de concluir que não abriu.
+**Apps Flet** (Flutter na web) desenham a tela num canvas: `read_page`, `find` e `get_page_text` mostram pouco ou nada. Guie-se pelas capturas, clique pelas coordenadas da captura mais recente e confirme cada ação com uma nova captura, de preferência no mesmo `browser_batch` da ação e em `scale` 0.5. Na primeira carga, espere o app conectar antes de concluir que não abriu.
+
+## Economia
+Cada turno seu relê a conversa inteira, e cada captura cresce o contexto. Então:
+- **Junte passos** num só `browser_batch`: ação, espera e captura na mesma chamada; vários passos seguidos quando você já sabe as coordenadas. Nunca gaste um turno só com `wait`.
+- **Capturas pequenas** (`scale` 0.5) para confirmar que a tela reagiu. Tamanho cheio só na conferência visual de cada tema × tamanho; para ler um detalhe, `zoom` na região.
+- Não capture de novo uma tela que não mudou, nem role a página para ver o que a captura já mostrou.
 
 ## Regras
 - Você **não decide design** nem diz qual opção é melhor. Só aponta problemas.

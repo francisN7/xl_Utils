@@ -695,7 +695,7 @@ def match_exclusive(rule: dict, tool: str, tool_input: dict, cwd: str, state: di
     if kind == "validacao" and tool == "Bash":
         found = validations_in(str(tool_input.get("command", "")), cwd)
         if found:
-            return Hit(found[0][0], "Passe os comandos ou peça 'os do AGENTS.md'. Um teste específico "
+            return Hit(found[0][0], "Rode antes o formatador e o lint com correção do projeto; depois passe os comandos ou peça 'os do AGENTS.md'. Um teste específico "
                                     "(arquivo, ::nome ou -k) pode rodar aqui.",
                        "docs" if all(docs for _, docs in found) else "tudo")
     if kind == "captura-local":
