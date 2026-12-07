@@ -47,6 +47,10 @@ decisões nos ADRs.
 
 ### Fixed
 
+- O painel de resultado não pede mais “Selecione um arquivo” com a planilha já
+  anexada: mostra “Pronto para executar.” quando todas as entradas estão lá.
+  **Salvar em output/** diz “Arquivo gravado em output/.” em vez de falar em
+  destino escolhido; o **Salvar** pelo diálogo continua dizendo.
 - Nas **Opções** de um plugin, rótulos longos aparecem inteiros, quebrando
   linha, em vez de cortar na borda: na caixa de seleção, clicar no texto também
   marca e desmarca; em texto, número e lista, o rótulo fica acima do campo.

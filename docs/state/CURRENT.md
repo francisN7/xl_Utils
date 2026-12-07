@@ -4,19 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S33 — Rótulos longos das opções de plugin sem corte
-- **Próxima:** S34 — Textos do painel de resultado fiéis ao estado (`docs/sessions/S34-textos-do-resultado-fieis.md`)
+- **Última concluída:** S34 — Textos do painel de resultado fiéis ao estado
+- **Próxima:** S35 — Prévia com largura de coluna limitada (`docs/sessions/S35-previa-com-largura-limitada.md`)
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `3630a30` — S32 (último antes da S33)
+- **Retorno:** `ea6c707` — S33 (último antes da S34)
 - **Decisões:** ADRs 0015–0036 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
-- S33: opções de plugin sem `label` do Flet: caixa com `ft.Text` ao lado (clique alterna), texto/número/lista com o rótulo acima; `controls[key]` segue sendo o controle.
+- S34: idle do `ToolLayout` = `IDLE_READY` se `_ready()`, senão `IDLE_EMPTY`; `_write`/`_saved` recebem `place` (`SAVED_CHOSEN` × `SAVED_OUTPUT`).
 
 ## Próximo passo
 
-Executar a S34. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
+Executar a S35. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
 Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 

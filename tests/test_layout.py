@@ -230,3 +230,92 @@ def test_every_tool_page_can_be_built() -> None:
     for tool in PAGES:
         control = tool.build(None)
         assert control is not None, tool.id
+
+
+# S34: o painel só diz o que aconteceu.
+
+
+def _save_item(tmp_path: Path):
+    import pandas as pd
+
+    from xl_utils.core.save import SaveItem
+
+    return SaveItem(
+        suggested_name="saida.xlsx",
+        sheets={"Dados": pd.DataFrame({"nome": ["Ana"]})},
+        output_dir=tmp_path / "output",
+    )
+
+
+class _TaskPage:
+    def __init__(self) -> None:
+        self.tasks: list[tuple[object, tuple[object, ...]]] = []
+
+    def run_task(self, handler, *args) -> None:
+        self.tasks.append((handler, args))
+
+
+def test_idle_text_follows_the_attached_files(xlsx_file: Path) -> None:
+    layout = ToolLayout("Idle", "Teste")
+
+    layout._files_changed([xlsx_file])
+    assert layout.result.kind == "idle"
+    assert layout.result.status == "Pronto para executar."
+
+    layout._files_changed([])
+    assert layout.result.status == "Selecione um arquivo para começar."
+
+
+def test_idle_text_waits_for_every_labeled_input(
+    xlsx_file: Path,
+    tmp_path: Path,
+) -> None:
+    agenda = tmp_path / "agenda.xlsx"
+    processos = tmp_path / "processos.xlsx"
+    agenda.write_bytes(xlsx_file.read_bytes())
+    processos.write_bytes(xlsx_file.read_bytes())
+    layout = ToolLayout("Rotuladas", "Teste", inputs=("AGENDA", "PROCESSOS"))
+
+    layout._labeled_changed("AGENDA", [agenda])
+    assert layout.result.status == "Selecione um arquivo para começar."
+
+    layout._labeled_changed("PROCESSOS", [processos])
+    assert layout.result.status == "Pronto para executar."
+
+
+def test_save_to_output_does_not_mention_a_chosen_destination(
+    tmp_path: Path,
+) -> None:
+    layout = ToolLayout("Salvar", "Teste")
+    page = _TaskPage()
+    layout._page = lambda: page  # type: ignore[method-assign]
+    layout.state.save_items = [_save_item(tmp_path)]
+
+    layout._save_output_clicked()
+    handler, args = page.tasks[0]
+    asyncio.run(handler(*args))  # type: ignore[operator]
+
+    detail = layout.result._detail.value
+    assert layout.result.kind == "success"
+    assert detail == "Arquivo gravado em output/."
+    assert "destino escolhido" not in detail
+    assert (tmp_path / "output" / "saida.xlsx").exists()
+
+
+def test_save_dialog_names_the_chosen_destination(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    layout = ToolLayout("Salvar", "Teste")
+    target = tmp_path / "escolhido.xlsx"
+
+    async def save_file(**_kwargs) -> str:
+        return str(target)
+
+    monkeypatch.setattr(layout._save_picker, "save_file", save_file)
+
+    asyncio.run(layout._pick_and_save([_save_item(tmp_path)]))
+
+    assert layout.result.kind == "success"
+    assert layout.result._detail.value == "Arquivo gravado no destino escolhido."
+    assert target.exists()

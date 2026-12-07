@@ -40,6 +40,12 @@ ReadyCheck = Callable[[ToolState, Mapping[str, Path | None]], bool]
 
 Hint = Callable[[ToolState, Mapping[str, Path | None]], str | None]
 
+IDLE_EMPTY = "Selecione um arquivo para começar."
+IDLE_READY = "Pronto para executar."
+
+SAVED_CHOSEN = "no destino escolhido"
+SAVED_OUTPUT = "em output/"
+
 
 class OverlayHost:
     """Área que cobre o conteúdo da página e hospeda um painel temporário."""
@@ -334,7 +340,7 @@ class ToolLayout:
         else:
             self._summary.value = "Nenhum arquivo selecionado."
             self._run_button.disabled = True
-        self.result.set_idle()
+        self.result.set_idle(self._idle_message())
         self._refresh_options()
         self._update_drive_mode()
         self._refresh()
@@ -349,7 +355,7 @@ class ToolLayout:
             name: path for name, path in self._input_files.items() if path is not None
         }
         self._check_formats()
-        self.result.set_idle()
+        self.result.set_idle(self._idle_message())
         self._update_summary()
         self._update_drive_mode()
         self._run_button.disabled = not self._ready()
@@ -374,6 +380,10 @@ class ToolLayout:
         return all(
             self._input_files.get(label) is not None for label in self._input_labels
         )
+
+    def _idle_message(self) -> str:
+        """Texto do painel parado: o próximo passo, conforme as entradas."""
+        return IDLE_READY if self._ready() else IDLE_EMPTY
 
     def _update_summary(self) -> None:
         if self._hint is not None:
@@ -708,7 +718,7 @@ class ToolLayout:
         if not destination:
             return
         chosen = Path(destination)
-        await self._write(lambda: save_chosen(items, chosen))
+        await self._write(lambda: save_chosen(items, chosen), SAVED_CHOSEN)
 
     def _save_output_clicked(self, _event=None) -> None:
         """Grava na pasta ``output/`` da origem sem abrir diálogo."""
@@ -727,7 +737,7 @@ class ToolLayout:
         if page is None:
             self._save_failed(SaveError("A janela ainda não está pronta para gravar."))
             return
-        page.run_task(self._write, lambda: save_to_output(items))
+        page.run_task(self._write, lambda: save_to_output(items), SAVED_OUTPUT)
 
     def _drive_changed(self) -> None:
         """Reavalia o botão do Drive quando contas entram ou saem."""
@@ -934,7 +944,12 @@ class ToolLayout:
         self.result.set_diagnostics(self._diagnostics(None))
         self._refresh()
 
-    async def _write(self, work: Callable[[], list[Path] | None]) -> None:
+    async def _write(
+        self,
+        work: Callable[[], list[Path] | None],
+        place: str,
+    ) -> None:
+        """Grava fora da UI thread; ``place`` diz onde, para o detalhe do painel."""
         self.result.set_saving()
         try:
             paths = await asyncio.to_thread(work)
@@ -945,17 +960,17 @@ class ToolLayout:
             self._save_failed(SaveError(f"Falha ao salvar: {error}"))
             return
         if paths:
-            self._saved(paths)
+            self._saved(paths, place)
 
-    def _saved(self, paths: list[Path]) -> None:
+    def _saved(self, paths: list[Path], place: str) -> None:
         log = self.state.log or RunLog()
         for path in paths:
             log.success(f"Salvo: {path}")
         self.state.log = log
         detail = (
-            f"{len(paths)} arquivo(s) gravado(s) no destino escolhido."
+            f"{len(paths)} arquivo(s) gravado(s) {place}."
             if len(paths) > 1
-            else "Arquivo gravado no destino escolhido."
+            else f"Arquivo gravado {place}."
         )
         self.result.set_success(
             paths[0],

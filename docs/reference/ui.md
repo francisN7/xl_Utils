@@ -346,12 +346,12 @@ abaixo de `FONT_XS`.
 | Estado | O que mostra |
 |---|---|
 | Vazio | Dropzone e botão desabilitado. |
-| Selecionado | Arquivos, opções (quando existirem) e botão habilitado. |
+| Selecionado | Arquivos, opções (quando existirem) e botão habilitado; o painel diz “Pronto para executar.” (com entrada rotulada faltando, segue pedindo arquivo). |
 | Lendo abas | Spinner “Lendo as abas...” e Executar desabilitado. |
 | Formato desconhecido | Linha vermelha na entrada; Executar mostra “Não foi possível identificar o formato”. |
 | Sem abas | Aviso “Selecione ao menos uma aba” e nenhuma execução. |
 | Executando | Status amarelo, barra indeterminada e log de etapas crescendo. |
-| Sucesso | Status verde, caminho, “Abrir pasta” e prévia. |
+| Sucesso | Status verde, caminho, “Abrir pasta” e prévia; o detalhe diz onde gravou: “no destino escolhido” (diálogo) ou “em output/”. |
 | Erro | Status vermelho, título tipado, mensagem original e diagnóstico copiável. |
 
 ## Acessibilidade
