@@ -4,20 +4,20 @@
 
 ## Sessão
 
-- **Última concluída:** S28a — Chips de abas nos plugins e flag de primeira aba
-- **Próxima:** S29 — Plugin instalado como cartão no Início (`docs/sessions/S29-plugin-no-inicio.md`)
+- **Última concluída:** S29 — Plugin instalado como cartão no Início
+- **Próxima:** S30 — Salvar com nome trocado sem arquivo vazio nem `_001` (`docs/sessions/S30-salvar-nome-trocado.md`)
 - **Ciclo:** 0011 — Plugins no Início e correções (0010 em `docs/roadmap/0010-drive-e-ajuda-no-app.md`)
-- **Retorno:** `4e43c33` — docs: subagentes e hooks (último antes da S28a)
-- **Decisões:** ADRs 0015–0035 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
+- **Retorno:** `6cf0310` — S28a (último antes da S29)
+- **Decisões:** ADRs 0015–0036 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
-- S28a: chips de abas também com entradas nomeadas; `[ui] first_sheet_only` (API `"2.1"`) entrega só a primeira aba e esconde os chips (ADR 0035).
+- S29: plugin válido vira cartão no Início; página própria única (cartão e “Abrir”), “← Voltar” à origem, área Plugins só lista; `[ui] icon` (API `"2.2"`, ADR 0036).
 
 ## Próximo passo
 
-Executar a S29 (→ S30 → S31).
-Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.1"` + `first_sheet_only`.
+Executar a S30 (→ S31).
+Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
 Environment `release` + `release.yml` e login no artefato limpo.
 
@@ -31,17 +31,17 @@ Environment `release` + `release.yml` e login no artefato limpo.
 
 - `PopupMenuItem` sem submenu; `SubmenuButton` sem `close()`: diálogo via `MenuItemButton` (`--web`: ~1 s).
 - Cabeçalhos reservam `theme.TOP_MENU_RESERVE`; nome/apelido no topo ≤16; `account_for` sem a conta de origem dá `None`; fakes de sessão têm `profile_for`.
-- `drive.file` só vê o que o app criou ou o Picker concedeu (até em pasta
-  concedida); `drive_picker.json` vazio = Picker de desktop; testes isolam
-  `LOCALAPPDATA` no `conftest`. Picker JS com token ruim: 403 sem callback.
+- `drive.file` só vê o que o app criou ou o Picker concedeu (até em pasta concedida);
+  `drive_picker.json` vazio = Picker de desktop; testes isolam `LOCALAPPDATA`; Picker JS com token ruim: 403.
 - No Linux tudo fica em `~/.xl_utils/`; o token vai para o chaveiro e os
   testes nunca o tocam (`conftest` troca `KeyringVault` por um em memória).
 - `check_docs.py` exige todo `src/xl_utils/**/*.py` citado pelo caminho em
   `architecture.md` → **Mapa dos módulos** ou no code tour.
-- Spikes em `artifacts/` (fora do Git, podem sumir). `spike_s28/web.py`: `--web` isolado, seletores via `picks.txt`; `spike_s28a/`: Vínculo com a flag.
+- Spikes em `artifacts/` (fora do Git, podem sumir). `spike_s28/web.py`: `--web` isolado, seletores via `picks.txt`; `spike_s28a/`: Vínculo com a flag; `spike_s29/web.py` (porta 8559): cópia 2.2 com `icon`.
 - `docs/assets/` e `docs/*.html` (site): mudar republica o Pages (ADR 0019).
 - Regra de uso mudou: atualizar `docs/ajuda.html`, não a prosa do `architecture.md` (ADR 0034).
 - `assets/` na raiz, fora do wheel; `ft.Image` recebe bytes. Diálogo: largura por `page.width`.
+- Início: `set_plugins` refaz o `HomePage.control` inteiro; mexer na grade fora da tela dessincroniza o Flet (cartão duplicado, `IndexError`).
 - Plugins: `check` recebe o `.tar.xz`; só o primeiro Executar importa `lib/`; sem sandbox;
   sidecar SHA-256; nada de `extractall`. `api_version` = major + `api_minor` (ADR 0035).
 - `xl-utils-plugin check`, ruff e pytest inteiro só pelo `verificador` (hook).
