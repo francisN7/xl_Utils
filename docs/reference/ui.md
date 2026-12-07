@@ -354,7 +354,7 @@ abaixo de `FONT_XS`.
 |---|---|
 | Vazio | Dropzone e botão desabilitado. |
 | Selecionado | Arquivos, opções (quando existirem) e botão habilitado; o painel diz “Pronto para executar.” (com entrada rotulada faltando, segue pedindo arquivo). |
-| Lendo abas | Spinner “Lendo as abas...” e Executar desabilitado. |
+| Lendo abas | Spinner “Lendo as abas...” (com vários arquivos, “Lendo as abas (2 de 4)...”, por arquivo) e Executar desabilitado; um clique que chegue antes leva o mesmo aviso ao painel, que volta a “Pronto para executar.” (ou ao pedido de arquivo) quando a leitura termina. |
 | Formato desconhecido | Linha vermelha na entrada; Executar mostra “Não foi possível identificar o formato”. |
 | Sem abas | Aviso “Selecione ao menos uma aba” e nenhuma execução. |
 | Executando | Status amarelo, barra indeterminada e log de etapas crescendo. |

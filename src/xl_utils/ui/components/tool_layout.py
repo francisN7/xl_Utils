@@ -27,7 +27,11 @@ from xl_utils.shared.progress import (
 from xl_utils.ui import theme
 from xl_utils.ui.components.file_input import FileInput
 from xl_utils.ui.components.result_panel import ResultPanel
-from xl_utils.ui.components.sheet_selector import SheetSelector
+from xl_utils.ui.components.sheet_selector import (
+    LOADING_TEXT,
+    SheetSelector,
+    loading_text,
+)
 from xl_utils.ui.drive import DriveSaved, DriveSession
 from xl_utils.ui.state import ToolState
 
@@ -42,6 +46,7 @@ Hint = Callable[[ToolState, Mapping[str, Path | None]], str | None]
 
 IDLE_EMPTY = "Selecione um arquivo para começar."
 IDLE_READY = "Pronto para executar."
+LOADING_DETAIL = "Aguarde a lista de abas terminar de carregar."
 
 SAVED_CHOSEN = "no destino escolhido"
 SAVED_OUTPUT = "em output/"
@@ -146,6 +151,7 @@ class ToolLayout:
             drive.subscribe(self._drive_changed)
         self._formats: dict[Path, FormatCheck] = {}
         self._sheet_loading = False
+        self._sheet_progress = (0, 0)
         self._running = False
         self._picking_folder = False
         self._token: CancelToken | None = None
@@ -427,6 +433,7 @@ class ToolLayout:
             self.sheet_selector.set_loading(False)
             return
         self._sheet_loading = True
+        self._sheet_progress = (0, 0)
         self.sheet_selector.set_loading(True)
         self._run_button.disabled = True
         try:
@@ -437,14 +444,46 @@ class ToolLayout:
             names, failures = self._read_sheet_names(list(self.state.files))
             self._apply_sheet_names(names, failures)
             return
+        # Leva o Executar desabilitado ao cliente já: sem isso o botão segue
+        # habilitado na tela até o fim da leitura e o clique cai no aviso.
+        self._refresh()
         page.run_task(self._load_sheet_names)
 
     async def _load_sheet_names(self) -> None:
+        """Lê as abas um arquivo por vez, mostrando o andamento.
+
+        O progresso é atualizado aqui, no loop da página, entre um arquivo e
+        outro: a thread só lê. Se os arquivos mudarem no meio, a leitura nova
+        é dona do aviso e esta sai sem tocar em nada.
+        """
         files = list(self.state.files)
-        names, failures = await asyncio.to_thread(self._read_sheet_names, files)
+        names: dict[Path, list[str]] = {}
+        failures: list[str] = []
+        for index, path in enumerate(files, start=1):
+            if list(self.state.files) != files:
+                return
+            self._show_sheet_progress(index, len(files))
+            found, failed = await asyncio.to_thread(self._read_sheet_names, [path])
+            names.update(found)
+            failures.extend(failed)
         if list(self.state.files) != files:
             return
         self._apply_sheet_names(names, failures)
+
+    def _show_sheet_progress(self, current: int, total: int) -> None:
+        self._sheet_progress = (current, total)
+        self.sheet_selector.set_progress(current, total)
+        if self._showing_loading_notice():
+            self.result.set_info(self._loading_status(), LOADING_DETAIL)
+
+    def _loading_status(self) -> str:
+        return loading_text(*self._sheet_progress)
+
+    def _showing_loading_notice(self) -> bool:
+        """Diz se o painel mostra o aviso "Lendo as abas" de um clique precoce."""
+        return self.result.kind == "info" and str(self.result.status).startswith(
+            LOADING_TEXT.removesuffix("...")
+        )
 
     @staticmethod
     def _read_sheet_names(
@@ -471,8 +510,11 @@ class ToolLayout:
         )
         self.sheet_selector.set_failures(failures)
         self._sheet_loading = False
+        self._sheet_progress = (0, 0)
         self.sheet_selector.set_loading(False)
         self._run_button.disabled = not self._ready()
+        if self._showing_loading_notice():
+            self.result.set_idle(self._idle_message())
         self._selection_changed(self.state.selected_sheets)
 
     def _selection_changed(self, selection: dict[Path, set[str]]) -> None:
@@ -490,10 +532,7 @@ class ToolLayout:
         if self._running:
             return
         if self._sheet_loading:
-            self.result.set_info(
-                "Lendo as abas...",
-                "Aguarde a lista de abas terminar de carregar.",
-            )
+            self.result.set_info(self._loading_status(), LOADING_DETAIL)
             return
         checks = self._check_formats()
         blocked = [check for check in checks if not check.identified]

@@ -4,19 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S36 — Prévia expansível e com 15 linhas
-- **Próxima:** S37 — Aviso de leitura das abas que some e mostra progresso (`docs/sessions/S37-aviso-leitura-das-abas.md`)
+- **Última concluída:** S37 — Aviso de leitura das abas que some e mostra progresso
+- **Próxima:** S38 — Sidebar que recolhe em janela estreita (`docs/sessions/S38-sidebar-recolhe.md`)
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `033103e` — S35 (último antes da S36)
+- **Retorno:** `dc0bfac` — S36 (último antes da S37)
 - **Decisões:** ADRs 0015–0036 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
-- S36: `PreviewTable` com `MAX_ROWS = 15`, `expand()`/`restore()` movendo o mesmo `Row` entre `_body` e `_full_body`; `ToolLayout._preview_overlay` (2º `OverlayHost`, último no `Stack`).
+- S37: `ToolLayout._load_sheet_names` lê arquivo a arquivo (`to_thread` por arquivo) e atualiza o progresso no loop; `_apply_sheet_names` limpa o aviso (`_showing_loading_notice`); `SheetSelector.set_progress` e `loading_text`.
 
 ## Próximo passo
 
-Executar a S37. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
+Executar a S38 (questionário de largura e forma no início). Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
 Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
@@ -31,11 +31,11 @@ Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
 - `PopupMenuItem` sem submenu; `SubmenuButton` sem `close()`: diálogo via `MenuItemButton` (`--web`: ~1 s).
 - Cabeçalhos (ferramentas, Plugins, Início, plugin ilegível) reservam `theme.TOP_MENU_RESERVE`; nome/apelido no topo ≤16; `account_for` sem a conta de origem dá `None`; fakes de sessão têm `profile_for`.
 - `drive.file` só vê o que o app criou ou o Picker concedeu (até em pasta concedida); `drive_picker.json` vazio = Picker de desktop; testes isolam `LOCALAPPDATA`; Picker JS com token ruim: 403.
-- No Linux tudo fica em `~/.xl_utils/`; o token vai para o chaveiro e os
-  testes nunca o tocam (`conftest` troca `KeyringVault` por um em memória).
+- Linux: tudo em `~/.xl_utils/`, token no chaveiro; testes nunca o tocam (`conftest` usa `KeyringVault` em memória).
 - `check_docs.py` exige todo `src/xl_utils/**/*.py` citado em `architecture.md` (Mapa dos módulos) ou no code tour.
 - Flet `save_file` sem `src_bytes` cria o arquivo vazio no desktop: saída única usa `overwrite=True` (`core/save.py`); não voltar ao `unique_path` ali.
 - `OverlayHost` tem slot único: o das opções é do quadro do Mesclar; a prévia usa o seu. Painel de tela cheia reserva `TOP_MENU_RESERVE` à direita, senão o botão fica sob o menu do topo. Sem Esc (o app não trata teclado).
+- Mudou `disabled`/`visible` e vai esperar trabalho assíncrono? Chame `_refresh()` antes: sem `update()` o cliente segue com o estado velho (bug da S37). Spike S28 aceita atraso de leitura: `web.py PORTA SEGUNDOS` (`s37-slow`, 8562).
 - Tooltip de `DataCell`/`DataColumn` não aparece: vai no controle de dentro. Spikes em `artifacts/` (fora do Git): `spike_s28/web.py` (`--web` isolado, `picks.txt`; `ficticias/DESCRICOES.xlsx` = coluna longa), `spike_s28a/`, `spike_s29/web.py` (porta 8559, cópia 2.2 com `icon`), `spike_s31/` (8561, plugin de nome longo).
 - `docs/assets/` e `docs/*.html` (site) republicam o Pages (ADR 0019); regra de uso mudou: `docs/ajuda.html`, não a prosa do `architecture.md` (ADR 0034).
 - `assets/` na raiz, fora do wheel; `ft.Image` recebe bytes. Diálogo: largura por `page.width`.

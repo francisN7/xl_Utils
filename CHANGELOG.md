@@ -51,6 +51,9 @@ decisões nos ADRs.
 
 ### Fixed
 
+- O aviso “Lendo as abas...” no painel de resultado não fica mais preso
+  depois da leitura: volta a “Pronto para executar.”. Com vários arquivos, o
+  aviso e o cartão **Abas** mostram o andamento (“Lendo as abas (2 de 4)...”).
 - Na **prévia**, uma coluna de texto longo (ex.: `DESCRIÇÃO`) não estica mais
   a tabela: a célula para em 260 px e termina em `…`, com o texto inteiro ao
   passar o mouse. A planilha gravada não muda.

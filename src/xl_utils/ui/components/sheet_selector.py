@@ -11,6 +11,15 @@ from xl_utils.ui.state import ToolState
 
 Selection = dict[Path, set[str]]
 
+LOADING_TEXT = "Lendo as abas..."
+
+
+def loading_text(current: int = 0, total: int = 0) -> str:
+    """Aviso de leitura; com vários arquivos, diz qual está sendo lido."""
+    if total > 1:
+        return f"Lendo as abas ({current} de {total})..."
+    return LOADING_TEXT
+
 
 class SheetSelector:
     """Chips por arquivo, além de "Todas"/"Limpar" e um contador ao vivo."""
@@ -39,7 +48,7 @@ class SheetSelector:
             color=theme.PURPLE,
         )
         self._loading_text = ft.Text(
-            "Lendo as abas...",
+            LOADING_TEXT,
             size=theme.FONT_XS,
             color=theme.PURPLE,
         )
@@ -96,6 +105,12 @@ class SheetSelector:
     def set_loading(self, loading: bool) -> None:
         """Mostra uma linha de progresso enquanto as abas são listadas."""
         self._loading = loading
+        self._loading_text.value = LOADING_TEXT
+        self.refresh()
+
+    def set_progress(self, current: int, total: int) -> None:
+        """Mostra qual arquivo está sendo lido ("2 de 4") durante a leitura."""
+        self._loading_text.value = loading_text(current, total)
         self.refresh()
 
     def set_busy(self, busy: bool) -> None:
