@@ -8,11 +8,14 @@ import flet as ft
 
 from xl_utils.core.mime import FormatCheck
 from xl_utils.shared.accounts import Account
+from xl_utils.shared.drive import PDF_MIME, SPREADSHEET_MIMES
 from xl_utils.ui import theme
 from xl_utils.ui.components.account_label import display_name
 from xl_utils.ui.drive import DriveSession
 
 ALLOWED_EXTENSIONS = ["xlsx", "xlsm", "xls", "csv", "html", "htm"]
+PDF_EXTENSIONS = [*ALLOWED_EXTENSIONS, "pdf"]
+"""Só para ferramentas que leem texto de PDF (Extrair CNJs)."""
 DRIVE_BUTTON_SIZE = 44
 DRIVE_SPACING = 10
 
@@ -26,9 +29,14 @@ class FileInput:
         *,
         multiple: bool = False,
         drive: DriveSession | None = None,
+        accepts_pdf: bool = False,
     ) -> None:
         self._on_change = on_change
         self._multiple = multiple
+        self._extensions = PDF_EXTENSIONS if accepts_pdf else ALLOWED_EXTENSIONS
+        self._mimetypes = (
+            (*SPREADSHEET_MIMES, PDF_MIME) if accepts_pdf else SPREADSHEET_MIMES
+        )
         self._drive = drive
         self._files: list[Path] = []
         self._formats: dict[Path, FormatCheck] = {}
@@ -57,7 +65,8 @@ class FileInput:
                     ft.Icon(ft.Icons.UPLOAD_FILE, size=26, color=theme.PURPLE),
                     self._dropzone_text,
                     ft.Text(
-                        "seletor nativo · .xlsx, .xls, .csv, .html",
+                        "seletor nativo · .xlsx, .xls, .csv, .html"
+                        + (", .pdf" if accepts_pdf else ""),
                         size=theme.FONT_XS,
                         color=theme.MUTED,
                     ),
@@ -116,7 +125,7 @@ class FileInput:
         files = await self._picker.pick_files(
             dialog_title="Selecione a planilha",
             file_type=ft.FilePickerFileType.CUSTOM,
-            allowed_extensions=ALLOWED_EXTENSIONS,
+            allowed_extensions=self._extensions,
             allow_multiple=self._multiple,
         )
         paths = [Path(file.path) for file in files if file.path]
@@ -151,6 +160,7 @@ class FileInput:
             paths = await self._drive.open_from_drive(
                 account,
                 multiple=self._multiple,
+                mimetypes=self._mimetypes,
             )
         finally:
             self._set_drive_waiting(False)

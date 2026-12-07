@@ -1,0 +1,131 @@
+"""Extrair CNJs com PDF: controller, página e aceite só nesta ferramenta."""
+
+from pathlib import Path
+
+import pytest
+from pdf_helpers import write_pdf
+
+from xl_utils.controllers.cnj import run_cnj
+from xl_utils.shared.progress import CancelToken, ProgressReporter
+from xl_utils.ui.components.file_input import ALLOWED_EXTENSIONS, PDF_EXTENSIONS
+from xl_utils.ui.components.tool_layout import PDF_SHEET, ToolLayout
+from xl_utils.ui.pages.cnj import run as run_cnj_page
+from xl_utils.ui.pages.registry import TOOLS
+
+FIRST = "0001234-56.2024.8.26.0100"
+SECOND = "0009999-99.2024.8.26.0100"
+NEAR = "0001234-56.2024.8.26.010"
+
+
+@pytest.fixture
+def processos_pdf(tmp_path: Path) -> Path:
+    return write_pdf(
+        tmp_path / "processos.pdf",
+        [
+            f"Autos {FIRST}\nvinculado 00099\n99-99.2024.8.26.0100",
+            None,
+            f"Repetido {FIRST} e quase {NEAR}",
+        ],
+    )
+
+
+def _cnj_layout() -> ToolLayout:
+    return ToolLayout(
+        "Extrair CNJs",
+        "Teste",
+        multiple_files=True,
+        default_all_sheets=True,
+        run_handler=run_cnj_page,
+        accepts_pdf=True,
+    )
+
+
+def test_run_cnj_reads_pdf_with_pages_near_and_empty(processos_pdf: Path) -> None:
+    outcome = run_cnj(processos_pdf)
+
+    assert outcome.is_pdf
+    assert outcome.cnjs == [FIRST, SECOND]
+    assert outcome.found == 3
+    assert outcome.total_pages == 3
+    assert outcome.empty_pages == [2]
+    assert outcome.near == [(NEAR, 3)]
+    processos = outcome.sheets["PROCESSOS"]
+    assert list(processos.columns) == ["PROCESSOS", "PÁGINAS"]
+    assert processos["PÁGINAS"].tolist() == ["1, 3", "1"]
+    revisar = outcome.sheets["REVISAR"]
+    assert revisar.to_dict("list") == {"VALOR": [NEAR], "PÁGINA": ["3"]}
+    log = outcome.log.to_text()
+    assert "Páginas sem texto selecionável: 1 (2)" in log
+    assert "Quase CNJ" in log
+
+
+def test_run_cnj_pdf_reports_page_progress(processos_pdf: Path) -> None:
+    events = []
+    run_cnj(processos_pdf, progress=ProgressReporter(events.append))
+
+    assert any("página 3 de 3" in event.text for event in events)
+
+
+def test_run_cnj_pdf_without_review_sheet_when_all_valid(tmp_path: Path) -> None:
+    source = write_pdf(tmp_path / "ok.pdf", [FIRST])
+
+    assert list(run_cnj(source).sheets) == ["PROCESSOS"]
+
+
+def test_run_cnj_pdf_stops_between_pages_when_cancelled(
+    processos_pdf: Path,
+) -> None:
+    token = CancelToken()
+    token.cancel()
+
+    outcome = run_cnj(processos_pdf, token=token)
+
+    assert outcome.cancelled
+    assert outcome.total_pages == 0
+
+
+def test_only_the_cnj_tool_accepts_pdf(processos_pdf: Path) -> None:
+    cnj = _cnj_layout()
+    other = ToolLayout("Outra", "Teste", multiple_files=True)
+
+    assert cnj.file_input._extensions == PDF_EXTENSIONS
+    assert other.file_input._extensions == ALLOWED_EXTENSIONS
+    assert [tool.id for tool in TOOLS if "PDF" in tool.description] == ["cnj"]
+
+    other.file_input.set_files([processos_pdf])
+    other._run()
+    assert other.result.status == "Não foi possível identificar o formato"
+
+
+def test_pdf_gets_a_single_pseudo_sheet(processos_pdf: Path) -> None:
+    layout = _cnj_layout()
+    layout.file_input.set_files([processos_pdf])
+
+    assert layout.state.sheet_names[processos_pdf] == [PDF_SHEET]
+
+
+def test_cnj_page_summarizes_pdf_notes(processos_pdf: Path) -> None:
+    layout = _cnj_layout()
+    layout.file_input.set_files([processos_pdf])
+
+    layout._run()
+
+    assert layout.result.kind == "ready"
+    detail = str(layout.result._detail.value)
+    assert "2 CNJ(s) único(s)" in detail
+    assert "1 página(s) sem texto" in detail
+    assert "1 quase CNJ para revisar" in detail
+    assert set(layout.state.result or {}) == {"PROCESSOS", "REVISAR"}
+
+
+def test_cnj_page_warns_when_pdf_has_no_text(tmp_path: Path) -> None:
+    scanned = write_pdf(tmp_path / "escaneado.pdf", [None, None])
+    layout = _cnj_layout()
+    layout.file_input.set_files([scanned])
+
+    layout._run()
+
+    assert layout.result.kind == "info"
+    assert layout.result.status == "PDF sem texto selecionável"
+    assert "escaneado.pdf" in str(layout.result._detail.value)
+    assert not layout.state.save_items

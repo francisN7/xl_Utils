@@ -10,7 +10,14 @@ from typing import Protocol
 import flet as ft
 
 from xl_utils.core.io import list_sheets
-from xl_utils.core.mime import FormatCheck, check_format
+from xl_utils.core.mime import (
+    PDF_ACCEPTED,
+    PDF_SUFFIX,
+    SUPPORTED_SUFFIXES,
+    FormatCheck,
+    check_format,
+    resolve_suffix,
+)
 from xl_utils.core.save import SaveError, SaveItem, save_chosen, save_to_output
 from xl_utils.core.tools.all_str import WorkbookReadError
 from xl_utils.shared import drive_auth, drive_cache
@@ -50,6 +57,10 @@ LOADING_DETAIL = "Aguarde a lista de abas terminar de carregar."
 
 SAVED_CHOSEN = "no destino escolhido"
 SAVED_OUTPUT = "em output/"
+
+
+PDF_SHEET = "PDF"
+"""Pseudo-aba de um PDF no seletor: o texto de todas as páginas."""
 
 
 class OverlayHost:
@@ -113,8 +124,11 @@ class ToolLayout:
         hint: Hint | None = None,
         run_handler: RunHandler | None = None,
         drive: DriveSession | None = None,
+        accepts_pdf: bool = False,
     ) -> None:
         self.state = ToolState()
+        # Só o Extrair CNJs lê PDF; nas outras o PDF fica "não identificado".
+        self._accepted = PDF_ACCEPTED if accepts_pdf else SUPPORTED_SUFFIXES
         self._title = title
         self._run_handler = run_handler
         self._ready_check = ready
@@ -134,6 +148,7 @@ class ToolLayout:
                     lambda files, name=label: self._labeled_changed(name, files),
                     multiple=False,
                     drive=drive,
+                    accepts_pdf=accepts_pdf,
                 )
             self.file_input = next(iter(self._file_inputs.values()))
         else:
@@ -141,6 +156,7 @@ class ToolLayout:
                 self._files_changed,
                 multiple=multiple_files,
                 drive=drive,
+                accepts_pdf=accepts_pdf,
             )
         self.result = ResultPanel(
             on_save=self._save_clicked,
@@ -423,7 +439,7 @@ class ToolLayout:
 
     def _check_formats(self) -> list[FormatCheck]:
         """Detecta o formato real de cada arquivo e o mostra na entrada."""
-        checks = [check_format(path) for path in self.state.files]
+        checks = [check_format(path, self._accepted) for path in self.state.files]
         self._formats = {check.path: check for check in checks}
         for control in self._file_input_controls():
             control.set_formats(checks)
@@ -487,14 +503,21 @@ class ToolLayout:
             LOADING_TEXT.removesuffix("...")
         )
 
-    @staticmethod
     def _read_sheet_names(
+        self,
         files: list[Path],
     ) -> tuple[dict[Path, list[str]], list[str]]:
         names: dict[Path, list[str]] = {}
         failures: list[str] = []
         for path in files:
             try:
+                if (
+                    PDF_SUFFIX in self._accepted
+                    and resolve_suffix(path, self._accepted) == PDF_SUFFIX
+                ):
+                    # PDF não tem abas: um chip só, ignorado pelo controller.
+                    names[path] = [PDF_SHEET]
+                    continue
                 names[path] = list_sheets(path)
             except Exception as error:  # noqa: BLE001 - erro exibido no seletor
                 failures.append(f"{path.name}: {error}")

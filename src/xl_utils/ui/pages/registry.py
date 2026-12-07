@@ -42,6 +42,7 @@ def _tool(
     multiple_files: bool = False,
     default_all_sheets: bool = False,
     run_handler: RunHandler | None = None,
+    accepts_pdf: bool = False,
 ) -> ToolPage:
     def build(drive: DriveSession | None = None) -> ft.Control:
         return ToolLayout(
@@ -53,6 +54,7 @@ def _tool(
             default_all_sheets=default_all_sheets,
             run_handler=run_handler,
             drive=drive,
+            accepts_pdf=accepts_pdf,
         ).control
 
     return ToolPage(
@@ -80,11 +82,13 @@ TOOLS: tuple[ToolPage, ...] = (
         "cnj",
         "Extrair CNJs",
         ft.Icons.SEARCH,
-        "Encontra e padroniza numerações CNJ em uma ou mais planilhas.",
-        note="Padroniza para o formato CNJ e remove duplicados automaticamente.",
+        "Encontra e padroniza numerações CNJ em planilhas ou PDFs com texto.",
+        note="Padroniza para o formato CNJ e remove duplicados automaticamente. "
+        "PDF: só com texto selecionável (sem OCR), com a página de cada CNJ.",
         multiple_files=True,
         default_all_sheets=True,
         run_handler=run_cnj,
+        accepts_pdf=True,
     ),
     _tool(
         "cut",

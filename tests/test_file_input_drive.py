@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Sequence
 from pathlib import Path
 
 import flet as ft
 
 from xl_utils.shared.accounts import Account
+from xl_utils.shared.drive import PDF_MIME, SPREADSHEET_MIMES
 from xl_utils.shared.profiles import Profile
 from xl_utils.ui.components.file_input import FileInput
 
@@ -49,8 +51,10 @@ class _FakeSession:
         account: Account,
         *,
         multiple: bool = False,
+        mimetypes: Sequence[str] = SPREADSHEET_MIMES,
     ) -> list[Path]:
         self.calls.append((account.email, multiple))
+        self.mimetypes = tuple(mimetypes)
         return list(self.paths)
 
 
@@ -76,8 +80,14 @@ def _account(email: str, name: str = "") -> Account:
     return Account(email=email, name=name, refresh_token="token")
 
 
-def _input(drive: _FakeSession) -> tuple[FileInput, _FakePage]:
-    control = FileInput(lambda _files: None, drive=drive)  # type: ignore[arg-type]
+def _input(
+    drive: _FakeSession, *, accepts_pdf: bool = False
+) -> tuple[FileInput, _FakePage]:
+    control = FileInput(
+        lambda _files: None,
+        drive=drive,  # type: ignore[arg-type]
+        accepts_pdf=accepts_pdf,
+    )
     page = _FakePage()
     control._page = lambda: page  # type: ignore[method-assign]
     return control, page
@@ -131,7 +141,21 @@ def test_single_account_opens_the_picker_without_asking(tmp_path: Path) -> None:
     handler, args = page.tasks[0]
     asyncio.run(handler(*args))  # type: ignore[operator]
     assert session.calls == [("ana@example.com", False)]
+    assert session.mimetypes == SPREADSHEET_MIMES
     assert control._files == [source]
+
+
+def test_pdf_tool_asks_the_drive_for_pdf_too(tmp_path: Path) -> None:
+    source = tmp_path / "PROCESSOS.pdf"
+    source.write_bytes(b"x")
+    session = _FakeSession([_account("ana@example.com")], paths=[source])
+    control, page = _input(session, accepts_pdf=True)
+
+    control._open_drive()
+    handler, args = page.tasks[0]
+    asyncio.run(handler(*args))  # type: ignore[operator]
+
+    assert session.mimetypes == (*SPREADSHEET_MIMES, PDF_MIME)
 
 
 def test_two_accounts_open_with_the_selected_one_without_a_dialog(
@@ -247,6 +271,7 @@ class _WaitingSession(_FakeSession):
         account: Account,
         *,
         multiple: bool = False,
+        mimetypes: Sequence[str] = SPREADSHEET_MIMES,
     ) -> list[Path]:
         button = self.control._drive_button  # type: ignore[union-attr]
         self.busy = True
