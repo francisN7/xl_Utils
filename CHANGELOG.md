@@ -47,6 +47,9 @@ decisões nos ADRs.
 
 ### Fixed
 
+- Nas **Opções** de um plugin, rótulos longos aparecem inteiros, quebrando
+  linha, em vez de cortar na borda: na caixa de seleção, clicar no texto também
+  marca e desmarca; em texto, número e lista, o rótulo fica acima do campo.
 - O título do **Início** não fica mais sob o botão “Entrar com Google” (ou o
   nome da conta) no canto superior direito; o mesmo vale para o título de um
   plugin que não pôde ser lido.

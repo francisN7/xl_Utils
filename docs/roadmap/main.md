@@ -14,7 +14,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
 | S32 | Título e subtítulo do Início (e o título de plugin ilegível) reservam a faixa do menu do topo; cartões com a largura toda | Testes do cabeçalho em `test_home.py` e `test_plugins_ui.py`; `verificador-visual` no `--web` em 800/1100/1440 px, dois temas, deslogado: sem sobreposição, console limpo | [x] |
-| S33 | Rótulos longos das opções de plugin sem corte | — | [ ] |
+| S33 | Rótulos das opções de plugin inteiros, quebrando linha: caixa de seleção com texto ao lado que alterna ao clique; texto, número e lista com o rótulo acima do campo | Testes em `test_plugins_ui.py` (rótulo longo, clique alterna, rótulo acima, valores chegam ao plugin); `verificador-visual` no `--web` (Vínculo + 3 campos de rótulo com 60 caracteres) a 800/1440 px, dois temas: nada corta, console limpo | [x] |
 | S34 | Textos do painel de resultado fiéis ao estado | — | [ ] |
 | S35 | Prévia com largura de coluna limitada | — | [ ] |
 | S36 | Prévia do resultado expansível e com 15 linhas | — | [ ] |

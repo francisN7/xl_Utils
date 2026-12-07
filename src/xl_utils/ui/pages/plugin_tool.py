@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
@@ -94,9 +95,14 @@ def _options_panel(
 ) -> ft.Control:
     fields: list[ft.Control] = []
     for option in spec.options:
-        control = _control(option)
-        controls[option.key] = control
-        fields.append(control)
+        if option.kind == "bool":
+            row, checkbox = _checkbox_row(option)
+            controls[option.key] = checkbox
+            fields.append(row)
+        else:
+            control = _control(option)
+            controls[option.key] = control
+            fields.append(_labeled_field(option, control))
         hint = _hint(option)
         if hint:
             fields.append(
@@ -108,39 +114,59 @@ def _options_panel(
 def _control(option: OptionSpec) -> ft.Control:
     if option.kind == "text":
         return ft.TextField(
-            label=option.label,
             value=str(option.default),
             max_length=MAX_TEXT_LENGTH,
             dense=True,
             text_size=theme.FONT_SM,
-            label_style=ft.TextStyle(size=theme.FONT_XS),
         )
     if option.kind == "int":
         return ft.TextField(
-            label=option.label,
             value=str(option.default),
             input_filter=ft.NumbersOnlyInputFilter(),
             keyboard_type=ft.KeyboardType.NUMBER,
             dense=True,
             text_size=theme.FONT_SM,
-            label_style=ft.TextStyle(size=theme.FONT_XS),
-        )
-    if option.kind == "bool":
-        return ft.Checkbox(
-            label=option.label,
-            value=bool(option.default),
-            label_style=ft.TextStyle(size=theme.FONT_SM),
         )
     return ft.Dropdown(
-        label=option.label,
         value=str(option.default),
         options=[
             ft.DropdownOption(key=choice, text=choice) for choice in option.choices
         ],
         dense=True,
         text_size=theme.FONT_SM,
-        label_style=ft.TextStyle(size=theme.FONT_XS),
     )
+
+
+def _labeled_field(option: OptionSpec, control: ft.Control) -> ft.Control:
+    """Rótulo acima do campo: o `label` flutuante do Flutter corta, este quebra."""
+    return ft.Column(
+        controls=[ft.Text(option.label, size=theme.FONT_SM), control],
+        spacing=4,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+    )
+
+
+def _checkbox_row(option: OptionSpec) -> tuple[ft.Control, ft.Checkbox]:
+    """Caixa sem rótulo + texto que quebra linha; clicar no texto alterna."""
+    checkbox = ft.Checkbox(value=bool(option.default))
+
+    def toggle(_event: object) -> None:
+        checkbox.value = not checkbox.value
+        with contextlib.suppress(RuntimeError):
+            checkbox.update()
+
+    label = ft.Container(
+        content=ft.Text(option.label, size=theme.FONT_SM),
+        expand=True,
+        padding=ft.Padding.only(top=10),
+        on_click=toggle,
+    )
+    row = ft.Row(
+        controls=[checkbox, label],
+        spacing=4,
+        vertical_alignment=ft.CrossAxisAlignment.START,
+    )
+    return row, checkbox
 
 
 def _hint(option: OptionSpec) -> str:

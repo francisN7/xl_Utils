@@ -71,7 +71,11 @@ próprio, o painel de perfil e o clique no logo.
 A área **Plugins** lista os manifestos válidos e as pastas inválidas, instala um
 `.tar.xz` pelo seletor nativo (com o sidecar ao lado) e remove com confirmação,
 avisando que `data/` também é apagado. “Abrir” mostra a página do plugin, com
-o mesmo `ToolLayout` das nativas, montada de `[ui]` e `[[options]]`.
+o mesmo `ToolLayout` das nativas, montada de `[ui]` e `[[options]]`. Nenhuma opção usa
+o `label` do Flet, que corta texto longo: na caixa de seleção (`bool`) o rótulo
+é um `ft.Text` ao lado, que quebra linha e, clicado, alterna a caixa; em texto,
+número e lista ele fica acima do campo. O valor lido continua o do próprio
+controle.
 
 Cada plugin válido também vira um cartão no Início (ADR 0036). Cartão e “Abrir”
 levam à **mesma** página, montada uma vez e guardada pela `PluginsPage`: o

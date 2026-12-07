@@ -223,11 +223,16 @@ def test_open_asks_the_app_and_builds_the_page_once(tmp_path: Path) -> None:
     assert "Dica da página." in texts
 
     fields = _find(layout.control, ft.TextField)
-    assert [field.label for field in fields] == ["Texto livre", "Limite"]
+    assert len(fields) == 2
+    assert not any(field.label for field in fields)
     dropdowns = _find(layout.control, ft.Dropdown)
-    assert [item.label for item in dropdowns if item.label] == ["Modo"]
+    assert not any(item.label for item in dropdowns)
+    for label in ("Texto livre", "Limite", "Modo"):
+        assert label in texts
     checkboxes = _find(layout.control, ft.Checkbox)
-    assert [item.label for item in checkboxes] == ["Detalhado"]
+    assert len(checkboxes) == 1
+    assert not checkboxes[0].label
+    assert "Detalhado" in texts
 
     voltar = [b for b in _find(view, ft.TextButton) if b.content == "Voltar"]
     assert len(voltar) == 1
@@ -342,6 +347,55 @@ def run(request):
     assert "limite=int:9" in " ".join(_texts(layout.result.control))
     assert "detalhado=bool:True" in " ".join(_texts(layout.result.control))
     assert "modo=str:b" in " ".join(_texts(layout.result.control))
+
+
+def test_long_checkbox_label_wraps_and_toggles_on_click(tmp_path: Path) -> None:
+    long_label = "Manter apenas um campo vinculante — AGENDA e FINANCEIRO juntos"[:60]
+    manifest = OPTIONS_MANIFEST.replace(
+        'label = "Detalhado"', f'label = "{long_label}"'
+    )
+    plugin = installed_plugin(tmp_path, plugin_id="autor.opcoes", manifest=manifest)
+    page = build_plugin_page(plugin, loader=PluginLoader())
+    layout = page.data["layout"]
+
+    rows = [
+        row
+        for row in _find(layout.control, ft.Row)
+        if any(isinstance(child, ft.Checkbox) for child in row.controls)
+    ]
+    assert len(rows) == 1
+    checkbox, label = rows[0].controls
+    assert isinstance(checkbox, ft.Checkbox)
+    assert label.expand
+    text = label.content
+    assert isinstance(text, ft.Text)
+    assert text.value == long_label
+    assert text.max_lines is None
+    assert text.overflow in (None, ft.TextOverflow.CLIP, ft.TextOverflow.VISIBLE)
+
+    start = bool(checkbox.value)
+    label.on_click(None)
+    assert checkbox.value is (not start)
+    label.on_click(None)
+    assert checkbox.value is start
+
+
+def test_field_labels_sit_above_the_field_and_wrap(tmp_path: Path) -> None:
+    plugin = installed_plugin(
+        tmp_path, plugin_id="autor.opcoes", manifest=OPTIONS_MANIFEST
+    )
+    page = build_plugin_page(plugin, loader=PluginLoader())
+    layout = page.data["layout"]
+
+    labels: list[str] = []
+    for column in _find(layout.control, ft.Column):
+        children = column.controls
+        if len(children) == 2 and isinstance(children[1], ft.TextField | ft.Dropdown):
+            title = children[0]
+            assert isinstance(title, ft.Text)
+            assert title.max_lines is None
+            labels.append(title.value)
+    assert labels == ["Texto livre", "Limite", "Modo"]
 
 
 def test_invalid_option_stops_before_the_plugin(

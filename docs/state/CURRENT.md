@@ -4,19 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S32 — “Entrar com Google” sem cobrir o título do Início
-- **Próxima:** S33 — Rótulos longos das opções de plugin sem corte (`docs/sessions/S33-rotulos-de-opcao-sem-corte.md`)
+- **Última concluída:** S33 — Rótulos longos das opções de plugin sem corte
+- **Próxima:** S34 — Textos do painel de resultado fiéis ao estado (`docs/sessions/S34-textos-do-resultado-fieis.md`)
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `25c9f57` — S31 (último antes da S32)
+- **Retorno:** `3630a30` — S32 (último antes da S33)
 - **Decisões:** ADRs 0015–0036 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
-- S32: cabeçalho do Início e título do plugin ilegível reservam `TOP_MENU_RESERVE` à direita; a grade de cartões segue com a largura toda.
+- S33: opções de plugin sem `label` do Flet: caixa com `ft.Text` ao lado (clique alterna), texto/número/lista com o rótulo acima; `controls[key]` segue sendo o controle.
 
 ## Próximo passo
 
-Executar a S33. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
+Executar a S34. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
 Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
@@ -34,14 +34,14 @@ Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
   `drive_picker.json` vazio = Picker de desktop; testes isolam `LOCALAPPDATA`; Picker JS com token ruim: 403.
 - No Linux tudo fica em `~/.xl_utils/`; o token vai para o chaveiro e os
   testes nunca o tocam (`conftest` troca `KeyringVault` por um em memória).
-- `check_docs.py` exige todo `src/xl_utils/**/*.py` citado pelo caminho em
-  `architecture.md` → **Mapa dos módulos** ou no code tour.
+- `check_docs.py` exige todo `src/xl_utils/**/*.py` citado em `architecture.md` (Mapa dos módulos) ou no code tour.
 - Flet `save_file` sem `src_bytes` cria o arquivo vazio no desktop: saída única usa `overwrite=True` (`core/save.py`); não voltar ao `unique_path` ali.
 - Spikes em `artifacts/` (fora do Git): `spike_s28/web.py` (`--web` isolado, `picks.txt`), `spike_s28a/`, `spike_s29/web.py` (porta 8559, cópia 2.2 com `icon`), `spike_s31/` (8561, plugin de nome longo).
 - `docs/assets/` e `docs/*.html` (site) republicam o Pages (ADR 0019); regra de uso mudou: `docs/ajuda.html`, não a prosa do `architecture.md` (ADR 0034).
 - `assets/` na raiz, fora do wheel; `ft.Image` recebe bytes. Diálogo: largura por `page.width`.
 - Início: `set_plugins` refaz o `HomePage.control` inteiro; mexer na grade fora da tela dessincroniza o Flet (cartão duplicado, `IndexError`).
   Flutter só põe `…` com `max_lines`: sem limite, texto em caixa fixa corta ao meio. Cartão: `TITLE_MAX_LINES`/`DESCRIPTION_MAX_LINES` medidos para 200 px.
+  `label` de `Checkbox`/`TextField`/`Dropdown` não quebra: rótulo longo vai num `ft.Text` (opção de plugin: máx. 60 caracteres). O `Dropdown` das opções fica estreito (não estica).
 - Plugins: `check` recebe o `.tar.xz`; só o primeiro Executar importa `lib/`; sem sandbox;
   sidecar SHA-256; nada de `extractall`. `api_version` = major + `api_minor` (ADR 0035).
 - `xl-utils-plugin check`, ruff e pytest inteiro só pelo `verificador` (hook).

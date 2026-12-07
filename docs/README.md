@@ -48,7 +48,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S33-rotulos-de-opcao-sem-corte.md`](sessions/S33-rotulos-de-opcao-sem-corte.md) |
+| ler a spec da próxima sessão | [`sessions/S34-textos-do-resultado-fieis.md`](sessions/S34-textos-do-resultado-fieis.md) |
 
 ## Por seção (atalho)
 
