@@ -94,8 +94,8 @@ mesmo desenho: `CnjOutcome`, `CutOutcome` e `MergeOutcome`.
 ### 5. Leitura segura — `core/tools/all_str.py`
 
 `prepare_workbook` é a porta de entrada de todas as ferramentas. Ele lê com
-`dtype=str`, aplica `remove_emojis` célula a célula e tenta um leitor alternativo
-quando a leitura normal falha. O arquivo original nunca é tocado.
+`dtype=str`, aplica `remove_emojis` célula a célula (texto ASCII passa direto)
+e, só no CSV, tenta um leitor alternativo quando a leitura normal falha. O arquivo original nunca é tocado.
 
 **Observe:** a leitura distingue “falhou” de “leu errado”. CSV com `;` e HTML com
 cabeçalho de dois níveis são tratados em `core/io.py`; `.xls` não tem leitor

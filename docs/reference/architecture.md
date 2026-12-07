@@ -190,13 +190,13 @@ vírgula transformaria a linha inteira em uma coluna **sem levantar erro**.
 leitura rápida falhar, o motor Python infere o separador linha a linha.
 `read_headers` usa a mesma rotina com uma amostra curta.
 
-Quando a leitura normal falha, o pipeline tenta **um** leitor mais tolerante,
-de acordo com o formato real: `openpyxl` em modo somente leitura para
-`.xlsx`/`.xlsm`, codificações/separadores alternativos para `.csv` e outros
-parsers para `.html`. O `.xls` não tem leitor alternativo — o calamine é o único
-engine do projeto — e a falha sobe com a causa original. Se o reparo também
-falhar, levanta `WorkbookReadError`; nunca renomeia nem altera o arquivo do
-usuário.
+Quando a leitura normal de um `.csv` falha, o pipeline tenta **um** leitor mais
+tolerante (`_read_csv_loose`: codificações alternativas e separador inferido
+linha a linha). Os demais formatos não têm leitor de fato diferente (o pandas já
+lê o xlsx com `openpyxl` somente leitura e o HTML com `lxml` e depois `bs4`; o
+`.xls` só tem o calamine), então a falha sobe direto com a causa original
+(ADR 0004, adendo da S41b). Tudo vira `WorkbookReadError`; nunca renomeia nem
+altera o arquivo do usuário.
 
 O objetivo é não perder zeros à esquerda, CNJ/CPF e valores que o Excel
 converteria em notação científica. A ferramenta “Tratamento de texto” também

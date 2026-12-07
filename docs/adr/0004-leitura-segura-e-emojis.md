@@ -56,3 +56,13 @@ O calamine é o único leitor de `.xls` do projeto. Repetir a mesma chamada não
 configura reparo e escondia a causa original; o formato agora falha direto com
 `WorkbookReadError` e uma mensagem que diz que não há leitor alternativo.
 
+## Adendo — reparo só no CSV (S41b)
+
+A revisão da S41 (A5, A6) mostrou que o reparo do `.xlsx` relia com
+`openpyxl` somente leitura e valores calculados, que já são os padrões do
+pandas, e que o do HTML repetia o `lxml`, que o pandas já tenta antes do
+`bs4`. Os dois só dobravam o tempo da falha. Agora só o CSV tem reparo (o
+`_read_csv_loose` de `core/io.py`, encodings e separador linha a linha);
+`.xlsx`, `.xlsm`, `.xls` e HTML falham direto com `WorkbookReadError` e a causa
+original.
+

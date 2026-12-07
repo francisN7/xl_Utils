@@ -24,6 +24,9 @@ from xl_utils.core.tools.sort import (
         ("12.345.678", 12345678.0),
         ("1.5", 1.5),
         ("R$ 1.000,00", 1000.0),
+        ("R$ -10,00", -10.0),
+        ("-R$ 10,00", -10.0),
+        ("+R$ 1.000,00", 1000.0),
         ("-3,5", -3.5),
         (" 42 ", 42.0),
     ],
@@ -32,7 +35,9 @@ def test_parse_number_accepts_br_and_plain_formats(raw: str, expected: float) ->
     assert parse_number(raw) == expected
 
 
-@pytest.mark.parametrize("raw", ["abc", "1,2,3", "12a", "", "   ", None, float("nan")])
+@pytest.mark.parametrize(
+    "raw", ["abc", "1,2,3", "12a", "", "   ", "-R$ -10", None, float("nan")]
+)
 def test_parse_number_rejects_text_and_empty(raw: object) -> None:
     assert parse_number(raw) is None
 

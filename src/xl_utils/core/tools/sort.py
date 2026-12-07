@@ -57,7 +57,8 @@ class SortResult:
     missing: list[str] = field(default_factory=list)
 
 
-_CURRENCY = re.compile(r"^R\$")
+# O sinal pode vir antes do símbolo: ``-R$ 10,00`` vale ``R$ -10,00``.
+_CURRENCY = re.compile(r"^([+-]?)\s*R\$")
 _THOUSANDS_DOT = re.compile(r"^\d{1,3}(\.\d{3})+$")
 _NUMBER = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)$")
 # A hora zerada é como o pipeline escreve a data nativa do Excel; outra hora
@@ -92,7 +93,7 @@ def parse_number(value: object) -> float | None:
     """
     if is_empty(value):
         return None
-    text = _CURRENCY.sub("", str(value).strip()).replace(" ", "").replace("\xa0", "")
+    text = _CURRENCY.sub(r"\1", str(value).strip()).replace(" ", "").replace("\xa0", "")
     sign = ""
     if text[:1] in "+-":
         sign, text = text[0], text[1:]

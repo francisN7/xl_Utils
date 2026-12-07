@@ -8,6 +8,6 @@ def remove_emojis(value: object) -> object:
 
     Valores que não são texto (números, vazios, ``NA``) passam intactos.
     """
-    if not isinstance(value, str):
+    if not isinstance(value, str) or value.isascii():
         return value
     return emoji.replace_emoji(value, replace="")

@@ -132,6 +132,7 @@ def merge_sheets(
     if not selected:
         raise ValueError("Nenhuma coluna com dados para mesclar.")
     _validate(selected)
+    _reject_stale_refs(selected, active, active_refs)
 
     headers = _unique_headers(group.header for group in selected)
     total_rows = sum(len(frame) for _, _, frame in active)
@@ -183,6 +184,22 @@ def _column_for(
         if ref.source == source and ref.sheet == sheet_name:
             return ref.column
     return None
+
+
+def _reject_stale_refs(
+    groups: Iterable[ColumnGroup],
+    active: Iterable[SheetEntry],
+    active_refs: set[tuple[Path, str, str]],
+) -> None:
+    """Recusa coluna que sumiu de uma aba com dados (arquivo relido)."""
+    sheets = {(source, sheet_name) for source, sheet_name, _ in active}
+    for group in groups:
+        for ref in group.columns:
+            if (ref.source, ref.sheet) in sheets and _key(ref) not in active_refs:
+                raise ValueError(
+                    f"A coluna {ref.column!r} não existe mais em "
+                    f"{ref.source.stem} - {ref.sheet}; refaça o agrupamento."
+                )
 
 
 def _validate(groups: Iterable[ColumnGroup]) -> None:

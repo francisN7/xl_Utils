@@ -93,6 +93,25 @@ def test_merge_sheets_joins_names_with_an_explicit_group() -> None:
     assert merged["documento"].tolist() == ["111", "222"]
 
 
+def test_merge_sheets_rejects_a_stale_column_reference() -> None:
+    # O arquivo foi relido e a coluna "CPF" não existe mais na aba de b.xlsx.
+    entries = [
+        (Path("a.xlsx"), "Uma", _frame(documento=["111"])),
+        (Path("b.xlsx"), "Uma", _frame(documento_novo=["222"])),
+    ]
+    groups = [
+        ColumnGroup(
+            (
+                ColumnRef(Path("a.xlsx"), "Uma", "documento"),
+                ColumnRef(Path("b.xlsx"), "Uma", "CPF"),
+            )
+        )
+    ]
+
+    with pytest.raises(ValueError, match="'CPF' não existe mais em b - Uma"):
+        merge_sheets(entries, groups)
+
+
 def test_reordering_a_group_only_changes_the_header() -> None:
     entries = [
         (Path("a.xlsx"), "Uma", _frame(documento=["111"])),
