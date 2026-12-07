@@ -8,8 +8,11 @@ from xl_utils.core.io import read_workbook
 from xl_utils.core.save import save_chosen, save_to_output
 from xl_utils.core.tools.cnj import (
     collect_cnjs,
+    collect_pdf_pages,
     count_cnjs,
     extract_cnjs,
+    extract_cnjs_wrapped,
+    extract_near_cnjs,
     normalize_cnj,
     summarize_cnjs,
 )
@@ -170,3 +173,64 @@ def test_run_cnj_without_matches_prepares_an_empty_list(tmp_path: Path) -> None:
     frame = read_workbook(saved[0], dtype=str)["PROCESSOS"]
     assert list(frame.columns) == ["PROCESSOS"]
     assert frame.empty
+
+
+# --- PDF: quebra dentro do bloco, "quase CNJ" e páginas ---------------------
+
+
+def test_wrapped_finds_block_broken_between_lines() -> None:
+    text = "Processo 00012\n34-56.2024.8.26.0100 e outro"
+
+    assert extract_cnjs(text) == []
+    assert extract_cnjs_wrapped(text) == [FIRST]
+
+
+def test_wrapped_keeps_cnj_followed_by_number_on_next_line() -> None:
+    assert extract_cnjs_wrapped(f"{FIRST}\n5 itens") == [FIRST]
+
+
+def test_wrapped_never_glues_two_number_lines_into_twenty_digits() -> None:
+    assert extract_cnjs_wrapped("1234567890\n1234567890") == []
+
+
+def test_near_cnj_lists_one_missing_digit_and_ignores_valid() -> None:
+    text = f"{FIRST} · 0001234-56.2024.8.26.010 · 001234-56.2024.8.26.0100"
+
+    assert extract_near_cnjs(text) == [
+        "0001234-56.2024.8.26.010",
+        "001234-56.2024.8.26.0100",
+    ]
+
+
+def test_near_cnj_broken_between_lines_is_found() -> None:
+    assert extract_near_cnjs("x 00012\n34-56.2024.8.26.010 y") == [
+        "0001234-56.2024.8.26.010"
+    ]
+
+
+def test_near_cnj_ignores_plain_nineteen_digits() -> None:
+    assert extract_near_cnjs("1234567890123456789") == []
+
+
+def test_pdf_collector_counts_pages_near_and_empty() -> None:
+    collector = collect_pdf_pages(
+        [
+            (1, f"{FIRST}\n{SECOND}\n0001234-56.2024.8.26.010"),
+            (2, "   \n"),
+            (3, f"de novo {FIRST}"),
+        ]
+    )
+
+    assert collector.cnjs == [(FIRST, [1, 3]), (SECOND, [1])]
+    assert collector.found == 3
+    assert collector.near == [("0001234-56.2024.8.26.010", 1)]
+    assert collector.empty_pages == [2]
+    assert collector.total_pages == 3
+    assert collector.has_text
+
+
+def test_pdf_collector_without_text() -> None:
+    collector = collect_pdf_pages([(1, ""), (2, " ")])
+
+    assert not collector.has_text
+    assert collector.cnjs == []

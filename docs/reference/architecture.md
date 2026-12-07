@@ -28,7 +28,7 @@ flowchart LR
         plugins_ctrl["plugins.py"]
     end
     subgraph CORE["core/ — regra pura, sem Flet"]
-        io["io · mime · paths · text · save"]
+        io["io · mime · pdf · paths · text · save"]
         rules["tools/ (all_str, sheets, cnj, cut, sort, merge)"]
         contract["plugins/ (manifesto, pacote, página)"]
     end
@@ -56,13 +56,14 @@ a UI é a única camada que conhece o Flet.
 | Módulo | Papel | Superfície principal |
 |---|---|---|
 | `core/io.py` | lê e grava cada formato | `read_workbook`, `read_html_tables`, `list_sheets`, `read_headers`, `save_workbook`, `dump_workbook` |
-| `core/mime.py` | decide o formato pelo conteúdo | `detect_suffix`, `resolve_suffix`, `check_format`, `FormatCheck` |
+| `core/mime.py` | decide o formato pelo conteúdo | `detect_suffix`, `resolve_suffix`, `check_format`, `FormatCheck`, `PDF_ACCEPTED` |
+| `core/pdf.py` | texto de PDF página a página (pypdfium2, sem OCR) | `iter_pdf_pages`, `pdf_page_count`, `PdfPage`, `PdfReadError` |
 | `core/paths.py` | caminhos e nomes seguros | `unique_path`, `free_name`, `default_output_dir`, `safe_file_part` |
 | `core/save.py` | grava só depois da escolha | `SaveItem`, `save_chosen`, `save_to_output`, `save_item`, `split_item`, `ROW_LIMIT` |
 | `core/text.py` | limpeza de texto | `remove_emojis` |
 | `core/tools/all_str.py` | pipeline de leitura | `prepare_workbook` |
 | `core/tools/sheets.py` | seleção de abas | `filter_sheets`, `default_selection` |
-| `core/tools/cnj.py` | regra do CNJ | `extract_cnjs`, `normalize_cnj`, `summarize_cnjs` |
+| `core/tools/cnj.py` | regra do CNJ | `extract_cnjs`, `extract_cnjs_wrapped`, `extract_near_cnjs`, `normalize_cnj`, `summarize_cnjs`, `PdfCnjCollector` |
 | `core/tools/cut.py` | regra do recorte | `split_frame`, `split_workbook` |
 | `core/tools/sort.py` | ordenação antes do recorte | `SortKey`, `SortKind`, `sort_frame` |
 | `core/tools/merge.py` | regra do merge | `ColumnRef`, `ColumnGroup`, `merge_sheets`, `move_column` |
@@ -237,7 +238,9 @@ continua sendo o único que produz uma saída única. Ver ADR 0006 e ADR 0008.
 `core/mime.py` usa `puremagic` no conteúdo e nunca renomeia o arquivo do
 usuário. Quando o detectado é genérico (`.txt`) e a extensão original é
 suportada, a extensão original vence. Formatos: `.xlsx`, `.xlsm`, `.xls`,
-`.csv`, `.html` e `.htm`.
+`.csv`, `.html` e `.htm`; `.pdf` só onde a ferramenta passa `PDF_ACCEPTED`
+(Extrair CNJs). `check_format` e `resolve_suffix` recebem esse conjunto
+(`accepted`); fora dele, o PDF fica “não identificado”.
 
 `check_format` devolve um `FormatCheck` imutável com o tipo detectado, a
 extensão declarada, o tipo efetivo de leitura e os estados `identified` e
@@ -350,6 +353,21 @@ travessões. `normalize_cnj` devolve sempre o formato pontuado;
 `(achados, únicos ordenados)`. `collect_cnjs` e `count_cnjs` continuam como
 atalhos. `controllers/cnj.py` prepara `SaveItem` com `<nome> lista cnj.xlsx` na
 coluna `PROCESSOS` e registra encontrados, duplicados e únicos no log.
+
+**PDF (S40, ADR 0039).** Só o Extrair CNJs aceita `.pdf`: a página passa
+`accepts_pdf=True` ao `ToolLayout`, que usa `PDF_ACCEPTED` no `check_format`,
+`.pdf` no seletor nativo e `PDF_MIME` no Drive, e dá ao PDF a pseudo-aba
+`PDF`. `controllers/cnj.run_cnj` desvia para `_run_pdf` quando
+`resolve_suffix(source, PDF_ACCEPTED)` é `.pdf`: `core/pdf.iter_pdf_pages`
+(pypdfium2, uma página por vez, texto com `\n` e sem emojis) alimenta um
+`PdfCnjCollector`, com “página i de N” a cada 25 páginas e cancelamento entre
+páginas (PDF cancelado no meio não entra no resultado). Na página, além dos
+matches normais, `_scan` junta as quebras de linha entre caracteres de CNJ e
+aceita o que atravessa uma quebra só no formato pontuado. O “quase CNJ”
+(`_NEAR_PATTERN`: pontuado, um bloco com um dígito a menos) não se sobrepõe a
+um válido. Saída: `PROCESSOS` (`PROCESSOS`, `PÁGINAS`) e, se houver,
+`REVISAR` (`VALOR`, `PÁGINA`); PDF sem nenhuma página com texto vira aviso, não
+“nenhum CNJ”.
 
 ## Drive
 

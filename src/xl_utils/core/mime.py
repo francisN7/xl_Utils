@@ -5,12 +5,18 @@ Saída: sufixo detectado/efetivo ou um ``FormatCheck`` imutável.
 Erros: nenhum; conteúdo ilegível vira ``None`` e a extensão decide.
 """
 
-from dataclasses import dataclass
+from collections.abc import Collection
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import puremagic
 
 SUPPORTED_SUFFIXES = frozenset({".csv", ".htm", ".html", ".xls", ".xlsm", ".xlsx"})
+"""Planilhas: o que toda ferramenta lê."""
+
+PDF_SUFFIX = ".pdf"
+PDF_ACCEPTED = SUPPORTED_SUFFIXES | {PDF_SUFFIX}
+"""Planilhas e PDF: só ferramentas que leem texto de PDF (Extrair CNJs)."""
 
 # Formatos que o leitor trata igual. Sem isso, um ``.xlsm`` detectado como
 # ``.xlsx`` (mesmo container zip) apareceria como divergência em toda macro.
@@ -28,11 +34,12 @@ class FormatCheck:
     detected: str | None
     declared: str
     effective: str
+    accepted: frozenset[str] = field(default=SUPPORTED_SUFFIXES)
 
     @property
     def identified(self) -> bool:
         """Indica se conteúdo ou nome aponta para um formato suportado."""
-        return self.effective in SUPPORTED_SUFFIXES
+        return self.effective in self.accepted
 
     @property
     def diverges(self) -> bool:
@@ -43,7 +50,7 @@ class FormatCheck:
         """
         return (
             self.identified
-            and self.detected in SUPPORTED_SUFFIXES
+            and self.detected in self.accepted
             and self.detected != self.declared
             and not _same_family(self.detected or "", self.declared)
         )
@@ -77,33 +84,40 @@ def detect_suffix(path: Path) -> str | None:
     return suffix.lower() or None
 
 
-def resolve_suffix(path: Path) -> str:
+def resolve_suffix(path: Path, accepted: Collection[str] = SUPPORTED_SUFFIXES) -> str:
     """Escolhe o sufixo usado para ler o arquivo.
 
     O conteúdo real vence o nome original, mas detecções genéricas como ``.txt``
     caem para a extensão original quando ela é suportada. O arquivo nunca é
-    renomeado.
+    renomeado. ``accepted`` é o que a ferramenta lê (planilhas por padrão).
     """
-    return _pick_suffix(path.suffix.lower(), detect_suffix(path))
+    return _pick_suffix(path.suffix.lower(), detect_suffix(path), accepted)
 
 
-def check_format(path: Path) -> FormatCheck:
-    """Resume os sufixos detectado, declarado e efetivo de um arquivo."""
+def check_format(
+    path: Path, accepted: Collection[str] = SUPPORTED_SUFFIXES
+) -> FormatCheck:
+    """Resume os sufixos detectado, declarado e efetivo de um arquivo.
+
+    ``accepted`` é o conjunto que a ferramenta lê; fora dele o arquivo fica
+    "não identificado" e a UI bloqueia a execução.
+    """
     declared = path.suffix.lower()
     detected = detect_suffix(path)
     return FormatCheck(
         path=path,
         detected=detected,
         declared=declared,
-        effective=_pick_suffix(declared, detected),
+        effective=_pick_suffix(declared, detected, accepted),
+        accepted=frozenset(accepted),
     )
 
 
-def _pick_suffix(declared: str, detected: str | None) -> str:
+def _pick_suffix(declared: str, detected: str | None, accepted: Collection[str]) -> str:
     """Aplica a precedência: conteúdo suportado > extensão suportada > resto."""
-    if detected in SUPPORTED_SUFFIXES:
+    if detected in accepted:
         return detected
-    if declared in SUPPORTED_SUFFIXES:
+    if declared in accepted:
         return declared
     return detected or declared
 
