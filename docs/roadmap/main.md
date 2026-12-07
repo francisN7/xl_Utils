@@ -195,8 +195,8 @@ e conferência da S30 no desktop. O ciclo 0012 fecha com a release.
 
 - Suporte a macOS — só entra quando houver máquina para testar.
 - Internacionalização — só entra se aparecer usuário fora do PT-BR.
-- Drag & drop real de arquivos — só entra se migrar para PySide6 ou houver hook
-  Windows-only.
+- Drag & drop real de arquivos — implementar apenas quando houver solução viável
+  e confiável.
 - Auto-update e assinatura de código — só entram se o SmartScreen incomodar
   usuários de verdade.
 - Sandbox/subprocesso de plugin — só entra com uma API nova e um motivo real.
