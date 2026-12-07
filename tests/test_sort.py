@@ -146,3 +146,45 @@ def test_empty_frame_and_no_keys_return_the_same_frame() -> None:
 
     assert sort_frame(empty, [SortKey("Id")]).frame is empty
     assert sort_frame(frame, []).frame is frame
+
+
+# --- S41a: data nativa do Excel pelo pipeline ---------------------------------
+
+
+def test_parse_date_accepts_the_midnight_of_a_native_excel_date() -> None:
+    assert parse_date("2024-03-01 00:00:00", SortKind.DATE_BR) == date(2024, 3, 1)
+    assert parse_date("2024-03-01 00:00:00", SortKind.DATE_US) == date(2024, 3, 1)
+
+
+@pytest.mark.parametrize(
+    "raw", ["2024-03-01 10:30:00", "01/03/2024 00:00:00", "2024-03-01 00:00"]
+)
+def test_parse_date_still_refuses_typed_time(raw: str) -> None:
+    assert parse_date(raw, SortKind.DATE_BR) is None
+
+
+def test_native_excel_dates_sort_through_the_real_pipeline(tmp_path) -> None:
+    from datetime import datetime
+
+    from openpyxl import Workbook
+
+    from xl_utils.core.tools.all_str import prepare_workbook
+
+    source = tmp_path / "datas.xlsx"
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "Dados"
+    sheet.append(["Quando"])
+    for day in (datetime(2024, 3, 10), datetime(2023, 1, 5), datetime(2024, 1, 2)):
+        sheet.append([day])
+    book.save(source)
+
+    frame = prepare_workbook(source)["Dados"]
+    result = sort_frame(frame, [SortKey("Quando", SortKind.DATE_BR)])
+
+    assert result.unconverted == 0
+    assert [value[:10] for value in result.frame["Quando"]] == [
+        "2023-01-05",
+        "2024-01-02",
+        "2024-03-10",
+    ]

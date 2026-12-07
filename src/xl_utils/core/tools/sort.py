@@ -60,7 +60,9 @@ class SortResult:
 _CURRENCY = re.compile(r"^R\$")
 _THOUSANDS_DOT = re.compile(r"^\d{1,3}(\.\d{3})+$")
 _NUMBER = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)$")
-_ISO_DATE = re.compile(r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$")
+# A hora zerada é como o pipeline escreve a data nativa do Excel; outra hora
+# continua recusada (ADR 0038, adendo da S41a).
+_ISO_DATE = re.compile(r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?: 00:00:00)?$")
 _SHORT_DATE = re.compile(r"^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$")
 
 
@@ -122,7 +124,8 @@ def parse_date(value: object, kind: SortKind) -> date | None:
     """Lê data BR (``dd/mm/aaaa``) ou EUA (``mm/dd/aaaa``); ISO vale nas duas.
 
     Ano com 2 dígitos: 00–68 viram 2000, 69–99 viram 1900. Separador ``/``,
-    ``-`` ou ``.``. Hora junto ou data impossível (31/02) não convertem.
+    ``-`` ou ``.``. Hora junto ou data impossível (31/02) não convertem; a
+    exceção é ``aaaa-mm-dd 00:00:00``, a data nativa do Excel após o pipeline.
     """
     if is_empty(value):
         return None

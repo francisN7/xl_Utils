@@ -39,3 +39,12 @@ colunas diferentes, e cada aba já é recortada à parte.
   aviso no log.
 - Ordenar em outras ferramentas, filtros e data com hora ficam de fora; entram
   em sessão própria se o dono pedir.
+
+## Adendo — data nativa do Excel (S41a)
+
+A data gravada como data no xlsx chega do pipeline do `all_str` como
+`aaaa-mm-dd 00:00:00`, e o ISO exigia o fim logo após o dia: nenhuma data
+nativa convertia e a ordenação por data não fazia nada. O ISO passa a aceitar
+exatamente o sufixo ` 00:00:00`. Hora diferente de zero, hora sem segundos e
+hora junto de data curta (`01/03/2024 00:00:00`) continuam sem converter: a
+decisão de não ordenar por hora digitada fica de pé.

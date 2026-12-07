@@ -9,6 +9,7 @@ Saída: ``{nome_da_aba: DataFrame}`` ou o ``Path`` do arquivo gravado.
 Erros: ``ValueError`` com o nome do arquivo quando a leitura falha.
 """
 
+import codecs
 import csv
 import io
 from collections.abc import Iterable, Mapping
@@ -187,7 +188,12 @@ def _write_workbook(
     """Escreve o livro no caminho ou no buffer informado."""
     used_names: set[str] = set()
 
-    with pd.ExcelWriter(target, engine="xlsxwriter") as writer:
+    # Texto vai como texto: sem isso o xlsxwriter grava "=1+1" como fórmula e
+    # descarta URL acima de 2079 caracteres.
+    options = {"strings_to_formulas": False, "strings_to_urls": False}
+    with pd.ExcelWriter(
+        target, engine="xlsxwriter", engine_kwargs={"options": options}
+    ) as writer:
         for name, frame in sheets.items():
             frame.to_excel(
                 writer,
@@ -227,9 +233,13 @@ def _sniff_csv(path: Path) -> tuple[str, str]:
     with path.open("rb") as handle:
         raw = handle.read(_CSV_SAMPLE_BYTES)
 
+    # Amostra cortada pode partir um caractere de vários bytes no fim: o
+    # decoder incremental guarda esse resto em vez de falhar.
+    truncated = len(raw) == _CSV_SAMPLE_BYTES
     for encoding in _CSV_ENCODINGS:
         try:
-            sample = raw.decode(encoding)
+            decoder = codecs.getincrementaldecoder(encoding)()
+            sample = decoder.decode(raw, final=not truncated)
         except UnicodeDecodeError:
             continue
 

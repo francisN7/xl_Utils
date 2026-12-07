@@ -12,8 +12,10 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-# Separadores tolerados entre os blocos: espaço, quebra, ponto, barra e hífens.
-_SEPARATOR = r"[\s./\-\u2010-\u2015\u2212]*"
+# Separadores tolerados entre os blocos: espaço, quebra, ponto, barra e hífens,
+# até 3 caracteres por fronteira (mesmo limite do "quase CNJ"). Ver também
+# ``_plausible``: só espaço entre alguns blocos não basta.
+_SEPARATOR = r"[\s./\-\u2010-\u2015\u2212]{0,3}"
 
 # 20 dígitos: formato CNJ com separadores flexíveis ou sequência contínua. Os
 # lookarounds impedem que um match comece ou termine dentro de um número maior
@@ -69,6 +71,22 @@ _DASHES = str.maketrans(
 )
 
 
+def _plausible(value: str) -> bool:
+    """Diz se um match tem cara de CNJ, e não de números soltos lado a lado.
+
+    Vale o número de 20 dígitos colado, o que tem pontuação (``-``, ``.`` ou
+    ``/``) e o que tem separador nas cinco fronteiras (``0001234 56 2024 8 26
+    0100``). ``Conta 1234567 8920248260100`` não vale: só um espaço no meio.
+    """
+    if re.search(r"[./\-]", value):
+        return True
+    return len(re.findall(r"[0-9]+", value)) in (1, len(_BLOCKS))
+
+
+def _cnj_matches(text: str) -> Iterator[re.Match[str]]:
+    return (m for m in _CNJ_PATTERN.finditer(text) if _plausible(m.group(0)))
+
+
 def _sanitize(text: str) -> str:
     """Remove invisíveis e uniformiza espaços e travessões só para a busca."""
     return text.translate(_INVISIBLE).translate(_SPACES).translate(_DASHES)
@@ -79,7 +97,7 @@ def extract_cnjs(text: str) -> list[str]:
     if not isinstance(text, str) or not text:
         return []
     clean = _sanitize(text)
-    return [match.group(0) for match in _CNJ_PATTERN.finditer(clean)]
+    return [match.group(0) for match in _cnj_matches(clean)]
 
 
 def extract_cnjs_wrapped(text: str) -> list[str]:
@@ -107,7 +125,7 @@ def _scan(text: str) -> tuple[list[tuple[str, tuple[int, int]]], list[str]]:
     if not isinstance(text, str) or not text:
         return [], []
     clean = _sanitize(text)
-    found = [(match.group(0), match.span()) for match in _CNJ_PATTERN.finditer(clean)]
+    found = [(match.group(0), match.span()) for match in _cnj_matches(clean)]
 
     joined, origin = _join_wrapped(clean)
     breaks = {
@@ -116,7 +134,7 @@ def _scan(text: str) -> tuple[list[tuple[str, tuple[int, int]]], list[str]]:
         if origin[index] - origin[index - 1] > 1
     }
     if breaks:
-        for match in _CNJ_PATTERN.finditer(joined):
+        for match in _cnj_matches(joined):
             start, end = match.span()
             if not any(start < cut < end for cut in breaks):
                 continue
@@ -169,7 +187,7 @@ def _overlaps(left: tuple[int, int], right: tuple[int, int]) -> bool:
 def normalize_cnj(value: str) -> str:
     """Converte um CNJ pontuado ou de 20 dígitos para o formato pontuado."""
     text = _sanitize(value).strip()
-    if not _CNJ_PATTERN.fullmatch(text):
+    if not _CNJ_PATTERN.fullmatch(text) or not _plausible(text):
         raise ValueError(
             "CNJ inválido: esperado 20 dígitos ou o formato pontuado, "
             f"recebido {value!r}."

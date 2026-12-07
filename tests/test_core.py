@@ -1,3 +1,4 @@
+import io
 from pathlib import Path
 
 import pandas as pd
@@ -75,3 +76,48 @@ def test_save_workbook_overwrite_writes_in_place(tmp_path: Path) -> None:
     assert destination == target
     assert read_workbook(target, dtype=str)["Dados"]["nome"].tolist() == ["Ana"]
     assert sorted(target.parent.iterdir()) == [target]
+
+
+# --- S41a: amostra do CSV e gravação literal ---------------------------------
+
+
+def test_csv_utf8_with_accent_split_at_the_sample_edge(tmp_path: Path) -> None:
+    from xl_utils.core.io import _CSV_SAMPLE_BYTES
+
+    header = b"nome\n"
+    # O "ã" (2 bytes) começa no último byte da amostra e termina fora dela.
+    filler = b"a" * (_CSV_SAMPLE_BYTES - len(header) - 1)
+    source = tmp_path / "longo.csv"
+    source.write_bytes(header + filler + "ão\nsão\n".encode())
+
+    frame = read_workbook(source, dtype=str)["Planilha1"]
+
+    assert frame["nome"].tolist()[-1] == "são"
+    assert frame["nome"].tolist()[0].endswith("ão")
+
+
+_LONG_URL = "https://exemplo.com/?q=" + "x" * 2100
+_LITERAL = ["=1+1", "=== titulo ===", _LONG_URL]
+
+
+def _literal_cells(source: Path | io.BytesIO) -> list[tuple[object, str]]:
+    from openpyxl import load_workbook
+
+    sheet = load_workbook(source).active
+    return [(cell.value, cell.data_type) for (cell,) in sheet.iter_rows(min_row=2)]
+
+
+def test_save_workbook_keeps_formula_like_text_and_long_url(tmp_path: Path) -> None:
+    target = save_workbook(
+        {"Dados": pd.DataFrame({"texto": _LITERAL})}, tmp_path / "saida.xlsx"
+    )
+
+    assert _literal_cells(target) == [(value, "s") for value in _LITERAL]
+
+
+def test_dump_workbook_keeps_formula_like_text_and_long_url() -> None:
+    from xl_utils.core.io import dump_workbook
+
+    data = dump_workbook({"Dados": pd.DataFrame({"texto": _LITERAL})})
+
+    assert _literal_cells(io.BytesIO(data)) == [(value, "s") for value in _LITERAL]

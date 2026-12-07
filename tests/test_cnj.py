@@ -234,3 +234,26 @@ def test_pdf_collector_without_text() -> None:
 
     assert not collector.has_text
     assert collector.cnjs == []
+
+
+# --- S41a: separador limitado (sem falso CNJ) ---------------------------------
+
+_FALSE_CNJ = [
+    "Conta 1234567 8920248260100",
+    "123456789\n01234567890",
+    "1234567          89\n\n\n2024 8 26 0100",
+]
+
+
+@pytest.mark.parametrize("text", _FALSE_CNJ)
+def test_loose_numbers_are_not_a_cnj(text: str) -> None:
+    assert extract_cnjs(text) == []
+    assert extract_cnjs_wrapped(text) == []
+    with pytest.raises(ValueError, match="CNJ inválido"):
+        normalize_cnj(text.strip().removeprefix("Conta "))
+
+
+def test_wrapped_punctuated_cnj_with_space_still_counts() -> None:
+    text = "Processo 0001234-56.\n2024.8.26.0100 e 0009999 - 99.2024.8.26.0100"
+
+    assert [normalize_cnj(v) for v in extract_cnjs_wrapped(text)] == [FIRST, SECOND]
