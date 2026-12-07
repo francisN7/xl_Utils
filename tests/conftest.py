@@ -100,3 +100,12 @@ def _isolated_app_data(
 ) -> None:
     """Nenhum teste lê a pasta real do app (cliente OAuth, Picker, contas)."""
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path_factory.mktemp("appdata")))
+
+
+@pytest.fixture(autouse=True)
+def _menu_band_state(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Reserva do menu do topo é estado de módulo: cada teste parte do largo."""
+    from xl_utils.ui import theme
+
+    monkeypatch.setattr(theme, "_menu_band_reserved", True)
+    monkeypatch.setattr(theme, "_menu_bands", [])

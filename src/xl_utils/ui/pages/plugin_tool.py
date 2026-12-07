@@ -281,11 +281,15 @@ def _broken(plugin: InstalledPlugin, detail: str) -> ft.Control:
         content=ft.Column(
             controls=[
                 # Título longe da faixa do menu do topo, como nas demais páginas.
-                ft.Container(
-                    content=ft.Text(
-                        plugin.name, size=theme.FONT_TITLE, weight=ft.FontWeight.BOLD
-                    ),
-                    padding=ft.Padding.only(right=theme.TOP_MENU_RESERVE),
+                theme.menu_band(
+                    ft.Container(
+                        content=ft.Text(
+                            plugin.name,
+                            size=theme.FONT_TITLE,
+                            weight=ft.FontWeight.BOLD,
+                        ),
+                        padding=ft.Padding.only(right=theme.TOP_MENU_RESERVE),
+                    )
                 ),
                 ft.Text(detail, size=theme.FONT_SM, color=theme.RED),
             ],

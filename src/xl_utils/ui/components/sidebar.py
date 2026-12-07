@@ -12,6 +12,15 @@ from xl_utils.ui.pages.registry import ToolPage
 
 LOGO_SIZE = 36
 HOME_ID = "home"
+WIDE_WIDTH = 260
+COMPACT_WIDTH = 72
+# Abaixo desta largura de página a sidebar vira trilho de ícones (S38).
+COMPACT_BREAKPOINT = 900
+
+
+def is_compact_width(width: float | None) -> bool:
+    """Diz se a página é estreita o bastante para o trilho de ícones."""
+    return width is not None and width < COMPACT_BREAKPOINT
 
 
 def logo_mark() -> ft.Control:
@@ -41,10 +50,12 @@ def logo_mark() -> ft.Control:
 
 
 class Sidebar:
-    """Barra lateral de largura fixa: Início, ferramentas e páginas de rodapé.
+    """Barra lateral: Início, ferramentas e páginas de rodapé.
 
-    Os itens são identificados pelo `id` da página (`HOME_ID` para o Início),
-    nunca pela posição, para que a ordem da lista não afete a navegação.
+    Larga (260 px) por padrão; em página estreita vira trilho de ícones
+    (`COMPACT_WIDTH`), com o nome de cada item no tooltip. Os itens são
+    identificados pelo `id` da página (`HOME_ID` para o Início), nunca pela
+    posição, para que a ordem da lista não afete a navegação.
     """
 
     def __init__(
@@ -57,6 +68,7 @@ class Sidebar:
         theme_mode: str = "dark",
         on_theme_change: Callable[[str], None] | None = None,
         on_about: Callable[[], None] | None = None,
+        compact: bool = False,
     ) -> None:
         self._on_select = on_select
         self._on_about = on_about
@@ -64,6 +76,7 @@ class Sidebar:
         self._on_theme_change = on_theme_change
         self._footer_pages = tuple(footer)
         self._items: dict[str, tuple[ft.Container, ft.Icon, ft.Text]] = {}
+        self._compact = False
 
         navigation = ft.Column(
             controls=[
@@ -84,7 +97,7 @@ class Sidebar:
                 spacing=0,
                 expand=True,
             ),
-            width=260,
+            width=WIDE_WIDTH,
             bgcolor=theme.BACKGROUND_DEEP,
             border=ft.Border.only(
                 right=ft.BorderSide(1, theme.BORDER),
@@ -96,7 +109,45 @@ class Sidebar:
                 bottom=12,
             ),
         )
+        if compact:
+            self._apply_compact(True)
         self.select(selected)
+
+    @property
+    def compact(self) -> bool:
+        """Se a sidebar está no modo trilho de ícones."""
+        return self._compact
+
+    def set_compact(self, compact: bool) -> bool:
+        """Alterna larga × trilho; só redesenha se o modo mudou (resize é frequente)."""
+        if compact == self._compact:
+            return False
+        self._apply_compact(compact)
+        self._refresh()
+        return True
+
+    def _apply_compact(self, compact: bool) -> None:
+        self._compact = compact
+        self.control.width = COMPACT_WIDTH if compact else WIDE_WIDTH
+        alignment = (
+            ft.MainAxisAlignment.CENTER if compact else ft.MainAxisAlignment.START
+        )
+        for container, _icon, label in self._items.values():
+            label.visible = not compact
+            container.tooltip = label.value if compact else None
+            container.content.alignment = alignment
+        self._logo_title.visible = not compact
+        self._logo_row.alignment = alignment
+        self._logo_box.padding = ft.Padding.only(
+            left=0 if compact else 8, top=6, bottom=20
+        )
+        self._theme_button.visible = not compact
+        self._theme_icon_button.visible = compact
+        self._version_text.visible = not compact
+        self._status.padding = ft.Padding.only(left=0 if compact else 2, top=6)
+        self._status.content.horizontal_alignment = (
+            ft.CrossAxisAlignment.CENTER if compact else ft.CrossAxisAlignment.START
+        )
 
     def select(self, page_id: str) -> None:
         """Destaca um item (lista ou rodapé) e devolve os demais ao neutro."""
@@ -139,7 +190,7 @@ class Sidebar:
         self._on_select(page_id)
 
     def _logo(self) -> ft.Control:
-        title = ft.Column(
+        self._logo_title = title = ft.Column(
             controls=[
                 ft.Text(
                     "xl_Utils",
@@ -155,15 +206,16 @@ class Sidebar:
             spacing=0,
             expand=True,
         )
-        controls = [logo_mark(), title]
-        return ft.Container(
-            content=ft.Row(
-                controls=controls,
-                spacing=10,
-                vertical_alignment=ft.CrossAxisAlignment.CENTER,
-            ),
+        self._logo_row = ft.Row(
+            controls=[logo_mark(), title],
+            spacing=10,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        )
+        self._logo_box = ft.Container(
+            content=self._logo_row,
             padding=ft.Padding.only(left=8, top=6, bottom=20),
         )
+        return self._logo_box
 
     def _footer(self) -> ft.Control:
         self._theme_button = ft.TextButton(
@@ -177,9 +229,23 @@ class Sidebar:
                 icon_color=theme.MUTED,
             ),
         )
+        # No trilho o rótulo não cabe: o mesmo comando vira só ícone com tooltip.
+        self._theme_icon_button = ft.IconButton(
+            icon=self._theme_action_icon(),
+            icon_color=theme.MUTED,
+            icon_size=20,
+            tooltip=self._theme_action_label(),
+            on_click=self._toggle_theme,
+            visible=False,
+        )
         footer_items = [
             self._item(page.id, page.icon, page.label) for page in self._footer_pages
         ]
+        self._version_text = ft.Text(
+            about.version_label(),
+            size=theme.FONT_XS,
+            color=theme.MUTED,
+        )
         self._version_button = ft.TextButton(
             content=ft.Row(
                 controls=[
@@ -189,11 +255,7 @@ class Sidebar:
                         border_radius=999,
                         bgcolor=theme.GREEN,
                     ),
-                    ft.Text(
-                        about.version_label(),
-                        size=theme.FONT_XS,
-                        color=theme.MUTED,
-                    ),
+                    self._version_text,
                 ],
                 spacing=7,
                 tight=True,
@@ -205,14 +267,18 @@ class Sidebar:
                 overlay_color=theme.SELECTED_BG,
             ),
         )
-        status = ft.Container(
+        self._status = ft.Container(
             content=ft.Column(
-                controls=[self._theme_button, self._version_button],
+                controls=[
+                    self._theme_button,
+                    self._theme_icon_button,
+                    self._version_button,
+                ],
                 spacing=2,
             ),
             padding=ft.Padding.only(left=2, top=6),
         )
-        return ft.Column(controls=[*footer_items, status], spacing=2)
+        return ft.Column(controls=[*footer_items, self._status], spacing=2)
 
     def _open_about(self, _event: object = None) -> None:
         if self._on_about is not None:
@@ -228,6 +294,8 @@ class Sidebar:
         self._theme_mode = "light" if self._theme_mode == "dark" else "dark"
         self._theme_button.content = self._theme_action_label()
         self._theme_button.icon = self._theme_action_icon()
+        self._theme_icon_button.icon = self._theme_action_icon()
+        self._theme_icon_button.tooltip = self._theme_action_label()
         if self._on_theme_change is not None:
             self._on_theme_change(self._theme_mode)
         self._refresh()

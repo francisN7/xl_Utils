@@ -264,6 +264,7 @@ class _FakeWindow(SimpleNamespace):
 class _FakePage:
     def __init__(self) -> None:
         self.window = _FakeWindow()
+        self.width: float | None = None
         self.added: list[ft.Control] = []
 
     def add(self, *controls: ft.Control) -> None:
@@ -294,6 +295,7 @@ def test_app_shell_puts_the_drive_menu_at_the_top_right(
     home = body.controls[0]
 
     assert isinstance(body, ft.Stack)
+    assert home.padding is None
     assert menu.right == 16
     assert menu.top == 18
     assert isinstance(menu.content, ft.MenuBar)

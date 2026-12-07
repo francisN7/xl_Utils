@@ -19,7 +19,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S35 | Na prévia, célula e cabeçalho param em 260 px (`CELL_MAX_WIDTH`) e terminam em `…`; texto longo ou com quebra de linha mostra o valor inteiro no tooltip do próprio texto; planilha gravada intacta | 6 testes em `test_preview_table.py` (célula longa, curta, com `\n`, cabeçalho, `_cell`, frame inalterado); `verificador-visual` no `--web` (spike S28, `DESCRICOES.xlsx` fictícia) a 800/1440 px, dois temas: `…` sem letra cortada, rolagem ok, tooltip no hover, console limpo | [x] |
 | S36 | Prévia com as 15 primeiras linhas (o arquivo gravado tem todas) e botão **Expandir** ao lado de “Prévia”: a mesma tabela abre em tela cheia, com **Restaurar** fora do menu do topo; a aba escolhida vale nos dois modos; vale para ferramentas nativas e plugins (`OverlayHost` próprio da prévia no `ToolLayout`); sem Esc | 8 testes novos em `test_preview_table.py` (15 linhas, botão só com frames e host, expandir/restaurar movem a mesma tabela, aba nos dois sentidos, limpar fecha a tela cheia, host próprio no `ToolLayout`, reserva do menu); `verificador-visual` no `--web` (spike S28: Tratamento de texto com `DESCRICOES.xlsx` e Verificar Vínculos) a 800/1440 px, dois temas: expandir/restaurar ok, aba preservada, rolagem horizontal ok, servidor sem erros | [x] |
 | S37 | Executar desabilitado chega ao cliente no início da leitura (antes ficava habilitado na tela e o clique prendia “Lendo as abas...” no painel); se o aviso aparecer, volta a “Pronto para executar.” (ou ao pedido de arquivo) no fim; leitura arquivo a arquivo no coroutine, com “Lendo as abas (i de N)...” no seletor e no aviso; leitura obsoleta não toca no aviso da nova. Decisão do dono: só limpar, sem executar sozinho | 6 testes novos em `test_layout.py` (aviso some, rotulada incompleta, status alheio intacto, progresso 1–3 de 3, leitura obsoleta, botão desabilitado enviado já); `verificador-visual` no `--web` (spike S28 com leitura atrasada em 2 s/arquivo, Tratamento de texto com 4 fictícios): progresso subindo, Executar desabilitado e clique sem efeito durante a leitura, nada sobra no fim, console limpo | [x] |
-| S38 | Sidebar que recolhe em janela estreita | — | [ ] |
+| S38 | Abaixo de 900 px a sidebar vira trilho de ícones de 72 px (nome no tooltip, tema como ícone, versão como bolinha que abre o Sobre); abaixo de 600 px o conteúdo desce 56 px e o menu do topo fica sozinho nessa faixa, com os cabeçalhos sem a reserva de 220 px (`theme.menu_band`, ADR 0037). Troca automática no resize, só quando o modo muda; o menu nunca muda de pai. Decisões do dono: 900 px, trilho, sem recolher à mão; faixa abaixo de 600 px. Colunas das ferramentas e cabeçalho de Plugins a 375 px ficaram para o backlog | 6 testes novos em `test_sidebar_navigation.py` (limite, rótulos × tooltips, só muda com o modo, seleção preservada, começar recolhida + tema, Sobre) e 4 em `test_theme.py` (resize no `main`, registro da reserva, limite da faixa, faixa no `main`); `verificador-visual` no `--web` a 375/800/1440 px, dois temas, Início/Recortar/Plugins com transições sem recarregar: Início legível a 375, nada sob o menu, item selecionado preservado, console sem avisos de dessincronia | [x] |
 | S39 | Reordenar antes de recortar | — | [ ] |
 | S40 | Extrator de CNJ aceita PDF | — | [ ] |
 | S41 | Revisão completa do código | — | [ ] |
@@ -173,10 +173,10 @@ e conferência da S30 no desktop. O ciclo 0012 fecha com a release.
 
 ### Sem ordem definida
 
-Vazio: todo o backlog entrou no ciclo 0012.
-
 | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|
+| Layout de página em janela < 600 px: colunas das ferramentas (Entrada/Opções × Resultado) empilhadas e cabeçalho de Plugins com os botões abaixo do título (visto na S38, `--web` a 375 px: texto quebra letra a letra) | baixo | médio | S38 |
+| Alinhar detalhes visuais finos. Exemplo visto pelo dono (2026-12-07): o círculo de hover do botão de configurações (engrenagem do menu do topo, `ui/components/top_menu.py`) não fica centrado no ícone. Na sessão, varrer os outros botões de ícone atrás do mesmo tipo de desalinhamento | baixo | baixo | — |
 
 ## Manutenção
 

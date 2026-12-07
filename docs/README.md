@@ -48,7 +48,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S38-sidebar-recolhe.md`](sessions/S38-sidebar-recolhe.md) |
+| ler a spec da próxima sessão | [`sessions/S39-reordenar-antes-de-recortar.md`](sessions/S39-reordenar-antes-de-recortar.md) |
 
 ## Por seção (atalho)
 
@@ -104,6 +104,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | por que a ajuda de uso fica no site | `adr/0034-ajuda-no-site.md` | 85 |
 | por que plugins têm chips de abas e `first_sheet_only` (API 2.1) | `adr/0035-api-2-1-e-primeira-aba.md` | 48 |
 | por que plugin vira cartão no Início com página própria e `icon` (API 2.2) | `adr/0036-plugin-no-inicio-e-api-2-2.md` | 55 |
+| por que a sidebar vira trilho e o menu do topo vira faixa em janela estreita | `adr/0037-janela-estreita.md` | 49 |
 
 ## Regras do mapa
 

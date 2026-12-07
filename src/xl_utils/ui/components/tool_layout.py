@@ -192,44 +192,46 @@ class ToolLayout:
             on_click=self._cancel_clicked,
         )
 
-        header = ft.Container(
-            content=ft.Row(
-                controls=[
-                    ft.Column(
-                        controls=[
-                            ft.Text(
-                                title,
-                                size=theme.FONT_TITLE,
+        header = theme.menu_band(
+            ft.Container(
+                content=ft.Row(
+                    controls=[
+                        ft.Column(
+                            controls=[
+                                ft.Text(
+                                    title,
+                                    size=theme.FONT_TITLE,
+                                    weight=ft.FontWeight.BOLD,
+                                ),
+                                ft.Text(
+                                    description,
+                                    size=theme.FONT_SM,
+                                    color=theme.MUTED,
+                                ),
+                            ],
+                            spacing=2,
+                            expand=True,
+                        ),
+                        ft.Container(
+                            content=ft.Text(
+                                "Pronto",
+                                size=theme.FONT_XS,
                                 weight=ft.FontWeight.BOLD,
+                                color=theme.GREEN,
                             ),
-                            ft.Text(
-                                description,
-                                size=theme.FONT_SM,
-                                color=theme.MUTED,
+                            bgcolor=theme.SUCCESS_BG,
+                            border=ft.Border.all(1, theme.SUCCESS_BORDER),
+                            border_radius=999,
+                            padding=ft.Padding.symmetric(
+                                vertical=5,
+                                horizontal=10,
                             ),
-                        ],
-                        spacing=2,
-                        expand=True,
-                    ),
-                    ft.Container(
-                        content=ft.Text(
-                            "Pronto",
-                            size=theme.FONT_XS,
-                            weight=ft.FontWeight.BOLD,
-                            color=theme.GREEN,
                         ),
-                        bgcolor=theme.SUCCESS_BG,
-                        border=ft.Border.all(1, theme.SUCCESS_BORDER),
-                        border_radius=999,
-                        padding=ft.Padding.symmetric(
-                            vertical=5,
-                            horizontal=10,
-                        ),
-                    ),
-                ],
-                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-            ),
-            padding=ft.Padding.only(bottom=16, right=theme.TOP_MENU_RESERVE),
+                    ],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                ),
+                padding=ft.Padding.only(bottom=16, right=theme.TOP_MENU_RESERVE),
+            )
         )
 
         if self._input_labels:

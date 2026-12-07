@@ -12,7 +12,7 @@ from xl_utils.ui import theme
 from xl_utils.ui.assets import window_icon
 from xl_utils.ui.components.about_dialog import AboutDialog
 from xl_utils.ui.components.client_import import ClientImport
-from xl_utils.ui.components.sidebar import HOME_ID, Sidebar
+from xl_utils.ui.components.sidebar import HOME_ID, Sidebar, is_compact_width
 from xl_utils.ui.components.top_menu import TopMenu
 from xl_utils.ui.drive import DriveSession
 from xl_utils.ui.pages import FOOTER_PAGES, PAGES, TOOLS
@@ -117,7 +117,9 @@ def main(page: ft.Page) -> None:
         theme_mode=mode,
         on_theme_change=change_theme,
         on_about=lambda: about_dialog.open(page),
+        compact=is_compact_width(page.width),
     )
+
     home = HomePage(
         open_tool,
         on_open_plugin=lambda plugin_id: open_plugin(plugin_id, HOME_ID),
@@ -139,11 +141,32 @@ def main(page: ft.Page) -> None:
     )
     body = ft.Stack(controls=[content, menu_overlay], expand=True)
 
+    def place_menu(width: float | None) -> None:
+        # Em página estreita o menu fica no mesmo lugar e o conteúdo desce para
+        # uma faixa só dele (S38): mover o menu de pai dessincroniza o cliente.
+        bar = theme.has_top_bar(width)
+        headers = theme.set_menu_band_reserved(not bar)
+        if (content.padding is not None) == bar and not headers:
+            return
+        content.padding = ft.Padding.only(top=theme.TOP_BAR_HEIGHT) if bar else None
+        menu_overlay.top = theme.TOP_BAR_MENU_TOP if bar else 18
+        # Só o que está à vista vai ao cliente; cabeçalho fora da tela leva o
+        # padding novo quando for montado.
+        with contextlib.suppress(RuntimeError, AssertionError):
+            body.update()
+
+    def handle_resize(event: ft.PageResizeEvent) -> None:
+        # Só a sidebar e a faixa do menu mudam; as páginas não são refeitas.
+        sidebar.set_compact(is_compact_width(event.width))
+        place_menu(event.width)
+
     shell = ft.Row(
         controls=[sidebar.control, body],
         expand=True,
         vertical_alignment=ft.CrossAxisAlignment.STRETCH,
     )
+    page.on_resize = handle_resize
+    place_menu(page.width)
     page.add(shell)
     show(HOME_ID)
 

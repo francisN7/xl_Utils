@@ -2,6 +2,7 @@
 
 import contextlib
 import dataclasses
+import weakref
 
 import flet as ft
 
@@ -70,6 +71,52 @@ FONT_HERO = 26
 # Faixa que os cabeçalhos das páginas deixam livre à direita para o painel de
 # perfil do Drive (avatar + nome de até 16 caracteres + seta).
 TOP_MENU_RESERVE = 220
+# Abaixo desta largura de página o conteúdo desce e deixa o menu do topo numa
+# faixa própria, e os cabeçalhos deixam de reservar a faixa à direita (S38).
+TOP_BAR_BREAKPOINT = 600
+# Altura da faixa do menu no topo do conteúdo e posição do menu dentro dela.
+TOP_BAR_HEIGHT = 56
+TOP_BAR_MENU_TOP = 10
+
+_menu_band_reserved = True
+_menu_bands: list[weakref.ref[ft.Container]] = []
+
+
+def has_top_bar(width: float | None) -> bool:
+    """Diz se a página é estreita o bastante para o menu do topo em faixa própria."""
+    return width is not None and width < TOP_BAR_BREAKPOINT
+
+
+def menu_band(container: ft.Container) -> ft.Container:
+    """Marca um cabeçalho que reserva `TOP_MENU_RESERVE` à direita.
+
+    A reserva acompanha `set_menu_band_reserved`, inclusive em cabeçalho montado
+    depois da troca ou fora da tela (tela cheia da prévia, página não aberta).
+    """
+    _menu_bands.append(weakref.ref(container))
+    _apply_menu_band(container)
+    return container
+
+
+def set_menu_band_reserved(reserved: bool) -> list[ft.Container]:
+    """Liga ou desliga a reserva nos cabeçalhos vivos e devolve os alterados."""
+    global _menu_band_reserved
+    if reserved == _menu_band_reserved:
+        return []
+    _menu_band_reserved = reserved
+    _menu_bands[:] = [ref for ref in _menu_bands if ref() is not None]
+    changed = [item for ref in _menu_bands if (item := ref()) is not None]
+    for container in changed:
+        _apply_menu_band(container)
+    return changed
+
+
+def _apply_menu_band(container: ft.Container) -> None:
+    padding = container.padding
+    if not isinstance(padding, ft.Padding):
+        padding = ft.Padding.only()
+    right = TOP_MENU_RESERVE if _menu_band_reserved else 0
+    container.padding = dataclasses.replace(padding, right=right)
 
 
 def apply(mode: str) -> str:

@@ -6,7 +6,19 @@ responde:** regras de negócio (ver `architecture.md`) nem o porquê (ver
 
 ## Layout
 
-Sidebar fixa de 260 px + área de conteúdo. A sidebar é um `Column` próprio, não
+Sidebar de 260 px + área de conteúdo. Abaixo de 900 px de largura de página
+(`sidebar.COMPACT_BREAKPOINT`, ouvida por `page.on_resize` em `app.py`), ela
+vira um trilho só de ícones de 72 px: rótulos somem, cada item mostra o nome no
+tooltip, o tema vira `IconButton` e a versão fica só com a bolinha (tooltip
+“Sobre o xl_Utils”). A troca é automática, sem botão nem preferência, e só
+redesenha quando o modo muda; as páginas não são refeitas. O desktop tem
+`min_width` de 980 px, então o trilho aparece sobretudo no `--web`. Abaixo de
+600 px (`theme.TOP_BAR_BREAKPOINT`) o conteúdo desce 56 px e o menu do topo
+fica sozinho nessa faixa (sem mudar de pai), e os cabeçalhos que reservavam a
+faixa à direita (criados com `theme.menu_band`) passam a usar a largura toda
+(ADR 0037). A 375 px as ferramentas ainda mostram as duas colunas lado a lado.
+
+A sidebar é um `Column` próprio, não
 um `NavigationRail`: assim ícones, rótulos e o item ativo ficam alinhados de
 forma consistente. Ela tem o logo, o item **Início** e as quatro ferramentas
 nativas. O rodapé tem, nesta ordem, **Plugins** (com o mesmo realce de

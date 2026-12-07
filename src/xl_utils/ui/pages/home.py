@@ -137,24 +137,27 @@ class HomePage:
                 controls=[
                     # Cabeçalho reserva a faixa do menu do topo, como as
                     # demais páginas; a grade abaixo mantém a largura toda.
-                    ft.Container(
-                        content=ft.Column(
-                            controls=[
-                                ft.Text(
-                                    HOME_TITLE,
-                                    size=theme.FONT_HERO,
-                                    weight=ft.FontWeight.BOLD,
-                                ),
-                                ft.Text(
-                                    "Escolha uma ferramenta. O estado de cada uma é "
-                                    "preservado enquanto você navega.",
-                                    size=theme.FONT_SM,
-                                    color=theme.MUTED,
-                                ),
-                            ],
-                            spacing=4,
-                        ),
-                        padding=ft.Padding.only(right=theme.TOP_MENU_RESERVE),
+                    theme.menu_band(
+                        ft.Container(
+                            content=ft.Column(
+                                controls=[
+                                    ft.Text(
+                                        HOME_TITLE,
+                                        size=theme.FONT_HERO,
+                                        weight=ft.FontWeight.BOLD,
+                                    ),
+                                    ft.Text(
+                                        "Escolha uma ferramenta. O estado de "
+                                        "cada uma é preservado enquanto você "
+                                        "navega.",
+                                        size=theme.FONT_SM,
+                                        color=theme.MUTED,
+                                    ),
+                                ],
+                                spacing=4,
+                            ),
+                            padding=ft.Padding.only(right=theme.TOP_MENU_RESERVE),
+                        )
                     ),
                     ft.ResponsiveRow(
                         controls=cards,

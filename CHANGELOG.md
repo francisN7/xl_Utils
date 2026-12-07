@@ -8,6 +8,11 @@ decisões nos ADRs.
 
 ### Changed
 
+- Em janela com menos de 900 px de largura (sobretudo no navegador), a
+  **sidebar** vira um trilho só de ícones (72 px), com o nome de cada item ao
+  passar o mouse; o conteúdo ganha a largura liberada. Tema e Sobre seguem no
+  rodapé do trilho. Abaixo de 600 px, o botão do Google (ou a conta) vai para
+  uma faixa no alto, e os títulos usam a largura toda.
 - A **prévia** do resultado mostra só as 15 primeiras linhas (antes, 100) e
   ganhou o botão **Expandir**, que abre a tabela em tela cheia, com
   **Restaurar** para voltar; a aba escolhida vale nos dois modos. O arquivo

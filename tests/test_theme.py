@@ -6,7 +6,7 @@ import pytest
 from xl_utils import app
 from xl_utils.shared import settings
 from xl_utils.ui import theme
-from xl_utils.ui.components.sidebar import Sidebar
+from xl_utils.ui.components.sidebar import COMPACT_WIDTH, WIDE_WIDTH, Sidebar
 
 
 @pytest.fixture(autouse=True)
@@ -197,6 +197,7 @@ class _FakeWindow(SimpleNamespace):
 class _FakePage:
     def __init__(self) -> None:
         self.window = _FakeWindow()
+        self.width: float | None = None
         self.added: list[ft.Control] = []
         self.updates = 0
 
@@ -239,3 +240,105 @@ def test_main_toggles_the_theme_live(monkeypatch: pytest.MonkeyPatch) -> None:
     assert page.theme_mode == ft.ThemeMode.DARK
     assert sidebar_control.bgcolor == theme.DARK["BACKGROUND_DEEP"]
     assert button.content == "Tema claro"
+
+
+def test_main_switches_the_sidebar_rail_on_resize(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "load_theme", lambda: "dark")
+    monkeypatch.setattr(ft.Container, "update", lambda _self: None)
+
+    page = _FakePage()
+    page.width = 375
+    app.main(page)
+    sidebar_control = page.added[0].controls[0]
+
+    assert sidebar_control.width == COMPACT_WIDTH
+
+    page.on_resize(SimpleNamespace(width=1440, height=900))
+    assert sidebar_control.width == WIDE_WIDTH
+
+    page.on_resize(SimpleNamespace(width=800, height=900))
+    assert sidebar_control.width == COMPACT_WIDTH
+
+
+def test_menu_band_follows_the_reserve_even_when_built_later() -> None:
+    header = theme.menu_band(ft.Container(padding=ft.Padding.only(bottom=16)))
+    assert header.padding.right == theme.TOP_MENU_RESERVE
+    assert header.padding.bottom == 16
+
+    assert theme.set_menu_band_reserved(False) == [header]
+    assert header.padding.right == 0
+    assert header.padding.bottom == 16
+    assert theme.set_menu_band_reserved(False) == []
+
+    later = theme.menu_band(ft.Container())
+    assert later.padding.right == 0
+
+    theme.set_menu_band_reserved(True)
+    assert header.padding.right == theme.TOP_MENU_RESERVE
+    assert later.padding.right == theme.TOP_MENU_RESERVE
+
+
+def test_top_bar_breakpoint() -> None:
+    assert theme.has_top_bar(375)
+    assert not theme.has_top_bar(theme.TOP_BAR_BREAKPOINT)
+    assert not theme.has_top_bar(800)
+    assert not theme.has_top_bar(None)
+
+
+def _header_padding(page: _FakePage) -> int:
+    home_header = _find_tagged_header(page.added[0].controls[1].controls[0])
+    return home_header.padding.right
+
+
+def _find_tagged_header(root: ft.Control) -> ft.Container:
+    alive = [ref() for ref in theme._menu_bands]
+    for item in alive:
+        if item is not None and _contains(root, item):
+            return item
+    raise AssertionError("cabeçalho com reserva não encontrado")
+
+
+def _contains(control: object, target: object) -> bool:
+    if control is target:
+        return True
+    content = getattr(control, "content", None)
+    if isinstance(content, ft.Control) and _contains(content, target):
+        return True
+    return any(
+        _contains(child, target) for child in getattr(control, "controls", None) or []
+    )
+
+
+def test_main_moves_the_content_below_the_top_menu_when_narrow(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "load_theme", lambda: "dark")
+    monkeypatch.setattr(ft.Container, "update", lambda _self: None)
+    monkeypatch.setattr(ft.Stack, "update", lambda _self: None)
+
+    page = _FakePage()
+    page.width = 375
+    app.main(page)
+    body = page.added[0].controls[1]
+    content, menu_overlay = body.controls
+    menu = menu_overlay.content
+
+    assert isinstance(menu, ft.MenuBar)
+    assert content.padding.top == theme.TOP_BAR_HEIGHT
+    assert menu_overlay.top == theme.TOP_BAR_MENU_TOP
+    assert _header_padding(page) == 0
+
+    page.on_resize(SimpleNamespace(width=800, height=900))
+
+    assert content.padding is None
+    assert menu_overlay.top == 18
+    assert menu_overlay.content is menu
+    assert _header_padding(page) == theme.TOP_MENU_RESERVE
+
+    page.on_resize(SimpleNamespace(width=500, height=900))
+
+    assert content.padding.top == theme.TOP_BAR_HEIGHT
+    assert menu_overlay.content is menu
+    assert _header_padding(page) == 0

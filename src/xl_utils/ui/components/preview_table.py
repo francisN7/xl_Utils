@@ -78,20 +78,22 @@ class PreviewTable:
                 controls=[
                     # A reserva deixa o Restaurar fora do menu do topo, que
                     # fica por cima de tudo no canto direito.
-                    ft.Container(
-                        content=ft.Row(
-                            controls=[
-                                ft.Row(
-                                    controls=[_title(), self._full_sheet],
-                                    spacing=12,
-                                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                                ),
-                                self._restore_button,
-                            ],
-                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                            vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                        ),
-                        padding=ft.Padding.only(right=theme.TOP_MENU_RESERVE),
+                    theme.menu_band(
+                        ft.Container(
+                            content=ft.Row(
+                                controls=[
+                                    ft.Row(
+                                        controls=[_title(), self._full_sheet],
+                                        spacing=12,
+                                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                                    ),
+                                    self._restore_button,
+                                ],
+                                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                            ),
+                            padding=ft.Padding.only(right=theme.TOP_MENU_RESERVE),
+                        )
                     ),
                     self._full_body,
                 ],

@@ -4,19 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S37 — Aviso de leitura das abas que some e mostra progresso
-- **Próxima:** S38 — Sidebar que recolhe em janela estreita (`docs/sessions/S38-sidebar-recolhe.md`)
+- **Última concluída:** S38 — Sidebar que recolhe em janela estreita
+- **Próxima:** S39 — Reordenar antes de recortar (`docs/sessions/S39-reordenar-antes-de-recortar.md`)
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `dc0bfac` — S36 (último antes da S37)
-- **Decisões:** ADRs 0015–0036 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
+- **Retorno:** `dfcf657` — S37 (último antes da S38)
+- **Decisões:** ADRs 0015–0037 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
-- S37: `ToolLayout._load_sheet_names` lê arquivo a arquivo (`to_thread` por arquivo) e atualiza o progresso no loop; `_apply_sheet_names` limpa o aviso (`_showing_loading_notice`); `SheetSelector.set_progress` e `loading_text`.
+- S38: `Sidebar.set_compact` (trilho de 72 px abaixo de 900 px) e faixa do menu do topo abaixo de 600 px (`place_menu` em `app.py`, `theme.menu_band`/`set_menu_band_reserved`); `page.on_resize` só redesenha quando o modo muda (ADR 0037).
 
 ## Próximo passo
 
-Executar a S38 (questionário de largura e forma no início). Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
+Executar a S39 (questionário de tipos, não convertidos e ordem por aba no início). Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
 Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
@@ -29,7 +29,7 @@ Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
 ## Armadilhas
 
 - `PopupMenuItem` sem submenu; `SubmenuButton` sem `close()`: diálogo via `MenuItemButton` (`--web`: ~1 s).
-- Cabeçalhos (ferramentas, Plugins, Início, plugin ilegível) reservam `theme.TOP_MENU_RESERVE`; nome/apelido no topo ≤16; `account_for` sem a conta de origem dá `None`; fakes de sessão têm `profile_for`.
+- Cabeçalhos (ferramentas, Plugins, Início, plugin ilegível, tela cheia da prévia) reservam a faixa do menu só via `theme.menu_band(...)` (some abaixo de 600 px; estado de módulo, zerado no `conftest`); nome/apelido no topo ≤16; `account_for` sem a conta de origem dá `None`; fakes de sessão têm `profile_for`.
 - `drive.file` só vê o que o app criou ou o Picker concedeu (até em pasta concedida); `drive_picker.json` vazio = Picker de desktop; testes isolam `LOCALAPPDATA`; Picker JS com token ruim: 403.
 - Linux: tudo em `~/.xl_utils/`, token no chaveiro; testes nunca o tocam (`conftest` usa `KeyringVault` em memória).
 - `check_docs.py` exige todo `src/xl_utils/**/*.py` citado em `architecture.md` (Mapa dos módulos) ou no code tour.

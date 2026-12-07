@@ -162,42 +162,44 @@ class PluginsPage:
     # --- UI: lista --------------------------------------------------------
 
     def _build_list(self) -> ft.Control:
-        header = ft.Container(
-            content=ft.Row(
-                controls=[
-                    ft.Column(
-                        controls=[
-                            ft.Text(
-                                "Plugins",
-                                size=theme.FONT_TITLE,
-                                weight=ft.FontWeight.BOLD,
-                            ),
-                            ft.Text(
-                                "Ferramentas locais instaladas em "
-                                f"{plugins_root()}. Instalar é confiar no "
-                                "código: as permissões são avisos, não sandbox.",
-                                size=theme.FONT_SM,
-                                color=theme.MUTED,
-                            ),
-                        ],
-                        spacing=2,
-                        expand=True,
-                    ),
-                    ft.OutlinedButton(
-                        "Abrir pasta",
-                        icon=ft.Icons.FOLDER_OPEN,
-                        on_click=lambda _event: self._open_folder(plugins_root()),
-                    ),
-                    ft.FilledButton(
-                        "Instalar plugin",
-                        icon=ft.Icons.ADD,
-                        on_click=self._install_clicked,
-                    ),
-                ],
-                spacing=10,
-                vertical_alignment=ft.CrossAxisAlignment.CENTER,
-            ),
-            padding=ft.Padding.only(bottom=16, right=theme.TOP_MENU_RESERVE),
+        header = theme.menu_band(
+            ft.Container(
+                content=ft.Row(
+                    controls=[
+                        ft.Column(
+                            controls=[
+                                ft.Text(
+                                    "Plugins",
+                                    size=theme.FONT_TITLE,
+                                    weight=ft.FontWeight.BOLD,
+                                ),
+                                ft.Text(
+                                    "Ferramentas locais instaladas em "
+                                    f"{plugins_root()}. Instalar é confiar no "
+                                    "código: as permissões são avisos, não sandbox.",
+                                    size=theme.FONT_SM,
+                                    color=theme.MUTED,
+                                ),
+                            ],
+                            spacing=2,
+                            expand=True,
+                        ),
+                        ft.OutlinedButton(
+                            "Abrir pasta",
+                            icon=ft.Icons.FOLDER_OPEN,
+                            on_click=lambda _event: self._open_folder(plugins_root()),
+                        ),
+                        ft.FilledButton(
+                            "Instalar plugin",
+                            icon=ft.Icons.ADD,
+                            on_click=self._install_clicked,
+                        ),
+                    ],
+                    spacing=10,
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                ),
+                padding=ft.Padding.only(bottom=16, right=theme.TOP_MENU_RESERVE),
+            )
         )
         return ft.Container(
             content=ft.Column(

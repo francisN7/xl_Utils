@@ -4,7 +4,14 @@ import flet as ft
 
 from xl_utils.shared import about
 from xl_utils.ui import theme
-from xl_utils.ui.components.sidebar import HOME_ID, Sidebar
+from xl_utils.ui.components.sidebar import (
+    COMPACT_BREAKPOINT,
+    COMPACT_WIDTH,
+    HOME_ID,
+    WIDE_WIDTH,
+    Sidebar,
+    is_compact_width,
+)
 from xl_utils.ui.pages.registry import FOOTER_PAGES, TOOLS
 
 
@@ -41,7 +48,11 @@ def test_footer_order_is_plugins_theme_then_version() -> None:
     assert labels.index("Plugins") < labels.index(about.version_label())
     assert "uv · Python 3.15" not in labels
     status = footer.controls[-1].content.controls
-    assert status == [sidebar._theme_button, sidebar._version_button]
+    assert status == [
+        sidebar._theme_button,
+        sidebar._theme_icon_button,
+        sidebar._version_button,
+    ]
     navigation = sidebar.control.content.controls[1]
     assert "Plugins" not in _labels(navigation)
 
@@ -71,3 +82,91 @@ def test_select_by_tool_id_ignores_list_position() -> None:
 
     sidebar.select(HOME_ID)
     assert _active(sidebar) == [HOME_ID]
+
+
+def test_compact_width_breakpoint() -> None:
+    assert is_compact_width(375)
+    assert is_compact_width(COMPACT_BREAKPOINT - 1)
+    assert not is_compact_width(COMPACT_BREAKPOINT)
+    assert not is_compact_width(1440)
+    assert not is_compact_width(None)
+
+
+def test_compact_rail_hides_labels_and_shows_tooltips() -> None:
+    sidebar = _sidebar([])
+
+    assert sidebar.set_compact(True)
+
+    assert sidebar.compact
+    assert sidebar.control.width == COMPACT_WIDTH
+    for container, _icon, label in sidebar._items.values():
+        assert label.visible is False
+        assert container.tooltip == label.value
+    assert sidebar._theme_button.visible is False
+    assert sidebar._theme_icon_button.visible is True
+    assert sidebar._version_text.visible is False
+    assert sidebar._version_button.tooltip == "Sobre o xl_Utils"
+
+    assert sidebar.set_compact(False)
+
+    assert sidebar.control.width == WIDE_WIDTH
+    for container, _icon, label in sidebar._items.values():
+        assert label.visible is True
+        assert container.tooltip is None
+    assert sidebar._theme_button.visible is True
+    assert sidebar._theme_icon_button.visible is False
+
+
+def test_set_compact_only_changes_when_mode_changes() -> None:
+    sidebar = _sidebar([])
+
+    assert not sidebar.set_compact(False)
+    assert sidebar.set_compact(True)
+    assert not sidebar.set_compact(True)
+
+
+def test_compact_preserves_selection_and_navigates() -> None:
+    selected: list[str] = []
+    sidebar = _sidebar(selected)
+    sidebar._click("cut")
+
+    sidebar.set_compact(True)
+    assert _active(sidebar) == ["cut"]
+
+    sidebar._click("plugins")
+    assert selected == ["cut", "plugins"]
+    assert _active(sidebar) == ["plugins"]
+
+    sidebar.set_compact(False)
+    assert _active(sidebar) == ["plugins"]
+
+
+def test_compact_from_start_and_theme_toggle_in_rail() -> None:
+    modes: list[str] = []
+    sidebar = Sidebar(
+        TOOLS,
+        [].append,
+        footer=FOOTER_PAGES,
+        compact=True,
+        on_theme_change=modes.append,
+    )
+    assert sidebar.control.width == COMPACT_WIDTH
+    assert sidebar._theme_icon_button.tooltip == "Tema claro"
+
+    sidebar._theme_icon_button.on_click(None)
+
+    assert modes == ["light"]
+    assert sidebar._theme_icon_button.tooltip == "Tema escuro"
+    assert sidebar._theme_icon_button.icon == ft.Icons.DARK_MODE
+
+
+def test_compact_rail_about_still_opens() -> None:
+    opened: list[bool] = []
+    sidebar = Sidebar(
+        TOOLS, [].append, footer=FOOTER_PAGES, on_about=lambda: opened.append(True)
+    )
+    sidebar.set_compact(True)
+
+    sidebar._version_button.on_click(None)
+
+    assert opened == [True]
