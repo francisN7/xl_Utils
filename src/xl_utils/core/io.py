@@ -157,14 +157,25 @@ def dump_workbook(sheets: Mapping[str, pd.DataFrame]) -> bytes:
     return buffer.getvalue()
 
 
-def save_workbook(sheets: Mapping[str, pd.DataFrame], destination: Path) -> Path:
+def save_workbook(
+    sheets: Mapping[str, pd.DataFrame],
+    destination: Path,
+    *,
+    overwrite: bool = False,
+) -> Path:
     """Grava o mapa de DataFrames em um único ``.xlsx`` e devolve o caminho real.
 
     O sufixo do destino é sempre normalizado para ``.xlsx``. Nomes de aba
-    inválidos são saneados e nomes repetidos ganham sufixo. O arquivo nunca é
-    sobrescrito: ``unique_path`` escolhe um nome livre.
+    inválidos são saneados e nomes repetidos ganham sufixo. Por padrão o
+    arquivo nunca é sobrescrito: ``unique_path`` escolhe um nome livre. Com
+    ``overwrite=True`` (caminho já confirmado no diálogo do sistema) grava
+    exatamente no destino, substituindo o que houver.
     """
-    destination = unique_path(destination.parent, destination.stem, ".xlsx")
+    if overwrite:
+        destination = destination.with_suffix(".xlsx")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        destination = unique_path(destination.parent, destination.stem, ".xlsx")
     _write_workbook(sheets, destination)
     return destination
 

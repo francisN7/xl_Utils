@@ -61,3 +61,17 @@ def test_save_workbook_forces_the_xlsx_suffix(tmp_path: Path) -> None:
 
     assert destination == tmp_path / "saida.xlsx"
     assert destination.is_file()
+
+
+def test_save_workbook_overwrite_writes_in_place(tmp_path: Path) -> None:
+    target = tmp_path / "pasta" / "saida.xlsx"
+    target.parent.mkdir()
+    target.touch()
+
+    destination = save_workbook(
+        {"Dados": pd.DataFrame({"nome": ["Ana"]})}, target, overwrite=True
+    )
+
+    assert destination == target
+    assert read_workbook(target, dtype=str)["Dados"]["nome"].tolist() == ["Ana"]
+    assert sorted(target.parent.iterdir()) == [target]

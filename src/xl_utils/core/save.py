@@ -8,6 +8,11 @@ Erros: ``SaveError`` quando o destino não pode receber o livro.
 Livro com aba acima de ``ROW_LIMIT`` linhas vira vários arquivos
 (``Merge_parte1.xlsx``, ``Merge_parte2.xlsx``…): o Excel não aceita aba com mais
 de 1.048.576 linhas e o limite redondo deixa margem.
+
+Saída única pelo diálogo grava no caminho escolhido, substituindo o que houver:
+o diálogo do sistema já perguntou antes de substituir, e o Flet cria o arquivo
+vazio ao confirmar. ``output/``, várias saídas numa pasta e partes nunca
+sobrescrevem: ganham ``_001``, ``_002``…
 """
 
 import math
@@ -44,8 +49,10 @@ def save_chosen(
     ``None`` significa que o usuário cancelou o diálogo nativo: nada é escrito.
     Com vários itens, o destino precisa ser uma pasta; um arquivo existente é
     recusado com ``SaveError`` em vez de virar uma pasta com nome de arquivo.
-    Arquivos existentes nunca são sobrescritos: os caminhos retornados são os
-    reais, já com sufixo numérico quando necessário.
+    Com um item, o arquivo escolhido é substituído (o diálogo já confirmou);
+    o arquivo vazio que o seletor deixa e que não recebeu o livro (partes,
+    nome sem ``.xlsx``) é apagado. Com vários itens, nada é sobrescrito. Os
+    caminhos retornados são os reais, já com sufixo numérico quando necessário.
     """
     items = list(items)
     if destination is None:
@@ -54,19 +61,19 @@ def save_chosen(
         return []
 
     if len(items) == 1:
-        targets = [destination.with_suffix(".xlsx")]
-    else:
-        if destination.exists() and not destination.is_dir():
-            raise SaveError(
-                f"Escolha uma pasta para salvar {len(items)} arquivos: "
-                f"{destination.name} é um arquivo."
-            )
-        targets = [destination / item.suggested_name for item in items]
+        written = save_item(items[0], xlsx_path(destination), overwrite=True)
+        _drop_empty_placeholder(destination, written)
+        return written
 
+    if destination.exists() and not destination.is_dir():
+        raise SaveError(
+            f"Escolha uma pasta para salvar {len(items)} arquivos: "
+            f"{destination.name} é um arquivo."
+        )
     return [
         path
-        for item, target in zip(items, targets, strict=True)
-        for path in save_item(item, target)
+        for item in items
+        for path in save_item(item, destination / item.suggested_name)
     ]
 
 
@@ -79,19 +86,32 @@ def save_to_output(items: Sequence[SaveItem]) -> list[Path]:
     ]
 
 
-def save_item(item: SaveItem, destination: Path) -> list[Path]:
-    """Grava um item e devolve os caminhos reais, sem sobrescrever.
+def save_item(
+    item: SaveItem,
+    destination: Path,
+    *,
+    overwrite: bool = False,
+) -> list[Path]:
+    """Grava um item e devolve os caminhos reais.
 
-    Acima de ``ROW_LIMIT`` linhas o item sai em partes, uma por arquivo.
+    Acima de ``ROW_LIMIT`` linhas o item sai em partes, uma por arquivo, sempre
+    com nome livre. ``overwrite`` só vale para o arquivo único: substitui o
+    destino em vez de desviar para ``_001``.
     """
     parts = split_item(item)
-    stem = destination.with_suffix("").name
+    stem = xlsx_path(destination).stem
     written: list[Path] = []
     for index, part in enumerate(parts):
         name = _part_stem(stem, index) if len(parts) > 1 else stem
         target = destination.with_name(f"{name}.xlsx")
         try:
-            written.append(save_workbook(part.sheets, target))
+            written.append(
+                save_workbook(
+                    part.sheets,
+                    target,
+                    overwrite=overwrite and len(parts) == 1,
+                )
+            )
         except Exception as error:  # noqa: BLE001 - uma falha tipada para a UI
             raise SaveError(
                 f"Não foi possível salvar {target.name}: {error}"
@@ -129,6 +149,28 @@ def split_item(item: SaveItem, limit: int | None = None) -> list[SaveItem]:
             )
         )
     return parts
+
+
+def xlsx_path(path: Path) -> Path:
+    """Garante a extensão ``.xlsx`` sem cortar pontos do nome.
+
+    ``Agenda v1.2`` vira ``Agenda v1.2.xlsx`` (``with_suffix`` perderia o
+    ``.2``); ``saida.XLSX`` fica como ``saida.xlsx``.
+    """
+    if path.suffix.lower() == ".xlsx":
+        return path.with_suffix(".xlsx")
+    return path.with_name(f"{path.name}.xlsx")
+
+
+def _drop_empty_placeholder(chosen: Path, written: Sequence[Path]) -> None:
+    """Apaga o arquivo vazio que o seletor criou e que não recebeu o livro.
+
+    Arquivo com conteúdo nunca é apagado.
+    """
+    if chosen in written or not chosen.is_file():
+        return
+    if chosen.stat().st_size == 0:
+        chosen.unlink(missing_ok=True)
 
 
 def _part_stem(stem: str, index: int) -> str:

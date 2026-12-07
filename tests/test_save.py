@@ -83,16 +83,71 @@ def test_save_chosen_cancel_writes_nothing(tmp_path: Path) -> None:
     assert list(tmp_path.iterdir()) == []
 
 
-def test_save_chosen_does_not_overwrite(tmp_path: Path) -> None:
+def test_save_chosen_fills_the_empty_file_left_by_the_picker(tmp_path: Path) -> None:
+    chosen = tmp_path / "115009 - Agenda concluídos.xlsx"
+    chosen.touch()  # o seletor do Flet cria o arquivo vazio ao confirmar
+
+    paths = save_chosen([_item()], chosen)
+
+    assert paths == [chosen]
+    assert sorted(tmp_path.iterdir()) == [chosen]
+    assert read_workbook(chosen, dtype=str)["Dados"]["nome"].tolist() == ["Ana"]
+
+
+def test_save_chosen_replaces_a_file_confirmed_in_the_dialog(tmp_path: Path) -> None:
     chosen = tmp_path / "saida.xlsx"
+    old = SaveItem("saida.xlsx", {"Velha": pd.DataFrame({"x": ["1"]})}, tmp_path)
+    save_chosen([old], chosen)
 
-    first = save_chosen([_item()], chosen)
-    second = save_chosen([_item()], chosen)
+    paths = save_chosen([_item()], chosen)
 
-    assert first == [chosen]
-    assert second == [tmp_path / "saida_001.xlsx"]
-    assert first is not None and first[0].is_file()
-    assert second is not None and second[0].is_file()
+    assert paths == [chosen]
+    assert sorted(tmp_path.iterdir()) == [chosen]
+    assert list(read_workbook(chosen, dtype=str)) == ["Dados"]
+
+
+def test_save_chosen_drops_the_empty_file_without_extension(tmp_path: Path) -> None:
+    typed = tmp_path / "relatorio"
+    typed.touch()
+
+    paths = save_chosen([_item()], typed)
+
+    assert paths == [tmp_path / "relatorio.xlsx"]
+    assert sorted(tmp_path.iterdir()) == [tmp_path / "relatorio.xlsx"]
+
+
+def test_save_chosen_keeps_a_non_empty_file_without_extension(tmp_path: Path) -> None:
+    typed = tmp_path / "relatorio"
+    typed.write_text("conteúdo do usuário", encoding="utf-8")
+
+    save_chosen([_item()], typed)
+
+    assert typed.read_text(encoding="utf-8") == "conteúdo do usuário"
+
+
+def test_save_chosen_keeps_dots_in_the_name(tmp_path: Path) -> None:
+    paths = save_chosen([_item()], tmp_path / "Agenda v1.2")
+
+    assert paths == [tmp_path / "Agenda v1.2.xlsx"]
+
+
+def test_save_chosen_never_overwrites_in_a_folder(tmp_path: Path) -> None:
+    folder = tmp_path / "destino"
+
+    save_chosen([_item("um.xlsx"), _item("dois.xlsx")], folder)
+    paths = save_chosen([_item("um.xlsx"), _item("dois.xlsx")], folder)
+
+    assert paths == [folder / "um_001.xlsx", folder / "dois_001.xlsx"]
+
+
+def test_save_to_output_never_overwrites(tmp_path: Path) -> None:
+    output = tmp_path / "output"
+
+    first = save_to_output([_item("saida.xlsx", output)])
+    second = save_to_output([_item("saida.xlsx", output)])
+
+    assert first == [output / "saida.xlsx"]
+    assert second == [output / "saida_001.xlsx"]
 
 
 def test_save_to_output_uses_each_origin_folder(tmp_path: Path) -> None:

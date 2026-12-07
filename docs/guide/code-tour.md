@@ -127,7 +127,9 @@ célula vazia vira `""`. `read_headers` lê só o necessário para a UI.
 
 `SaveItem` guarda o nome sugerido, as abas e a pasta `output/` da origem.
 `save_chosen` grava um arquivo ou vários em uma pasta; `save_to_output` usa o
-atalho. `paths.unique_path` resolve colisão (`saida_001.xlsx`) e
+atalho. Saída única pelo diálogo substitui o arquivo escolhido (o Flet o cria
+vazio ao confirmar); no resto, `paths.unique_path` resolve colisão
+(`saida_001.xlsx`) e
 `safe_file_part` prepara nome de arquivo a partir do nome da aba. Para o Drive,
 `io.dump_workbook` gera o `.xlsx` em memória e `paths.free_name` escolhe um nome
 livre na pasta remota com a mesma convenção.

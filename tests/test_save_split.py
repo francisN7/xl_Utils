@@ -72,3 +72,17 @@ def test_chosen_file_name_is_kept_in_the_parts(tmp_path: Path) -> None:
         "escolhido_parte1.xlsx",
         "escolhido_parte2.xlsx",
     ]
+
+
+@pytest.mark.usefixtures("small_limit")
+def test_parts_drop_the_empty_file_left_by_the_picker(tmp_path: Path) -> None:
+    chosen = tmp_path / "escolhido.xlsx"
+    chosen.touch()
+
+    paths = save_chosen([_item(tmp_path, 4)], chosen)
+
+    assert sorted(path.name for path in tmp_path.iterdir()) == [
+        "escolhido_parte1.xlsx",
+        "escolhido_parte2.xlsx",
+    ]
+    assert paths is not None and len(paths) == 2

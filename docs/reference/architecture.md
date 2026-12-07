@@ -255,7 +255,11 @@ as abas em memória e a pasta `output/` da origem. `core/save.py` concentra a
 gravação depois da escolha: `save_chosen` grava um item no arquivo escolhido ou
 vários na pasta escolhida; `save_to_output` usa o atalho. Com vários itens, um
 destino que existe e não é pasta é recusado com `SaveError`, em vez de virar uma
-pasta com nome de arquivo. `SaveError` embrulha qualquer falha de escrita sem
+pasta com nome de arquivo. Com um item, o caminho do diálogo é gravado como
+está (`save_workbook(..., overwrite=True)`), porque o diálogo do sistema já
+confirmou e o Flet cria o arquivo vazio ao confirmar; o vazio que não recebe o
+livro (partes, nome sem `.xlsx`) é apagado. `output/`, pastas e partes nunca
+sobrescrevem. `SaveError` embrulha qualquer falha de escrita sem
 apagar a prévia.
 
 `core/paths.py` cria a pasta e devolve um nome livre (`saida_001.xlsx`).

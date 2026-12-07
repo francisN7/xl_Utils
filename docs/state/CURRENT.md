@@ -4,22 +4,22 @@
 
 ## Sessão
 
-- **Última concluída:** S29 — Plugin instalado como cartão no Início
-- **Próxima:** S30 — Salvar com nome trocado sem arquivo vazio nem `_001` (`docs/sessions/S30-salvar-nome-trocado.md`)
+- **Última concluída:** S30 — Salvar com nome trocado sem arquivo vazio nem `_001`
+- **Próxima:** S31 — Cartões do Início sem corte de texto (`docs/sessions/S31-cartoes-sem-corte.md`); fecha o ciclo 0011
 - **Ciclo:** 0011 — Plugins no Início e correções (0010 em `docs/roadmap/0010-drive-e-ajuda-no-app.md`)
-- **Retorno:** `6cf0310` — S28a (último antes da S29)
+- **Retorno:** `06cb5db` — encerramento da S29 (último antes da S30)
 - **Decisões:** ADRs 0015–0036 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
-- S29: plugin válido vira cartão no Início; página própria única (cartão e “Abrir”), “← Voltar” à origem, área Plugins só lista; `[ui] icon` (API `"2.2"`, ADR 0036).
+- S30: “Salvar” de saída única grava no caminho do diálogo, substituindo; some o vazio + `_001`. `output/`, pastas e partes seguem com `_001`.
 
 ## Próximo passo
 
-Executar a S30 (→ S31).
+Executar a S31 e fechar o ciclo 0011.
+Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
 Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
-Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
-Environment `release` + `release.yml` e login no artefato limpo.
+Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
 ## Arquivos-chave
 
@@ -37,9 +37,9 @@ Environment `release` + `release.yml` e login no artefato limpo.
   testes nunca o tocam (`conftest` troca `KeyringVault` por um em memória).
 - `check_docs.py` exige todo `src/xl_utils/**/*.py` citado pelo caminho em
   `architecture.md` → **Mapa dos módulos** ou no code tour.
-- Spikes em `artifacts/` (fora do Git, podem sumir). `spike_s28/web.py`: `--web` isolado, seletores via `picks.txt`; `spike_s28a/`: Vínculo com a flag; `spike_s29/web.py` (porta 8559): cópia 2.2 com `icon`.
-- `docs/assets/` e `docs/*.html` (site): mudar republica o Pages (ADR 0019).
-- Regra de uso mudou: atualizar `docs/ajuda.html`, não a prosa do `architecture.md` (ADR 0034).
+- Flet `save_file` sem `src_bytes` cria o arquivo vazio no desktop: saída única usa `overwrite=True` (`core/save.py`); não voltar ao `unique_path` ali.
+- Spikes em `artifacts/` (fora do Git): `spike_s28/web.py` (`--web` isolado, `picks.txt`), `spike_s28a/`, `spike_s29/web.py` (porta 8559, cópia 2.2 com `icon`).
+- `docs/assets/` e `docs/*.html` (site) republicam o Pages (ADR 0019); regra de uso mudou: `docs/ajuda.html`, não a prosa do `architecture.md` (ADR 0034).
 - `assets/` na raiz, fora do wheel; `ft.Image` recebe bytes. Diálogo: largura por `page.width`.
 - Início: `set_plugins` refaz o `HomePage.control` inteiro; mexer na grade fora da tela dessincroniza o Flet (cartão duplicado, `IndexError`).
 - Plugins: `check` recebe o `.tar.xz`; só o primeiro Executar importa `lib/`; sem sandbox;

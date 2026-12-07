@@ -45,6 +45,13 @@ decisões nos ADRs.
   o **Cancelar** do topo durante a escolha da pasta; fechar a aba também
   cancela.
 
+### Fixed
+
+- **Salvar** com o nome trocado no diálogo grava um só arquivo, com o nome
+  escolhido: não sobra mais um `.xlsx` vazio ao lado de um `_001` com o
+  conteúdo. Arquivo existente é substituído (o sistema já pergunta antes);
+  **Salvar em output/** e várias saídas numa pasta continuam sem sobrescrever.
+
 ## v0.4.0 — 2026-11-25
 
 ### Added

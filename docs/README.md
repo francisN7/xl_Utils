@@ -48,7 +48,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S30-salvar-nome-trocado.md`](sessions/S30-salvar-nome-trocado.md) |
+| ler a spec da próxima sessão | [`sessions/S31-cartoes-sem-corte.md`](sessions/S31-cartoes-sem-corte.md) |
 
 ## Por seção (atalho)
 

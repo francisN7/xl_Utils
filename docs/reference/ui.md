@@ -246,9 +246,13 @@ painel entra em **“Pronto para salvar”**: a prévia aparece, mas nenhum arqu
 é criado.
 
 - **Salvar** abre o seletor nativo: `save_file` para uma saída, com o nome
-  sugerido editável, ou `get_directory_path` para várias saídas.
+  sugerido editável, ou `get_directory_path` para várias saídas. Com uma
+  saída, o caminho escolhido é gravado como está, substituindo o arquivo (o
+  diálogo já confirmou; no desktop o Flet cria o arquivo vazio ao confirmar);
+  o vazio que não recebe o livro (partes, nome sem `.xlsx`) é apagado.
 - **Salvar em output/** grava no `output/` de cada origem, sem diálogo; o merge
-  usa a pasta da primeira origem.
+  usa a pasta da primeira origem. Ali e nas várias saídas numa pasta nada é
+  sobrescrito: nome ocupado ganha `_001`, `_002`...
 - Quando a entrada veio do Drive, **Salvar em output/** dá lugar a **Salvar no
   Drive**: a primeira gravação pede a pasta no Picker, a concessão fica
   lembrada por conta e recusar cai na raiz do Meu Drive. Nome ocupado ganha
