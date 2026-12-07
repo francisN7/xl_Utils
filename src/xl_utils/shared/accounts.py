@@ -37,6 +37,14 @@ class AccountsError(Exception):
     """Falha ao ler, gravar ou proteger uma conta do Drive."""
 
 
+class VaultError(AccountsError):
+    """O chaveiro do sistema falhou (trancado, ausente ou com erro).
+
+    Diferente de um arquivo de conta corrompido, não é motivo para esconder as
+    contas: ``AccountStore.list`` deixa este erro chegar a quem chamou.
+    """
+
+
 class TokenVault(Protocol):
     """Guarda o token fora do arquivo da conta, por uma chave estável."""
 
@@ -73,14 +81,14 @@ class KeyringVault:
             import keyring
             import keyring.errors
         except ImportError as error:
-            raise AccountsError(
+            raise VaultError(
                 "O chaveiro do sistema não está disponível (pacote keyring)."
             ) from error
         try:
             return getattr(keyring, name)(self._service, *args)
         except keyring.errors.KeyringError as error:
             # Só o tipo do erro: a mensagem do backend pode citar o segredo.
-            raise AccountsError(
+            raise VaultError(
                 f"Não foi possível {verb} o token no chaveiro do sistema "
                 f"({type(error).__name__}). Confira se o KWallet ou o "
                 "GNOME Keyring está ativo e desbloqueado."
@@ -215,13 +223,20 @@ class AccountStore:
         return self.accounts_dir / f"{account_key(email)}.json"
 
     def list(self) -> list[Account]:
-        """Devolve as contas legíveis em ordem de e-mail; ignora arquivo corrompido."""
+        """Devolve as contas legíveis em ordem de e-mail; ignora arquivo corrompido.
+
+        Falha do chaveiro (``VaultError``) não é arquivo ruim: sobe com a
+        mensagem do ``KeyringVault``, para o usuário destrancar em vez de achar
+        que perdeu as contas.
+        """
         if not self.accounts_dir.is_dir():
             return []
         accounts: list[Account] = []
         for path in sorted(self.accounts_dir.glob("*.json")):
             try:
                 accounts.append(self._read(path))
+            except VaultError:
+                raise
             except AccountsError, OSError, ValueError:
                 continue
         return sorted(accounts, key=lambda account: account.email.lower())

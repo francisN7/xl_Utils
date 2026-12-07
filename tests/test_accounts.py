@@ -195,11 +195,14 @@ class _Vault:
     def __init__(self, *, fail_delete: bool = False) -> None:
         self.tokens: dict[str, str] = {}
         self.fail_delete = fail_delete
+        self.locked = False
 
     def put(self, key: str, token: str) -> None:
         self.tokens[key] = token
 
     def get(self, key: str) -> str | None:
+        if self.locked:
+            raise accounts.VaultError("Chaveiro trancado: desbloqueie e tente de novo.")
         return self.tokens.get(key)
 
     def delete(self, key: str) -> None:
@@ -250,6 +253,45 @@ def test_missing_vault_token_skips_the_account(tmp_path) -> None:
     vault.tokens.clear()
 
     assert store.list() == []
+
+
+def test_locked_vault_reaches_the_caller_instead_of_hiding_accounts(
+    tmp_path,
+) -> None:
+    vault = _Vault()
+    store = accounts.AccountStore(tmp_path, vault=vault)
+    store.save(_account())
+    vault.locked = True
+
+    with pytest.raises(accounts.VaultError, match="Chaveiro trancado"):
+        store.list()
+
+    # Nada foi apagado: destrancado, a conta volta.
+    vault.locked = False
+    assert [account.email for account in store.list()] == ["ana@example.com"]
+
+
+def test_corrupted_file_is_still_skipped_with_a_vault(tmp_path) -> None:
+    vault = _Vault()
+    store = accounts.AccountStore(tmp_path, vault=vault)
+    store.save(_account())
+    (store.accounts_dir / "quebrado.json").write_text("{", encoding="utf-8")
+
+    assert [account.email for account in store.list()] == ["ana@example.com"]
+
+
+def test_keyring_failure_is_a_vault_error(monkeypatch) -> None:
+    keyring = pytest.importorskip("keyring")
+    errors = pytest.importorskip("keyring.errors")
+    monkeypatch.undo()
+
+    def locked(*_args: str) -> None:
+        raise errors.KeyringLocked("refresh-secreto")
+
+    monkeypatch.setattr(keyring, "get_password", locked)
+
+    with pytest.raises(accounts.VaultError):
+        accounts.KeyringVault().get("chave")
 
 
 def test_failed_vault_delete_still_removes_the_file(tmp_path) -> None:

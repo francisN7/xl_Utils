@@ -169,6 +169,10 @@ def _first(query: dict[str, list[str]], key: str) -> str:
     return values[0] if values else ""
 
 
+# Segundos que uma conexão pode ficar sem mandar a requisição (como no web).
+HANDLER_TIMEOUT = 5
+
+
 class _PickerServer:
     """Escuta um único redirecionamento e encerra."""
 
@@ -221,6 +225,10 @@ class _PickerServer:
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
+            # Conexão aberta sem requisição (pré-conexão do navegador) não pode
+            # travar o laço de espera, que também confere cancelar e prazo.
+            timeout = HANDLER_TIMEOUT
+
             def log_message(self, *args: object) -> None:
                 return
 

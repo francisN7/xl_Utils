@@ -82,6 +82,21 @@ def test_run_cnj_pdf_stops_between_pages_when_cancelled(
 
     assert outcome.cancelled
     assert outcome.total_pages == 0
+    # Nenhuma página lida não é PDF escaneado, e lista incompleta não fica
+    # "pronta para salvar".
+    assert not outcome.without_text
+    lines = outcome.log.to_text()
+    assert "[OK]" not in lines
+    assert "lista incompleta" in lines.lower()
+
+
+def test_run_cnj_pdf_marks_a_scanned_pdf(tmp_path: Path) -> None:
+    scanned = write_pdf(tmp_path / "escaneado.pdf", [None, None])
+
+    outcome = run_cnj(scanned)
+
+    assert outcome.without_text
+    assert not outcome.cancelled
 
 
 def test_only_the_cnj_tool_accepts_pdf(processos_pdf: Path) -> None:

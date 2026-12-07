@@ -105,8 +105,16 @@ class DriveSession:
         self._listeners.append(listener)
 
     def reload(self) -> None:
-        """Relê as contas, os perfis e a selecionada; sem marca, vale a primeira."""
-        self.accounts = self._store.list()
+        """Relê as contas, os perfis e a selecionada; sem marca, vale a primeira.
+
+        Chaveiro trancado: nenhuma conta aparece, a mensagem vai para ``error``
+        e nada é apagado; destrancado, o próximo ``reload`` as traz de volta.
+        """
+        try:
+            self.accounts = self._store.list()
+        except accounts.VaultError as error:
+            self.accounts = []
+            self.error = str(error)
         emails = [account.email for account in self.accounts]
         self.profiles = {email: self._profiles.get(email) for email in emails}
         active = self._store.active()

@@ -10,7 +10,9 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import socket
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlencode, urlparse
@@ -291,3 +293,23 @@ def test_refused_token_never_leaks_the_secret(
     message = str(error.value)
     assert "segredo-ficticio" not in message
     assert "codigo-ficticio" not in message
+
+
+def test_an_idle_connection_does_not_block_cancel(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Pré-conexão do navegador: abre o socket e não manda requisição. Sem
+    # prazo no Handler, handle_request() trava e o cancelar não vale.
+    monkeypatch.setattr(drive_pick, "HANDLER_TIMEOUT", 0.5, raising=False)
+    server = drive_pick._PickerServer()
+    cancel = threading.Event()
+    idle = socket.create_connection(("127.0.0.1", server.port))
+    try:
+        thread = threading.Thread(target=server.wait, args=(30, cancel), daemon=True)
+        thread.start()
+        time.sleep(0.2)
+        cancel.set()
+        thread.join(timeout=5)
+        assert not thread.is_alive()
+    finally:
+        idle.close()

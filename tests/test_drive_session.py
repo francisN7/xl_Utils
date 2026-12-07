@@ -215,6 +215,22 @@ def test_failure_keeps_the_previous_accounts(store: accounts.AccountStore) -> No
     assert failing.busy is False
 
 
+def test_locked_keyring_shows_the_reason_and_keeps_the_files(
+    store: accounts.AccountStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asyncio.run(_session(store, "ana@example.com").connect())
+
+    def locked() -> list[accounts.Account]:
+        raise accounts.VaultError("Chaveiro trancado: desbloqueie e tente de novo.")
+
+    monkeypatch.setattr(store, "list", locked)
+    session = _session(store, "ana@example.com")
+
+    assert session.error == "Chaveiro trancado: desbloqueie e tente de novo."
+    assert session.accounts == []
+    assert store.path_for("ana@example.com").is_file()
+
+
 def test_configuration_error_reaches_the_user(store: accounts.AccountStore) -> None:
     from xl_utils.shared.drive_auth import DriveConfigError
 

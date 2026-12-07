@@ -51,3 +51,12 @@ para o backlog.
 - **`keyring` também no Windows:** mudaria o formato de quem já tem conta
   guardada e não ganha nada sobre o DPAPI.
 - **Token em texto com permissão 0600:** qualquer processo do usuário leria.
+
+## Adendo — chaveiro com erro não esconde as contas (S41b)
+
+A revisão da S41 (C4) mostrou que a lista de contas engolia a falha do
+chaveiro: trancado, todas as contas sumiam e o usuário entrava de novo por
+cima. Agora o `KeyringVault` levanta `VaultError` (subclasse de
+`AccountsError`), que `AccountStore.list` deixa subir; só arquivo de conta
+corrompido ou sem token segue ignorado. O `reload` do Drive mostra a mensagem
+no menu do topo (desbloquear o KWallet ou o GNOME Keyring) e não apaga nada.

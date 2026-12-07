@@ -41,6 +41,8 @@ class CnjOutcome:
     empty_pages: list[int] = field(default_factory=list)
     near: list[tuple[str, int]] = field(default_factory=list)
     cancelled: bool = False
+    # PDF com páginas lidas e nenhuma com texto (escaneado); vem do coletor.
+    without_text: bool = False
 
     @property
     def suggested_name(self) -> str:
@@ -53,11 +55,6 @@ class CnjOutcome:
     @property
     def duplicates(self) -> int:
         return self.found - len(self.cnjs)
-
-    @property
-    def without_text(self) -> bool:
-        """PDF em que nenhuma página tem texto selecionável (escaneado)."""
-        return self.is_pdf and len(self.empty_pages) >= self.total_pages
 
 
 def run_cnj(
@@ -156,7 +153,8 @@ def _run_pdf(
             f"Páginas sem texto selecionável: {len(collector.empty_pages)} "
             f"({_pages_text(collector.empty_pages, limit=PAGES_SHOWN)})"
         )
-    if read and not collector.has_text:
+    without_text = bool(read) and not collector.has_text
+    if without_text:
         log.warning("O PDF não tem texto selecionável (provavelmente escaneado)")
     log.info(f"CNJs encontrados: {collector.found}")
     log.info(f"Duplicados removidos: {collector.found - len(cnjs)}")
@@ -166,7 +164,10 @@ def _run_pdf(
             f"Quase CNJ (um dígito a menos) para revisar: {len(collector.near)} "
             "na aba REVISAR"
         )
-    log.success(f"Pronto para salvar: {name}")
+    if cancelled:
+        log.warning("Lista incompleta: a leitura foi cancelada e nada será salvo")
+    else:
+        log.success(f"Pronto para salvar: {name}")
     return CnjOutcome(
         source=source,
         item=item,
@@ -174,6 +175,7 @@ def _run_pdf(
         found=collector.found,
         log=log,
         is_pdf=True,
+        without_text=without_text,
         total_pages=read,
         empty_pages=list(collector.empty_pages),
         near=list(collector.near),
