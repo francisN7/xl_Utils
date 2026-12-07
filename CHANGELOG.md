@@ -47,6 +47,9 @@ decisões nos ADRs.
 
 ### Fixed
 
+- Na **prévia**, uma coluna de texto longo (ex.: `DESCRIÇÃO`) não estica mais
+  a tabela: a célula para em 260 px e termina em `…`, com o texto inteiro ao
+  passar o mouse. A planilha gravada não muda.
 - O painel de resultado não pede mais “Selecione um arquivo” com a planilha já
   anexada: mostra “Pronto para executar.” quando todas as entradas estão lá.
   **Salvar em output/** diz “Arquivo gravado em output/.” em vez de falar em

@@ -9,6 +9,11 @@ import pandas as pd
 from xl_utils.ui import theme
 
 MAX_ROWS = 100
+# Largura máxima de uma célula (e do cabeçalho) da prévia, em px.
+CELL_MAX_WIDTH = 260
+# Quantos caracteres cabem, por estimativa, em CELL_MAX_WIDTH com FONT_XS;
+# acima disso a célula ganha largura fixa e tooltip com o texto inteiro.
+CELL_MAX_CHARS = 40
 
 Dispatcher = Callable[[Callable[[], None]], None]
 
@@ -105,21 +110,12 @@ class PreviewTable:
 
     def _build_table(self, frame: pd.DataFrame) -> ft.DataTable:
         columns = [
-            ft.DataColumn(
-                label=ft.Text(
-                    str(column),
-                    size=theme.FONT_XS,
-                    weight=ft.FontWeight.BOLD,
-                )
-            )
+            ft.DataColumn(label=_limited_text(str(column), bold=True))
             for column in frame.columns
         ]
         rows = [
             ft.DataRow(
-                cells=[
-                    ft.DataCell(ft.Text(_cell(value), size=theme.FONT_XS))
-                    for value in row
-                ]
+                cells=[ft.DataCell(_limited_text(_cell(value))) for value in row]
             )
             for row in frame.head(MAX_ROWS).itertuples(index=False, name=None)
         ]
@@ -160,3 +156,26 @@ def _cell(value: object) -> str:
     except TypeError, ValueError:
         pass
     return str(value)
+
+
+def _is_cut(text: str) -> bool:
+    """Diz se a prévia mostra o texto pela metade (longo ou com quebra de linha)."""
+    return len(text) > CELL_MAX_CHARS or "\n" in text
+
+
+def _limited_text(text: str, *, bold: bool = False) -> ft.Control:
+    # O Flutter só põe "…" com max_lines; a largura fixa vai só no texto longo,
+    # para coluna curta continuar estreita. O tooltip fica no próprio texto:
+    # o de DataCell/DataColumn não aparece no hover.
+    label = ft.Text(
+        text,
+        tooltip=text if _is_cut(text) else None,
+        size=theme.FONT_XS,
+        weight=ft.FontWeight.BOLD if bold else None,
+        max_lines=1,
+        no_wrap=True,
+        overflow=ft.TextOverflow.ELLIPSIS,
+    )
+    if len(text) > CELL_MAX_CHARS:
+        return ft.Container(content=label, width=CELL_MAX_WIDTH)
+    return label

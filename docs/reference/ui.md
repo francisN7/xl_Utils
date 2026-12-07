@@ -284,6 +284,8 @@ painel entra em **“Pronto para salvar”**: a prévia aparece, mas nenhum arqu
 A prévia mostra:
 
 - primeiras 100 linhas e todas as colunas;
+- cada célula e cabeçalho com até 260 px: texto mais longo termina em `…` e
+  mostra o valor inteiro no tooltip (com quebra de linha, só a 1ª linha aparece);
 - rolagem vertical com barra oculta e horizontal com barra só quando precisa;
 - vista fixa de 240 px, com o log limitado a 160 px para não espremer a prévia;
 - “Copiar log” copia os eventos; “Copiar diagnóstico” copia versões, arquivos,
