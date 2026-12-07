@@ -79,6 +79,20 @@ decisões nos ADRs.
   várias quebras de linha num falso CNJ (`Conta 1234567 8920248260100`).
 - Instalar e remover plugin atualiza a lista e o Início na thread da
   interface, evitando cartão duplicado.
+- **Ordenar antes de recortar** por número lê `-R$ 10,00` como negativo, igual
+  a `R$ -10,00` (antes ia para o fim como não convertido).
+- **Mesclar** com uma coluna que sumiu do arquivo relido mostra “A coluna …
+  não existe mais …; refaça o agrupamento.” em vez de um erro interno.
+- **Extrair CNJs** com PDF cancelado não diz mais “Pronto para salvar” nem
+  trata o PDF como escaneado quando nenhuma página chegou a ser lida.
+- No Linux, com o chaveiro trancado, o menu do Drive avisa para destrancá-lo
+  em vez de mostrar “sem contas”; nenhuma conta é apagada.
+- O Picker do Drive de desktop não trava mais o Cancelar nem o prazo quando o
+  navegador abre uma conexão sem usá-la.
+- `xl-utils-plugin pack` ignora `.venv/` e `node_modules/` (antes recusava os
+  links do venv), mostra erro em vez de traceback quando não consegue gravar e
+  não deixa `.tar.xz` sem sidecar; o `check` confere o sidecar antes de abrir o
+  pacote, e pacote com o fim do xz cortado ou com lixo depois é recusado.
 
 - O aviso “Lendo as abas...” no painel de resultado não fica mais preso
   depois da leitura: volta a “Pronto para executar.”. Com vários arquivos, o

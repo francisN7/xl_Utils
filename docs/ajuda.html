@@ -283,7 +283,7 @@
         <h3>Tipos de ordenação</h3>
         <ul>
           <li><b>Texto:</b> ordem alfabética, sem diferença de maiúsculas e acentos.</li>
-          <li><b>Número:</b> aceita <code>1.234,56</code>, <code>1234.56</code> e <code>R$ 10,00</code>. <code>1.234</code> conta como mil duzentos e trinta e quatro.</li>
+          <li><b>Número:</b> aceita <code>1.234,56</code>, <code>1234.56</code> e <code>R$ 10,00</code> (negativo como <code>-R$ 10,00</code> ou <code>R$ -10,00</code>). <code>1.234</code> conta como mil duzentos e trinta e quatro.</li>
           <li><b>Data (dd/mm/aaaa)</b> e <b>Data (mm/dd/aaaa)</b>: aceitam também ano com 2 dígitos (<code>00</code> a <code>68</code> viram 2000; <code>69</code> a <code>99</code>, 1900) e <code>aaaa-mm-dd</code>. Célula que o Excel guarda como data é reconhecida; data digitada com hora, não.</li>
           <li>Células vazias e valores que não se encaixam no tipo vão para o fim, nos dois sentidos, e o resultado mostra quantas foram. Linhas empatadas mantêm a ordem do arquivo.</li>
           <li>Só a ordem muda: as células são gravadas como estavam.</li>

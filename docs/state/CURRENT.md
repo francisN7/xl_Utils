@@ -4,20 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S41a — Altos da revisão corrigidos
-- **Próxima:** S41b — Médios de core, controllers, shared e plugins (`docs/sessions/S41b-medios-core-e-servicos.md`)
+- **Última concluída:** S41b — Médios de core, controllers, shared e plugins corrigidos
+- **Próxima:** S41c — Médios da UI (`docs/sessions/S41c-medios-da-ui.md`)
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `c48ca34` — S41: revisão completa do código (último antes da S41a)
-- **Decisões:** ADRs 0015–0039 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24, 0038 S41a). Pendente de adendo: 0018 na S41c (Cancelar da barra não grava na raiz).
+- **Retorno:** `29b84dc` — S41a: Plugins atualiza a tela só no loop (último antes da S41b)
+- **Decisões:** ADRs 0015–0039 (adendos: 0004 S41b, 0018 S25, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a). Pendente de adendo: 0018 na S41c (Cancelar da barra não grava na raiz).
 
 ## Pronto
 
-- S41 relatório `docs/reference/code-review-s41.md` (S41a–S41g antes da S42); S41a: 5 altos corrigidos com teste (CSV, xlsx literal, data nativa, falso CNJ, Plugins no loop).
+- S41 relatório `docs/reference/code-review-s41.md` (S41a–S41g antes da S42); S41a: 5 altos corrigidos com teste (CSV, xlsx literal, data nativa, falso CNJ, Plugins no loop). S41b: 14 médios de core/serviços (A9 e B2 confirmados); relatório marca “feito” na coluna Sessão.
 
 ## Próximo passo
 
-Executar a S41b (médios de core e serviços); depois S41c–S41g, nesta ordem. Visto na S41a, sem reproduzir: uma vez a instalação de plugin parou em “Conferindo o pacote...” no `--web`; se voltar, investigar na S41c. Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
-Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
+Executar a S41c (médios da UI, custo G: lotes); depois S41d–S41g, nesta ordem. Visto na S41a, sem reproduzir: uma vez a instalação de plugin parou em “Conferindo o pacote...” no `--web`; se voltar, investigar na S41c. Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
 ## Arquivos-chave
 
@@ -50,7 +49,8 @@ Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
   (`--ipc=host`, `XAUTHORITY`). Print do desktop só da janela do app.
 - Google exige `client_secret` no cliente Desktop mesmo com PKCE (S25).
 - PDF só onde a ferramenta passa `accepts_pdf` (`PDF_ACCEPTED` em `check_format`/`resolve_suffix`); PDF tem pseudo-aba `PDF`. Testes escrevem PDF à mão (`tests/pdf_helpers.write_pdf`); spike S28 tem `PROCESSOS.pdf` (60 p.) e `ESCANEADO.pdf`.
-- Revisão S41: linhas do relatório valem para `abfe645`; conferir o trecho antes de corrigir e marcar a coluna **Sessão**. Pyright: `uvx pyright --pythonpath .venv/bin/python src` (sem o venv sobra ruído de import).
+- Revisão S41: linhas valem para `abfe645`; conferir o trecho e marcar “SNN feito” na coluna **Sessão**. Pyright: `uvx pyright --pythonpath .venv/bin/python src` (sem o venv sobra ruído de import).
+- S41b: reparo de leitura só no CSV (ADR 0004); HTML sem tabela dá “Import html5lib failed” (já era). `VaultError` sobe de `AccountStore.list` e o `reload` do Drive o põe em `error`.
 - `.gitignore` tem `*temp*`: arquivo com "temp" no nome (ex.: templates) some do Git.
 - Build usa as versões do `uv.lock` (subir o Flet: conferir o patch do
   `flet-cli`); `.ps1` com BOM, senão o PowerShell 5.1 lê como ANSI.
