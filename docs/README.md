@@ -103,6 +103,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | por que o Linux sai em AppImage | `adr/0032-appimage-linux.md` | 43 |
 | por que a ajuda de uso fica no site | `adr/0034-ajuda-no-site.md` | 85 |
 | por que plugins têm chips de abas e `first_sheet_only` (API 2.1) | `adr/0035-api-2-1-e-primeira-aba.md` | 48 |
+| por que plugin vira cartão no Início com página própria e `icon` (API 2.2) | `adr/0036-plugin-no-inicio-e-api-2-2.md` | 55 |
 
 ## Regras do mapa
 

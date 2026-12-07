@@ -253,7 +253,7 @@ def test_integer_api_2_keeps_minor_zero() -> None:
 @pytest.mark.parametrize(
     ("value", "code"),
     [
-        ('"2.2"', "unsupported_api"),
+        ('"2.3"', "unsupported_api"),
         ('"3.0"', "unsupported_api"),
         ('"1.0"', "unsupported_api"),
         ("2.1", "manifest_invalid"),
@@ -296,3 +296,36 @@ def test_first_sheet_only_conflicts_with_default_all_sheets() -> None:
         parse_manifest(text)
     assert error.value.code == "manifest_invalid"
     assert "não os dois" in str(error.value)
+
+
+def test_icon_needs_api_2_2() -> None:
+    icon_line = 'default_all_sheets = true\nicon = "table_chart"'
+    text = manifest_with(**{"default_all_sheets = true": icon_line})
+    for older in ("api_version = 2", 'api_version = "2.1"'):
+        with pytest.raises(ManifestError) as error:
+            parse_manifest(text.replace("api_version = 2", older))
+        assert error.value.code == "manifest_invalid"
+        assert '"2.2"' in str(error.value)
+
+    manifest = parse_manifest(
+        text.replace("api_version = 2", 'api_version = "2.2"'),
+    )
+    assert manifest.ui.icon == "table_chart"
+    assert manifest.api_label == "2.2"
+
+
+def test_icon_defaults_to_empty() -> None:
+    assert parse_manifest(VALID_MANIFEST).ui.icon == ""
+
+
+@pytest.mark.parametrize("value", ['"TABLE_CHART"', '"table-chart"', '""', '"1x"', "3"])
+def test_icon_with_bad_shape_fails(value: str) -> None:
+    text = manifest_with(
+        **{
+            "api_version = 2": 'api_version = "2.2"',
+            "default_all_sheets = true": f"default_all_sheets = true\nicon = {value}",
+        },
+    )
+    with pytest.raises(ManifestError) as error:
+        parse_manifest(text)
+    assert error.value.code == "manifest_invalid"

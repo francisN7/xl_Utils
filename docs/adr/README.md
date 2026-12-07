@@ -40,6 +40,7 @@ consequências; ele não muda depois de aceito (adendos entram no próprio ADR).
 | [0033](0033-licenca-gpl-com-excecao-de-plugins.md) | Licença GPL-3.0-or-later com exceção de plugins | Aceita |
 | [0034](0034-ajuda-no-site.md) | Ajuda de uso no site, aberta pelo Sobre | Aceita |
 | [0035](0035-api-2-1-e-primeira-aba.md) | API 2.1: chips de abas nos plugins e `first_sheet_only` | Aceita |
+| [0036](0036-plugin-no-inicio-e-api-2-2.md) | Plugin como cartão no Início, página própria e API 2.2 (`icon`) | Aceita |
 
 ## Como ler
 

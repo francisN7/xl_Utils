@@ -16,7 +16,7 @@ from xl_utils.core.plugins.errors import ManifestError
 
 API_VERSION = 2
 # Minor mais nova da major atual: campos opcionais novos sobem a minor (ADR 0035).
-API_MINOR = 1
+API_MINOR = 2
 SUPPORTED_API_VERSIONS = frozenset({API_VERSION})
 # Versões que já existiram e saíram: o motivo aparece na listagem e no check.
 RETIRED_API_VERSIONS = {
@@ -34,6 +34,8 @@ OptionKind = Literal["text", "int", "bool", "choice"]
 
 _ID_RE = re.compile(r"^[a-z0-9](?:[a-z0-9._-]{1,62})[a-z0-9]$")
 _SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+# Nome de ícone Material em minúsculas (ex.: ``table_chart``); a UI resolve (ADR 0036).
+_ICON_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 _ENTRYPOINT_RE = re.compile(
     r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*:"
     r"[A-Za-z_][A-Za-z0-9_]*$"
@@ -87,7 +89,14 @@ _PLUGIN_KEYS = frozenset(
 _TOP_KEYS = frozenset({"options", "permissions", "plugin", "ui"})
 _PERMISSION_KEYS = frozenset({"filesystem", "network", "subprocess"})
 _UI_KEYS = frozenset(
-    {"default_all_sheets", "first_sheet_only", "inputs", "multiple_files", "note"}
+    {
+        "default_all_sheets",
+        "first_sheet_only",
+        "icon",
+        "inputs",
+        "multiple_files",
+        "note",
+    }
 )
 _INPUT_KEYS = frozenset({"key", "label", "required"})
 _OPTION_KEYS = frozenset(
@@ -136,6 +145,7 @@ class UiSpec:
     first_sheet_only: bool = False
     note: str = ""
     inputs: tuple[InputSpec, ...] = ()
+    icon: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -395,6 +405,7 @@ def _ui(raw: Any, source: str, *, api_minor: int = 0) -> UiSpec:
             f"{source}: use first_sheet_only ou default_all_sheets, não os dois.",
         )
     note = _optional_text(ui, "note", source, max_len=200)
+    icon = _icon(ui, source, api_minor=api_minor)
 
     inputs_raw = ui.get("inputs", [])
     if not isinstance(inputs_raw, list):
@@ -435,7 +446,27 @@ def _ui(raw: Any, source: str, *, api_minor: int = 0) -> UiSpec:
         first_sheet_only=first_sheet_only,
         note=note,
         inputs=tuple(inputs),
+        icon=icon,
     )
+
+
+def _icon(ui: dict[str, Any], source: str, *, api_minor: int) -> str:
+    """Lê ``[ui] icon``: nome Material em minúsculas, a partir da API 2.2."""
+    if "icon" not in ui:
+        return ""
+    if api_minor < 2:
+        raise ManifestError(
+            "manifest_invalid",
+            f"{source}: 'icon' exige api_version = \"2.2\".",
+        )
+    icon = _optional_text(ui, "icon", source, max_len=40)
+    if not _ICON_RE.fullmatch(icon):
+        raise ManifestError(
+            "manifest_invalid",
+            f"{source}: 'icon' deve ser um nome de ícone Material em "
+            'minúsculas, como "table_chart".',
+        )
+    return icon
 
 
 def _options(raw: Any, source: str) -> list[OptionSpec]:

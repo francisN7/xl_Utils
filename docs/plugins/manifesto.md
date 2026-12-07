@@ -51,7 +51,7 @@ help = "Detalhado mantém uma linha por registro."
 | `id` | string | sim | `autor.ferramenta`, 3–64, minúsculas, `[a-z0-9._-]`, sem `..`, sem nome reservado do Windows |
 | `name` | string | sim | 1–80 caracteres, sem controle |
 | `version` | string | sim | SemVer `X.Y.Z` |
-| `api_version` | inteiro ou string | sim | versão da API do host; aceita `2` ou `"2.1"` |
+| `api_version` | inteiro ou string | sim | versão da API do host; aceita `2` ou `"2.1"`/`"2.2"` |
 | `entrypoint` | string | sim | `modulo:funcao`, resolvido dentro de `lib/` |
 | `description` | string | sim | 1–500 caracteres |
 | `authors` | lista de strings | não | até 10 nomes, 1–80 cada |
@@ -93,6 +93,7 @@ importa Flet.
 | `default_all_sheets` | booleano | `false` | marca todas as abas por padrão |
 | `first_sheet_only` | booleano | `false` | lê só a primeira aba de cada arquivo e esconde os chips; exige `"2.1"` |
 | `note` | string | `""` | dica curta, até 200 caracteres |
+| `icon` | string | `""` | ícone do cartão no Início: nome Material em minúsculas (`table_chart`); vazio ou desconhecido usa `extension`; exige `"2.2"` |
 
 ### Entradas nomeadas: `[[ui.inputs]]`
 

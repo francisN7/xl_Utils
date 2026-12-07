@@ -27,6 +27,7 @@ from xl_utils.shared.plugins.install import (
     scan_installed,
     uninstall_plugin,
 )
+from xl_utils.ui.icons import known_icon
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -121,6 +122,14 @@ def _check(archive: Path) -> None:
     print(f"Entrypoint: {manifest.entrypoint}")
     if manifest.ui.first_sheet_only:
         print("Abas: só a primeira de cada arquivo (first_sheet_only)")
+    if manifest.ui.icon:
+        if known_icon(manifest.ui.icon):
+            print(f"Ícone: {manifest.ui.icon}")
+        else:
+            print(
+                f"AVISO: ícone {manifest.ui.icon!r} não existe no Flet; "
+                "o cartão usa o ícone padrão (extension)."
+            )
     print(f"Entradas: {len(info.entries)}")
     print(f"Extraído: {info.total_size} bytes")
     print(f"Pacote: {info.archive_size} bytes")

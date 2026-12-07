@@ -79,3 +79,23 @@ def test_cli_check_refuses_api_1_with_the_reason(tmp_path: Path) -> None:
     assert checked.returncode == 1
     assert "unsupported_api" in checked.stderr
     assert "aposentada" in checked.stderr
+
+
+def test_cli_check_shows_icon_and_warns_unknown(tmp_path: Path) -> None:
+    for icon, expected in (
+        ("table_chart", "Ícone: table_chart"),
+        ("nao_existe", "AVISO"),
+    ):
+        manifest = VALID_MANIFEST.replace(
+            "api_version = 2", 'api_version = "2.2"'
+        ).replace(
+            "default_all_sheets = true",
+            f'default_all_sheets = true\nicon = "{icon}"',
+        )
+        package = valid_package(tmp_path / f"{icon}.tar.xz", manifest=manifest)
+        write_sidecar(package)
+
+        checked = run_cli("check", str(package))
+
+        assert checked.returncode == 0, checked.stderr
+        assert expected in checked.stdout

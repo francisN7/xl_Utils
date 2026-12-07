@@ -105,6 +105,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/state.py` | `ToolState`, estado de cada ferramenta entre navegações |
 | `ui/theme.py` | tokens Dracula/Alucard, `apply` e `restyle` |
 | `ui/assets.py` | acha `assets/` no dev e no executável |
+| `ui/icons.py` | resolve o `[ui] icon` do plugin para um ícone Flet (`extension` se faltar) |
 | `ui/drive.py` | `DriveSession`: estado do Drive, login, abrir e salvar fora da UI thread |
 | `ui/pages/registry.py` | `TOOLS` e `FOOTER_PAGES`: a lista do que a navegação mostra |
 | `ui/pages/home.py` | hub com um cartão por ferramenta |

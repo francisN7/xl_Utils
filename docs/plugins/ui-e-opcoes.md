@@ -81,6 +81,22 @@ first_sheet_only = true
   (tabela em `data_dir`) volta inteiro.
 - Exige `api_version = "2.1"` e não pode vir junto com `default_all_sheets`.
 
+### Ícone do cartão: `icon`
+
+```toml
+[plugin]
+api_version = "2.2"
+
+[ui]
+icon = "table_chart"
+```
+
+- Cada plugin válido vira um cartão no Início; `icon` escolhe o ícone dele.
+- O valor é o nome de um ícone Material em minúsculas, com `_` (o mesmo de
+  `ft.Icons.TABLE_CHART`, escrito `table_chart`). Sem o campo, ou com um nome
+  que o Flet não conhece, o cartão usa `extension`; o `check` avisa.
+- Exige `api_version = "2.2"`.
+
 ## Opções
 
 ```toml
