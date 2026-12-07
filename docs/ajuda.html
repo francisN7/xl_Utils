@@ -253,7 +253,7 @@
         </ul>
         <h3>O que conta como CNJ</h3>
         <ul>
-          <li>Os 20 dígitos do número, com ou sem separadores: ponto, barra, hífen, travessão, espaço ou até quebra de linha no meio.</li>
+          <li>Os 20 dígitos do número, com ou sem separadores: ponto, barra, hífen, travessão, espaço ou até quebra de linha no meio (no máximo 3 caracteres entre um bloco e outro). Só com espaços, o número precisa estar separado em todos os blocos (<code>0001234 56 2024 8 26 0100</code>): números soltos lado a lado, como <code>1234567 8920248260100</code>, não contam.</li>
           <li>No PDF, vale também o número com um bloco partido entre duas linhas (ex.: <code>00012</code> numa linha e <code>34-56.2024.8.26.0100</code> na seguinte), desde que esteja no formato pontuado.</li>
           <li>Pedaço de um número maior e CPF não contam.</li>
           <li>O dígito verificador <b>não</b> é conferido: um número com dígito errado ainda sai na lista, padronizado.</li>
@@ -284,7 +284,7 @@
         <ul>
           <li><b>Texto:</b> ordem alfabética, sem diferença de maiúsculas e acentos.</li>
           <li><b>Número:</b> aceita <code>1.234,56</code>, <code>1234.56</code> e <code>R$ 10,00</code>. <code>1.234</code> conta como mil duzentos e trinta e quatro.</li>
-          <li><b>Data (dd/mm/aaaa)</b> e <b>Data (mm/dd/aaaa)</b>: aceitam também ano com 2 dígitos (<code>00</code> a <code>68</code> viram 2000; <code>69</code> a <code>99</code>, 1900) e <code>aaaa-mm-dd</code>. Data com hora não é reconhecida.</li>
+          <li><b>Data (dd/mm/aaaa)</b> e <b>Data (mm/dd/aaaa)</b>: aceitam também ano com 2 dígitos (<code>00</code> a <code>68</code> viram 2000; <code>69</code> a <code>99</code>, 1900) e <code>aaaa-mm-dd</code>. Célula que o Excel guarda como data é reconhecida; data digitada com hora, não.</li>
           <li>Células vazias e valores que não se encaixam no tipo vão para o fim, nos dois sentidos, e o resultado mostra quantas foram. Linhas empatadas mantêm a ordem do arquivo.</li>
           <li>Só a ordem muda: as células são gravadas como estavam.</li>
         </ul>

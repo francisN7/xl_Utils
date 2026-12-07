@@ -4,19 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S41 — Revisão completa do código (relatório)
-- **Próxima:** S41a — Corrigir os altos da revisão (`docs/sessions/S41a-altos-da-revisao.md`)
+- **Última concluída:** S41a — Altos da revisão corrigidos
+- **Próxima:** S41b — Médios de core, controllers, shared e plugins (`docs/sessions/S41b-medios-core-e-servicos.md`)
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `abfe645` — S40: docs e fechamento (último antes da S41)
-- **Decisões:** ADRs 0015–0039 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24). Pendente de adendo: 0018 na S41c (Cancelar da barra não grava na raiz), 0038 na S41a (hora zerada do Excel).
+- **Retorno:** `c48ca34` — S41: revisão completa do código (último antes da S41a)
+- **Decisões:** ADRs 0015–0039 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24, 0038 S41a). Pendente de adendo: 0018 na S41c (Cancelar da barra não grava na raiz).
 
 ## Pronto
 
-- S41: relatório `docs/reference/code-review-s41.md` (altos, médios, baixos, medições) e sessões S41a–S41g no roadmap, antes da S42; código intocado.
+- S41 relatório `docs/reference/code-review-s41.md` (S41a–S41g antes da S42); S41a: 5 altos corrigidos com teste (CSV, xlsx literal, data nativa, falso CNJ, Plugins no loop).
 
 ## Próximo passo
 
-Executar a S41a (os 5 altos do relatório, cada um com teste que falha antes); depois S41b–S41g, nesta ordem. Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
+Executar a S41b (médios de core e serviços); depois S41c–S41g, nesta ordem. Visto na S41a, sem reproduzir: uma vez a instalação de plugin parou em “Conferindo o pacote...” no `--web`; se voltar, investigar na S41c. Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
 ## Arquivos-chave

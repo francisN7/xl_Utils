@@ -590,3 +590,28 @@ def test_first_sheet_only_hides_the_chips_and_reads_one_sheet(
     assert "sheets=Primeira" in message
     assert "read=Primeira" in message
     assert "Segunda" not in message
+
+
+def test_install_and_remove_touch_the_screen_only_on_the_loop(tmp_path: Path) -> None:
+    """S41a (E1-1): só o disco vai para a thread; lista e aviso ao app no loop."""
+    import asyncio
+    import threading
+
+    package = valid_package(tmp_path / "plugin.tar.xz")
+    write_sidecar(package)
+    threads: list[threading.Thread] = []
+    page = PluginsPage(
+        root=tmp_path / "plugins",
+        on_change=lambda _scan: threads.append(threading.current_thread()),
+    )
+
+    async def flow() -> threading.Thread:
+        await page._install_async(package)
+        plugin = page.scan.valid[0]
+        await page._remove_async(plugin)
+        return threading.current_thread()
+
+    loop_thread = asyncio.run(flow())
+
+    assert page.scan.valid == ()
+    assert threads == [loop_thread, loop_thread]

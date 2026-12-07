@@ -110,19 +110,29 @@ class PluginsPage:
 
     def install(self, archive: Path) -> InstalledPlugin:
         """Instala um pacote conferido e atualiza a lista."""
-        plugin = install_package(
-            archive,
-            root=self._root,
-            app_version=__version__,
-        )
-        self._loader.forget(plugin.id)
-        self._tool_pages.pop(plugin.id, None)
-        self.read()
+        plugin = self._install_files(archive)
+        self._after_change(plugin.id)
         return plugin
 
     def remove(self, plugin_id: str) -> None:
         """Remove o plugin (com ``data/``) e invalida o módulo carregado."""
         uninstall_plugin(plugin_id, root=self._root)
+        self._after_change(plugin_id)
+
+    def _install_files(self, archive: Path) -> InstalledPlugin:
+        """Só o disco: seguro para rodar fora da UI thread."""
+        return install_package(
+            archive,
+            root=self._root,
+            app_version=__version__,
+        )
+
+    def _after_change(self, plugin_id: str) -> None:
+        """Invalida o módulo e a página e relê a lista (só na UI thread).
+
+        ``read()`` dá ``update()`` e avisa o app, que refaz o Início: fora do
+        loop isso dessincroniza o Flet (cartão duplicado, ``IndexError``).
+        """
         self._loader.forget(plugin_id)
         self._tool_pages.pop(plugin_id, None)
         self.read()
@@ -443,7 +453,7 @@ class PluginsPage:
     async def _install_async(self, archive: Path) -> None:
         self._set_busy(True, "Instalando...")
         try:
-            plugin = await asyncio.to_thread(self.install, archive)
+            plugin = await asyncio.to_thread(self._install_files, archive)
         except PluginError as error:
             self._fail("Não foi possível instalar", f"{error.code}: {error}")
             return
@@ -452,6 +462,7 @@ class PluginsPage:
             return
         finally:
             self._set_busy(False, "")
+        self._after_change(plugin.id)
         self._ok(f"{plugin.name} {plugin.version} instalado.")
 
     # --- UI: remover ------------------------------------------------------
@@ -486,13 +497,14 @@ class PluginsPage:
 
     async def _remove_async(self, plugin: InstalledPlugin) -> None:
         try:
-            await asyncio.to_thread(self.remove, plugin.id)
+            await asyncio.to_thread(uninstall_plugin, plugin.id, root=self._root)
         except PluginError as error:
             self._fail("Não foi possível remover", f"{error.code}: {error}")
             return
         except OSError as error:
             self._fail("Não foi possível remover", str(error))
             return
+        self._after_change(plugin.id)
         self._ok(f"{plugin.name} removido.")
 
     # --- utilidades -------------------------------------------------------

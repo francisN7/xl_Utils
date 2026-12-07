@@ -68,6 +68,18 @@ decisões nos ADRs.
 
 ### Fixed
 
+- **CSV** grande em UTF-8 não sai mais com os acentos trocados (`são` →
+  `sÃ£o`) quando um acento caía bem no limite da primeira amostra lida.
+- Texto que começa com `=` (`=1+1`, `=== titulo ===`) é gravado como texto,
+  não como fórmula, e link com mais de 2079 caracteres continua na célula, no
+  arquivo local e no Drive.
+- **Ordenar antes de recortar** por data passa a funcionar com a coluna que o
+  Excel guarda como data (antes nenhuma linha convertia).
+- **Extrair CNJs** não junta mais números soltos separados por espaço ou por
+  várias quebras de linha num falso CNJ (`Conta 1234567 8920248260100`).
+- Instalar e remover plugin atualiza a lista e o Início na thread da
+  interface, evitando cartão duplicado.
+
 - O aviso “Lendo as abas...” no painel de resultado não fica mais preso
   depois da leitura: volta a “Pronto para executar.”. Com vários arquivos, o
   aviso e o cartão **Abas** mostram o andamento (“Lendo as abas (2 de 4)...”).
