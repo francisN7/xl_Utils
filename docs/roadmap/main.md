@@ -1,6 +1,7 @@
 # Roadmap atual
 
-Ciclo ativo: **0012 — a definir**. O dono escolhe e ordena os itens do backlog.
+Ciclo ativo: **0012 — Backlog inteiro e release 0.5.0**. Objetivo: resolver todo
+o backlog, do item mais simples ao mais difícil, e lançar a 0.5.0 no fim.
 O ciclo 0011 fechou em 2026-12-07
 ([`0011-plugins-no-inicio-e-correcoes.md`](0011-plugins-no-inicio-e-correcoes.md)); os ciclos
 fechados estão em [`README.md`](README.md), nesta mesma pasta.
@@ -12,76 +13,74 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
+| S32 | “Entrar com Google” sem cobrir o título do Início | — | [ ] |
+| S33 | Rótulos longos das opções de plugin sem corte | — | [ ] |
+| S34 | Textos do painel de resultado fiéis ao estado | — | [ ] |
+| S35 | Prévia com largura de coluna limitada | — | [ ] |
+| S36 | Prévia do resultado expansível e com 15 linhas | — | [ ] |
+| S37 | Aviso de leitura das abas que some e mostra progresso | — | [ ] |
+| S38 | Sidebar que recolhe em janela estreita | — | [ ] |
+| S39 | Reordenar antes de recortar | — | [ ] |
+| S40 | Extrator de CNJ aceita PDF | — | [ ] |
+| S41 | Revisão completa do código | — | [ ] |
+| S42 | OCR de PDF escaneado ou imagem para planilha | — | [ ] |
+| S43 | Lançamento da 0.5.0 | — | [ ] |
 
 ## Backlog
 
-Valor e custo ainda não foram definidos pelo dono: ficam como "a definir"
-e "a estimar".
+Valor ainda não foi definido pelo dono: fica como "a definir". O custo é a
+estimativa usada para ordenar o ciclo.
 
 ### Do ciclo, em ordem
 
-A escolher pelo dono: nenhum item do ciclo 0012 definido ainda.
+Decidido pelo dono em 2026-12-07: entra todo o backlog, do mais simples ao mais
+difícil, e a release 0.5.0 fecha o ciclo. A ordem e o custo são estimativa do
+agente: item que se revelar maior vira sessão com letra (ex.: S41a, S41b).
 
-### Sem ordem definida
+| # | Item | Valor | Custo | Pré-requisito |
+|---|---|---|---|---|
+| 1 | “Entrar com Google” sobrepõe o título do Início → S32 | a definir | baixo | — |
+| 2 | Rótulos longos das opções de plugin cortados → S33 | a definir | baixo | — |
+| 3 | Textos do painel de resultado fora do estado real → S34 | a definir | baixo | — |
+| 4 | Prévia com largura de coluna limitada → S35 | a definir | baixo | — |
+| 5 | Prévia do resultado expansível e com 15 linhas → S36 | a definir | médio | S35 (mesma tabela de prévia) |
+| 6 | Aviso de “Lendo as abas...” não some nem mostra progresso → S37 | a definir | médio | — |
+| 7 | Sidebar não recolhe em janela estreita → S38 | a definir | médio | — |
+| 8 | Reordenar antes de recortar → S39 | a definir | médio-alto | — |
+| 9 | Extrator de CNJ aceitar PDF → S40 | a definir | alto | — |
+| 10 | Revisão completa do código → S41 | a definir | alto | — |
+| 11 | OCR: PDF escaneado ou imagem para planilha → S42 | a definir | alto | — |
+| 12 | Lançamento da 0.5.0 → S43 | a definir | baixo | S32–S42 |
 
-| Item | Valor | Custo | Pré-requisito |
-|---|---|---|---|
-| Revisão completa do código | a definir | a estimar | — |
-| OCR: PDF escaneado ou imagem para planilha | a definir | a estimar | — |
-| Extrator de CNJ aceitar PDF | a definir | a estimar | — |
-| Prévia do resultado expansível e com 15 linhas | a definir | a estimar | — |
-| Reordenar antes de recortar | a definir | a estimar | — |
-| Prévia com largura de coluna limitada | a definir | a estimar | — |
-| Aviso de “Lendo as abas...” não some nem mostra progresso | a definir | a estimar | — |
-| Textos do painel de resultado fora do estado real | a definir | a estimar | — |
-| Rótulos longos das opções de plugin cortados | a definir | a estimar | — |
-| Sidebar não recolhe em janela estreita | a definir | a estimar | — |
-| “Entrar com Google” sobrepõe o título do Início | a definir | a estimar | — |
+#### 1. “Entrar com Google” sobrepõe o título do Início → S32
 
-#### Revisão completa do código
+Visto na S31 (`--web`, ~800 px, dois temas): o botão do topo cobre o “?” de
+“O que você precisa fazer hoje?”. As páginas de ferramenta reservam
+`theme.TOP_MENU_RESERVE` no cabeçalho; o título do Início não reserva.
 
-Revisar o repo inteiro atrás de bugs de lógica e execução, decisões ruins ou
-contraditórias, código mal otimizado, funções que deveriam ser separadas e
-reaproveitadas, nomes pouco intuitivos, código não idiomático ou fora de clean
-code e trechos sem comentário ou explicação. Primeiro sai um relatório com
-evidências; depois, sessões de correção.
+#### 2. Rótulos longos das opções de plugin cortados → S33
 
-O checklist são as [regras gerais](../rules/README.md). A revisão de docs de
-2026-12-02 já mediu: sem imports cíclicos e sem violação de camada, mas nada
-confere isso no CI; não há verificador de tipos; `ui/components/tool_layout.py`
-(1047 linhas), `core/plugins/manifest.py` (774), `core/plugins/package.py`
-(685), `ui/components/result_panel.py` (553) e `ui/pages/plugins.py` (537)
-passam do alerta de 500 linhas.
+Visto na S28a (`--web`, 800×600, tema escuro): no Vínculo, “Manter apenas um
+campo vinculante — AGENDA” e “— FINANCEIRO” cortam na borda direita do cartão
+de Opções, sem quebra nem reticências (`ui/pages/plugin_tool.py`, `ft.Checkbox`
+com `label`). Já acontecia antes dos chips. Parecido com a S31, mas nas opções.
 
-#### Textos do painel de resultado fora do estado real
+#### 3. Textos do painel de resultado fora do estado real → S34
 
 Visto na S28, mas vale para todas as ferramentas (`ui/components/tool_layout.py`):
 depois de anexar um arquivo, o painel ainda diz “Selecione um arquivo para
 começar.” (`ResultPanel.set_idle`), e “Salvar em output/” mostra “Arquivo
 gravado no destino escolhido.”, embora nenhum destino tenha sido escolhido.
 
-#### OCR: PDF escaneado ou imagem para planilha
+#### 4. Prévia com largura de coluna limitada → S35
 
-Ferramenta nova: recebe PDF escaneado ou imagem, sem texto selecionável,
-reconhece o texto por OCR e gera `.xlsx` ou `.csv`. O motor de OCR, o peso dele
-no instalador e o formato da saída se decidem na sessão. Para aceitar PDF do
-Drive, a ferramenta passa `(*SPREADSHEET_MIMES, PDF_MIME)` em `mimetypes` até
-`DriveSession.open_from_drive` (o catálogo já tem `PDF_MIME`, S24); imagem pede
-MIME novo no catálogo de `shared/drive.py`.
+Na prévia, uma coluna de texto longo (ex.: `DESCRIÇÃO`) estica a célula por
+todo o conteúdo e a tabela fica impossível de ler. Limitar a largura das
+colunas em `ui/components/preview_table.py` e cortar com reticências só na
+prévia; a célula da planilha de saída não muda. Combina com o item “Prévia do
+resultado expansível e com 15 linhas” e pode entrar na mesma sessão.
 
-#### Extrator de CNJ aceitar PDF
-
-O extrator de CNJ passa a aceitar PDF com texto selecionável, lendo somente o
-texto, sem OCR. A leitura deve cobrir CNJ quebrado entre linhas. PDF ou página
-sem texto gera aviso, para não parecer que não há CNJ. Um PDF real de 1852
-páginas, convertido por fora com `pdftotext`, mostrou dois cuidados: aguentar
-arquivo grande (107 MB, 185 mil linhas de texto) e CNJ fora do padrão na origem,
-com dígito faltando, que o extrator ignora sem avisar. Para o PDF vir do Drive,
-a ferramenta passa `(*SPREADSHEET_MIMES, PDF_MIME)` em `mimetypes` até
-`DriveSession.open_from_drive`; o filtro do Picker e a recusa antes de baixar
-já respeitam a lista (S24).
-
-#### Prévia do resultado expansível e com 15 linhas
+#### 5. Prévia do resultado expansível e com 15 linhas → S36
 
 Com a janela em meia tela, o painel “3. Resultado” fica pequeno demais para a
 prévia da planilha de saída. Acrescentar a opção de expandir a prévia, como o
@@ -90,7 +89,25 @@ botão de tela cheia (`FULLSCREEN`/`FULLSCREEN_EXIT`) que o Mesclar já tem em
 `result_panel`. A prévia passa a mostrar só as 15 primeiras linhas (hoje
 `MAX_ROWS = 100` em `ui/components/preview_table.py`).
 
-#### Reordenar antes de recortar
+#### 6. Aviso de “Lendo as abas...” não some nem mostra progresso → S37
+
+Clicar em “Executar” enquanto as abas carregam mostra “Lendo as abas...” no
+painel de resultado, mas o aviso fica lá depois que a leitura termina, sem
+dizer que acabou e sem progresso. Visto num plugin, mas o aviso sai de
+`ToolLayout._run` (`ui/components/tool_layout.py`), comum a todas as
+ferramentas e aos plugins; o Mesclar tem outro em `ui/pages/merge.py`.
+Decidir na sessão: limpar o aviso (ou executar sozinho) quando a leitura
+terminar e mostrar o andamento da leitura.
+
+#### 7. Sidebar não recolhe em janela estreita → S38
+
+Visto na S31 (`--web`, 375 px): a sidebar continua com ~260 px e sobram ~65 px
+para o conteúdo; o título do Início quebra quase letra a letra e os cartões
+mostram só o ícone. Vale para todas as telas (`app.py`, shell e navegação).
+Decidir na sessão a partir de que largura a sidebar vira trilho de ícones ou
+menu.
+
+#### 8. Reordenar antes de recortar → S39
 
 Opção no Recortar para ordenar a planilha antes de dividi-la. Ao ligar, o
 usuário escolhe as colunas, o tipo de valor de cada uma (texto, número, data…)
@@ -105,23 +122,61 @@ como as demais. A sessão decide: formatos aceitos por tipo (datas BR/ISO,
 número com vírgula decimal), onde vão os valores que não convertem (fim, com
 aviso da contagem), ordenação estável e se a ordem vale por aba ou para todas.
 
-#### Prévia com largura de coluna limitada
+#### 9. Extrator de CNJ aceitar PDF → S40
 
-Na prévia, uma coluna de texto longo (ex.: `DESCRIÇÃO`) estica a célula por
-todo o conteúdo e a tabela fica impossível de ler. Limitar a largura das
-colunas em `ui/components/preview_table.py` e cortar com reticências só na
-prévia; a célula da planilha de saída não muda. Combina com o item “Prévia do
-resultado expansível e com 15 linhas” e pode entrar na mesma sessão.
+O extrator de CNJ passa a aceitar PDF com texto selecionável, lendo somente o
+texto, sem OCR. A leitura deve cobrir CNJ quebrado entre linhas. PDF ou página
+sem texto gera aviso, para não parecer que não há CNJ. Um PDF real de 1852
+páginas, convertido por fora com `pdftotext`, mostrou dois cuidados: aguentar
+arquivo grande (107 MB, 185 mil linhas de texto) e CNJ fora do padrão na origem,
+com dígito faltando, que o extrator ignora sem avisar. Para o PDF vir do Drive,
+a ferramenta passa `(*SPREADSHEET_MIMES, PDF_MIME)` em `mimetypes` até
+`DriveSession.open_from_drive`; o filtro do Picker e a recusa antes de baixar
+já respeitam a lista (S24).
 
-#### Aviso de “Lendo as abas...” não some nem mostra progresso
+#### 10. Revisão completa do código → S41
 
-Clicar em “Executar” enquanto as abas carregam mostra “Lendo as abas...” no
-painel de resultado, mas o aviso fica lá depois que a leitura termina, sem
-dizer que acabou e sem progresso. Visto num plugin, mas o aviso sai de
-`ToolLayout._run` (`ui/components/tool_layout.py`), comum a todas as
-ferramentas e aos plugins; o Mesclar tem outro em `ui/pages/merge.py`.
-Decidir na sessão: limpar o aviso (ou executar sozinho) quando a leitura
-terminar e mostrar o andamento da leitura.
+Revisar o repo inteiro atrás de bugs de lógica e execução, decisões ruins ou
+contraditórias, código mal otimizado, funções que deveriam ser separadas e
+reaproveitadas, nomes pouco intuitivos, código não idiomático ou fora de clean
+code e trechos sem comentário ou explicação. Primeiro sai um relatório com
+evidências; depois, sessões de correção.
+
+O checklist são as [regras gerais](../rules/README.md). A revisão de docs de
+2026-12-02 já mediu: sem imports cíclicos e sem violação de camada, mas nada
+confere isso no CI; não há verificador de tipos; `ui/components/tool_layout.py`
+(1047 linhas), `core/plugins/manifest.py` (774), `core/plugins/package.py`
+(685), `ui/components/result_panel.py` (553) e `ui/pages/plugins.py` (537)
+passam do alerta de 500 linhas.
+
+#### 11. OCR: PDF escaneado ou imagem para planilha → S42
+
+Ferramenta nova: recebe PDF escaneado ou imagem, sem texto selecionável,
+reconhece o texto por OCR e gera `.xlsx` ou `.csv`. O motor de OCR, o peso dele
+no instalador e o formato da saída se decidem na sessão. Para aceitar PDF do
+Drive, a ferramenta passa `(*SPREADSHEET_MIMES, PDF_MIME)` em `mimetypes` até
+`DriveSession.open_from_drive` (o catálogo já tem `PDF_MIME`, S24); imagem pede
+MIME novo no catálogo de `shared/drive.py`.
+
+#### 12. Lançamento da 0.5.0 → S43
+
+Último item do ciclo. Release `v0.5.0` no GitHub com o instalador do Windows, o
+AppImage e o `SHA256SUMS.txt`, como a S23c fez com a 0.4.0
+([`0009-investigacoes-de-ui.md`](0009-investigacoes-de-ui.md)): versão em
+`pyproject.toml`, `__init__.py` e `installer/xl_utils.iss`; seção 0.5.0 no
+`CHANGELOG.md` a partir do “Não lançado”; `uv lock`; CI de release verde com
+smoke test; notas com requisitos e SmartScreen. Roteiros em
+[`../guide/release-windows.md`](../guide/release-windows.md) e
+[`../guide/release-linux.md`](../guide/release-linux.md). Antes, com o dono:
+Environment `release` + `release.yml` (pendente desde a S25), páginas no Pages
+e conferência da S30 no desktop. O ciclo 0012 fecha com a release.
+
+### Sem ordem definida
+
+Vazio: todo o backlog entrou no ciclo 0012.
+
+| Item | Valor | Custo | Pré-requisito |
+|---|---|---|---|
 
 ## Manutenção
 
@@ -167,24 +222,3 @@ terminar e mostrar o andamento da leitura.
   — preterido no ADR 0025.
 - Seletor do Drive em Flet e escopo `drive`/`drive.readonly` — exigiriam escopo
   restrito e verificação anual; ver ADR 0026.
-
-#### Rótulos longos das opções de plugin cortados
-
-Visto na S28a (`--web`, 800×600, tema escuro): no Vínculo, “Manter apenas um
-campo vinculante — AGENDA” e “— FINANCEIRO” cortam na borda direita do cartão
-de Opções, sem quebra nem reticências (`ui/pages/plugin_tool.py`, `ft.Checkbox`
-com `label`). Já acontecia antes dos chips. Parecido com a S31, mas nas opções.
-
-#### Sidebar não recolhe em janela estreita
-
-Visto na S31 (`--web`, 375 px): a sidebar continua com ~260 px e sobram ~65 px
-para o conteúdo; o título do Início quebra quase letra a letra e os cartões
-mostram só o ícone. Vale para todas as telas (`app.py`, shell e navegação).
-Decidir na sessão a partir de que largura a sidebar vira trilho de ícones ou
-menu.
-
-#### “Entrar com Google” sobrepõe o título do Início
-
-Visto na S31 (`--web`, ~800 px, dois temas): o botão do topo cobre o “?” de
-“O que você precisa fazer hoje?”. As páginas de ferramenta reservam
-`theme.TOP_MENU_RESERVE` no cabeçalho; o título do Início não reserva.

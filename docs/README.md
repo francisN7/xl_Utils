@@ -48,7 +48,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/`](sessions/) (S32 ainda sem spec: ciclo 0012 a definir) |
+| ler a spec da próxima sessão | [`sessions/S32-inicio-sem-sobrepor-topo.md`](sessions/S32-inicio-sem-sobrepor-topo.md) |
 
 ## Por seção (atalho)
 

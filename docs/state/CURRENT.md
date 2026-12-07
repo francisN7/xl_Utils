@@ -5,8 +5,8 @@
 ## Sessão
 
 - **Última concluída:** S31 — Cartões do Início sem corte de texto; fechou o ciclo 0011
-- **Próxima:** S32 — a definir: o dono escolhe e ordena os itens do ciclo 0012 em `docs/roadmap/main.md` (sem spec ainda)
-- **Ciclo:** 0012 — a definir (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
+- **Próxima:** S32 — “Entrar com Google” sem cobrir o título do Início (`docs/sessions/S32-inicio-sem-sobrepor-topo.md`)
+- **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
 - **Retorno:** `d0d9733` — S30 (último antes da S31)
 - **Decisões:** ADRs 0015–0036 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
@@ -16,7 +16,7 @@
 
 ## Próximo passo
 
-Dono: escolher e ordenar o ciclo 0012 em `main.md` (depois, spec da S32); conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
+Executar a S32. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
 Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
