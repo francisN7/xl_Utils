@@ -1,7 +1,7 @@
 # Ciclo 0010 — Drive e ajuda no app
 
 Fechado em 2026-12-04, sem release. Ciclo anterior:
-[`0009-investigacoes-de-ui.md`](0009-investigacoes-de-ui.md) · seguinte: [`main.md`](main.md).
+[`0009-investigacoes-de-ui.md`](0009-investigacoes-de-ui.md) · seguinte: [`0011-plugins-no-inicio-e-correcoes.md`](0011-plugins-no-inicio-e-correcoes.md).
 
 ## Sessões
 

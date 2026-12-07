@@ -9,6 +9,12 @@ from xl_utils.ui import theme
 from xl_utils.ui.icons import plugin_icon
 from xl_utils.ui.pages.registry import TOOLS
 
+CARD_HEIGHT = 200
+# Em 200 px cabem título de duas linhas + quatro de descrição + atalho, sem
+# linha cortada ao meio (medido no --web, S31). Mudar um pede medir de novo.
+TITLE_MAX_LINES = 2
+DESCRIPTION_MAX_LINES = 4
+
 
 def tool_card(
     icon: ft.IconData,
@@ -33,24 +39,31 @@ def tool_card(
                             size=theme.FONT_MD,
                             weight=ft.FontWeight.BOLD,
                             expand=True,
-                            max_lines=1,
-                            no_wrap=True,
+                            # Quebra a linha; "…" só protege nome de plugin
+                            # que não cabe em duas linhas.
+                            max_lines=TITLE_MAX_LINES,
                             overflow=ft.TextOverflow.ELLIPSIS,
+                            tooltip=label,
                         ),
                         ft.Icon(ft.Icons.ARROW_FORWARD, size=16, color=theme.MUTED),
                     ],
                     spacing=10,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
                 ),
-                ft.Text(
-                    description,
-                    size=theme.FONT_SM,
-                    color=theme.MUTED,
-                    max_lines=2,
-                    overflow=ft.TextOverflow.ELLIPSIS,
-                    tooltip=description,
+                # O Flutter só põe "…" com max_lines; o container recortado
+                # segura títulos longos sem invadir o atalho.
+                ft.Container(
+                    content=ft.Text(
+                        description,
+                        size=theme.FONT_SM,
+                        color=theme.MUTED,
+                        max_lines=DESCRIPTION_MAX_LINES,
+                        overflow=ft.TextOverflow.ELLIPSIS,
+                        tooltip=description,
+                    ),
+                    expand=True,
+                    clip_behavior=ft.ClipBehavior.HARD_EDGE,
                 ),
-                ft.Container(expand=True),
                 ft.Text(
                     "Abrir ferramenta →",
                     size=theme.FONT_SM,
@@ -66,7 +79,7 @@ def tool_card(
         border=ft.Border.all(1, theme.BORDER),
         border_radius=12,
         padding=16,
-        height=200,
+        height=CARD_HEIGHT,
         clip_behavior=ft.ClipBehavior.HARD_EDGE,
         ink=True,
         col={"sm": 12, "md": 6, "lg": 3},

@@ -15,7 +15,13 @@ from xl_utils.ui.components.account_label import (
     email_text,
     short_email,
 )
-from xl_utils.ui.pages.home import HomePage, build_home
+from xl_utils.ui.pages.home import (
+    CARD_HEIGHT,
+    DESCRIPTION_MAX_LINES,
+    TITLE_MAX_LINES,
+    HomePage,
+    build_home,
+)
 from xl_utils.ui.pages.registry import FOOTER_PAGES, TOOLS
 
 LONG_EMAIL = "francisco.almeida@escritorio-advocacia.com.br"
@@ -40,30 +46,68 @@ def test_home_has_four_native_tools_and_plugins_only_in_footer() -> None:
     assert len(_cards(build_home(lambda _tool_id: None))) == 4
 
 
-def test_home_cards_keep_title_description_and_shortcut_inside_narrow_width() -> None:
+def _card_parts(card: ft.Container) -> tuple[ft.Text, ft.Container, ft.Text]:
+    """Título, caixa da descrição e atalho de um cartão."""
+    column = card.content
+    assert isinstance(column, ft.Column)
+    return column.controls[0].controls[1], column.controls[1], column.controls[2]
+
+
+def _assert_card_without_title_cut(card: ft.Container) -> None:
+    assert card.height == CARD_HEIGHT
+    assert card.clip_behavior == ft.ClipBehavior.HARD_EDGE
+    assert card.width is None  # a largura vem do ResponsiveRow
+
+    title, box, shortcut = _card_parts(card)
+    description = box.content
+
+    # Título quebra linha; "…" só para nome que não cabe em duas linhas.
+    assert title.max_lines == TITLE_MAX_LINES == 2
+    assert not title.no_wrap
+    assert title.tooltip == title.value
+    # Descrição ocupa a sobra do cartão e só corta no fim.
+    assert box.expand is True
+    assert box.clip_behavior == ft.ClipBehavior.HARD_EDGE
+    assert description.max_lines == DESCRIPTION_MAX_LINES > 2
+    assert description.overflow == ft.TextOverflow.ELLIPSIS
+    assert description.tooltip == description.value
+    assert shortcut.value == "Abrir ferramenta →"
+
+
+def test_home_cards_wrap_title_and_use_the_space_for_description() -> None:
     home = build_home(lambda _tool_id: None)
     cards = _cards(home)
 
     assert len(cards) == len(TOOLS)
     assert "plugins" not in {tool.id for tool in TOOLS}
     for card in cards:
-        assert card.height == 200
-        assert card.clip_behavior == ft.ClipBehavior.HARD_EDGE
-        assert card.width is None  # a largura vem do ResponsiveRow
+        _assert_card_without_title_cut(card)
 
-        column = card.content
-        assert isinstance(column, ft.Column)
-        title = column.controls[0].controls[1]
-        description = column.controls[1]
-        shortcut = column.controls[3]
 
-        assert title.max_lines == 1
-        assert title.no_wrap is True
-        assert title.overflow == ft.TextOverflow.ELLIPSIS
-        assert description.max_lines == 2
-        assert description.overflow == ft.TextOverflow.ELLIPSIS
-        assert description.tooltip == description.value
-        assert shortcut.value == "Abrir ferramenta →"
+LONG_NAME = "Vínculo entre agenda, processos, financeiro e clientes do escritório"
+LONG_DESCRIPTION = (
+    "Cruza a agenda com os processos, o financeiro e os clientes, aponta "
+    "pendências de vínculo e gera uma planilha nova com as abas conferidas, "
+    "sem tocar nos arquivos originais."
+)
+
+
+def test_plugin_card_with_long_name_and_description_keeps_the_full_text(
+    tmp_path: Path,
+) -> None:
+    manifest = VALID_MANIFEST.replace("Plugin de Teste", LONG_NAME).replace(
+        "Plugin usado nos testes.", LONG_DESCRIPTION
+    )
+    installed_plugin(tmp_path, plugin_id="autor.longo", manifest=manifest)
+    home = HomePage(lambda _tool_id: None)
+
+    home.set_plugins(scan_installed(root=tmp_path).valid)
+
+    card = _cards(home.control)[-1]
+    _assert_card_without_title_cut(card)
+    title, box, _shortcut = _card_parts(card)
+    assert title.value == LONG_NAME
+    assert box.content.value == LONG_DESCRIPTION
 
 
 def test_short_email_keeps_addresses_that_fit() -> None:
@@ -147,7 +191,7 @@ def test_valid_plugins_become_cards_after_the_natives(tmp_path: Path) -> None:
         ft.Icons.EXTENSION,
     }
     for card in plugin_cards:
-        assert card.height == 200
+        assert card.height == CARD_HEIGHT
         card.on_click(None)
     assert sorted(opened) == ["autor.icone", "autor.zeta"]
     assert not (tmp_path / "autor.zeta" / "data" / "imported.txt").exists()

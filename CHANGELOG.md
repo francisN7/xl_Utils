@@ -51,6 +51,9 @@ decisões nos ADRs.
   escolhido: não sobra mais um `.xlsx` vazio ao lado de um `_001` com o
   conteúdo. Arquivo existente é substituído (o sistema já pergunta antes);
   **Salvar em output/** e várias saídas numa pasta continuam sem sobrescrever.
+- Os cartões do **Início** quebram o nome em até duas linhas em vez de cortar
+  com “…”, e a descrição usa o espaço do cartão, em até quatro linhas: as
+  reticências só aparecem quando o texto não cabe mais.
 
 ## v0.4.0 — 2026-11-25
 

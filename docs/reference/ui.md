@@ -186,11 +186,15 @@ válido, em ordem de nome (a área Plugins fica só no rodapé da sidebar; plugi
 inválido não ganha cartão). O ícone do plugin vem de `[ui] icon` (API 2.2),
 com `extension` quando falta ou é desconhecido. Todos têm 200 px de altura: até quatro por
 linha no desktop, dois no médio e um no mobile. Cada cartão tem ícone, nome,
-descrição e o atalho “Abrir ferramenta”. O nome ocupa uma única linha e ganha
-reticências quando falta espaço — nunca quebra no meio da palavra; a descrição
-fica em até duas linhas, também com `…`, e mostra o texto completo no tooltip.
-O cartão recorta o conteúdo, então o atalho permanece dentro da área mesmo em
-largura estreita. Novas ferramentas entram da esquerda para a direita; a próxima
+descrição e o atalho “Abrir ferramenta”. O nome quebra a linha entre palavras,
+em até duas (`TITLE_MAX_LINES`), com o ícone e a seta centrados ao lado; os
+nomes nativos cabem nelas em qualquer largura, e só um nome de plugin longo
+demais ganha `…`, com o nome inteiro no tooltip. A descrição ocupa o espaço
+entre o nome e o atalho, em até quatro linhas (`DESCRIPTION_MAX_LINES`), com
+`…` só quando o texto não cabe, e mostra o texto completo no tooltip. Os dois
+limites são fixos porque o Flutter só põe `…` com `max_lines`; em 200 px eles
+cabem juntos sem linha cortada ao meio. A caixa da descrição e o cartão recortam o conteúdo, então o atalho
+permanece dentro da área mesmo com nome longo ou largura estreita. Novas ferramentas entram da esquerda para a direita; a próxima
 linha também começa à esquerda. As quatro nativas cabem numa linha no desktop.
 
 ## Drive

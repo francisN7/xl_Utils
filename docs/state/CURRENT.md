@@ -4,20 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S30 — Salvar com nome trocado sem arquivo vazio nem `_001`
-- **Próxima:** S31 — Cartões do Início sem corte de texto (`docs/sessions/S31-cartoes-sem-corte.md`); fecha o ciclo 0011
-- **Ciclo:** 0011 — Plugins no Início e correções (0010 em `docs/roadmap/0010-drive-e-ajuda-no-app.md`)
-- **Retorno:** `06cb5db` — encerramento da S29 (último antes da S30)
+- **Última concluída:** S31 — Cartões do Início sem corte de texto; fechou o ciclo 0011
+- **Próxima:** S32 — a definir: o dono escolhe e ordena os itens do ciclo 0012 em `docs/roadmap/main.md` (sem spec ainda)
+- **Ciclo:** 0012 — a definir (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
+- **Retorno:** `d0d9733` — S30 (último antes da S31)
 - **Decisões:** ADRs 0015–0036 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
-- S30: “Salvar” de saída única grava no caminho do diálogo, substituindo; some o vazio + `_001`. `output/`, pastas e partes seguem com `_001`.
+- S31: cartão do Início com título em até 2 linhas e descrição em até 4, `…` só quando não cabe; ciclo 0011 fechado.
 
 ## Próximo passo
 
-Executar a S31 e fechar o ciclo 0011.
-Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
+Dono: escolher e ordenar o ciclo 0012 em `main.md` (depois, spec da S32); conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
 Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
@@ -38,10 +37,11 @@ Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
 - `check_docs.py` exige todo `src/xl_utils/**/*.py` citado pelo caminho em
   `architecture.md` → **Mapa dos módulos** ou no code tour.
 - Flet `save_file` sem `src_bytes` cria o arquivo vazio no desktop: saída única usa `overwrite=True` (`core/save.py`); não voltar ao `unique_path` ali.
-- Spikes em `artifacts/` (fora do Git): `spike_s28/web.py` (`--web` isolado, `picks.txt`), `spike_s28a/`, `spike_s29/web.py` (porta 8559, cópia 2.2 com `icon`).
+- Spikes em `artifacts/` (fora do Git): `spike_s28/web.py` (`--web` isolado, `picks.txt`), `spike_s28a/`, `spike_s29/web.py` (porta 8559, cópia 2.2 com `icon`), `spike_s31/` (8561, plugin de nome longo).
 - `docs/assets/` e `docs/*.html` (site) republicam o Pages (ADR 0019); regra de uso mudou: `docs/ajuda.html`, não a prosa do `architecture.md` (ADR 0034).
 - `assets/` na raiz, fora do wheel; `ft.Image` recebe bytes. Diálogo: largura por `page.width`.
 - Início: `set_plugins` refaz o `HomePage.control` inteiro; mexer na grade fora da tela dessincroniza o Flet (cartão duplicado, `IndexError`).
+  Flutter só põe `…` com `max_lines`: sem limite, texto em caixa fixa corta ao meio. Cartão: `TITLE_MAX_LINES`/`DESCRIPTION_MAX_LINES` medidos para 200 px.
 - Plugins: `check` recebe o `.tar.xz`; só o primeiro Executar importa `lib/`; sem sandbox;
   sidecar SHA-256; nada de `extractall`. `api_version` = major + `api_minor` (ADR 0035).
 - `xl-utils-plugin check`, ruff e pytest inteiro só pelo `verificador` (hook).
