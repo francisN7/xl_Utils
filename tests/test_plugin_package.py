@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -15,6 +16,7 @@ from plugin_helpers import (
     write_sidecar,
 )
 
+from xl_utils.core.plugins import package as package_module
 from xl_utils.core.plugins.errors import ManifestError, PackageError
 from xl_utils.core.plugins.package import (
     PackageLimits,
@@ -309,6 +311,76 @@ def test_build_package_round_trip(tmp_path: Path) -> None:
     assert "assets/logo.txt" in names
     assert "__pycache__" not in " ".join(names)
     assert verify_sidecar(package) == sha256_file(package)
+
+
+def test_build_package_skips_a_venv_with_symlinks(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    (source / "lib").mkdir(parents=True)
+    (source / "plugin.toml").write_text(VALID_MANIFEST, encoding="utf-8")
+    (source / "lib" / "main.py").write_text(MAIN_PY, encoding="utf-8")
+    bin_dir = source / ".venv" / "bin"
+    bin_dir.mkdir(parents=True)
+    (bin_dir / "python").symlink_to(sys.executable)
+    (source / "node_modules" / "x").mkdir(parents=True)
+    (source / "node_modules" / "x" / "link").symlink_to(source / "plugin.toml")
+
+    package = build_package(source, tmp_path / "plugin.tar.xz")
+    names = {entry.name for entry in inspect_package(package).entries}
+    assert not any(".venv" in name or "node_modules" in name for name in names)
+
+
+def test_build_package_wraps_os_errors(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    (source / "lib").mkdir(parents=True)
+    (source / "plugin.toml").write_text(VALID_MANIFEST, encoding="utf-8")
+    (source / "lib" / "main.py").write_text(MAIN_PY, encoding="utf-8")
+    blocker = tmp_path / "arquivo"
+    blocker.write_text("não é pasta", encoding="utf-8")
+
+    with pytest.raises(PackageError) as error:
+        build_package(source, blocker / "plugin.tar.xz")
+    assert error.value.code == "output_unwritable"
+
+
+def test_build_package_leaves_no_archive_without_sidecar(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "source"
+    (source / "lib").mkdir(parents=True)
+    (source / "plugin.toml").write_text(VALID_MANIFEST, encoding="utf-8")
+    (source / "lib" / "main.py").write_text(MAIN_PY, encoding="utf-8")
+    output = tmp_path / "plugin.tar.xz"
+
+    def fail(*_args: object, **_kwargs: object) -> Path:
+        raise PermissionError("sem permissão")
+
+    monkeypatch.setattr(package_module, "write_sidecar", fail)
+    with pytest.raises(PackageError) as error:
+        build_package(source, output)
+    assert error.value.code == "output_unwritable"
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("cut", [1, 12, 40])
+def test_inspect_refuses_an_xz_without_its_footer(tmp_path: Path, cut: int) -> None:
+    # O tar termina antes do índice e do rodapé do xz: sem ler até o fim, o
+    # pacote cortado passava na inspeção.
+    package = valid_package(tmp_path / "plugin.tar.xz")
+    data = package.read_bytes()
+    package.write_bytes(data[:-cut])
+
+    with pytest.raises(PackageError) as error:
+        inspect_package(package)
+    assert error.value.code == "archive_corrupt"
+
+
+def test_inspect_refuses_data_after_the_xz_end(tmp_path: Path) -> None:
+    package = valid_package(tmp_path / "plugin.tar.xz")
+    package.write_bytes(package.read_bytes() + b"lixo")
+
+    with pytest.raises(PackageError) as error:
+        inspect_package(package)
+    assert error.value.code == "archive_corrupt"
 
 
 def test_build_package_is_deterministic(tmp_path: Path) -> None:

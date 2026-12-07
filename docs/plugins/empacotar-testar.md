@@ -63,11 +63,13 @@ O CLI imprime `ERRO [codigo] mensagem` e devolve 1.
 
 | Código | Quando |
 |---|---|
-| `source_missing` | pasta de origem do `pack` não existe |
+| `source_missing` / `source_unreadable` | pasta de origem do `pack` não existe ou não pôde ser lida |
+| `output_unwritable` | o `pack` não conseguiu gravar o pacote ou o sidecar (nada fica para trás) |
 | `archive_type` | saída ou pacote não termina em `.tar.xz` |
 | `archive_missing` | arquivo não encontrado |
 | `archive_too_large` | passa de 100 MB |
-| `digest_invalid` | sidecar não confere com o arquivo |
+| `digest_missing` / `digest_invalid` | sidecar ausente ou que não confere com o arquivo; o `check` confere o sidecar antes de abrir o pacote |
+| `archive_corrupt` | xz ou tar quebrado, truncado ou com dados depois do fim |
 | `manifest_missing` / `manifest_invalid` | manifesto ausente, quebrado ou inválido |
 | `invalid_id` | `id` fora da regra ou nome reservado do Windows |
 | `duplicate_option` | `key` repetido em opções ou entradas |

@@ -44,6 +44,11 @@ O validador recusa, antes de escrever qualquer byte:
 Só entram **arquivo regular** e **diretório**. Diretórios podem ser implícitos;
 o host cria os pais. O modo e o dono gravados no tar são ignorados.
 
+O `pack` não entra em `.venv/`, `node_modules/`, `__pycache__/`, `.git/` e
+outras pastas de ferramenta, e ignora `.DS_Store` e `Thumbs.db`; um link fora
+dessas pastas é recusado. O pacote tem que terminar exatamente no fim do xz:
+cortado ou com bytes sobrando depois, é `archive_corrupt`.
+
 ## Regras de conteúdo
 
 - `.py` só dentro de `lib/`; o resto é dado ou asset.

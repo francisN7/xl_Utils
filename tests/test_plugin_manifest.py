@@ -174,6 +174,30 @@ max = 10
     assert error.value.code == "manifest_invalid"
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        'type = "text"\ndefault = "x"',
+        'type = "bool"\ndefault = true',
+        'type = "choice"\nchoices = ["a", "b"]\ndefault = "a"',
+    ],
+)
+@pytest.mark.parametrize("bound", ["min = 1", "max = 10"])
+def test_min_max_only_valid_for_int(body: str, bound: str) -> None:
+    text = (
+        VALID_MANIFEST
+        + f"""
+[[options]]
+key = "limite"
+label = "Limite"
+{body}
+{bound}
+"""
+    )
+    with pytest.raises(ManifestError, match="min/max só valem para int"):
+        parse_manifest(text)
+
+
 def test_inputs_and_multiple_files_conflict() -> None:
     text = (
         VALID_MANIFEST

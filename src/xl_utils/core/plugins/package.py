@@ -12,6 +12,7 @@ import hashlib
 import hmac
 import io
 import lzma
+import os
 import re
 import tarfile
 import unicodedata
@@ -294,6 +295,7 @@ def inspect_package(
                         manifest_raw = data
                     if not entry.is_dir:
                         total += entry.size
+            reader.finish()
     except (tarfile.TarError, lzma.LZMAError, EOFError, OSError) as error:
         raise PackageError(
             "archive_corrupt",
@@ -390,6 +392,7 @@ def extract_package(
                                     f"Arquivo maior que o declarado: {entry.name}.",
                                 )
                     written.add(entry.name)
+            reader.finish()
     except (tarfile.TarError, lzma.LZMAError, EOFError, OSError) as error:
         raise PackageError(
             "archive_corrupt",
@@ -422,25 +425,36 @@ def build_package(
         raise ManifestError("manifest_missing", "Falta plugin.toml na raiz da pasta.")
     parse_manifest(manifest_path.read_bytes(), source="plugin.toml")
 
-    output.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        raise PackageError(
+            "output_unwritable",
+            f"Não foi possível criar a pasta do pacote: {error}",
+        ) from error
     output_resolved = output.resolve()
     sidecar_resolved = sidecar_path(output).resolve()
     files: list[tuple[str, Path]] = []
     total = 0
-    for path in sorted(source.rglob("*")):
+    for path in _source_files(source):
+        relative = path.relative_to(source).as_posix()
+        # A exclusão vem antes da recusa de symlink: .venv/ tem links no Linux.
+        if _is_excluded(relative):
+            continue
         if path.is_symlink():
             raise PackageError("entry_type", f"Symlink recusado: {path}.")
-        if path.is_dir():
-            continue
         resolved = path.resolve()
         if resolved in (output_resolved, sidecar_resolved):
             continue
-        relative = path.relative_to(source).as_posix()
-        if _is_excluded(relative):
-            continue
         name = _validate_name(relative, limits)
         _check_content(name, is_dir=False)
-        size = path.stat().st_size
+        try:
+            size = path.stat().st_size
+        except OSError as error:
+            raise PackageError(
+                "source_unreadable",
+                f"Não foi possível ler {name}: {error}",
+            ) from error
         if size > limits.max_file_bytes:
             raise PackageError(
                 "entry_too_large",
@@ -473,15 +487,48 @@ def build_package(
                 info.pax_headers = {}
                 with path.open("rb") as stream:
                     tar.addfile(info, stream)
-    except OSError as error:
+        inspect_package(output, limits=limits)
+        write_sidecar(output)
+    except BaseException as error:
+        # Pacote sem sidecar (ou pela metade) não fica para trás.
+        output.unlink(missing_ok=True)
+        sidecar_path(output).unlink(missing_ok=True)
+        if isinstance(error, OSError):
+            raise PackageError(
+                "output_unwritable",
+                f"Não foi possível gravar o pacote: {error}",
+            ) from error
+        raise
+    return output
+
+
+def _source_files(source: Path) -> list[Path]:
+    """Arquivos da origem em ordem estável, sem entrar nas pastas excluídas.
+
+    Pasta excluída (``.venv``, ``node_modules``...) nem é percorrida; outro
+    link para pasta é recusado, porque o ``os.walk`` não o segue.
+    """
+
+    def fail(error: OSError) -> None:
         raise PackageError(
-            "archive_corrupt",
-            f"Não foi possível gerar o pacote: {error}",
+            "source_unreadable",
+            f"Não foi possível ler a pasta de origem: {error}",
         ) from error
 
-    inspect_package(output, limits=limits)
-    write_sidecar(output)
-    return output
+    found: list[Path] = []
+    for root, dirs, names in os.walk(source, onerror=fail):
+        base = Path(root)
+        kept: list[str] = []
+        for name in sorted(dirs):
+            path = base / name
+            if _is_excluded(path.relative_to(source).as_posix()):
+                continue
+            if path.is_symlink():
+                raise PackageError("entry_type", f"Symlink recusado: {path}.")
+            kept.append(name)
+        dirs[:] = kept
+        found.extend(base / name for name in names)
+    return sorted(found)
 
 
 def _iter_members(
@@ -670,16 +717,33 @@ class _XzReader(io.RawIOBase):
             )
         return data
 
+    def finish(self) -> None:
+        """Lê até o fim do xz e recusa pacote truncado ou com sobra.
+
+        O tar para nos blocos de fim e não chega ao índice nem ao rodapé do
+        xz; sem isso, um pacote sem o rodapé ou com lixo depois dele passaria.
+        """
+        while self.read(COPY_CHUNK):
+            pass
+
     def _fill(self) -> None:
+        if self._decompressor.eof:
+            if self._decompressor.unused_data or self._stream.read(1):
+                raise PackageError(
+                    "archive_corrupt",
+                    "Pacote corrompido: há dados depois do fim do xz.",
+                )
+            self._eof = True
+            return
         if self._decompressor.needs_input:
             chunk = self._stream.read(READ_CHUNK)
             if not chunk:
-                self._eof = True
-                return
+                raise PackageError(
+                    "archive_corrupt",
+                    "Pacote truncado: o xz acaba antes do fim.",
+                )
             output = self._decompressor.decompress(chunk, max_length=COPY_CHUNK)
         else:
             output = self._decompressor.decompress(b"", max_length=COPY_CHUNK)
         if output:
             self._buffer += output
-        if self._decompressor.eof:
-            self._eof = True

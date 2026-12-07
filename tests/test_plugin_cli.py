@@ -67,6 +67,31 @@ def test_cli_check_reports_missing_sidecar(tmp_path: Path) -> None:
     assert "digest_missing" in checked.stderr
 
 
+def test_cli_check_verifies_the_sidecar_before_inspecting(tmp_path: Path) -> None:
+    # Pacote quebrado e sem sidecar: o erro certo é o do sidecar, sem
+    # descomprimir nada (mesma ordem da tela de Plugins e do install).
+    package = tmp_path / "quebrado.tar.xz"
+    package.write_bytes(b"isto nao e xz")
+
+    checked = run_cli("check", str(package))
+    assert checked.returncode == 1
+    assert "digest_missing" in checked.stderr
+
+
+def test_cli_pack_reports_an_unwritable_destination(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    (source / "lib").mkdir(parents=True)
+    (source / "plugin.toml").write_text(VALID_MANIFEST, encoding="utf-8")
+    (source / "lib" / "main.py").write_text(MAIN_PY, encoding="utf-8")
+    blocker = tmp_path / "arquivo"
+    blocker.write_text("não é pasta", encoding="utf-8")
+
+    packed = run_cli("pack", str(source), "-o", str(blocker / "plugin.tar.xz"))
+    assert packed.returncode == 1
+    assert "Traceback" not in packed.stderr
+    assert "ERRO [" in packed.stderr
+
+
 def test_cli_check_refuses_api_1_with_the_reason(tmp_path: Path) -> None:
     package = valid_package(
         tmp_path / "plugin.tar.xz",

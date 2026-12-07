@@ -499,6 +499,11 @@ def _options(raw: Any, source: str) -> list[OptionSpec]:
                 f"{source}: tipo desconhecido em '{key}': {kind}.",
             )
         help_text = _optional_text(entry, "help", source, max_len=200)
+        if kind != "int" and ("min" in entry or "max" in entry):
+            raise ManifestError(
+                "manifest_invalid",
+                f"{source}: min/max só valem para int.",
+            )
 
         if kind == "choice":
             choices = _choices(entry, source, key)
@@ -512,11 +517,6 @@ def _options(raw: Any, source: str) -> list[OptionSpec]:
                 raise ManifestError(
                     "manifest_invalid",
                     f"{source}: default de '{key}' não está em choices.",
-                )
-            if "min" in entry or "max" in entry:
-                raise ManifestError(
-                    "manifest_invalid",
-                    f"{source}: min/max só valem para int.",
                 )
             options.append(
                 OptionSpec(
@@ -555,11 +555,6 @@ def _options(raw: Any, source: str) -> list[OptionSpec]:
                 raise ManifestError(
                     "manifest_invalid",
                     f"{source}: default de '{key}' deve ser booleano.",
-                )
-            if "min" in entry or "max" in entry:
-                raise ManifestError(
-                    "manifest_invalid",
-                    f"{source}: min/max só valem para int.",
                 )
             options.append(
                 OptionSpec(

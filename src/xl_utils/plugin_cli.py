@@ -113,8 +113,10 @@ def _pack(source: Path, output: Path) -> None:
 
 
 def _check(archive: Path) -> None:
-    info = inspect_package(archive, app_version=__version__)
+    # Sidecar primeiro, como a tela de Plugins e o install: pacote sem hash
+    # válido nem é descomprimido.
     digest = verify_sidecar(archive)
+    info = inspect_package(archive, app_version=__version__)
     manifest = info.manifest
     print(f"ID: {manifest.id}")
     print(f"Nome: {manifest.name}")
