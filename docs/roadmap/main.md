@@ -22,7 +22,14 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S38 | Abaixo de 900 px a sidebar vira trilho de ícones de 72 px (nome no tooltip, tema como ícone, versão como bolinha que abre o Sobre); abaixo de 600 px o conteúdo desce 56 px e o menu do topo fica sozinho nessa faixa, com os cabeçalhos sem a reserva de 220 px (`theme.menu_band`, ADR 0037). Troca automática no resize, só quando o modo muda; o menu nunca muda de pai. Decisões do dono: 900 px, trilho, sem recolher à mão; faixa abaixo de 600 px. Colunas das ferramentas e cabeçalho de Plugins a 375 px ficaram para o backlog | 6 testes novos em `test_sidebar_navigation.py` (limite, rótulos × tooltips, só muda com o modo, seleção preservada, começar recolhida + tema, Sobre) e 4 em `test_theme.py` (resize no `main`, registro da reserva, limite da faixa, faixa no `main`); `verificador-visual` no `--web` a 375/800/1440 px, dois temas, Início/Recortar/Plugins com transições sem recarregar: Início legível a 375, nada sob o menu, item selecionado preservado, console sem avisos de dessincronia | [x] |
 | S39 | No Recortar, “Ordenar antes de recortar” ordena cada aba por até 3 colunas (texto sem caixa/acento, número BR e simples, data dd/mm/aaaa ou mm/dd/aaaa, ISO nas duas, ano de 2 dígitos 00–68 → 2000), crescente/decrescente, estável; vazios e não convertidos no fim com contagem no resumo e no log; células gravadas intactas (`core/tools/sort.py`, ADR 0038). Decisões do dono: ordem por aba com menu de aba e “Copiar para as outras abas” pelo nome da coluna; 3 prioridades fixas; sem hora | 41 testes em `test_sort.py` e 11 novos em `test_cut.py` (controller com plano em uma e várias abas, coluna ausente, `sheet_columns`; UI: liga/desliga, ordem por aba, copiar, refresh, aviso no resumo); `verificador-visual` no `--web` (spike S28, `ORDENAR.xlsx` fictícia com 2 abas) a 1024/800 px, dois temas: ordem da prévia como esperado, prioridades preservadas por aba, nada cortado, console limpo. 1440 px não coube no painel | [x] |
 | S40 | Extrair CNJs aceita PDF com texto selecionável (`core/pdf.py`, pypdfium2, página a página fora da UI thread, “página i de N” e cancelamento entre páginas): aba `PROCESSOS` com a coluna `PÁGINAS`; CNJ com bloco partido entre linhas (só pontuado); quase CNJ (um dígito a menos) na aba `REVISAR`; PDF sem texto avisa e páginas sem texto entram no resumo; PDF aceito só no CNJ (`accepts_pdf`, seletor, Drive com `PDF_MIME`, pseudo-aba `PDF`). Decisões do dono: pypdfium2, únicos + `PÁGINAS`, `REVISAR` só no PDF (ADR 0039) | 5 testes em `test_pdf.py` (PDF escrito à mão em `tests/pdf_helpers.py`), 8 novos em `test_cnj.py` (quebra no bloco, duas linhas numéricas, quase CNJ, coletor) e 8 em `test_cnj_pdf.py` (controller, progresso, cancelamento, aceite só no CNJ, pseudo-aba, resumo, PDF escaneado) e 1 em `test_file_input_drive.py` (Drive pede `PDF_MIME` só com `accepts_pdf`); build Linux com `libpdfium.so` no AppImage; `verificador-visual` no `--web` (spike S28, `PROCESSOS.pdf` de 60 p. e `ESCANEADO.pdf`) a 1280/800 px, dois temas: resumo com páginas sem texto e quase CNJ, `REVISAR` certa, aviso de escaneado, PDF recusado no Recortar, console limpo. Windows (`flet pack`) e PDF real ficam com o dono | [x] |
-| S41 | Revisão completa do código | — | [ ] |
+| S41 | Relatório da revisão completa de `src/` em `docs/reference/code-review-s41.md`: 5 altos (CSV UTF-8 lido como cp1252 após 64 KiB, texto com `=` gravado como fórmula, data nativa do xlsx que não ordena, falso CNJ com espaço entre blocos, Plugins atualizando a UI fora da thread), cerca de 50 médios, os baixos agrupados, as medições e o recorte em S41a–S41g. Decisões do dono: relatório em `docs/reference/`, recorte por gravidade com as refatorações grandes à parte, tipos e camadas só recomendados (ligar na S41g), as 7 sessões antes da S42, e o Cancelar da barra não grava na raiz do Drive | Seis lotes de leitura com subagentes; todos os altos reproduzidos (A1–A4 executando o código pelo pipeline real) ou conferidos no código (E1-1), e os médios marcados ✔ também; medições pelo `verificador`: ruff com regras extras (103), pyright 1.1.414 com o venv (243, sendo 173 do tema), cobertura 88% (860 testes passam), camadas e ciclos por script `ast`; nenhum código mudou | [x] |
+| S41a | Corrigir os altos da revisão (A1, A2, A3, A4, E1-1) | — | [ ] |
+| S41b | Corrigir os médios de core, controllers, shared e plugins | — | [ ] |
+| S41c | Corrigir os médios da UI | — | [ ] |
+| S41d | Fonte única para regras duplicadas | — | [ ] |
+| S41e | Dividir `tool_layout.py` e `result_panel.py` | — | [ ] |
+| S41f | Dividir `manifest.py`, `package.py` e `pages/plugins.py` | — | [ ] |
+| S41g | Tipos e camadas no CI | — | [ ] |
 | S42 | OCR de PDF escaneado ou imagem para planilha | — | [ ] |
 | S43 | Lançamento da 0.5.0 | — | [ ] |
 
@@ -48,9 +55,9 @@ agente: item que se revelar maior vira sessão com letra (ex.: S41a, S41b).
 | 7 | Sidebar não recolhe em janela estreita → S38 | baixo | médio | — |
 | 8 | Reordenar antes de recortar → S39 | médio | médio-alto | — |
 | 9 | Extrator de CNJ aceitar PDF → S40 | alto | alto | — |
-| 10 | Revisão completa do código → S41 | alto | alto | — |
+| 10 | Revisão completa do código → S41 (relatório), S41a–S41g (correções) | alto | alto | — |
 | 11 | OCR: PDF escaneado ou imagem para planilha → S42 | alto | alto | — |
-| 12 | Lançamento da 0.5.0 → S43 | alto | baixo | S32–S42 |
+| 12 | Lançamento da 0.5.0 → S43 | alto | baixo | S32–S42 (com S41a–S41g) |
 
 #### 1. “Entrar com Google” sobrepõe o título do Início → S32
 
@@ -134,7 +141,14 @@ a ferramenta passa `(*SPREADSHEET_MIMES, PDF_MIME)` em `mimetypes` até
 `DriveSession.open_from_drive`; o filtro do Picker e a recusa antes de baixar
 já respeitam a lista (S24).
 
-#### 10. Revisão completa do código → S41
+#### 10. Revisão completa do código → S41, S41a–S41g
+
+Relatório pronto (S41): [`code-review-s41.md`](../reference/code-review-s41.md).
+Os achados viraram sete sessões de correção, aprovadas pelo dono em 2026-12-07
+e feitas nesta ordem antes da S42: S41a altos (M), S41b médios de core e
+serviços (M), S41c médios da UI (G), S41d fonte única (M), S41e divisão do
+`tool_layout`/`result_panel` (G), S41f divisão do contrato de plugins (M) e
+S41g tipos e camadas no CI (G).
 
 Revisar o repo inteiro atrás de bugs de lógica e execução, decisões ruins ou
 contraditórias, código mal otimizado, funções que deveriam ser separadas e

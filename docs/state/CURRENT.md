@@ -4,20 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S40 — Extrator de CNJ aceita PDF
-- **Próxima:** S41 — Revisão completa do código (`docs/sessions/S41-revisao-do-codigo.md`)
+- **Última concluída:** S41 — Revisão completa do código (relatório)
+- **Próxima:** S41a — Corrigir os altos da revisão (`docs/sessions/S41a-altos-da-revisao.md`)
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `64fdeaf` — docs: verificadores copiados (último antes da S40)
-- **Decisões:** ADRs 0015–0039 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
+- **Retorno:** `abfe645` — S40: docs e fechamento (último antes da S41)
+- **Decisões:** ADRs 0015–0039 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24). Pendente de adendo: 0018 na S41c (Cancelar da barra não grava na raiz), 0038 na S41a (hora zerada do Excel).
 
 ## Pronto
 
-- S40: `core/pdf.py` (pypdfium2, página a página); `run_cnj` com ramo PDF (`PROCESSOS`+`PÁGINAS`, `REVISAR` de quase CNJ, páginas sem texto, cancelamento por página); `accepts_pdf` só no CNJ (ADR 0039).
+- S41: relatório `docs/reference/code-review-s41.md` (altos, médios, baixos, medições) e sessões S41a–S41g no roadmap, antes da S42; código intocado.
 
 ## Próximo passo
 
-Executar a S41 (questionário de formato do relatório e recorte das correções no início). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
-Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
+Executar a S41a (os 5 altos do relatório, cada um com teste que falha antes); depois S41b–S41g, nesta ordem. Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
 ## Arquivos-chave
@@ -51,6 +50,7 @@ Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre;
   (`--ipc=host`, `XAUTHORITY`). Print do desktop só da janela do app.
 - Google exige `client_secret` no cliente Desktop mesmo com PKCE (S25).
 - PDF só onde a ferramenta passa `accepts_pdf` (`PDF_ACCEPTED` em `check_format`/`resolve_suffix`); PDF tem pseudo-aba `PDF`. Testes escrevem PDF à mão (`tests/pdf_helpers.write_pdf`); spike S28 tem `PROCESSOS.pdf` (60 p.) e `ESCANEADO.pdf`.
+- Revisão S41: linhas do relatório valem para `abfe645`; conferir o trecho antes de corrigir e marcar a coluna **Sessão**. Pyright: `uvx pyright --pythonpath .venv/bin/python src` (sem o venv sobra ruído de import).
 - `.gitignore` tem `*temp*`: arquivo com "temp" no nome (ex.: templates) some do Git.
 - Build usa as versões do `uv.lock` (subir o Flet: conferir o patch do
   `flet-cli`); `.ps1` com BOM, senão o PowerShell 5.1 lê como ANSI.

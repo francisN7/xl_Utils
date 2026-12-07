@@ -39,6 +39,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | entender como o código é organizado | [`reference/architecture.md`](reference/architecture.md) |
 | ler o código em ordem guiada | [`guide/code-tour.md`](guide/code-tour.md) |
 | entender a UI e o tema | [`reference/ui.md`](reference/ui.md) |
+| ver os achados da revisão do código e as sessões de correção | [`reference/code-review-s41.md`](reference/code-review-s41.md) |
 | criar um plugin | [`plugins/README.md`](plugins/README.md) |
 | criar o primeiro plugin, passo a passo | [`plugins/primeiro-plugin.md`](plugins/primeiro-plugin.md) |
 | empacotar e testar um plugin | [`plugins/empacotar-testar.md`](plugins/empacotar-testar.md) |
@@ -48,7 +49,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S41-revisao-do-codigo.md`](sessions/S41-revisao-do-codigo.md) |
+| ler a spec da próxima sessão | [`sessions/S41a-altos-da-revisao.md`](sessions/S41a-altos-da-revisao.md) |
 
 ## Por seção (atalho)
 
