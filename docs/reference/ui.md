@@ -70,8 +70,16 @@ próprio, o painel de perfil e o clique no logo.
 
 A área **Plugins** lista os manifestos válidos e as pastas inválidas, instala um
 `.tar.xz` pelo seletor nativo (com o sidecar ao lado) e remove com confirmação,
-avisando que `data/` também é apagado. “Abrir” monta uma página com o mesmo
-`ToolLayout` das ferramentas nativas, a partir de `[ui]` e `[[options]]`.
+avisando que `data/` também é apagado. “Abrir” mostra a página do plugin, com
+o mesmo `ToolLayout` das nativas, montada de `[ui]` e `[[options]]`.
+
+Cada plugin válido também vira um cartão no Início (ADR 0036). Cartão e “Abrir”
+levam à **mesma** página, montada uma vez e guardada pela `PluginsPage`: o
+estado da tela é o mesmo pelos dois caminhos. Nessa página nenhum item da
+sidebar fica destacado, e o “← Voltar” do topo volta para onde se veio (Início
+ou Plugins). A área Plugins é sempre a lista: clicar em **Plugins** na sidebar
+nunca deixa uma ferramenta à vista. Instalar, reinstalar e remover refazem os
+cartões na hora e descartam a página guardada daquele plugin.
 
 O `lib/` do plugin **não** é importado ao abrir o app, listar, navegar ou montar
 a página: o import acontece no primeiro Executar e fica em cache até instalar ou
@@ -173,8 +181,10 @@ primeiras colunas.
 
 ## Início
 
-O hub mostra um cartão por ferramenta nativa (Plugins fica só no rodapé da
-sidebar), com 200 px de altura: até quatro por
+O hub mostra um cartão por ferramenta nativa e, depois delas, um por plugin
+válido, em ordem de nome (a área Plugins fica só no rodapé da sidebar; plugin
+inválido não ganha cartão). O ícone do plugin vem de `[ui] icon` (API 2.2),
+com `extension` quando falta ou é desconhecido. Todos têm 200 px de altura: até quatro por
 linha no desktop, dois no médio e um no mobile. Cada cartão tem ícone, nome,
 descrição e o atalho “Abrir ferramenta”. O nome ocupa uma única linha e ganha
 reticências quando falta espaço — nunca quebra no meio da palavra; a descrição

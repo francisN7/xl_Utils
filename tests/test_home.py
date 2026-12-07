@@ -1,13 +1,21 @@
 """Cartões do Início e o rótulo curto de e-mail."""
 
-import flet as ft
+from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+import flet as ft
+from plugin_helpers import VALID_MANIFEST, installed_plugin
+
+from xl_utils.shared.plugins.install import scan_installed
+from xl_utils.shared.plugins.loader import MODULE_PREFIX
 from xl_utils.ui.components.account_label import (
     EMAIL_LIMIT,
     email_text,
     short_email,
 )
-from xl_utils.ui.pages.home import build_home
+from xl_utils.ui.pages.home import HomePage, build_home
 from xl_utils.ui.pages.registry import FOOTER_PAGES, TOOLS
 
 LONG_EMAIL = "francisco.almeida@escritorio-advocacia.com.br"
@@ -98,3 +106,55 @@ def test_home_has_no_plugins_card() -> None:
 
     assert opened == [tool.id for tool in TOOLS]
     assert "plugins" not in opened
+
+
+MARKER = (
+    "from pathlib import Path\n"
+    "Path(__file__).parents[1].joinpath('data', 'imported.txt').write_text('x')\n"
+    "def run(request):\n    return None\n"
+)
+
+ICON_LINE = 'default_all_sheets = true\nicon = "table_chart"'
+ICON_MANIFEST = VALID_MANIFEST.replace(
+    "api_version = 2", 'api_version = "2.2"'
+).replace("default_all_sheets = true", ICON_LINE)
+
+
+def _card_icon(card: ft.Container) -> ft.IconData:
+    return card.content.controls[0].controls[0].content.icon
+
+
+def _card_title(card: ft.Container) -> str:
+    return card.content.controls[0].controls[1].value
+
+
+def test_valid_plugins_become_cards_after_the_natives(tmp_path: Path) -> None:
+    installed_plugin(tmp_path, plugin_id="autor.zeta", files={"main.py": MARKER})
+    installed_plugin(tmp_path, plugin_id="autor.icone", manifest=ICON_MANIFEST)
+    (tmp_path / "quebrado").mkdir()
+    (tmp_path / "quebrado" / "plugin.toml").write_text("x = ", encoding="utf-8")
+    scan = scan_installed(root=tmp_path)
+    opened: list[str] = []
+    home = HomePage(lambda _tool_id: None, on_open_plugin=opened.append)
+
+    home.set_plugins(scan.valid)
+
+    cards = _cards(home.control)
+    assert len(cards) == len(TOOLS) + 2  # o inválido não ganha cartão
+    plugin_cards = cards[len(TOOLS) :]
+    assert {_card_icon(card) for card in plugin_cards} == {
+        ft.Icons.TABLE_CHART,
+        ft.Icons.EXTENSION,
+    }
+    for card in plugin_cards:
+        assert card.height == 200
+        card.on_click(None)
+    assert sorted(opened) == ["autor.icone", "autor.zeta"]
+    assert not (tmp_path / "autor.zeta" / "data" / "imported.txt").exists()
+    assert not [name for name in sys.modules if name.startswith(MODULE_PREFIX)]
+
+    home.set_plugins(())
+
+    assert [_card_title(card) for card in _cards(home.control)] == [
+        tool.label for tool in TOOLS
+    ]

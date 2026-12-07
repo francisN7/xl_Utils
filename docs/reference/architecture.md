@@ -108,13 +108,13 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/icons.py` | resolve o `[ui] icon` do plugin para um ícone Flet (`extension` se faltar) |
 | `ui/drive.py` | `DriveSession`: estado do Drive, login, abrir e salvar fora da UI thread |
 | `ui/pages/registry.py` | `TOOLS` e `FOOTER_PAGES`: a lista do que a navegação mostra |
-| `ui/pages/home.py` | hub com um cartão por ferramenta |
+| `ui/pages/home.py` | `HomePage`: hub com um cartão por nativa e por plugin válido |
 | `ui/pages/all_str.py` | página do Tratamento de Texto |
 | `ui/pages/cnj.py` | página do Extrair CNJs |
 | `ui/pages/cut.py` | página do Recortar Planilha e suas opções |
 | `ui/pages/merge.py` | página do Mesclar Planilhas e o quadro de colunas |
 | `ui/pages/batch.py` | auxiliares das ferramentas de lote |
-| `ui/pages/plugins.py` | área Plugins: lista, instala, remove e abre |
+| `ui/pages/plugins.py` | área Plugins: lista, instala, remove e guarda a página de cada plugin |
 | `ui/pages/plugin_tool.py` | página declarativa montada do manifesto |
 | `ui/components/tool_layout.py` | `ToolLayout`, `OptionsPanel` e `OverlayHost`: o ciclo de uma ferramenta |
 | `ui/components/file_input.py` | dropzone, lista de arquivos e botão do Drive |

@@ -192,18 +192,28 @@ def test_api_1_plugin_shows_the_retirement_reason(tmp_path: Path) -> None:
     assert any("unsupported_api" in text and "aposentada" in text for text in texts)
 
 
-def test_open_builds_the_declarative_page_and_back_returns(tmp_path: Path) -> None:
+def test_open_asks_the_app_and_builds_the_page_once(tmp_path: Path) -> None:
     plugin = installed_plugin(
         tmp_path,
         plugin_id="autor.opcoes",
         manifest=OPTIONS_MANIFEST,
     )
-    page = PluginsPage(root=tmp_path)
+    opened: list[str] = []
+    back: list[bool] = []
+    page = PluginsPage(
+        root=tmp_path,
+        on_open=opened.append,
+        on_back=lambda: back.append(True),
+    )
 
     page.open_plugin("autor.opcoes")
 
-    assert page.opened_id == "autor.opcoes"
-    view = page.control.content
+    assert opened == ["autor.opcoes"]
+    view = page.tool_page("autor.opcoes")
+    assert view is not None
+    assert page.tool_page("autor.opcoes") is view
+    assert page.cached_ids == ("autor.opcoes",)
+    assert page.tool_views() == (view,)
     layout = view.data["layout"]
     spec = PageSpec.from_manifest(plugin.manifest)
     texts = _texts(layout.control)
@@ -217,10 +227,40 @@ def test_open_builds_the_declarative_page_and_back_returns(tmp_path: Path) -> No
     checkboxes = _find(layout.control, ft.Checkbox)
     assert [item.label for item in checkboxes] == ["Detalhado"]
 
-    page.back()
-
-    assert page.opened_id is None
+    voltar = [b for b in _find(view, ft.TextButton) if b.content == "Voltar"]
+    assert len(voltar) == 1
+    voltar[0].on_click(None)
+    assert back == [True]
     assert any("autor.opcoes" in text for text in _texts(page.control))
+
+
+def test_unknown_plugin_has_no_page_and_does_not_open(tmp_path: Path) -> None:
+    opened: list[str] = []
+    page = PluginsPage(root=tmp_path, on_open=opened.append)
+
+    page.open_plugin("autor.nada")
+
+    assert opened == []
+    assert page.tool_page("autor.nada") is None
+    assert any("Plugin não encontrado" in text for text in _texts(page.control))
+
+
+def test_install_and_remove_notify_and_drop_the_cached_page(tmp_path: Path) -> None:
+    root = tmp_path / "plugins"
+    package = valid_package(tmp_path / "plugin.tar.xz")
+    write_sidecar(package)
+    changes: list[list[str]] = []
+    page = PluginsPage(
+        root=root,
+        on_change=lambda scan: changes.append([item.id for item in scan.valid]),
+    )
+
+    page.install(package)
+    assert page.tool_page("autor.teste") is not None
+    page.remove("autor.teste")
+
+    assert changes == [["autor.teste"], []]
+    assert page.cached_ids == ()
 
 
 def test_browse_and_open_do_not_import_plugin_code(tmp_path: Path) -> None:
@@ -229,7 +269,7 @@ def test_browse_and_open_do_not_import_plugin_code(tmp_path: Path) -> None:
     page = PluginsPage(root=tmp_path)
 
     page.open_plugin("autor.teste")
-    page.back()
+    page.tool_page("autor.teste")
     page.read()
 
     assert not marker.exists()
@@ -361,14 +401,14 @@ def test_remove_drops_the_loaded_module(tmp_path: Path) -> None:
     plugin = installed_plugin(tmp_path, files={"main.py": FRAMES})
     loader = PluginLoader()
     page = PluginsPage(root=tmp_path, loader=loader)
-    page.open_plugin(plugin.id)
+    page.tool_page(plugin.id)
     loader.load(plugin)
 
     page.remove(plugin.id)
 
     assert loader.loaded_ids() == ()
     assert not [name for name in sys.modules if name.startswith(MODULE_PREFIX)]
-    assert page.opened_id is None
+    assert page.cached_ids == ()
 
 
 def test_registry_has_a_single_plugins_entrance() -> None:

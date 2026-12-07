@@ -144,7 +144,10 @@ monta o `PluginRequest` (com o `WorkbookReader` de `reader.py`, que lê cada
 livro uma vez por `prepare_workbook`), chama `run` e valida o `PluginResult`.
 
 Na UI, `PluginsPage` lista manifestos e pastas inválidas, instala pelo seletor
-(confirma permissões antes) e remove com aviso sobre `data/`. `plugin_tool.py`
+(confirma permissões antes) e remove com aviso sobre `data/`; guarda a página
+de cada plugin (`tool_page`) e avisa o app por callbacks (`on_open`, `on_back`,
+`on_change`). O `app.py` mostra essa página fora da área e refaz os cartões do
+`HomePage` a cada mudança (ADR 0036). `plugin_tool.py`
 monta o `ToolLayout` a partir de `[ui]`/`[[options]]` e converte os controles
 com `core/plugins/page.py`.
 
@@ -201,7 +204,7 @@ nada é sobrescrito.
 | `test_save_split.py` | aba acima de `ROW_LIMIT` sai em `_parte1`, `_parte2`… |
 | `test_log.py` | `RunLog` e o diagnóstico sem conteúdo de célula |
 | `test_app_args.py` | `--web` e `--port` do app |
-| `test_home.py` | cartões do Início e o e-mail curto |
+| `test_home.py` | cartões do Início (nativas e plugins) e o e-mail curto |
 | `test_sidebar_navigation.py` | navegação por `id` e Plugins no rodapé |
 | `test_sidebar_icon.py` | ícone do app no dev, no executável e na janela |
 | `test_top_menu.py` | painel de perfis: abrir, trocar, sair e engrenagem |

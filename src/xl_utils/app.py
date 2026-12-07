@@ -7,6 +7,7 @@ from collections.abc import Sequence
 import flet as ft
 
 from xl_utils.shared import drive_cache, settings
+from xl_utils.shared.plugins.install import ScanResult
 from xl_utils.ui import theme
 from xl_utils.ui.assets import window_icon
 from xl_utils.ui.components.about_dialog import AboutDialog
@@ -15,7 +16,8 @@ from xl_utils.ui.components.sidebar import HOME_ID, Sidebar
 from xl_utils.ui.components.top_menu import TopMenu
 from xl_utils.ui.drive import DriveSession
 from xl_utils.ui.pages import FOOTER_PAGES, PAGES, TOOLS
-from xl_utils.ui.pages.home import build_home
+from xl_utils.ui.pages.home import HomePage
+from xl_utils.ui.pages.plugins import PluginsPage
 from xl_utils.ui.theme import build_theme
 
 
@@ -44,10 +46,15 @@ def main(page: ft.Page) -> None:
     content = ft.Container(expand=True)
     pages: dict[str, ft.Control] = {}
     pages_by_id = {tool.id: tool for tool in PAGES}
+    # Página à vista: id da sidebar, ou o plugin aberto e de onde veio (ADR 0036).
+    current = HOME_ID
+    plugin_origin = HOME_ID
 
     def show(page_id: str) -> None:
+        nonlocal current
+        current = page_id
         if page_id == HOME_ID:
-            content.content = home
+            content.content = home.control
         else:
             if page_id not in pages:
                 pages[page_id] = pages_by_id[page_id].build(drive)
@@ -60,6 +67,29 @@ def main(page: ft.Page) -> None:
 
     def handle_select(page_id: str) -> None:
         show(page_id)
+
+    def open_plugin(plugin_id: str, origin: str) -> None:
+        nonlocal current, plugin_origin
+        view = plugins.tool_page(plugin_id)
+        if view is None:
+            return
+        plugin_origin = origin
+        current = f"plugin:{plugin_id}"
+        sidebar.select("")
+        content.content = view
+        content.update()
+
+    def plugin_back() -> None:
+        open_tool(plugin_origin)
+
+    def plugins_changed(scan: ScanResult) -> None:
+        home.set_plugins(scan.valid)
+        if current == HOME_ID:
+            show(HOME_ID)
+        if current.startswith("plugin:") and current.removeprefix("plugin:") not in {
+            item.id for item in scan.valid
+        }:
+            open_tool(plugins_page.id)
 
     def change_theme(next_mode: str) -> None:
         nonlocal mode
@@ -75,8 +105,8 @@ def main(page: ft.Page) -> None:
         theme.restyle(sidebar.control, mapping)
         theme.restyle(menu_overlay, mapping)
         top_menu.refresh()
-        theme.restyle(home, mapping)
-        for view in pages.values():
+        theme.restyle(home.control, mapping)
+        for view in (*pages.values(), *plugins.tool_views()):
             theme.restyle(view, mapping)
         page.update()
 
@@ -88,7 +118,19 @@ def main(page: ft.Page) -> None:
         on_theme_change=change_theme,
         on_about=lambda: about_dialog.open(page),
     )
-    home = build_home(open_tool)
+    home = HomePage(
+        open_tool,
+        on_open_plugin=lambda plugin_id: open_plugin(plugin_id, HOME_ID),
+    )
+    plugins_page = pages_by_id["plugins"]
+    plugins = PluginsPage(
+        drive=drive,
+        on_open=lambda plugin_id: open_plugin(plugin_id, plugins_page.id),
+        on_back=plugin_back,
+        on_change=plugins_changed,
+    )
+    pages[plugins_page.id] = plugins.control
+    home.set_plugins(plugins.scan.valid)
     top_menu = TopMenu(drive, importer=client_import)
     menu_overlay = ft.Container(
         content=top_menu.control,

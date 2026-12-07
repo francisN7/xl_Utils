@@ -75,7 +75,7 @@ def build_plugin_page(
         parts.append(
             ft.Container(
                 content=ft.TextButton(
-                    "Plugins",
+                    "Voltar",
                     icon=ft.Icons.ARROW_BACK,
                     on_click=lambda _event: on_back(),
                 ),

@@ -1,4 +1,7 @@
-"""Área “Plugins”: lista, instalação, remoção e abertura da ferramenta."""
+"""Área “Plugins”: lista, instalação e remoção; guarda a página de cada plugin.
+
+A página do plugin é mostrada pelo app, fora desta área (ADR 0036).
+"""
 
 from __future__ import annotations
 
@@ -32,13 +35,18 @@ from xl_utils.shared.plugins.install import (
 from xl_utils.shared.plugins.loader import PluginLoader
 from xl_utils.ui import theme
 from xl_utils.ui.drive import DriveSession
+from xl_utils.ui.icons import plugin_icon
 from xl_utils.ui.pages.plugin_tool import build_plugin_page
 
 ARCHIVE_EXTENSIONS = ["xz", "txz"]
 
 
 class PluginsPage:
-    """Lista os plugins instalados e abre cada ferramenta sob demanda."""
+    """Lista os plugins instalados e monta a página de cada um sob demanda.
+
+    ``on_open(id)`` pede ao app que mostre a página do plugin; ``on_back`` é o
+    “← Voltar” dessa página; ``on_change(scan)`` avisa que a lista mudou.
+    """
 
     def __init__(
         self,
@@ -46,11 +54,17 @@ class PluginsPage:
         loader: PluginLoader | None = None,
         drive: DriveSession | None = None,
         root: Path | None = None,
+        on_open: Callable[[str], None] | None = None,
+        on_back: Callable[[], None] | None = None,
+        on_change: Callable[[ScanResult], None] | None = None,
     ) -> None:
         self._loader = loader or PluginLoader()
         self._drive = drive
         self._root = root
-        self._open_id: str | None = None
+        self._on_open = on_open
+        self._on_back = on_back
+        self._on_change = on_change
+        self._tool_pages: dict[str, ft.Control] = {}
         self._picker = ft.FilePicker()
         self._picker_attached = False
         self._busy = False
@@ -58,10 +72,7 @@ class PluginsPage:
         self._scan: ScanResult = scan_installed(root=root)
         self._notice = ft.Text("", size=theme.FONT_SM, color=theme.GREEN)
         self._list = ft.Column(spacing=12, expand=True, scroll=ft.ScrollMode.HIDDEN)
-        self._area = ft.Container(expand=True)
-        self._list_view = self._build_list()
-        self._area.content = self._list_view
-        self.control = self._area
+        self.control = self._build_list()
         self._render_list()
 
     # --- leitura e ações sem UI -------------------------------------------
@@ -72,14 +83,20 @@ class PluginsPage:
         return self._scan
 
     @property
-    def opened_id(self) -> str | None:
-        """ID da ferramenta aberta, ou ``None`` quando a lista está à vista."""
-        return self._open_id
+    def cached_ids(self) -> tuple[str, ...]:
+        """IDs com página montada (o estado da tela vive nelas)."""
+        return tuple(self._tool_pages)
+
+    def tool_views(self) -> tuple[ft.Control, ...]:
+        """Páginas montadas, para a troca de tema."""
+        return tuple(self._tool_pages.values())
 
     def read(self) -> ScanResult:
-        """Relê a pasta de plugins e atualiza a lista."""
+        """Relê a pasta de plugins, atualiza a lista e avisa o app."""
         self._scan = scan_installed(root=self._root)
         self._render_list()
+        if self._on_change is not None:
+            self._on_change(self._scan)
         return self._scan
 
     def prepare(self, archive: Path) -> PackageInfo:
@@ -99,6 +116,7 @@ class PluginsPage:
             app_version=__version__,
         )
         self._loader.forget(plugin.id)
+        self._tool_pages.pop(plugin.id, None)
         self.read()
         return plugin
 
@@ -106,26 +124,40 @@ class PluginsPage:
         """Remove o plugin (com ``data/``) e invalida o módulo carregado."""
         uninstall_plugin(plugin_id, root=self._root)
         self._loader.forget(plugin_id)
-        if self._open_id == plugin_id:
-            self.back()
+        self._tool_pages.pop(plugin_id, None)
         self.read()
 
-    def open_plugin(self, plugin_id: str) -> None:
-        """Abre a ferramenta de um plugin válido."""
+    def tool_page(self, plugin_id: str) -> ft.Control | None:
+        """Página do plugin válido, montada uma vez; ``None`` se não existe.
+
+        Só lê o manifesto: o código carrega no primeiro Executar (ADR 0024).
+        """
+        page = self._tool_pages.get(plugin_id)
+        if page is not None:
+            return page
         plugin = next(
             (item for item in self._scan.valid if item.id == plugin_id),
             None,
         )
         if plugin is None:
+            return None
+        page = build_plugin_page(
+            plugin,
+            loader=self._loader,
+            drive=self._drive,
+            on_back=self._on_back,
+        )
+        self._tool_pages[plugin_id] = page
+        return page
+
+    def open_plugin(self, plugin_id: str) -> None:
+        """Pede ao app que mostre a página de um plugin válido."""
+        if not any(item.id == plugin_id for item in self._scan.valid):
             self._fail("Plugin não encontrado", f"Releia a lista: {plugin_id}.")
             return
-        self._open(plugin)
-
-    def back(self) -> None:
-        """Volta da ferramenta para a lista."""
-        self._open_id = None
-        self._area.content = self._list_view
-        self._refresh()
+        self._notice.value = ""
+        if self._on_open is not None:
+            self._on_open(plugin_id)
 
     # --- UI: lista --------------------------------------------------------
 
@@ -212,7 +244,11 @@ class PluginsPage:
                 controls=[
                     ft.Row(
                         controls=[
-                            ft.Icon(ft.Icons.EXTENSION, color=theme.PURPLE, size=20),
+                            ft.Icon(
+                                plugin_icon(manifest.ui.icon if manifest else ""),
+                                color=theme.PURPLE,
+                                size=20,
+                            ),
                             ft.Column(
                                 controls=[
                                     ft.Text(
@@ -232,7 +268,9 @@ class PluginsPage:
                             ft.FilledButton(
                                 "Abrir",
                                 icon=ft.Icons.PLAY_ARROW,
-                                on_click=lambda _event, item=plugin: self._open(item),
+                                on_click=lambda _event, item=plugin: self.open_plugin(
+                                    item.id
+                                ),
                             ),
                             ft.OutlinedButton(
                                 "Pasta",
@@ -454,19 +492,6 @@ class PluginsPage:
             self._fail("Não foi possível remover", str(error))
             return
         self._ok(f"{plugin.name} removido.")
-
-    # --- UI: abrir --------------------------------------------------------
-
-    def _open(self, plugin: InstalledPlugin) -> None:
-        self._notice.value = ""
-        self._open_id = plugin.id
-        self._area.content = build_plugin_page(
-            plugin,
-            loader=self._loader,
-            drive=self._drive,
-            on_back=self.back,
-        )
-        self._refresh()
 
     # --- utilidades -------------------------------------------------------
 

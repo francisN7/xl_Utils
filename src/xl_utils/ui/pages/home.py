@@ -1,124 +1,169 @@
-"""Tela inicial com um cartão por ferramenta."""
+"""Tela inicial com um cartão por ferramenta nativa e por plugin válido."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 import flet as ft
 
+from xl_utils.shared.plugins.install import InstalledPlugin
 from xl_utils.ui import theme
+from xl_utils.ui.icons import plugin_icon
 from xl_utils.ui.pages.registry import TOOLS
 
 
-def build_home(on_open: Callable[[str], None]) -> ft.Control:
-    """Monta o hub que leva a cada ferramenta."""
-    cards = [
-        ft.Container(
+def tool_card(
+    icon: ft.IconData,
+    label: str,
+    description: str,
+    on_click: Callable[[], None],
+) -> ft.Container:
+    """Cartão do Início, igual para nativas e plugins."""
+    return ft.Container(
+        content=ft.Column(
+            controls=[
+                ft.Row(
+                    controls=[
+                        ft.Container(
+                            content=ft.Icon(icon, size=20, color=theme.PURPLE),
+                            bgcolor=theme.ICON_BG,
+                            border_radius=8,
+                            padding=8,
+                        ),
+                        ft.Text(
+                            label,
+                            size=theme.FONT_MD,
+                            weight=ft.FontWeight.BOLD,
+                            expand=True,
+                            max_lines=1,
+                            no_wrap=True,
+                            overflow=ft.TextOverflow.ELLIPSIS,
+                        ),
+                        ft.Icon(ft.Icons.ARROW_FORWARD, size=16, color=theme.MUTED),
+                    ],
+                    spacing=10,
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                ),
+                ft.Text(
+                    description,
+                    size=theme.FONT_SM,
+                    color=theme.MUTED,
+                    max_lines=2,
+                    overflow=ft.TextOverflow.ELLIPSIS,
+                    tooltip=description,
+                ),
+                ft.Container(expand=True),
+                ft.Text(
+                    "Abrir ferramenta →",
+                    size=theme.FONT_SM,
+                    weight=ft.FontWeight.BOLD,
+                    color=theme.PURPLE,
+                ),
+            ],
+            spacing=10,
+            expand=True,
+        ),
+        on_click=lambda _event: on_click(),
+        bgcolor=theme.SURFACE,
+        border=ft.Border.all(1, theme.BORDER),
+        border_radius=12,
+        padding=16,
+        height=200,
+        clip_behavior=ft.ClipBehavior.HARD_EDGE,
+        ink=True,
+        col={"sm": 12, "md": 6, "lg": 3},
+    )
+
+
+class HomePage:
+    """Hub com as nativas e os plugins válidos.
+
+    ``control`` é refeito inteiro a cada ``set_plugins``: mudar a grade de um
+    Início fora da tela deixa o cliente Flet fora de sincronia (cartões
+    duplicados, ``IndexError``). Quem mostra o Início lê ``control`` na hora.
+    """
+
+    def __init__(
+        self,
+        on_open: Callable[[str], None],
+        on_open_plugin: Callable[[str], None] | None = None,
+    ) -> None:
+        self._on_open = on_open
+        self._on_open_plugin = on_open_plugin
+        self._plugins: tuple[InstalledPlugin, ...] = ()
+        self.control = self._build()
+
+    def set_plugins(self, plugins: Sequence[InstalledPlugin]) -> None:
+        """Refaz o Início com os plugins válidos depois das nativas, por nome.
+
+        Só lê o manifesto: nenhum código do plugin é importado (ADR 0024).
+        """
+        self._plugins = tuple(sorted(plugins, key=lambda item: item.name.casefold()))
+        self.control = self._build()
+
+    def _build(self) -> ft.Container:
+        cards = [
+            tool_card(
+                tool.icon,
+                tool.label,
+                tool.description,
+                lambda tool_id=tool.id: self._on_open(tool_id),
+            )
+            for tool in TOOLS
+        ]
+        cards.extend(
+            tool_card(
+                plugin_icon(plugin.manifest.ui.icon if plugin.manifest else ""),
+                plugin.name,
+                plugin.manifest.description if plugin.manifest else "",
+                lambda plugin_id=plugin.id: self._open_plugin(plugin_id),
+            )
+            for plugin in self._plugins
+        )
+        return ft.Container(
             content=ft.Column(
                 controls=[
-                    ft.Row(
+                    ft.Column(
                         controls=[
-                            ft.Container(
-                                content=ft.Icon(
-                                    tool.icon,
-                                    size=20,
-                                    color=theme.PURPLE,
-                                ),
-                                bgcolor=theme.ICON_BG,
-                                border_radius=8,
-                                padding=8,
+                            ft.Text(
+                                "O que você precisa fazer hoje?",
+                                size=theme.FONT_HERO,
+                                weight=ft.FontWeight.BOLD,
                             ),
                             ft.Text(
-                                tool.label,
-                                size=theme.FONT_MD,
-                                weight=ft.FontWeight.BOLD,
-                                expand=True,
-                                max_lines=1,
-                                no_wrap=True,
-                                overflow=ft.TextOverflow.ELLIPSIS,
-                            ),
-                            ft.Icon(
-                                ft.Icons.ARROW_FORWARD,
-                                size=16,
+                                "Escolha uma ferramenta. O estado de cada uma é "
+                                "preservado enquanto você navega.",
+                                size=theme.FONT_SM,
                                 color=theme.MUTED,
                             ),
                         ],
-                        spacing=10,
-                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        spacing=4,
+                    ),
+                    ft.ResponsiveRow(
+                        controls=cards,
+                        spacing=12,
+                        run_spacing=12,
+                        alignment=ft.MainAxisAlignment.START,
                     ),
                     ft.Text(
-                        tool.description,
-                        size=theme.FONT_SM,
+                        "Toda leitura passa pelo pipeline de texto seguro: nada de "
+                        "notação científica, zeros perdidos ou emojis.",
+                        size=theme.FONT_XS,
                         color=theme.MUTED,
-                        max_lines=2,
-                        overflow=ft.TextOverflow.ELLIPSIS,
-                        tooltip=tool.description,
-                    ),
-                    ft.Container(expand=True),
-                    ft.Text(
-                        "Abrir ferramenta →",
-                        size=theme.FONT_SM,
-                        weight=ft.FontWeight.BOLD,
-                        color=theme.PURPLE,
+                        italic=True,
                     ),
                 ],
-                spacing=10,
+                spacing=20,
+                scroll=ft.ScrollMode.HIDDEN,
                 expand=True,
             ),
-            on_click=lambda _event, tool_id=tool.id: on_open(tool_id),
-            bgcolor=theme.SURFACE,
-            border=ft.Border.all(1, theme.BORDER),
-            border_radius=12,
-            padding=16,
-            height=200,
-            clip_behavior=ft.ClipBehavior.HARD_EDGE,
-            ink=True,
-            col={"sm": 12, "md": 6, "lg": 3},
-        )
-        for tool in TOOLS
-    ]
-
-    sections: list[ft.Control] = [
-        ft.Column(
-            controls=[
-                ft.Text(
-                    "O que você precisa fazer hoje?",
-                    size=theme.FONT_HERO,
-                    weight=ft.FontWeight.BOLD,
-                ),
-                ft.Text(
-                    "Escolha uma ferramenta. O estado de cada uma é "
-                    "preservado enquanto você navega.",
-                    size=theme.FONT_SM,
-                    color=theme.MUTED,
-                ),
-            ],
-            spacing=4,
-        )
-    ]
-    sections.extend(
-        [
-            ft.ResponsiveRow(
-                controls=cards,
-                spacing=12,
-                run_spacing=12,
-                alignment=ft.MainAxisAlignment.START,
-            ),
-            ft.Text(
-                "Toda leitura passa pelo pipeline de texto seguro: nada de "
-                "notação científica, zeros perdidos ou emojis.",
-                size=theme.FONT_XS,
-                color=theme.MUTED,
-                italic=True,
-            ),
-        ]
-    )
-
-    return ft.Container(
-        content=ft.Column(
-            controls=sections,
-            spacing=20,
-            scroll=ft.ScrollMode.HIDDEN,
+            padding=24,
             expand=True,
-        ),
-        padding=24,
-        expand=True,
-    )
+        )
+
+    def _open_plugin(self, plugin_id: str) -> None:
+        if self._on_open_plugin is not None:
+            self._on_open_plugin(plugin_id)
+
+
+def build_home(on_open: Callable[[str], None]) -> ft.Control:
+    """Monta o hub só com as nativas (uso sem plugins, como nos testes)."""
+    return HomePage(on_open).control

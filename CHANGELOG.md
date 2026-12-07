@@ -8,6 +8,9 @@ decisões nos ADRs.
 
 ### Changed
 
+- A página de um plugin é a mesma pelo cartão do Início e pelo **Abrir** da
+  área Plugins, com **← Voltar** para onde se veio; clicar em **Plugins** na
+  sidebar sempre mostra a lista.
 - O rodapé da sidebar ficou na ordem Plugins, tema e versão do app; o
   `uv · Python 3.15` saiu dele e o Python passou para o Sobre.
 - Abrir uma planilha ou escolher a pasta no Drive não pede mais consentimento a
@@ -19,6 +22,10 @@ decisões nos ADRs.
 
 ### Added
 
+- Cada plugin instalado vira um **cartão no Início**, depois das ferramentas
+  nativas, e abre direto a ferramenta; instalar ou remover atualiza os cartões
+  na hora. O plugin pode escolher o ícone com `[ui] icon` (API `"2.2"`,
+  ADR 0036).
 - Plugins com entradas nomeadas mostram os **chips de abas**, como as
   ferramentas nativas: só as abas marcadas chegam ao plugin. Um plugin pode
   declarar `first_sheet_only` (API `"2.1"`) para ler só a primeira aba de cada
