@@ -263,6 +263,9 @@ class ToolLayout:
         )
 
         self._overlay = OverlayHost()
+        # Host próprio da prévia: o das opções já guarda o quadro do Mesclar.
+        self._preview_overlay = OverlayHost()
+        self.result.set_overlay(self._preview_overlay)
         options_control, self._options_refresh = _build_options(
             options,
             self.state,
@@ -324,7 +327,7 @@ class ToolLayout:
             expand=True,
         )
         self.control = ft.Stack(
-            controls=[page, self._overlay.control],
+            controls=[page, self._overlay.control, self._preview_overlay.control],
             fit=ft.StackFit.EXPAND,
             expand=True,
         )

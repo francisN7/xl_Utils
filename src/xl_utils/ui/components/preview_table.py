@@ -2,13 +2,18 @@
 
 import contextlib
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import flet as ft
 import pandas as pd
 
 from xl_utils.ui import theme
 
-MAX_ROWS = 100
+if TYPE_CHECKING:
+    from xl_utils.ui.components.tool_layout import OverlayHost
+
+# Linhas mostradas na prévia (normal e expandida); o arquivo gravado tem todas.
+MAX_ROWS = 15
 # Largura máxima de uma célula (e do cabeçalho) da prévia, em px.
 CELL_MAX_WIDTH = 260
 # Quantos caracteres cabem, por estimativa, em CELL_MAX_WIDTH com FONT_XS;
@@ -24,13 +29,10 @@ class PreviewTable:
     def __init__(self) -> None:
         self._frames: dict[str, pd.DataFrame] = {}
         self._dispatch: Dispatcher | None = None
-        self._sheet = ft.Dropdown(
-            visible=False,
-            dense=True,
-            width=180,
-            text_size=theme.FONT_XS,
-            on_select=self._sheet_changed,
-        )
+        self._overlay: OverlayHost | None = None
+        self._expanded = False
+        self._sheet = _sheet_dropdown(self._sheet_changed)
+        self._full_sheet = _sheet_dropdown(self._sheet_changed)
         self._empty = ft.Text(
             "Nenhum resultado para pré-visualizar.",
             size=theme.FONT_SM,
@@ -40,18 +42,19 @@ class PreviewTable:
             height=0,
             clip_behavior=ft.ClipBehavior.HARD_EDGE,
         )
+        self._expand_button = ft.IconButton(
+            icon=ft.Icons.FULLSCREEN,
+            icon_size=18,
+            tooltip="Expandir a prévia",
+            visible=False,
+            on_click=lambda _event: self.expand(),
+        )
         self.control = ft.Column(
             controls=[
                 ft.Row(
-                    controls=[
-                        ft.Text(
-                            "Prévia",
-                            size=theme.FONT_SM,
-                            weight=ft.FontWeight.BOLD,
-                        ),
-                        self._sheet,
-                    ],
+                    controls=[_title(), self._sheet, self._expand_button],
                     spacing=12,
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
                 ),
                 self._empty,
                 self._body,
@@ -59,6 +62,57 @@ class PreviewTable:
             spacing=8,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
         )
+
+        self._full_body = ft.Container(
+            expand=True,
+            clip_behavior=ft.ClipBehavior.HARD_EDGE,
+        )
+        self._restore_button = ft.IconButton(
+            icon=ft.Icons.FULLSCREEN_EXIT,
+            icon_size=18,
+            tooltip="Restaurar a prévia",
+            on_click=lambda _event: self.restore(),
+        )
+        self._full_panel = ft.Container(
+            content=ft.Column(
+                controls=[
+                    # A reserva deixa o Restaurar fora do menu do topo, que
+                    # fica por cima de tudo no canto direito.
+                    ft.Container(
+                        content=ft.Row(
+                            controls=[
+                                ft.Row(
+                                    controls=[_title(), self._full_sheet],
+                                    spacing=12,
+                                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                                ),
+                                self._restore_button,
+                            ],
+                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        ),
+                        padding=ft.Padding.only(right=theme.TOP_MENU_RESERVE),
+                    ),
+                    self._full_body,
+                ],
+                spacing=10,
+                expand=True,
+            ),
+            padding=24,
+            bgcolor=theme.BACKGROUND,
+            expand=True,
+        )
+
+    @property
+    def expanded(self) -> bool:
+        """Diz se a prévia está aberta em tela cheia."""
+        return self._expanded
+
+    def set_overlay(self, overlay: OverlayHost) -> None:
+        """Liga a tela cheia: o painel fica montado para acompanhar o tema."""
+        self._overlay = overlay
+        overlay.mount(self._full_panel)
+        self._expand_button.visible = bool(self._frames)
 
     def set_dispatcher(self, dispatch: Dispatcher | None) -> None:
         """Agenda as atualizações no loop da página."""
@@ -69,34 +123,63 @@ class PreviewTable:
         names = list(self._frames)
 
         if not names:
-            self._sheet.visible = False
+            if self._expanded:
+                self.restore()
+            for sheet in (self._sheet, self._full_sheet):
+                sheet.visible = False
             self._empty.visible = True
             self._body.content = None
+            self._full_body.content = None
             self._body.height = 0
         else:
             self._body.height = 240
-            self._sheet.options = [
-                ft.DropdownOption(key=name, text=name) for name in names
-            ]
-            self._sheet.value = names[0]
-            self._sheet.visible = len(names) > 1
+            for sheet in (self._sheet, self._full_sheet):
+                sheet.options = [
+                    ft.DropdownOption(key=name, text=name) for name in names
+                ]
+                sheet.value = names[0]
+                sheet.visible = len(names) > 1
             self._empty.visible = False
             self._show(names[0])
+        self._expand_button.visible = bool(names) and self._overlay is not None
 
         self._refresh()
 
     def set_frame(self, frame: pd.DataFrame | None, name: str = "Planilha1") -> None:
         self.set_frames({name: frame} if frame is not None else None)
 
-    def _sheet_changed(self, _event=None) -> None:
-        if self._sheet.value:
-            self._show(self._sheet.value)
+    def expand(self) -> None:
+        """Abre a mesma tabela sobre a página, sem reconstruí-la."""
+        if self._overlay is None or not self._frames or self._expanded:
+            return
+        self._expanded = True
+        self._full_body.content, self._body.content = self._body.content, None
+        self._overlay.show()
+        self._refresh()
+
+    def restore(self) -> None:
+        """Devolve a tabela ao cartão de resultado, na aba escolhida."""
+        if not self._expanded:
+            return
+        self._expanded = False
+        self._body.content, self._full_body.content = self._full_body.content, None
+        if self._overlay is not None:
+            self._overlay.hide()
+        self._refresh()
+
+    def _sheet_changed(self, event=None) -> None:
+        control = getattr(event, "control", None)
+        value = control.value if control is not None else self._sheet.value
+        if value and value in self._frames:
+            self._sheet.value = value
+            self._full_sheet.value = value
+            self._show(value)
             self._refresh()
 
     def _show(self, name: str) -> None:
         # A rolagem vertical fica por dentro: a roda sobre a tabela deve rolar as
         # linhas, enquanto a linha externa cuida do transbordo horizontal.
-        self._body.content = ft.Row(
+        content = ft.Row(
             controls=[
                 ft.Column(
                     controls=[self._build_table(self._frames[name])],
@@ -107,6 +190,10 @@ class PreviewTable:
             vertical_alignment=ft.CrossAxisAlignment.STRETCH,
             expand=True,
         )
+        if self._expanded:
+            self._full_body.content = content
+        else:
+            self._body.content = content
 
     def _build_table(self, frame: pd.DataFrame) -> ft.DataTable:
         columns = [
@@ -147,6 +234,22 @@ class PreviewTable:
     def _update_now(self) -> None:
         with contextlib.suppress(RuntimeError):
             self.control.update()
+        with contextlib.suppress(RuntimeError):
+            self._full_panel.update()
+
+
+def _title() -> ft.Text:
+    return ft.Text("Prévia", size=theme.FONT_SM, weight=ft.FontWeight.BOLD)
+
+
+def _sheet_dropdown(on_select: Callable) -> ft.Dropdown:
+    return ft.Dropdown(
+        visible=False,
+        dense=True,
+        width=180,
+        text_size=theme.FONT_XS,
+        on_select=on_select,
+    )
 
 
 def _cell(value: object) -> str:

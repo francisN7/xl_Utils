@@ -283,11 +283,16 @@ painel entra em **“Pronto para salvar”**: a prévia aparece, mas nenhum arqu
 
 A prévia mostra:
 
-- primeiras 100 linhas e todas as colunas;
+- primeiras 15 linhas e todas as colunas (o arquivo gravado tem todas);
 - cada célula e cabeçalho com até 260 px: texto mais longo termina em `…` e
   mostra o valor inteiro no tooltip (com quebra de linha, só a 1ª linha aparece);
 - rolagem vertical com barra oculta e horizontal com barra só quando precisa;
 - vista fixa de 240 px, com o log limitado a 160 px para não espremer a prévia;
+- botão **Expandir** (`FULLSCREEN`) ao lado de “Prévia”, só com resultado: a
+  mesma tabela abre em tela cheia sobre a página, com o seletor de aba e
+  **Restaurar** (`FULLSCREEN_EXIT`); a aba escolhida vale nos dois modos e
+  limpar a prévia fecha a tela cheia. A tela cheia usa um `OverlayHost` próprio
+  no `ToolLayout` (o das opções guarda o quadro do Mesclar); sem Esc;
 - “Copiar log” copia os eventos; “Copiar diagnóstico” copia versões, arquivos,
   abas, opções, resultado e, quando houver, tipo, mensagem, causa e traceback;
 - cabeçalho da tabela com fundo próprio, acompanhando a rolagem;

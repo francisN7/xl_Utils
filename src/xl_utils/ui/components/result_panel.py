@@ -16,6 +16,7 @@ from xl_utils.ui import theme
 from xl_utils.ui.components.preview_table import PreviewTable
 
 if TYPE_CHECKING:
+    from xl_utils.ui.components.tool_layout import OverlayHost
     from xl_utils.ui.drive import DriveSaved
 
 _LOG_MAX_HEIGHT = 160
@@ -232,6 +233,10 @@ class ResultPanel:
         """Agenda as atualizações no loop da página, fora da thread de trabalho."""
         self._dispatch = dispatch
         self.preview.set_dispatcher(dispatch)
+
+    def set_overlay(self, overlay: OverlayHost) -> None:
+        """Liga a tela cheia da prévia à área que cobre a página."""
+        self.preview.set_overlay(overlay)
 
     def start_progress(self, total: int) -> None:
         """Mostra a barra indeterminada antes do primeiro arquivo."""

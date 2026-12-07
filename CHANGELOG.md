@@ -8,6 +8,10 @@ decisões nos ADRs.
 
 ### Changed
 
+- A **prévia** do resultado mostra só as 15 primeiras linhas (antes, 100) e
+  ganhou o botão **Expandir**, que abre a tabela em tela cheia, com
+  **Restaurar** para voltar; a aba escolhida vale nos dois modos. O arquivo
+  gravado continua com todas as linhas.
 - A página de um plugin é a mesma pelo cartão do Início e pelo **Abrir** da
   área Plugins, com **← Voltar** para onde se veio; clicar em **Plugins** na
   sidebar sempre mostra a lista.
