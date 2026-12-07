@@ -4,19 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S38 — Sidebar que recolhe em janela estreita
-- **Próxima:** S39 — Reordenar antes de recortar (`docs/sessions/S39-reordenar-antes-de-recortar.md`)
+- **Última concluída:** S39 — Reordenar antes de recortar
+- **Próxima:** S40 — Extrator de CNJ aceita PDF (`docs/sessions/S40-cnj-aceita-pdf.md`)
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `dfcf657` — S37 (último antes da S38)
-- **Decisões:** ADRs 0015–0037 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
+- **Retorno:** `2180fd0` — chore de dependências (último antes da S39)
+- **Decisões:** ADRs 0015–0038 (adendos: 0018 S25, 0019 S22b, 0021 S23b, 0026 S24).
 
 ## Pronto
 
-- S38: `Sidebar.set_compact` (trilho de 72 px abaixo de 900 px) e faixa do menu do topo abaixo de 600 px (`place_menu` em `app.py`, `theme.menu_band`/`set_menu_band_reserved`); `page.on_resize` só redesenha quando o modo muda (ADR 0037).
+- S39: `core/tools/sort.sort_frame` (chave derivada por tipo, estável, sem chave no fim); `run_cut(..., sort_plan={aba: [SortKey]})`; `CutOptions` em `ui/pages/cut.py` com menu de aba, 3 prioridades e copiar (ADR 0038).
 
 ## Próximo passo
 
-Executar a S39 (questionário de tipos, não convertidos e ordem por aba no início). Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
+Executar a S40 (questionário de biblioteca de PDF, formato da saída e CNJ quase válido no início). Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”.
 Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`.
 Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 

@@ -31,6 +31,11 @@ decisões nos ADRs.
 
 ### Added
 
+- **Recortar** pode ordenar cada aba antes de dividir: até 3 colunas, cada uma
+  como texto, número ou data (dd/mm/aaaa ou mm/dd/aaaa), em ordem crescente ou
+  decrescente, com botão para copiar a ordem para as outras abas. Vazios e
+  valores que não se encaixam no tipo vão para o fim, com a contagem no
+  resultado; as células são gravadas sem mudança (ADR 0038).
 - Cada plugin instalado vira um **cartão no Início**, depois das ferramentas
   nativas, e abre direto a ferramenta; instalar ou remover atualiza os cartões
   na hora. O plugin pode escolher o ícone com `[ui] icon` (API `"2.2"`,

@@ -275,6 +275,15 @@
         <ul>
           <li><b>Linhas por arquivo:</b> cada arquivo leva esse número de linhas; o que sobrar vai para o último.</li>
           <li><b>Quantidade de arquivos:</b> divide cada aba nesse número de partes, com no máximo uma linha de diferença entre elas. Se pedir mais arquivos do que linhas, o número é reduzido para não sair arquivo vazio.</li>
+          <li><b>Ordenar antes de recortar:</b> escolha a aba e até 3 colunas, cada uma com tipo e sentido (crescente ou decrescente). <b>Copiar para as outras abas</b> repete a ordem onde houver colunas com o mesmo nome; aba sem coluna escolhida fica na ordem original.</li>
+        </ul>
+        <h3>Tipos de ordenação</h3>
+        <ul>
+          <li><b>Texto:</b> ordem alfabética, sem diferença de maiúsculas e acentos.</li>
+          <li><b>Número:</b> aceita <code>1.234,56</code>, <code>1234.56</code> e <code>R$ 10,00</code>. <code>1.234</code> conta como mil duzentos e trinta e quatro.</li>
+          <li><b>Data (dd/mm/aaaa)</b> e <b>Data (mm/dd/aaaa)</b>: aceitam também ano com 2 dígitos (<code>00</code> a <code>68</code> viram 2000; <code>69</code> a <code>99</code>, 1900) e <code>aaaa-mm-dd</code>. Data com hora não é reconhecida.</li>
+          <li>Células vazias e valores que não se encaixam no tipo vão para o fim, nos dois sentidos, e o resultado mostra quantas foram. Linhas empatadas mantêm a ordem do arquivo.</li>
+          <li>Só a ordem muda: as células são gravadas como estavam.</li>
         </ul>
         <h3>Saída</h3>
         <ul>

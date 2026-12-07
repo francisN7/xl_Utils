@@ -157,6 +157,15 @@ quebras preservadas; padronização e deduplicação de CNJ). Recorte e merge
 mantêm o card, respectivamente com o campo de linhas e o quadro de colunas; sem
 opções, o resultado passa a ser o cartão “2. Resultado”.
 
+No recorte, abaixo do modo, a caixa **“Ordenar antes de recortar”** abre o menu
+**Aba** (`arquivo · aba` com vários arquivos), três prioridades (coluna; tipo e
+sentido lado a lado, que quebram linha se faltar largura) e **“Copiar para as
+outras abas”**, que repete a ordem pelo nome da coluna e diz onde faltou alguma.
+A 2ª e a 3ª começam em “(nenhuma)”; cada aba guarda a sua ordem ao trocar no
+menu. As colunas vêm das abas marcadas e se atualizam com a seleção. Quando
+algo fica no fim, o resumo do resultado ganha “· N vazio(s) e M não
+convertido(s) no fim” (ADR 0038).
+
 ### Seleção de abas
 
 Abaixo da lista de arquivos, o card “1. Entrada” mostra chips com o nome de cada

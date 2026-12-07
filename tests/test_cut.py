@@ -443,3 +443,136 @@ def test_page_rejects_zero_parts(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="quantidade de arquivos por aba"):
         run_cut_page(state, panel, NullReporter(), CancelToken())
+
+
+def _two_sheets(tmp_path: Path) -> Path:
+    source = tmp_path / "entrada.xlsx"
+    with pd.ExcelWriter(source) as writer:
+        _sales().to_excel(writer, sheet_name="Vendas", index=False)
+        pd.DataFrame({"Id": ["z", "y"], "Outro": ["1", "2"]}).to_excel(
+            writer, sheet_name="Clientes", index=False
+        )
+    return source
+
+
+def _loaded_state(source: Path) -> ToolState:
+    state = ToolState(files=[source])
+    state.set_sheet_names({source: ["Vendas", "Clientes"]}, all_sheets=True)
+    return state
+
+
+def test_sort_block_follows_the_checkbox(tmp_path: Path) -> None:
+    state = _loaded_state(_two_sheets(tmp_path))
+    panel = cut_options(state)
+
+    assert not panel._sort_block.visible
+    panel._enabled.value = True
+    panel._enabled.on_change(None)
+
+    assert panel._sort_block.visible
+    assert [option.text for option in panel._sheet.options] == ["Vendas", "Clientes"]
+    columns = [option.key for option in panel._rows[0].column.options]
+    assert columns[1:] == ["Data", "Valor", "Id"]
+
+
+def test_each_sheet_keeps_its_own_priorities(tmp_path: Path) -> None:
+    source = _two_sheets(tmp_path)
+    state = _loaded_state(source)
+    panel = cut_options(state)
+
+    first = panel._rows[0]
+    first.column.value = "Data"
+    first.kind.value = SortKind.DATE_BR.value
+    first.direction.value = "desc"
+    first.column.on_select(None)
+    panel._sheet.value = "1"
+    panel._sheet.on_select(None)
+
+    assert first.column.value == "__nenhuma__"
+    assert [option.key for option in first.column.options][1:] == ["Id", "Outro"]
+    first.column.value = "Id"
+    first.column.on_select(None)
+    panel._sheet.value = "0"
+    panel._sheet.on_select(None)
+
+    assert first.column.value == "Data"
+    assert first.direction.value == "desc"
+    assert state.options["sort_plan"] == {
+        (source, "Vendas"): [SortKey("Data", SortKind.DATE_BR, descending=True)],
+        (source, "Clientes"): [SortKey("Id")],
+    }
+
+
+def test_copy_applies_the_order_by_column_name(tmp_path: Path) -> None:
+    source = _two_sheets(tmp_path)
+    state = _loaded_state(source)
+    panel = cut_options(state)
+
+    panel._rows[0].column.value = "Valor"
+    panel._rows[0].column.on_select(None)
+    panel._rows[1].column.value = "Id"
+    panel._rows[1].column.on_select(None)
+    panel._copy.on_click(None)
+
+    assert state.options["sort_plan"][(source, "Clientes")] == [SortKey("Id")]
+    assert "Clientes" in panel._sort_hint.value
+
+
+def test_refresh_drops_sheets_that_left_the_selection(tmp_path: Path) -> None:
+    source = _two_sheets(tmp_path)
+    state = _loaded_state(source)
+    panel = cut_options(state)
+    panel._sheet.value = "1"
+    panel._sheet.on_select(None)
+    panel._rows[0].column.value = "Id"
+    panel._rows[0].column.on_select(None)
+
+    state.selected_sheets = {source: {"Vendas"}}
+    panel.refresh()
+
+    assert state.options["sort_plan"] == {}
+    assert [option.text for option in panel._sheet.options] == ["Vendas"]
+    assert panel._rows[0].column.value == "__nenhuma__"
+
+
+def test_refresh_waits_for_the_sheets(tmp_path: Path) -> None:
+    state = ToolState(files=[_two_sheets(tmp_path)])
+
+    panel = cut_options(state)
+
+    assert panel._sort_hint.value == "Lendo as abas..."
+    assert not panel._sheet.visible
+
+
+def test_page_sorts_and_reports_the_rows_left_at_the_end(tmp_path: Path) -> None:
+    source = _two_sheets(tmp_path)
+    state = _loaded_state(source)
+    state.selected_sheets = {source: {"Vendas"}}
+    panel = cut_options(state)
+    result = ResultPanel()
+    panel._enabled.value = True
+    panel._rows[0].column.value = "Data"
+    panel._rows[0].kind.value = SortKind.DATE_BR.value
+    panel._rows[0].column.on_select(None)
+
+    run_cut_page(state, result, NullReporter(), CancelToken())
+
+    preview = next(iter(state.result.values()))
+    assert preview["Id"].tolist() == ["b", "d", "a", "c", "e"]
+    assert "1 vazio(s) e 1 não convertido(s) no fim" in result._detail.value
+
+
+def test_page_ignores_the_order_when_unchecked(tmp_path: Path) -> None:
+    source = _two_sheets(tmp_path)
+    state = _loaded_state(source)
+    state.selected_sheets = {source: {"Vendas"}}
+    panel = cut_options(state)
+    panel._rows[0].column.value = "Id"
+    panel._rows[0].column.on_select(None)
+    panel._rows[0].direction.value = "desc"
+    panel._rows[0].direction.on_select(None)
+
+    run_cut_page(state, ResultPanel(), NullReporter(), CancelToken())
+
+    preview = next(iter(state.result.values()))
+    assert preview["Id"].tolist() == ["a", "b", "c", "d", "e"]

@@ -42,6 +42,7 @@ consequências; ele não muda depois de aceito (adendos entram no próprio ADR).
 | [0035](0035-api-2-1-e-primeira-aba.md) | API 2.1: chips de abas nos plugins e `first_sheet_only` | Aceita |
 | [0036](0036-plugin-no-inicio-e-api-2-2.md) | Plugin como cartão no Início, página própria e API 2.2 (`icon`) | Aceita |
 | [0037](0037-janela-estreita.md) | Janela estreita: trilho de ícones e faixa do menu do topo | Aceita |
+| [0038](0038-ordenar-antes-de-recortar.md) | Ordenar antes de recortar: por aba, com chave derivada | Aceita |
 
 ## Como ler
 
