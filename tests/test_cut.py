@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from xl_utils.controllers.cut import run_cut
+from xl_utils.controllers.cut import run_cut, sheet_columns
 from xl_utils.core.io import read_workbook
 from xl_utils.core.paths import safe_file_part
 from xl_utils.core.save import save_to_output
@@ -13,6 +13,7 @@ from xl_utils.core.tools.cut import (
     split_workbook,
     split_workbook_by_parts,
 )
+from xl_utils.core.tools.sort import SortKey, SortKind
 from xl_utils.shared.progress import CancelToken, NullReporter
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.pages.cut import options as cut_options
@@ -321,6 +322,78 @@ def test_run_cut_rejects_no_mode(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="Informe linhas por arquivo"):
         run_cut(source)
+
+
+def _sales() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "Data": ["02/01/2024", "01/01/2024", "sem data", "01/01/2024", ""],
+            "Valor": ["5", "1.000,00", "7", "2,5", "1"],
+            "Id": ["a", "b", "c", "d", "e"],
+        }
+    )
+
+
+SALES_KEYS = [
+    SortKey("Data", SortKind.DATE_BR),
+    SortKey("Valor", SortKind.NUMBER, descending=True),
+]
+
+
+def test_run_cut_sorts_before_cutting_by_rows(tmp_path: Path) -> None:
+    source = tmp_path / "vendas.xlsx"
+    _sales().to_excel(source, index=False)
+
+    outcome = run_cut(source, 2, sort_plan={"Sheet1": SALES_KEYS})
+
+    ids = []
+    for output in save_to_output(outcome.items):
+        frame = next(iter(read_workbook(output, dtype=str).values()))
+        ids.extend(frame["Id"].tolist())
+        if "b" in frame["Id"].tolist():
+            assert frame["Valor"].tolist()[0] == "1.000,00"
+    assert ids == ["b", "d", "a", "c", "e"]
+    assert outcome.empty == 1
+    assert outcome.unconverted == 1
+    assert any("Aba Sheet1 ordenada por: Data" in line for line in outcome.log)
+    assert any("1 vazio(s) e 1 não convertido(s)" in line for line in outcome.log)
+
+
+def test_run_cut_sorts_only_the_sheets_in_the_plan(tmp_path: Path) -> None:
+    source = tmp_path / "entrada.xlsx"
+    with pd.ExcelWriter(source) as writer:
+        _sales().to_excel(writer, sheet_name="Vendas", index=False)
+        _frame(3).iloc[::-1].to_excel(writer, sheet_name="Outra", index=False)
+
+    outcome = run_cut(
+        source,
+        parts=1,
+        sort_plan={"Vendas": [SortKey("Id", descending=True)], "Outra": []},
+    )
+
+    assert outcome.parts["Vendas"][0]["Id"].tolist() == ["e", "d", "c", "b", "a"]
+    assert outcome.parts["Outra"][0]["numero"].tolist() == ["0003", "0002", "0001"]
+
+
+def test_run_cut_warns_about_missing_sort_columns(tmp_path: Path) -> None:
+    source = tmp_path / "entrada.xlsx"
+    _frame(3).to_excel(source, index=False)
+
+    outcome = run_cut(source, 10, sort_plan={"Sheet1": [SortKey("Sumiu")]})
+
+    assert outcome.parts["Sheet1"][0]["numero"].tolist() == ["0001", "0002", "0003"]
+    assert any("não encontrada(s)" in line and "Sumiu" in line for line in outcome.log)
+
+
+def test_sheet_columns_lists_the_selected_sheets(tmp_path: Path) -> None:
+    source = tmp_path / "entrada.xlsx"
+    with pd.ExcelWriter(source) as writer:
+        _sales().to_excel(writer, sheet_name="Vendas", index=False)
+        _frame(1).to_excel(writer, sheet_name="Outra", index=False)
+
+    assert sheet_columns([(source, {"Vendas"})]) == {
+        (source, "Vendas"): ["Data", "Valor", "Id"]
+    }
 
 
 def test_page_options_switch_between_the_two_modes() -> None:

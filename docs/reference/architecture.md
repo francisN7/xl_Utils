@@ -29,7 +29,7 @@ flowchart LR
     end
     subgraph CORE["core/ — regra pura, sem Flet"]
         io["io · mime · paths · text · save"]
-        rules["tools/ (all_str, sheets, cnj, cut, merge)"]
+        rules["tools/ (all_str, sheets, cnj, cut, sort, merge)"]
         contract["plugins/ (manifesto, pacote, página)"]
     end
     subgraph SHARED["shared/ — serviços"]
@@ -64,6 +64,7 @@ a UI é a única camada que conhece o Flet.
 | `core/tools/sheets.py` | seleção de abas | `filter_sheets`, `default_selection` |
 | `core/tools/cnj.py` | regra do CNJ | `extract_cnjs`, `normalize_cnj`, `summarize_cnjs` |
 | `core/tools/cut.py` | regra do recorte | `split_frame`, `split_workbook` |
+| `core/tools/sort.py` | ordenação antes do recorte | `SortKey`, `SortKind`, `sort_frame` |
 | `core/tools/merge.py` | regra do merge | `ColumnRef`, `ColumnGroup`, `merge_sheets`, `move_column` |
 | `core/plugins/manifest.py` | manifesto de plugin | `parse_manifest`, `PluginManifest`, `OptionSpec` |
 | `core/plugins/package.py` | pacote `.tar.xz` | `inspect_package`, `extract_package`, `build_package`, `verify_sidecar` |
@@ -411,6 +412,13 @@ Modos, nomes de saída e casos-limite: [`ajuda.html#recortar`](../ajuda.html#rec
 `prepare_workbook`, filtra as abas escolhidas e prepara um `SaveItem` por bloco;
 o nome da aba passa por `core/paths.safe_file_part`. O seletor de modo e os dois campos numéricos
 vivem em `ToolState.options`; só o campo do modo ativo aparece.
+
+Antes do recorte, `run_cut(..., sort_plan={aba: [SortKey…]})` ordena cada aba
+do plano com `core/tools/sort.sort_frame`: o tipo (texto, número, data BR ou
+EUA) só gera uma chave derivada, então a célula gravada é o texto original;
+vazios e não convertidos vão para o fim, nos dois sentidos, e a ordenação é
+estável. `sheet_columns` lista as colunas de cada aba via `read_headers`, para a
+página montar as prioridades sem ler os dados (ADR 0038).
 
 ## Mesclagem
 
