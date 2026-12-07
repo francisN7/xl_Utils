@@ -28,8 +28,8 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 ## Backlog
 
-Valor ainda não foi definido pelo dono: fica como "a definir". O custo é a
-estimativa usada para ordenar o ciclo.
+Valor, custo e pré-requisito são estimativa do agente; o dono ajusta se
+discordar. O custo foi usado para ordenar o ciclo.
 
 ### Do ciclo, em ordem
 
@@ -39,18 +39,18 @@ agente: item que se revelar maior vira sessão com letra (ex.: S41a, S41b).
 
 | # | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|---|
-| 1 | “Entrar com Google” sobrepõe o título do Início → S32 | a definir | baixo | — |
-| 2 | Rótulos longos das opções de plugin cortados → S33 | a definir | baixo | — |
-| 3 | Textos do painel de resultado fora do estado real → S34 | a definir | baixo | — |
-| 4 | Prévia com largura de coluna limitada → S35 | a definir | baixo | — |
-| 5 | Prévia do resultado expansível e com 15 linhas → S36 | a definir | médio | S35 (mesma tabela de prévia) |
-| 6 | Aviso de “Lendo as abas...” não some nem mostra progresso → S37 | a definir | médio | — |
-| 7 | Sidebar não recolhe em janela estreita → S38 | a definir | médio | — |
-| 8 | Reordenar antes de recortar → S39 | a definir | médio-alto | — |
-| 9 | Extrator de CNJ aceitar PDF → S40 | a definir | alto | — |
-| 10 | Revisão completa do código → S41 | a definir | alto | — |
-| 11 | OCR: PDF escaneado ou imagem para planilha → S42 | a definir | alto | — |
-| 12 | Lançamento da 0.5.0 → S43 | a definir | baixo | S32–S42 |
+| 1 | “Entrar com Google” sobrepõe o título do Início → S32 | médio | baixo | — |
+| 2 | Rótulos longos das opções de plugin cortados → S33 | médio | baixo | — |
+| 3 | Textos do painel de resultado fora do estado real → S34 | médio | baixo | — |
+| 4 | Prévia com largura de coluna limitada → S35 | alto | baixo | — |
+| 5 | Prévia do resultado expansível e com 15 linhas → S36 | médio | médio | S35 (mesma tabela de prévia) |
+| 6 | Aviso de “Lendo as abas...” não some nem mostra progresso → S37 | alto | médio | — |
+| 7 | Sidebar não recolhe em janela estreita → S38 | baixo | médio | — |
+| 8 | Reordenar antes de recortar → S39 | médio | médio-alto | — |
+| 9 | Extrator de CNJ aceitar PDF → S40 | alto | alto | — |
+| 10 | Revisão completa do código → S41 | alto | alto | — |
+| 11 | OCR: PDF escaneado ou imagem para planilha → S42 | alto | alto | — |
+| 12 | Lançamento da 0.5.0 → S43 | alto | baixo | S32–S42 |
 
 #### 1. “Entrar com Google” sobrepõe o título do Início → S32
 
