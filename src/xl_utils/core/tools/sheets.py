@@ -8,6 +8,8 @@ Erros: ``ValueError`` para seleção vazia ou nome inexistente.
 from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 
+from xl_utils.core.errors import InputError
+
 
 def filter_sheets[Sheet](
     sheets: Mapping[str, Sheet],
@@ -23,12 +25,12 @@ def filter_sheets[Sheet](
 
     chosen = set(selected)
     if not chosen:
-        raise ValueError("Selecione ao menos uma aba para executar.")
+        raise InputError("Selecione ao menos uma aba para executar.")
 
     missing = [name for name in chosen if name not in sheets]
     if missing:
         names = ", ".join(sorted(missing))
-        raise ValueError(f"Aba(s) não encontrada(s): {names}.")
+        raise InputError(f"Aba(s) não encontrada(s): {names}.")
 
     return {name: frame for name, frame in sheets.items() if name in chosen}
 

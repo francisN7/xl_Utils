@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from xl_utils.core.errors import InputError
 from xl_utils.core.io import read_headers
 from xl_utils.core.paths import default_output_dir
 from xl_utils.core.save import SaveItem
@@ -62,7 +63,7 @@ def run_merge(
 ) -> MergeOutcome:
     """Concatena as abas escolhidas de ``sources``, sem gravar."""
     if not sources:
-        raise ValueError("Selecione ao menos um arquivo para mesclar.")
+        raise InputError("Selecione ao menos um arquivo para mesclar.")
 
     reporter = progress or NullReporter()
     log = RunLog()
@@ -91,9 +92,9 @@ def run_merge(
 
     usable = sum(1 for _, _, frame in entries if not frame.empty)
     if usable == 0:
-        raise ValueError("Nenhuma aba com dados para mesclar.")
+        raise InputError("Nenhuma aba com dados para mesclar.")
     if usable < 2:
-        raise ValueError(
+        raise InputError(
             "Selecione ao menos duas abas — de arquivos diferentes ou do "
             "mesmo arquivo — para mesclar."
         )

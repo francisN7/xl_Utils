@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from xl_utils.core.errors import InputError
+
 SheetEntry = tuple[Path, str, pd.DataFrame]
 
 
@@ -64,21 +66,21 @@ def move_column(
     """
     result = [list(group) for group in groups]
     if not 0 <= target_group < len(result):
-        raise ValueError("Coluna de destino inválida.")
+        raise InputError("Coluna de destino inválida.")
 
     source_group = next(
         (index for index, group in enumerate(result) if ref in group),
         None,
     )
     if source_group is None:
-        raise ValueError("A coluna de origem não está no quadro.")
+        raise InputError("A coluna de origem não está no quadro.")
 
     target = result[target_group]
     if any(
         other != ref and other.source == ref.source and other.sheet == ref.sheet
         for other in target
     ):
-        raise ValueError("Uma aba só pode contribuir com uma coluna por saída.")
+        raise InputError("Uma aba só pode contribuir com uma coluna por saída.")
 
     source_index = result[source_group].index(ref)
     result[source_group].remove(ref)
@@ -115,7 +117,7 @@ def merge_sheets(
         if not frame.empty
     ]
     if not active:
-        raise ValueError("Nenhuma aba com dados para mesclar.")
+        raise InputError("Nenhuma aba com dados para mesclar.")
 
     selected = list(groups) if groups is not None else group_by_name(_refs(active))
     active_refs = {
@@ -130,7 +132,7 @@ def merge_sheets(
         if any(_key(ref) in active_refs for ref in group.columns)
     ]
     if not selected:
-        raise ValueError("Nenhuma coluna com dados para mesclar.")
+        raise InputError("Nenhuma coluna com dados para mesclar.")
     _validate(selected)
     _reject_stale_refs(selected, active, active_refs)
 
@@ -196,7 +198,7 @@ def _reject_stale_refs(
     for group in groups:
         for ref in group.columns:
             if (ref.source, ref.sheet) in sheets and _key(ref) not in active_refs:
-                raise ValueError(
+                raise InputError(
                     f"A coluna {ref.column!r} não existe mais em "
                     f"{ref.source.stem} - {ref.sheet}; refaça o agrupamento."
                 )
@@ -210,13 +212,13 @@ def _validate(groups: Iterable[ColumnGroup]) -> None:
         for ref in group.columns:
             key = _key(ref)
             if key in seen:
-                raise ValueError(
+                raise InputError(
                     f"A coluna {ref.column!r} aparece em mais de uma coluna de saída."
                 )
             seen.add(key)
             sheet = (ref.source, ref.sheet)
             if sheet in sheets:
-                raise ValueError(
+                raise InputError(
                     f"A aba {ref.sheet!r} contribui com duas colunas para "
                     f"{group.header!r}."
                 )

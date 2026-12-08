@@ -57,6 +57,7 @@ a UI é a única camada que conhece o Flet.
 |---|---|---|
 | `core/io.py` | lê e grava cada formato | `read_workbook`, `read_html_tables`, `list_sheets`, `read_headers`, `save_workbook`, `dump_workbook` |
 | `core/mime.py` | decide o formato pelo conteúdo | `detect_suffix`, `resolve_suffix`, `check_format`, `FormatCheck`, `PDF_ACCEPTED` |
+| `core/errors.py` | erros tipados do core | `InputError` (entrada recusada), `WorkbookReadError` (leitura) |
 | `core/pdf.py` | texto de PDF página a página (pypdfium2, sem OCR) | `iter_pdf_pages`, `pdf_page_count`, `PdfPage`, `PdfReadError` |
 | `core/paths.py` | caminhos e nomes seguros | `unique_path`, `free_name`, `default_output_dir`, `safe_file_part` |
 | `core/save.py` | grava só depois da escolha | `SaveItem`, `save_chosen`, `save_to_output`, `save_item`, `split_item`, `ROW_LIMIT` |
@@ -130,8 +131,9 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/components/about_dialog.py` | diálogo Sobre (versão, créditos, licença, ajuda) |
 | `ui/components/client_import.py` | seletor do JSON do cliente OAuth |
 
-Erros tipados: `WorkbookReadError` (leitura) e `SaveError` (gravação), além
-de `ValueError` para seleção ou regra inválida. O contrato de plugins usa `PluginError`, `ManifestError`,
+Erros tipados: `WorkbookReadError` (leitura) e `InputError` (seleção, opção
+ou coluna recusada), ambos em `core/errors.py` e subclasses de `ValueError`,
+e `SaveError` (gravação). O contrato de plugins usa `PluginError`, `ManifestError`,
 `PackageError` e `InstallError`, com códigos estáveis.
 
 ## Plugins
@@ -293,7 +295,9 @@ Os controllers registram arquivo, tipo, abas, linhas, colunas e saída; a págin
 anexa os logs ao `ToolState.log`, e o `ToolLayout` grava o evento final.
 
 `ToolLayout._run` distingue `WorkbookReadError` (“Não foi possível ler a
-planilha”), `ValueError` (“Confira a seleção”) e falhas inesperadas. A mensagem
+planilha”), `InputError` (“Confira a seleção”) e falhas inesperadas, inclusive
+`ValueError` interno do pandas. Handler que termina sem mostrar resultado vira
+erro (“A ferramenta terminou sem resultado”), não fica em “Executando...”. A mensagem
 original fica no painel, o traceback em `ToolState.error_detail` e o log recebe
 o evento de erro. `build_diagnostics` monta o texto de “Copiar diagnóstico” com
 versões do app, Python, pandas e Flet, arquivos e abas, formato detectado e

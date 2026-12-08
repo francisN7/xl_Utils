@@ -51,3 +51,13 @@ clipboard: versões, entrada, opções e traceback, sem conteúdo de células.
   offline; rejeitado.
 - **Incluir prévia de células no diagnóstico:** pode vazar dados reais;
   rejeitado.
+
+## Adendo S41c — erro de entrada tipado
+
+`ValueError` genérico deixou de ser “Confira a seleção”: o core levanta
+`InputError` (em `core/errors.py`, subclasse de `ValueError`) quando recusa a
+entrada do usuário, e só ele recebe esse título. Qualquer outro `ValueError`
+(inclusive interno do pandas) é falha inesperada, com o tipo no detalhe.
+`WorkbookReadError` saiu de `core/tools/all_str.py` para `core/errors.py`
+(reexportado lá) e também cobre as falhas de leitura de `core/io.py`. Handler
+que termina sem chamar `result.set_*` vira erro em vez de “Executando...”.

@@ -7,6 +7,7 @@ from pathlib import Path
 import flet as ft
 
 from xl_utils.controllers.cut import run_cut, sheet_columns
+from xl_utils.core.errors import InputError
 from xl_utils.core.tools.sort import SORT_KIND_LABELS, SortKey, SortKind
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 from xl_utils.ui import theme
@@ -455,7 +456,7 @@ def _split_settings(state: ToolState) -> tuple[str, int]:
         value = _int_option(state, "rows_per_file", DEFAULT_ROWS, "linhas por arquivo")
         problem = "O número de linhas por arquivo deve ser maior que zero."
     if value <= 0:
-        raise ValueError(problem)
+        raise InputError(problem)
     return mode, value
 
 
@@ -471,7 +472,7 @@ def _int_option(state: ToolState, key: str, default: str, label: str) -> int:
     try:
         return int(raw.strip())
     except AttributeError, ValueError:
-        raise ValueError(f"Informe um número inteiro de {label}.") from None
+        raise InputError(f"Informe um número inteiro de {label}.") from None
 
 
 def _rule_text(mode: str, value: int) -> str:

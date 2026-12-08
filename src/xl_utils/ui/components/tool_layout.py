@@ -9,6 +9,7 @@ from typing import Protocol
 
 import flet as ft
 
+from xl_utils.core.errors import InputError, WorkbookReadError
 from xl_utils.core.io import list_sheets
 from xl_utils.core.mime import (
     PDF_ACCEPTED,
@@ -19,7 +20,6 @@ from xl_utils.core.mime import (
     resolve_suffix,
 )
 from xl_utils.core.save import SaveError, SaveItem, save_chosen, save_to_output
-from xl_utils.core.tools.all_str import WorkbookReadError
 from xl_utils.shared import drive_auth, drive_cache
 from xl_utils.shared.accounts import Account
 from xl_utils.shared.drive import FolderPermissionError
@@ -53,6 +53,8 @@ Hint = Callable[[ToolState, Mapping[str, Path | None]], str | None]
 
 IDLE_EMPTY = "Selecione um arquivo para começar."
 IDLE_READY = "Pronto para executar."
+IDLE_FORMAT = "Formato não identificado: troque o arquivo."
+NO_RESULT = "A ferramenta terminou sem resultado"
 LOADING_DETAIL = "Aguarde a lista de abas terminar de carregar."
 
 SAVED_CHOSEN = "no destino escolhido"
@@ -357,20 +359,7 @@ class ToolLayout:
 
     def _files_changed(self, files: list[Path]) -> None:
         self.state.select_files(files)
-        self._check_formats()
-        self.sheet_selector.set_failures([])
-        self.sheet_selector.refresh()
-        if files:
-            self._summary.value = f"{len(files)} arquivo(s) selecionado(s)."
-            self._run_button.disabled = False
-        else:
-            self._summary.value = "Nenhum arquivo selecionado."
-            self._run_button.disabled = True
-        self.result.set_idle(self._idle_message())
-        self._refresh_options()
-        self._update_drive_mode()
-        self._refresh()
-        self._start_sheet_load()
+        self._inputs_changed()
 
     def _labeled_changed(self, label: str, files: list[Path]) -> None:
         """Guarda a planilha de uma entrada rotulada e atualiza o botão."""
@@ -380,12 +369,18 @@ class ToolLayout:
         self.state.inputs = {
             name: path for name, path in self._input_files.items() if path is not None
         }
+        self._inputs_changed()
+
+    def _inputs_changed(self) -> None:
+        """Rotina única depois de trocar arquivo, simples ou rotulado."""
         self._check_formats()
-        self.result.set_idle(self._idle_message())
+        self.sheet_selector.set_failures([])
+        self.sheet_selector.refresh()
         self._update_summary()
-        self._update_drive_mode()
         self._run_button.disabled = not self._ready()
+        self.result.set_idle(self._idle_message())
         self._refresh_options()
+        self._update_drive_mode()
         self._refresh()
         self._start_sheet_load()
 
@@ -409,6 +404,8 @@ class ToolLayout:
 
     def _idle_message(self) -> str:
         """Texto do painel parado: o próximo passo, conforme as entradas."""
+        if any(not check.identified for check in self._formats.values()):
+            return IDLE_FORMAT
         return IDLE_READY if self._ready() else IDLE_EMPTY
 
     def _update_summary(self) -> None:
@@ -690,14 +687,20 @@ class ToolLayout:
         except WorkbookReadError as error:
             failure = error
             self._fail(error, "Não foi possível ler a planilha")
-        except ValueError as error:
+        except InputError as error:
             failure = error
             self._fail(error, "Confira a seleção")
         except Exception as error:  # noqa: BLE001 - mostra qualquer falha na UI
             failure = error
             self._fail(error, "Falha inesperada", include_type=True)
         else:
-            if self.result.kind == "success":
+            if self.result.kind == "running":
+                self.result.set_error(
+                    NO_RESULT,
+                    "A execução acabou sem mostrar resultado nem erro.",
+                )
+                log.error(NO_RESULT)
+            elif self.result.kind == "success":
                 log.success(f"Concluído: {self.result.status}")
             elif self.result.kind == "ready":
                 log.success("Pronto para salvar")

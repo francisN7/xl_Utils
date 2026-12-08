@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from xl_utils.core.errors import InputError
 from xl_utils.core.io import read_headers
 from xl_utils.core.mime import resolve_suffix
 from xl_utils.core.paths import default_output_dir, safe_file_part
@@ -60,9 +61,9 @@ def run_cut(
     aba sem chaves fica na ordem original.
     """
     if parts is not None and rows_per_file is not None:
-        raise ValueError("Informe só linhas por arquivo ou quantidade de arquivos.")
+        raise InputError("Informe só linhas por arquivo ou quantidade de arquivos.")
     if parts is None and rows_per_file is None:
-        raise ValueError("Informe linhas por arquivo ou quantidade de arquivos.")
+        raise InputError("Informe linhas por arquivo ou quantidade de arquivos.")
 
     reporter = progress or NullReporter()
     log = RunLog().info(f"Arquivo: {source.name}")

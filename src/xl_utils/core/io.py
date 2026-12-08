@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from xl_utils.core.errors import WorkbookReadError
 from xl_utils.core.mime import resolve_suffix
 from xl_utils.core.paths import unique_path
 
@@ -55,7 +56,7 @@ def read_workbook(
         case ".html" | ".htm":
             return read_html_tables(path, dtype=dtype)
 
-    raise ValueError(f"Formato não suportado: {path.suffix or path.name!r}")
+    raise WorkbookReadError(f"Formato não suportado: {path.suffix or path.name!r}")
 
 
 def read_html_tables(
@@ -103,7 +104,7 @@ def list_sheets(path: Path) -> list[str]:
         engine = "calamine" if suffix == ".xls" else "openpyxl"
         return _excel_sheet_names(path, engine=engine)
 
-    raise ValueError(f"Formato não suportado: {path.suffix or path.name!r}")
+    raise WorkbookReadError(f"Formato não suportado: {path.suffix or path.name!r}")
 
 
 def read_headers(path: Path) -> dict[str, list[str]]:
@@ -139,11 +140,11 @@ def read_headers(path: Path) -> dict[str, list[str]]:
                     for name, frame in read_workbook(path, dtype=str).items()
                 }
     except Exception as error:  # noqa: BLE001 - devolve uma falha única e clara
-        raise ValueError(
+        raise WorkbookReadError(
             f"Não foi possível ler as colunas de {path.name}: {error}"
         ) from error
 
-    raise ValueError(f"Formato não suportado: {path.suffix or path.name!r}")
+    raise WorkbookReadError(f"Formato não suportado: {path.suffix or path.name!r}")
 
 
 def dump_workbook(sheets: Mapping[str, pd.DataFrame]) -> bytes:
@@ -298,7 +299,7 @@ def _excel_sheet_names(path: Path, *, engine: str) -> list[str]:
         with pd.ExcelFile(path, engine=engine) as workbook:
             return [str(name) for name in workbook.sheet_names]
     except Exception as error:  # noqa: BLE001 - devolve uma falha única e clara
-        raise ValueError(
+        raise WorkbookReadError(
             f"Não foi possível listar as abas de {path.name}: {error}"
         ) from error
 
@@ -307,7 +308,7 @@ def _list_html_sheets(path: Path) -> list[str]:
     try:
         return list(read_workbook(path, dtype=str))
     except Exception as error:  # noqa: BLE001 - devolve uma falha única e clara
-        raise ValueError(
+        raise WorkbookReadError(
             f"Não foi possível listar as abas de {path.name}: {error}"
         ) from error
 

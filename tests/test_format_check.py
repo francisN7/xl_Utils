@@ -179,11 +179,12 @@ def test_divergence_is_logged_and_does_not_block(
     renamed = _renamed(xlsx_file, tmp_path / "entrada.xls")
     before = renamed.read_bytes()
     calls: list[list[Path]] = []
-    layout = ToolLayout(
-        "Teste",
-        "Teste",
-        run_handler=lambda state, result, _progress, _token: calls.append(state.files),
-    )
+
+    def handler(state, result, _progress, _token) -> None:
+        calls.append(state.files)
+        result.set_ready({}, "Pronto para salvar")
+
+    layout = ToolLayout("Teste", "Teste", run_handler=handler)
 
     layout.file_input.set_files([renamed])
     layout._run()

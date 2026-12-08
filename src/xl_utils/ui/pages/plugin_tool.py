@@ -10,6 +10,7 @@ import flet as ft
 
 from xl_utils import __version__
 from xl_utils.controllers.plugins import PluginOutcome, execute_plugin
+from xl_utils.core.errors import InputError
 from xl_utils.core.paths import default_output_dir, safe_file_part
 from xl_utils.core.plugins.manifest import MAX_TEXT_LENGTH, OptionSpec
 from xl_utils.core.plugins.page import OptionError, PageSpec, validate
@@ -221,7 +222,7 @@ def _collect(
     try:
         return validate(spec, values)
     except OptionError as error:
-        raise ValueError(str(error)) from error
+        raise InputError(str(error)) from error
 
 
 def _show(

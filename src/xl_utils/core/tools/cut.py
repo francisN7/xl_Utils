@@ -9,6 +9,8 @@ from collections.abc import Mapping
 
 import pandas as pd
 
+from xl_utils.core.errors import InputError
+
 
 def split_frame(frame: pd.DataFrame, rows_per_file: int) -> list[pd.DataFrame]:
     """Divide ``frame`` em blocos sequenciais de ``rows_per_file`` linhas.
@@ -18,7 +20,7 @@ def split_frame(frame: pd.DataFrame, rows_per_file: int) -> list[pd.DataFrame]:
     o frame original e mantêm o índice; a gravação em Excel ignora o índice.
     """
     if rows_per_file <= 0:
-        raise ValueError("O número de linhas por arquivo deve ser maior que zero.")
+        raise InputError("O número de linhas por arquivo deve ser maior que zero.")
 
     if len(frame) == 0:
         return [frame]
@@ -37,7 +39,7 @@ def split_frame_by_parts(frame: pd.DataFrame, parts: int) -> list[pd.DataFrame]:
     arquivo vazio; um frame vazio continua gerando um bloco vazio.
     """
     if parts <= 0:
-        raise ValueError("A quantidade de arquivos deve ser maior que zero.")
+        raise InputError("A quantidade de arquivos deve ser maior que zero.")
 
     if len(frame) == 0:
         return [frame]

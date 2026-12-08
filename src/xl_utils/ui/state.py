@@ -31,6 +31,7 @@ class ToolState:
     error_detail: str | None = None
     log: RunLog | None = None
     running: bool = False
+    kept_sheets: dict[Path, set[str]] = field(default_factory=dict)
 
     @property
     def sheet_count(self) -> int:
@@ -43,7 +44,16 @@ class ToolState:
         return sum(len(names) for names in self.selected_sheets.values())
 
     def select_files(self, files: list[Path]) -> None:
-        """Substitui a seleção e descarta qualquer resultado anterior."""
+        """Substitui a seleção e descarta qualquer resultado anterior.
+
+        As abas marcadas num arquivo que continua na lista ficam guardadas por
+        caminho e voltam na próxima leitura de abas (:meth:`set_sheet_names`).
+        """
+        self.kept_sheets = {
+            path: set(names)
+            for path, names in self.selected_sheets.items()
+            if path in files and names
+        }
         self.files = list(files)
         self.inputs = {}
         self.result = None
@@ -76,11 +86,18 @@ class ToolState:
         """Guarda as abas dos arquivos atuais e aplica a regra padrão."""
         names = {path: list(values) for path, values in sheets.items()}
         self.sheet_names = names
-        self.selected_sheets = default_selection(
+        selection = default_selection(
             names,
             all_sheets=all_sheets,
             first_only=first_only,
         )
+        if not first_only:
+            for path, kept in self.kept_sheets.items():
+                still = kept & set(names.get(path, ()))
+                if still:
+                    selection[path] = still
+        self.kept_sheets = {}
+        self.selected_sheets = selection
 
     def reset(self) -> None:
         """Limpa tudo desta ferramenta."""
@@ -96,3 +113,4 @@ class ToolState:
         self.error_detail = None
         self.log = None
         self.running = False
+        self.kept_sheets.clear()

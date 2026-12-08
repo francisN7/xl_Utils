@@ -10,13 +10,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from xl_utils.core.errors import WorkbookReadError
 from xl_utils.core.io import _read_csv_loose, read_workbook
 from xl_utils.core.mime import resolve_suffix
 from xl_utils.core.text import remove_emojis
-
-
-class WorkbookReadError(Exception):
-    """Indica que o livro não pôde ser lido nem após a tentativa de reparo."""
 
 
 def prepare_workbook(path: Path) -> dict[str, pd.DataFrame]:
