@@ -99,6 +99,21 @@ class ToolState:
         self.kept_sheets = {}
         self.selected_sheets = selection
 
+    def start_run(self) -> None:
+        """Marca a execução como iniciada e limpa o que sobrou da anterior."""
+        self.running = True
+        self.message = ""
+        self.error = None
+        self.error_detail = None
+        self.save_items.clear()
+
+    def fail(self, detail: str) -> None:
+        """Para a execução com ``detail`` como erro, sem rastro de exceção."""
+        self.running = False
+        self.message = ""
+        self.error = detail
+        self.error_detail = None
+
     def reset(self) -> None:
         """Limpa tudo desta ferramenta."""
         self.files.clear()

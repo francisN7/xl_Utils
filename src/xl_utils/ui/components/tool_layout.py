@@ -13,11 +13,9 @@ from xl_utils.core.errors import InputError, WorkbookReadError
 from xl_utils.core.io import list_sheets
 from xl_utils.core.mime import (
     PDF_ACCEPTED,
-    PDF_SUFFIX,
     SUPPORTED_SUFFIXES,
     FormatCheck,
     check_format,
-    resolve_suffix,
 )
 from xl_utils.core.save import SaveError, SaveItem, save_chosen, save_to_output
 from xl_utils.shared import drive_auth, drive_cache
@@ -64,10 +62,6 @@ LOADING_DETAIL = "Aguarde a lista de abas terminar de carregar."
 
 SAVED_CHOSEN = "no destino escolhido"
 SAVED_OUTPUT = "em output/"
-
-
-PDF_SHEET = "PDF"
-"""Pseudo-aba de um PDF no seletor: o texto de todas as páginas."""
 
 
 class OverlayHost:
@@ -516,14 +510,7 @@ class ToolLayout:
         failures: list[str] = []
         for path in files:
             try:
-                if (
-                    PDF_SUFFIX in self._accepted
-                    and resolve_suffix(path, self._accepted) == PDF_SUFFIX
-                ):
-                    # PDF não tem abas: um chip só, ignorado pelo controller.
-                    names[path] = [PDF_SHEET]
-                    continue
-                names[path] = list_sheets(path)
+                names[path] = list_sheets(path, self._accepted)
             except Exception as error:  # noqa: BLE001 - erro exibido no seletor
                 failures.append(f"{path.name}: {error}")
         return names, failures
@@ -594,11 +581,7 @@ class ToolLayout:
     def _begin(self, checks: list[FormatCheck]) -> None:
         """Prepara o estado e o painel antes de entregar o trabalho à thread."""
         self._token = CancelToken()
-        self.state.running = True
-        self.state.message = ""
-        self.state.error = None
-        self.state.error_detail = None
-        self.state.save_items.clear()
+        self.state.start_run()
         log = RunLog()
         for check in checks:
             if check.diverges:
@@ -609,8 +592,7 @@ class ToolLayout:
             else:
                 log.info(f"{check.path.name}: lido como {check.effective}")
         log.info(f"Lendo {len(self.state.files)} arquivo(s)...")
-        self.state.log = log
-        self.result.set_log(log)
+        self._record(log, diagnostics=False)
         self.result.set_running(f"Executando {len(self.state.files)} arquivo(s)...")
         self.result.start_progress(len(self.state.files))
         self._set_busy("run")
@@ -755,14 +737,25 @@ class ToolLayout:
         """Para a execução antes da leitura se nenhum formato for identificado."""
         detail = "; ".join(f"{check.path.name}: {check.reason}" for check in failures)
         log = RunLog().error(f"Formato não identificado: {detail}")
-        self.state.running = False
-        self.state.message = ""
-        self.state.error = detail
-        self.state.error_detail = None
-        self.state.log = log
+        self.state.fail(detail)
         self.result.set_error("Não foi possível identificar o formato", detail)
+        self._record(log)
+
+    def _record(
+        self,
+        log: RunLog,
+        *,
+        error: BaseException | None = None,
+        diagnostics: bool = True,
+    ) -> None:
+        """Guarda o log no estado, mostra no painel e refaz o diagnóstico.
+
+        Só no loop: o log final da thread entra por ``_show_final_log``.
+        """
+        self.state.log = log
         self.result.set_log(log)
-        self.result.set_diagnostics(self._diagnostics(None))
+        if diagnostics:
+            self.result.set_diagnostics(self._diagnostics(error))
 
     def _fail(
         self,
@@ -986,9 +979,8 @@ class ToolLayout:
         """Cancelar da barra na escolha de pasta: nada gravado, volta a salvar."""
         log = self.state.log or RunLog()
         log.warning("Escolha da pasta no Drive cancelada; nada foi gravado.")
-        self.state.log = log
         self.result.back_to_ready()
-        self.result.set_log(log)
+        self._record(log, diagnostics=False)
         self._refresh()
 
     async def _drive_upload(
@@ -1066,15 +1058,13 @@ class ToolLayout:
             log.success(f"Salvo no Drive: {item.name}")
         if note:
             log.warning(note)
-        self.state.log = log
         self.result.set_drive_success(
             saved,
             self.state.result or {},
             account.email,
             note,
         )
-        self.result.set_log(log)
-        self.result.set_diagnostics(self._diagnostics(None))
+        self._record(log)
         self._refresh()
 
     async def _write(
@@ -1106,7 +1096,6 @@ class ToolLayout:
         log = self.state.log or RunLog()
         for path in paths:
             log.success(f"Salvo: {path}")
-        self.state.log = log
         detail = (
             f"{len(paths)} arquivo(s) gravado(s) {place}."
             if len(paths) > 1
@@ -1118,8 +1107,7 @@ class ToolLayout:
             "Salvo com sucesso",
             detail,
         )
-        self.result.set_log(log)
-        self.result.set_diagnostics(self._diagnostics(None))
+        self._record(log)
         self._refresh()
 
     def _save_failed(self, error: BaseException) -> None:
@@ -1131,10 +1119,8 @@ class ToolLayout:
         )
         log = self.state.log or RunLog()
         log.error(f"{type(error).__name__}: {error}")
-        self.state.log = log
         self.result.set_save_error("Não foi possível salvar", str(error))
-        self.result.set_log(log)
-        self.result.set_diagnostics(self._diagnostics(error))
+        self._record(log, error=error)
         self._refresh()
 
     def _attach_save_picker(self) -> ft.Page | None:

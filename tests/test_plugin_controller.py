@@ -9,8 +9,13 @@ import pytest
 from plugin_helpers import installed_plugin
 
 from xl_utils.controllers.all_str import run_all_str
-from xl_utils.controllers.plugins import execute_plugin
+from xl_utils.controllers.plugins import (
+    PluginOutcome,
+    execute_plugin,
+    save_items_for,
+)
 from xl_utils.core.plugins.errors import PluginError
+from xl_utils.core.save import SaveItem
 from xl_utils.shared.log import RunLog
 from xl_utils.shared.plugins.loader import PluginLoader
 from xl_utils.shared.progress import CancelToken, NullReporter
@@ -243,3 +248,54 @@ def test_reader_gives_the_plugin_the_same_text_as_the_natives(
     for name, frame in native.items():
         pd.testing.assert_frame_equal(outcome.frames[name], frame)
     assert f"{source.name}: {len(native)} aba(s)" in log.to_text()
+
+
+def _frames_outcome(*items: SaveItem) -> PluginOutcome:
+    frame = pd.DataFrame({"A": ["1"]})
+    return PluginOutcome(frames={"Saída": frame}, message="", save_items=items)
+
+
+def test_save_items_for_builds_one_workbook_next_to_the_first_file(
+    tmp_path: Path,
+) -> None:
+    plugin = installed_plugin(tmp_path / "plugins")
+    source = tmp_path / "dados" / "entrada.xlsx"
+
+    items = save_items_for(
+        plugin, "Meu: Teste", _frames_outcome(), files=[source], inputs={}
+    )
+
+    assert len(items) == 1
+    assert items[0].suggested_name.endswith(f"_{plugin.version}.xlsx")
+    assert ":" not in items[0].suggested_name
+    assert items[0].output_dir == tmp_path / "dados" / "output"
+    assert list(items[0].sheets) == ["Saída"]
+
+
+def test_save_items_for_uses_named_inputs_then_the_current_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plugin = installed_plugin(tmp_path / "plugins")
+    named = tmp_path / "base" / "clientes.xlsx"
+    monkeypatch.chdir(tmp_path)
+
+    by_input = save_items_for(
+        plugin, "T", _frames_outcome(), files=[], inputs={"base": named}
+    )
+    without = save_items_for(plugin, "T", _frames_outcome(), files=[], inputs={})
+
+    assert by_input[0].output_dir == tmp_path / "base" / "output"
+    assert without[0].output_dir == tmp_path / "output"
+
+
+def test_save_items_for_keeps_the_plugin_items_and_skips_empty_runs(
+    tmp_path: Path,
+) -> None:
+    plugin = installed_plugin(tmp_path / "plugins")
+    own = SaveItem(suggested_name="proprio.xlsx", sheets={}, output_dir=tmp_path)
+    empty = PluginOutcome(frames={}, message="", save_items=())
+
+    assert save_items_for(plugin, "T", _frames_outcome(own), files=[], inputs={}) == [
+        own
+    ]
+    assert save_items_for(plugin, "T", empty, files=[], inputs={}) == []

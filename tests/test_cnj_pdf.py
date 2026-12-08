@@ -6,9 +6,10 @@ import pytest
 from pdf_helpers import write_pdf
 
 from xl_utils.controllers.cnj import run_cnj
+from xl_utils.core.io import PDF_SHEET
 from xl_utils.shared.progress import CancelToken, ProgressReporter
 from xl_utils.ui.components.file_input import ALLOWED_EXTENSIONS, PDF_EXTENSIONS
-from xl_utils.ui.components.tool_layout import PDF_SHEET, ToolLayout
+from xl_utils.ui.components.tool_layout import ToolLayout
 from xl_utils.ui.pages.cnj import run as run_cnj_page
 from xl_utils.ui.pages.registry import TOOLS
 

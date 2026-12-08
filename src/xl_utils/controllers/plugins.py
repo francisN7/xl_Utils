@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from xl_utils.core.paths import default_output_dir, safe_file_part
 from xl_utils.core.plugins.errors import PluginError
 from xl_utils.core.save import SaveItem
 from xl_utils.shared.log import RunLog
@@ -25,6 +26,35 @@ class PluginOutcome:
     frames: dict[str, pd.DataFrame]
     message: str
     save_items: tuple[SaveItem, ...]
+
+
+def save_items_for(
+    plugin: InstalledPlugin,
+    title: str,
+    outcome: PluginOutcome,
+    *,
+    files: Sequence[Path],
+    inputs: Mapping[str, Path],
+) -> list[SaveItem]:
+    """Itens a salvar: os do plugin ou um livro único com as tabelas.
+
+    O livro único se chama ``<título>_<versão>.xlsx`` e vai para ``output/``
+    ao lado da primeira fonte (arquivos, depois entradas nomeadas); sem
+    nenhuma, para ``output/`` na pasta atual.
+    """
+    if outcome.save_items:
+        return list(outcome.save_items)
+    if not outcome.frames:
+        return []
+    sources = list(files) or list(inputs.values())
+    output_dir = default_output_dir(sources[0]) if sources else Path.cwd() / "output"
+    return [
+        SaveItem(
+            suggested_name=f"{safe_file_part(title)}_{plugin.version}.xlsx",
+            sheets=dict(outcome.frames),
+            output_dir=output_dir,
+        )
+    ]
 
 
 def execute_plugin(
@@ -98,4 +128,4 @@ def _outcome(result: object) -> PluginOutcome:
     )
 
 
-__all__ = ["PluginOutcome", "execute_plugin"]
+__all__ = ["PluginOutcome", "execute_plugin", "save_items_for"]

@@ -9,12 +9,14 @@ from pathlib import Path
 import flet as ft
 
 from xl_utils import __version__
-from xl_utils.controllers.plugins import PluginOutcome, execute_plugin
+from xl_utils.controllers.plugins import (
+    PluginOutcome,
+    execute_plugin,
+    save_items_for,
+)
 from xl_utils.core.errors import InputError
-from xl_utils.core.paths import default_output_dir, safe_file_part
 from xl_utils.core.plugins.manifest import MAX_TEXT_LENGTH, OptionSpec
 from xl_utils.core.plugins.page import OptionError, PageSpec, validate
-from xl_utils.core.save import SaveItem
 from xl_utils.shared.log import RunLog
 from xl_utils.shared.plugins.install import InstalledPlugin
 from xl_utils.shared.plugins.loader import PluginLoader
@@ -233,7 +235,13 @@ def _show(
     outcome: PluginOutcome,
     token: CancelToken,
 ) -> None:
-    items = _save_items(plugin, spec, state, outcome)
+    items = save_items_for(
+        plugin,
+        spec.title,
+        outcome,
+        files=state.files,
+        inputs=state.inputs,
+    )
     if token.cancelled:
         result.set_cancelled(
             outcome.frames or None,
@@ -252,29 +260,6 @@ def _show(
     state.message = outcome.message
     detail = outcome.message or f"{len(outcome.frames)} tabela(s) pronta(s)"
     result.set_ready(outcome.frames, f"{spec.title} concluído", detail)
-
-
-def _save_items(
-    plugin: InstalledPlugin,
-    spec: PageSpec,
-    state: ToolState,
-    outcome: PluginOutcome,
-) -> list[SaveItem]:
-    """Usa os itens do plugin ou monta um livro único a partir dos frames."""
-    if outcome.save_items:
-        return list(outcome.save_items)
-    if not outcome.frames:
-        return []
-    sources = list(state.files) or list(state.inputs.values())
-    output_dir = default_output_dir(sources[0]) if sources else Path.cwd() / "output"
-    name = f"{safe_file_part(spec.title)}_{plugin.version}.xlsx"
-    return [
-        SaveItem(
-            suggested_name=name,
-            sheets=dict(outcome.frames),
-            output_dir=output_dir,
-        )
-    ]
 
 
 def _broken(plugin: InstalledPlugin, detail: str) -> ft.Control:

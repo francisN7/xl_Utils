@@ -55,7 +55,7 @@ a UI é a única camada que conhece o Flet.
 
 | Módulo | Papel | Superfície principal |
 |---|---|---|
-| `core/io.py` | lê e grava cada formato | `read_workbook`, `read_html_tables`, `list_sheets`, `read_headers`, `save_workbook`, `dump_workbook` |
+| `core/io.py` | lê e grava cada formato | `read_workbook`, `read_html_tables`, `list_sheets` (PDF → `PDF_SHEET`), `read_headers`, `save_workbook`, `dump_workbook` |
 | `core/mime.py` | decide o formato pelo conteúdo | `detect_suffix`, `resolve_suffix`, `check_format`, `FormatCheck`, `PDF_ACCEPTED`, `picker_suffixes`, `picker_label` (seletor) |
 | `core/errors.py` | erros tipados do core | `InputError` (entrada recusada), `WorkbookReadError` (leitura) |
 | `core/pdf.py` | texto de PDF página a página (pypdfium2, sem OCR) | `iter_pdf_pages`, `pdf_page_count`, `PdfPage`, `PdfReadError` |
@@ -89,7 +89,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `controllers/cut.py` | recorte → `CutOutcome` (um `SaveItem` por bloco) |
 | `controllers/merge.py` | mesclagem → `MergeOutcome`; `inspect_columns` lê só cabeçalhos |
 | `controllers/loading.py` | prelúdio único: `load_selected` lê, filtra abas e registra Arquivo → lendo → carregada → Tipo detectado |
-| `controllers/plugins.py` | monta o `PluginRequest`, chama `run` e valida o `PluginResult` |
+| `controllers/plugins.py` | monta o `PluginRequest`, chama `run`, valida o `PluginResult` e define a saída padrão (`save_items_for`) |
 | `shared/log.py` | `RunLog` e `build_diagnostics` |
 | `shared/progress.py` | `ProgressReporter`, `ProgressEvent`, `CancelToken` |
 | `shared/appdata.py` | pasta do app (`app_dir`) e gravação atômica (`write_atomic`, `write_json_atomic`) |
@@ -108,7 +108,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `shared/plugins/install.py` | instalar, descobrir e remover plugins |
 | `shared/plugins/loader.py` | importa `lib/` no primeiro Executar |
 | `shared/plugins/reader.py` | `WorkbookReader`: leitura dos plugins pelo pipeline nativo |
-| `ui/state.py` | `ToolState`, estado de cada ferramenta entre navegações |
+| `ui/state.py` | `ToolState`, estado de cada ferramenta entre navegações (`start_run`, `fail`) |
 | `ui/theme.py` | tokens Dracula/Alucard, `apply` e `restyle` |
 | `ui/assets.py` | acha `assets/` no dev e no executável |
 | `ui/icons.py` | resolve o `[ui] icon` do plugin para um ícone Flet (`extension` se faltar) |
@@ -364,8 +364,8 @@ coluna `PROCESSOS` e registra encontrados, duplicados e únicos no log.
 
 **PDF (S40, ADR 0039).** Só o Extrair CNJs aceita `.pdf`: a página passa
 `accepts_pdf=True` ao `ToolLayout`, que usa `PDF_ACCEPTED` no `check_format`,
-`.pdf` no seletor nativo e `PDF_MIME` no Drive, e dá ao PDF a pseudo-aba
-`PDF`. `controllers/cnj.run_cnj` desvia para `_run_pdf` quando
+`.pdf` no seletor nativo e `PDF_MIME` no Drive; `core/io.list_sheets(path,
+accepted)` dá ao PDF a pseudo-aba `PDF` (`PDF_SHEET`). `controllers/cnj.run_cnj` desvia para `_run_pdf` quando
 `resolve_suffix(source, PDF_ACCEPTED)` é `.pdf`: `core/pdf.iter_pdf_pages`
 (pypdfium2, uma página por vez, texto com `\n` e sem emojis) alimenta um
 `PdfCnjCollector`, com “página i de N” a cada 25 páginas e cancelamento entre

@@ -2,8 +2,11 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from pdf_helpers import write_pdf
 
-from xl_utils.core.io import list_sheets
+from xl_utils.core.errors import WorkbookReadError
+from xl_utils.core.io import PDF_SHEET, list_sheets
+from xl_utils.core.mime import PDF_ACCEPTED
 from xl_utils.core.tools.sheets import default_selection, filter_sheets
 
 
@@ -56,6 +59,23 @@ def test_list_sheets_rejects_unsupported_format(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="Formato não suportado"):
         list_sheets(source)
+
+
+def test_list_sheets_gives_the_pdf_pseudo_sheet_when_pdf_is_accepted(
+    tmp_path: Path,
+) -> None:
+    pdf = write_pdf(tmp_path / "autos.pdf", ["página 1"])
+
+    assert list_sheets(pdf, PDF_ACCEPTED) == [PDF_SHEET]
+
+
+def test_list_sheets_refuses_pdf_when_only_spreadsheets_are_accepted(
+    tmp_path: Path,
+) -> None:
+    pdf = write_pdf(tmp_path / "autos.pdf", ["página 1"])
+
+    with pytest.raises(WorkbookReadError, match="Formato não suportado"):
+        list_sheets(pdf)
 
 
 def test_filter_sheets_with_none_keeps_every_sheet() -> None:

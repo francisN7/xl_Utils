@@ -12,13 +12,13 @@ Erros: ``ValueError`` com o nome do arquivo quando a leitura falha.
 import codecs
 import csv
 import io
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from pathlib import Path
 
 import pandas as pd
 
 from xl_utils.core.errors import WorkbookReadError
-from xl_utils.core.mime import resolve_suffix
+from xl_utils.core.mime import PDF_SUFFIX, SUPPORTED_SUFFIXES, resolve_suffix
 from xl_utils.core.paths import unique_path
 
 _INVALID_SHEET_CHARS = frozenset("[]:*?/\\")
@@ -88,14 +88,24 @@ def read_html_tables(
     }
 
 
-def list_sheets(path: Path) -> list[str]:
+PDF_SHEET = "PDF"
+"""Pseudo-aba de um PDF no seletor: o texto de todas as páginas."""
+
+
+def list_sheets(
+    path: Path,
+    accepted: Collection[str] = SUPPORTED_SUFFIXES,
+) -> list[str]:
     """Devolve os nomes das abas de um arquivo suportado, na ordem original.
 
     Excel lê apenas os metadados do livro. CSV tem uma aba sintética e HTML
-    precisa ser analisado, porque cada tabela vira uma aba.
+    precisa ser analisado, porque cada tabela vira uma aba. PDF, só quando
+    ``accepted`` o inclui, tem uma pseudo-aba (``PDF_SHEET``).
     """
-    suffix = resolve_suffix(path)
+    suffix = resolve_suffix(path, accepted)
 
+    if suffix == PDF_SUFFIX and PDF_SUFFIX in accepted:
+        return [PDF_SHEET]
     if suffix == ".csv":
         return ["Planilha1"]
     if suffix in {".html", ".htm"}:

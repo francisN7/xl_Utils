@@ -92,3 +92,25 @@ def test_reset_clears_everything() -> None:
     assert state.files == []
     assert state.result is None
     assert state.options == {}
+
+
+def test_start_run_clears_what_the_last_run_left() -> None:
+    state = ToolState(message="antes", error="falhou", error_detail="trace")
+    state.save_items.append(object())  # type: ignore[arg-type]
+
+    state.start_run()
+
+    assert state.running
+    assert (state.message, state.error, state.error_detail) == ("", None, None)
+    assert state.save_items == []
+
+
+def test_fail_stops_the_run_with_the_detail() -> None:
+    state = ToolState(running=True, message="rodando", error_detail="trace")
+
+    state.fail("formato desconhecido")
+
+    assert not state.running
+    assert state.message == ""
+    assert state.error == "formato desconhecido"
+    assert state.error_detail is None
