@@ -10,13 +10,12 @@ from pathlib import Path
 
 import pandas as pd
 
+from xl_utils.controllers.loading import load_selected, log_file
 from xl_utils.core.mime import PDF_ACCEPTED, PDF_SUFFIX, resolve_suffix
 from xl_utils.core.paths import default_output_dir
 from xl_utils.core.pdf import iter_pdf_pages, pdf_page_count
 from xl_utils.core.save import SaveItem
-from xl_utils.core.tools.all_str import prepare_workbook
 from xl_utils.core.tools.cnj import PdfCnjCollector, summarize_cnjs
-from xl_utils.core.tools.sheets import filter_sheets
 from xl_utils.shared.log import RunLog
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 
@@ -65,13 +64,10 @@ def run_cnj(
 ) -> CnjOutcome:
     """Extrai CNJs das abas escolhidas (ou das páginas do PDF), sem gravar."""
     reporter = progress or NullReporter()
-    log = RunLog().info(f"Arquivo: {source.name}")
+    log = RunLog()
     if resolve_suffix(source, PDF_ACCEPTED) == PDF_SUFFIX:
-        return _run_pdf(source, log, reporter, token or CancelToken())
-    reporter.note(log, f"{source.name}: lendo e limpando planilha")
-    sheets = filter_sheets(prepare_workbook(source), selected)
-    reporter.note(log, f"{source.name}: planilha carregada · {len(sheets)} aba(s)")
-    log.info(f"Tipo detectado: {resolve_suffix(source)}")
+        return _run_pdf(source, log_file(log, source), reporter, token or CancelToken())
+    sheets = load_selected(source, selected, log, reporter)
 
     reporter.note(log, f"{source.name}: procurando CNJs em {len(sheets)} aba(s)")
     found, cnjs = summarize_cnjs(sheets)

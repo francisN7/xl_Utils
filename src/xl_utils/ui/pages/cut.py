@@ -6,8 +6,15 @@ from pathlib import Path
 
 import flet as ft
 
-from xl_utils.controllers.cut import run_cut, sheet_columns
-from xl_utils.core.errors import InputError
+from xl_utils.controllers.cut import (
+    DEFAULT_PARTS,
+    DEFAULT_ROWS,
+    MODE_PARTS,
+    MODE_ROWS,
+    run_cut,
+    sheet_columns,
+    split_settings,
+)
 from xl_utils.core.tools.sort import SORT_KIND_LABELS, SortKey, SortKind
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 from xl_utils.ui import theme
@@ -18,13 +25,10 @@ from xl_utils.ui.pages.batch import (
     pending_files,
     prefixed_frames,
     report_cancelled,
+    run_each,
 )
 from xl_utils.ui.state import ToolState
 
-DEFAULT_ROWS = "1000"
-DEFAULT_PARTS = "2"
-MODE_ROWS = "rows"
-MODE_PARTS = "parts"
 ASCENDING = "asc"
 DESCENDING = "desc"
 NO_COLUMN = "__nenhuma__"
@@ -55,11 +59,16 @@ class CutOptions:
             ],
             on_select=self._mode_changed,
         )
-        self._rows_field = _number_field("Linhas por arquivo", DEFAULT_ROWS)
+        self._rows_field = _number_field(
+            "Linhas por arquivo",
+            DEFAULT_ROWS,
+            on_change=self._number_changed,
+        )
         self._parts_field = _number_field(
             "Arquivos por aba",
             DEFAULT_PARTS,
             visible=False,
+            on_change=self._number_changed,
         )
         self._mode_hint = ft.Text(
             "O resto final fica no último arquivo.",
@@ -91,10 +100,11 @@ class CutOptions:
             visible=False,
         )
 
-        state.options["cut_mode"] = self._mode
-        state.options["rows_per_file"] = self._rows_field
-        state.options["files_per_sheet"] = self._parts_field
-        state.options["sort_enabled"] = self._enabled
+        # Só valores no estado: a thread de trabalho não lê controles Flet.
+        state.options["cut_mode"] = MODE_ROWS
+        state.options["rows_per_file"] = DEFAULT_ROWS
+        state.options["files_per_sheet"] = DEFAULT_PARTS
+        state.options["sort_enabled"] = False
         state.options["sort_plan"] = self._plans
 
         self.control = ft.Column(
@@ -199,8 +209,13 @@ class CutOptions:
         else:
             self._plans.pop(self._current, None)
 
+    def _number_changed(self, _event=None) -> None:
+        self._state.options["rows_per_file"] = self._rows_field.value or ""
+        self._state.options["files_per_sheet"] = self._parts_field.value or ""
+
     def _mode_changed(self, _event=None) -> None:
         uses_parts = self._mode.value == MODE_PARTS
+        self._state.options["cut_mode"] = MODE_PARTS if uses_parts else MODE_ROWS
         self._rows_field.visible = not uses_parts
         self._parts_field.visible = uses_parts
         self._mode_hint.value = (
@@ -211,6 +226,7 @@ class CutOptions:
         self._update()
 
     def _enabled_changed(self, _event=None) -> None:
+        self._state.options["sort_enabled"] = bool(self._enabled.value)
         self._sort_block.visible = bool(self._enabled.value)
         self._update()
 
@@ -345,36 +361,26 @@ def run(
 
     mode, value = _split_settings(state)
     plan = _sort_plan(state)
-    outcomes = []
-    cancelled = False
-    for source, selected in pending:
-        if token.cancelled:
-            cancelled = True
-            break
-        progress.file_started(source.name)
-        if mode == MODE_PARTS:
-            outcome = run_cut(
-                source,
-                parts=value,
-                selected=selected,
-                sort_plan=_plan_for(plan, source),
-                progress=progress,
-            )
-        else:
-            outcome = run_cut(
-                source,
-                value,
-                selected=selected,
-                sort_plan=_plan_for(plan, source),
-                progress=progress,
-            )
-        outcomes.append(outcome)
-        progress.file_done(source.name)
-    append_outcomes(state, outcomes)
+    by_parts = mode == MODE_PARTS
+    batch = run_each(
+        pending,
+        token,
+        progress,
+        lambda source, selected: run_cut(
+            source,
+            selected=selected,
+            sort_plan=_plan_for(plan, source),
+            progress=progress,
+            rows_per_file=None if by_parts else value,
+            parts=value if by_parts else None,
+        ),
+    )
+    outcomes = batch.outcomes
+    append_outcomes(state, batch.logged)
 
     items = [item for outcome in outcomes for item in outcome.items]
     frames = prefixed_frames(outcomes, lambda outcome: outcome.preview)
-    if cancelled:
+    if batch.cancelled:
         report_cancelled(state, result, frames, len(outcomes), len(pending))
         return
     state.save_items = items
@@ -421,8 +427,7 @@ def _dropdown(
 
 def _sort_plan(state: ToolState) -> dict[SheetKey, list[SortKey]]:
     """Ordem de cada aba, só com o liga marcado."""
-    enabled = state.options.get("sort_enabled")
-    if not isinstance(enabled, ft.Checkbox) or not enabled.value:
+    if state.options.get("sort_enabled") is not True:
         return {}
     plan = state.options.get("sort_plan")
     return dict(plan) if isinstance(plan, dict) else {}
@@ -436,7 +441,13 @@ def _plan_for(
     return sheets or None
 
 
-def _number_field(label: str, value: str, *, visible: bool = True) -> ft.TextField:
+def _number_field(
+    label: str,
+    value: str,
+    *,
+    visible: bool = True,
+    on_change: Callable | None = None,
+) -> ft.TextField:
     return ft.TextField(
         label=label,
         value=value,
@@ -444,35 +455,17 @@ def _number_field(label: str, value: str, *, visible: bool = True) -> ft.TextFie
         text_size=theme.FONT_SM,
         label_style=ft.TextStyle(size=theme.FONT_XS),
         visible=visible,
+        on_change=on_change,
     )
 
 
 def _split_settings(state: ToolState) -> tuple[str, int]:
-    mode = _mode(state)
-    if mode == MODE_PARTS:
-        value = _int_option(state, "files_per_sheet", DEFAULT_PARTS, "arquivos por aba")
-        problem = "A quantidade de arquivos por aba deve ser maior que zero."
-    else:
-        value = _int_option(state, "rows_per_file", DEFAULT_ROWS, "linhas por arquivo")
-        problem = "O número de linhas por arquivo deve ser maior que zero."
-    if value <= 0:
-        raise InputError(problem)
-    return mode, value
-
-
-def _mode(state: ToolState) -> str:
-    control = state.options.get("cut_mode")
-    raw = control.value if isinstance(control, ft.Dropdown) else MODE_ROWS
-    return MODE_PARTS if raw == MODE_PARTS else MODE_ROWS
-
-
-def _int_option(state: ToolState, key: str, default: str, label: str) -> int:
-    control = state.options.get(key)
-    raw = control.value if isinstance(control, ft.TextField) else default
-    try:
-        return int(raw.strip())
-    except AttributeError, ValueError:
-        raise InputError(f"Informe um número inteiro de {label}.") from None
+    options = state.options
+    return split_settings(
+        str(options.get("cut_mode", MODE_ROWS)),
+        options.get("rows_per_file", DEFAULT_ROWS),
+        options.get("files_per_sheet", DEFAULT_PARTS),
+    )
 
 
 def _rule_text(mode: str, value: int) -> str:

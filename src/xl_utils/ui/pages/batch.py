@@ -1,12 +1,14 @@
 """Auxiliares para ferramentas que processam vários arquivos numa execução."""
 
 from collections.abc import Callable, Collection, Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
 import pandas as pd
 
 from xl_utils.shared.log import RunLog
+from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.state import ToolState
 
@@ -18,6 +20,47 @@ class Outcome(Protocol):
 
     source: Path
     log: RunLog
+
+
+@dataclass(slots=True)
+class BatchRun[T: Outcome]:
+    """O que o laço do lote produziu: concluídos, parcial e se parou."""
+
+    outcomes: list[T] = field(default_factory=list)
+    partial: T | None = None
+    cancelled: bool = False
+
+    @property
+    def logged(self) -> list[T]:
+        """Concluídos e, no fim, o parcial: a ordem do log do lote."""
+        return [*self.outcomes, self.partial] if self.partial else self.outcomes
+
+
+def run_each[T: Outcome](
+    pending: Pending,
+    token: CancelToken,
+    progress: ProgressReporter | NullReporter,
+    call: Callable[[Path, Collection[str] | None], T],
+) -> BatchRun[T]:
+    """Roda ``call`` em cada arquivo, na thread de trabalho, sem tocar na tela.
+
+    O cancelamento vale entre arquivos; um resultado com ``cancelled``
+    verdadeiro (PDF parado no meio) vira ``partial``: o log entra, a tabela não.
+    """
+    run = BatchRun[T]()
+    for source, selected in pending:
+        if token.cancelled:
+            run.cancelled = True
+            break
+        progress.file_started(source.name)
+        outcome = call(source, selected)
+        if getattr(outcome, "cancelled", False):
+            run.partial = outcome
+            run.cancelled = True
+            break
+        run.outcomes.append(outcome)
+        progress.file_done(source.name)
+    return run
 
 
 def pending_files(state: ToolState, result: ResultPanel) -> Pending | None:

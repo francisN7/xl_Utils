@@ -74,9 +74,10 @@ o dispatcher do loop.
 ### 3. Uma página — `ui/pages/all_str.py`
 
 A página só coleta a entrada, chama o controller e mostra o resultado. Em
-ferramentas de lote, `ui/pages/batch.py` junta logs e prévias de vários arquivos;
-cada página checa o `CancelToken` entre arquivos e passa o reporter ao
-controller. Assim as etapas viram log ao vivo sem a página conhecer os detalhes
+ferramentas de lote, `run_each` (`ui/pages/batch.py`) roda o controller arquivo
+por arquivo, confere o `CancelToken` entre eles e passa o reporter; o mesmo
+módulo junta logs e prévias. Os controllers abrem cada arquivo com
+`load_selected` (`controllers/loading.py`), que fixa a ordem do log. Assim as etapas viram log ao vivo sem a página conhecer os detalhes
 de leitura e cálculo.
 
 **Observe:** nenhuma regra de planilha mora aqui.

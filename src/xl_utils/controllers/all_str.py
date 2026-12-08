@@ -6,11 +6,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from xl_utils.core.mime import resolve_suffix
+from xl_utils.controllers.loading import load_selected
 from xl_utils.core.paths import default_output_dir
 from xl_utils.core.save import SaveItem
-from xl_utils.core.tools.all_str import prepare_workbook
-from xl_utils.core.tools.sheets import filter_sheets
 from xl_utils.shared.log import RunLog
 from xl_utils.shared.progress import NullReporter, ProgressReporter
 
@@ -43,10 +41,8 @@ def run_all_str(
 ) -> AllStrOutcome:
     """Lê e limpa as abas escolhidas, sem gravar nada."""
     reporter = progress or NullReporter()
-    log = RunLog().info(f"Arquivo: {source.name}")
-    reporter.note(log, f"{source.name}: lendo e limpando planilha")
-    sheets = filter_sheets(prepare_workbook(source), selected)
-    reporter.note(log, f"{source.name}: planilha carregada · {len(sheets)} aba(s)")
+    log = RunLog()
+    sheets = load_selected(source, selected, log, reporter)
     name = f"{source.stem}.xlsx"
     item = SaveItem(
         suggested_name=name,
@@ -54,7 +50,6 @@ def run_all_str(
         output_dir=default_output_dir(source),
     )
 
-    log.info(f"Tipo detectado: {resolve_suffix(source)}")
     log.info(f"Abas: {len(sheets)}")
     log.info(f"Linhas: {sum(len(frame) for frame in sheets.values())}")
     log.success(f"Pronto para salvar: {name}")

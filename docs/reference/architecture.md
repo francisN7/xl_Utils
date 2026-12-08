@@ -88,6 +88,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `controllers/cnj.py` | extração de CNJ → `CnjOutcome` |
 | `controllers/cut.py` | recorte → `CutOutcome` (um `SaveItem` por bloco) |
 | `controllers/merge.py` | mesclagem → `MergeOutcome`; `inspect_columns` lê só cabeçalhos |
+| `controllers/loading.py` | prelúdio único: `load_selected` lê, filtra abas e registra Arquivo → lendo → carregada → Tipo detectado |
 | `controllers/plugins.py` | monta o `PluginRequest`, chama `run` e valida o `PluginResult` |
 | `shared/log.py` | `RunLog` e `build_diagnostics` |
 | `shared/progress.py` | `ProgressReporter`, `ProgressEvent`, `CancelToken` |
@@ -232,8 +233,9 @@ antes da regra da ferramenta.
 ## Lote de arquivos
 
 Texto, CNJ e recorte aceitam vários arquivos. A página monta a lista de
-`(origem, abas)` com `ui/pages/batch.py`, chama o controller uma vez por arquivo
-e junta logs e prévias. Cada `SaveItem` carrega o `output/` da própria origem
+`(origem, abas)` com `ui/pages/batch.py` e `run_each` chama o controller uma vez
+por arquivo (o CNJ pode parar dentro de um PDF: o log parcial entra, a lista
+não); a página junta logs e prévias. Cada `SaveItem` carrega o `output/` da própria origem
 para o atalho “Salvar em output/”; o destino escolhido no seletor vence. O merge
 continua sendo o único que produz uma saída única. Ver ADR 0006 e ADR 0008.
 

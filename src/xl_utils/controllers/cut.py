@@ -6,17 +6,54 @@ from pathlib import Path
 
 import pandas as pd
 
+from xl_utils.controllers.loading import load_selected
 from xl_utils.core.errors import InputError
 from xl_utils.core.io import read_headers
-from xl_utils.core.mime import resolve_suffix
 from xl_utils.core.paths import default_output_dir, safe_file_part
 from xl_utils.core.save import SaveItem
-from xl_utils.core.tools.all_str import prepare_workbook
 from xl_utils.core.tools.cut import split_workbook, split_workbook_by_parts
 from xl_utils.core.tools.sheets import filter_sheets
 from xl_utils.core.tools.sort import SortKey, sort_frame
 from xl_utils.shared.log import RunLog
 from xl_utils.shared.progress import NullReporter, ProgressReporter
+
+MODE_ROWS = "rows"
+MODE_PARTS = "parts"
+DEFAULT_ROWS = "1000"
+DEFAULT_PARTS = "2"
+
+
+def split_settings(mode: str, rows: object, parts: object) -> tuple[str, int]:
+    """Valida o modo e o número digitado; recusa o que não for inteiro > 0.
+
+    ``rows``/``parts`` vêm como texto da tela; o valor do modo que não está
+    em uso é ignorado.
+    """
+    if mode == MODE_PARTS:
+        value = _positive(
+            parts,
+            "arquivos por aba",
+            "A quantidade de arquivos por aba deve ser maior que zero.",
+        )
+        return MODE_PARTS, value
+    value = _positive(
+        rows,
+        "linhas por arquivo",
+        "O número de linhas por arquivo deve ser maior que zero.",
+    )
+    return MODE_ROWS, value
+
+
+def _positive(raw: object, label: str, problem: str) -> int:
+    try:
+        value = int(str(raw).strip()) if raw is not None else None
+    except ValueError:
+        value = None
+    if value is None:
+        raise InputError(f"Informe um número inteiro de {label}.")
+    if value <= 0:
+        raise InputError(problem)
+    return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,13 +101,14 @@ def run_cut(
         raise InputError("Informe só linhas por arquivo ou quantidade de arquivos.")
     if parts is None and rows_per_file is None:
         raise InputError("Informe linhas por arquivo ou quantidade de arquivos.")
+    if parts is not None and parts <= 0:
+        raise InputError("A quantidade de arquivos por aba deve ser maior que zero.")
+    if rows_per_file is not None and rows_per_file <= 0:
+        raise InputError("O número de linhas por arquivo deve ser maior que zero.")
 
     reporter = progress or NullReporter()
-    log = RunLog().info(f"Arquivo: {source.name}")
-    reporter.note(log, f"{source.name}: lendo e limpando planilha")
-    sheets = filter_sheets(prepare_workbook(source), selected)
-    reporter.note(log, f"{source.name}: planilha carregada · {len(sheets)} aba(s)")
-    log.info(f"Tipo detectado: {resolve_suffix(source)}")
+    log = RunLog()
+    sheets = load_selected(source, selected, log, reporter)
     sheets, empty, unconverted = _sort_sheets(sheets, sort_plan or {}, log)
 
     if parts is not None:

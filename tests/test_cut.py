@@ -399,11 +399,11 @@ def test_sheet_columns_lists_the_selected_sheets(tmp_path: Path) -> None:
 def test_page_options_switch_between_the_two_modes() -> None:
     state = ToolState()
 
-    cut_options(state)
+    page = cut_options(state)
 
-    mode = state.options["cut_mode"]
-    rows = state.options["rows_per_file"]
-    parts = state.options["files_per_sheet"]
+    mode = page._mode
+    rows = page._rows_field
+    parts = page._parts_field
     assert mode.value == "rows"
     assert rows.visible
     assert not parts.visible
@@ -421,9 +421,7 @@ def test_page_runs_the_cut_by_parts(tmp_path: Path) -> None:
     state = ToolState(files=[source])
     panel = ResultPanel()
 
-    cut_options(state)
-    state.options["cut_mode"].value = "parts"
-    state.options["files_per_sheet"].value = "3"
+    _choose_parts(cut_options(state), "3")
     run_cut_page(state, panel, NullReporter(), CancelToken())
 
     assert panel.kind == "ready"
@@ -437,12 +435,18 @@ def test_page_rejects_zero_parts(tmp_path: Path) -> None:
     state = ToolState(files=[source])
     panel = ResultPanel()
 
-    cut_options(state)
-    state.options["cut_mode"].value = "parts"
-    state.options["files_per_sheet"].value = "0"
+    _choose_parts(cut_options(state), "0")
 
     with pytest.raises(ValueError, match="quantidade de arquivos por aba"):
         run_cut_page(state, panel, NullReporter(), CancelToken())
+
+
+def _choose_parts(page, value: str) -> None:
+    """Escolhe "Arquivos por aba" como o usuário: controle e evento."""
+    page._mode.value = "parts"
+    page._mode.on_select(None)
+    page._parts_field.value = value
+    page._parts_field.on_change(None)
 
 
 def _two_sheets(tmp_path: Path) -> Path:
@@ -551,6 +555,7 @@ def test_page_sorts_and_reports_the_rows_left_at_the_end(tmp_path: Path) -> None
     panel = cut_options(state)
     result = ResultPanel()
     panel._enabled.value = True
+    panel._enabled.on_change(None)
     panel._rows[0].column.value = "Data"
     panel._rows[0].kind.value = SortKind.DATE_BR.value
     panel._rows[0].column.on_select(None)

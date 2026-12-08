@@ -8,6 +8,7 @@ from xl_utils.ui.pages.batch import (
     pending_files,
     prefixed_frames,
     report_cancelled,
+    run_each,
 )
 from xl_utils.ui.state import ToolState
 
@@ -30,19 +31,18 @@ def run(
     if pending is None:
         return
 
-    outcomes = []
-    cancelled = False
-    for source, selected in pending:
-        if token.cancelled:
-            cancelled = True
-            break
-        progress.file_started(source.name)
-        outcome = run_all_str(source, selected=selected, progress=progress)
-        outcomes.append(outcome)
-        progress.file_done(source.name)
-    append_outcomes(state, outcomes)
+    batch = run_each(
+        pending,
+        token,
+        progress,
+        lambda source, selected: run_all_str(
+            source, selected=selected, progress=progress
+        ),
+    )
+    outcomes = batch.outcomes
+    append_outcomes(state, batch.logged)
     frames = prefixed_frames(outcomes, lambda outcome: outcome.sheets)
-    if cancelled:
+    if batch.cancelled:
         report_cancelled(state, result, frames, len(outcomes), len(pending))
         return
     state.result = frames

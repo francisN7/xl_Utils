@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from xl_utils.controllers.loading import load_selected
 from xl_utils.core.errors import InputError
 from xl_utils.core.io import read_headers
 from xl_utils.core.paths import default_output_dir
 from xl_utils.core.save import SaveItem
-from xl_utils.core.tools.all_str import prepare_workbook
 from xl_utils.core.tools.merge import ColumnGroup, ColumnRef, merge_sheets
 from xl_utils.core.tools.sheets import filter_sheets
 from xl_utils.shared.log import RunLog
@@ -70,15 +70,8 @@ def run_merge(
     loaded: list[tuple[Path, dict[str, pd.DataFrame]]] = []
     entries: list[tuple[Path, str, pd.DataFrame]] = []
     for index, (source, selected) in enumerate(sources, start=1):
-        reporter.note(
-            log,
-            f"Lendo fonte {index}/{len(sources)}: {source.name}",
-        )
-        sheets = filter_sheets(prepare_workbook(source), selected)
-        reporter.note(
-            log,
-            f"{source.name}: planilha carregada · {len(sheets)} aba(s)",
-        )
+        reporter.note(log, f"Fonte {index}/{len(sources)}")
+        sheets = load_selected(source, selected, log, reporter)
         loaded.append((source, sheets))
         entries.extend((source, name, frame) for name, frame in sheets.items())
 
