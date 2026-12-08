@@ -1,6 +1,8 @@
 """Ligação da página com a ferramenta de mesclagem de planilhas."""
 
+import asyncio
 import contextlib
+from collections.abc import Sequence
 from pathlib import Path
 
 import flet as ft
@@ -9,8 +11,8 @@ from xl_utils.controllers.merge import inspect_columns, run_merge
 from xl_utils.core.tools.merge import (
     ColumnGroup,
     ColumnRef,
-    group_by_name,
     move_column,
+    reconcile_groups,
 )
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 from xl_utils.ui import theme
@@ -20,6 +22,11 @@ from xl_utils.ui.pages.batch import append_outcomes, pending_files, report_cance
 from xl_utils.ui.state import ToolState
 
 _DRAG_GROUP = "merge-columns"
+LOADING_COLUMNS = "Lendo as colunas..."
+
+# Assinatura da seleção: arquivo e abas marcadas, em ordem estável.
+Signature = tuple[tuple[Path, tuple[str, ...]], ...]
+Sources = list[tuple[Path, set[str]]]
 _CARD_WIDTH = 196
 _CHIP_WIDTH = 176
 
@@ -36,6 +43,9 @@ class MergeOptions:
         self._last_refs: tuple[ColumnRef, ...] = ()
         self._ref_by_id: dict[str, ColumnRef] = {}
         self._message = ""
+        # Colunas lidas por seleção; relidas só quando a seleção é nova.
+        self._columns_cache: dict[Signature, tuple[list[ColumnRef], str]] = {}
+        self._loading: Signature | None = None
 
         self._title = ft.Text(
             "Alinhamento de colunas",
@@ -142,10 +152,18 @@ class MergeOptions:
             self._files = files
             self._groups = []
             self._last_refs = ()
+            self._columns_cache.clear()
 
-        refs, message = self._read_refs()
+        read = self._read_refs()
+        if read is None:
+            # Leitura em curso fora da UI thread: o quadro atual fica.
+            self._message = LOADING_COLUMNS
+            self._sync_texts()
+            self._refresh()
+            return
+        refs, message = read
         if tuple(refs) != self._last_refs:
-            self._groups = [list(group.columns) for group in group_by_name(refs)]
+            self._groups = reconcile_groups(self._groups, refs)
             self._last_refs = tuple(refs)
         self._refs = refs
         self._message = message
@@ -153,7 +171,8 @@ class MergeOptions:
         self._store()
         self._render()
 
-    def _read_refs(self) -> tuple[list[ColumnRef], str]:
+    def _read_refs(self) -> tuple[list[ColumnRef], str] | None:
+        """Colunas da seleção atual; ``None`` enquanto a thread as lê."""
         state = self._state
         if not state.files:
             return [], "Selecione os arquivos para alinhar as colunas."
@@ -162,20 +181,43 @@ class MergeOptions:
         if any(not state.selected_sheets.get(path, set()) for path in state.files):
             return [], "Marque ao menos uma aba em cada arquivo."
 
-        sources = [
-            (path, state.selected_sheets.get(path, set())) for path in state.files
+        sources: Sources = [
+            (path, set(state.selected_sheets.get(path, set()))) for path in state.files
         ]
-        try:
-            refs = inspect_columns(sources)
-        except Exception as error:  # noqa: BLE001 - erro exibido no cartão de opções
-            return [], f"Não foi possível ler as colunas: {error}"
-
-        if not refs:
-            return [], "Nenhuma coluna encontrada nas abas marcadas."
-        return refs, (
-            "Arraste os chips para juntar ou separar colunas; o primeiro de "
-            "cada coluna define o cabeçalho. Nomes repetidos recebem sufixo."
+        signature: Signature = tuple(
+            (path, tuple(sorted(selected))) for path, selected in sources
         )
+        cached = self._columns_cache.get(signature)
+        if cached is not None:
+            return cached
+        page = self._page()
+        if page is None:
+            found = _inspect(sources)
+            self._columns_cache[signature] = found
+            return found
+        if self._loading != signature:
+            self._loading = signature
+            page.run_task(self._load_columns, signature, sources)
+        return None
+
+    async def _load_columns(self, signature: Signature, sources: Sources) -> None:
+        """Lê as colunas na thread e redesenha o quadro no loop."""
+        try:
+            found = await asyncio.to_thread(_inspect, sources)
+        finally:
+            if self._loading == signature:
+                self._loading = None
+        if tuple(path for path, _ in sources) != tuple(self._state.files):
+            return
+        self._columns_cache[signature] = found
+        self.refresh()
+
+    def _page(self) -> ft.Page | None:
+        try:
+            page = self.control.page
+        except RuntimeError:
+            return None
+        return page if page is not None and hasattr(page, "run_task") else None
 
     def _store(self) -> None:
         self._state.options["column_groups"] = [
@@ -434,6 +476,24 @@ class MergeOptions:
     def _refresh(self) -> None:
         with contextlib.suppress(RuntimeError):
             self.control.update()
+        if self._overlay.control.visible:
+            # O quadro da tela cheia vive no OverlayHost: o update do cartão
+            # não chega a ele.
+            self._overlay.refresh()
+
+
+def _inspect(sources: Sequence[tuple[Path, set[str]]]) -> tuple[list[ColumnRef], str]:
+    """Lê os cabeçalhos das abas marcadas e devolve o texto da dica."""
+    try:
+        refs = inspect_columns(sources)
+    except Exception as error:  # noqa: BLE001 - erro exibido no cartão de opções
+        return [], f"Não foi possível ler as colunas: {error}"
+    if not refs:
+        return [], "Nenhuma coluna encontrada nas abas marcadas."
+    return refs, (
+        "Arraste os chips para juntar ou separar colunas; o primeiro de "
+        "cada coluna define o cabeçalho. Nomes repetidos recebem sufixo."
+    )
 
 
 def options(state: ToolState, overlay: OverlayHost) -> MergeOptions:

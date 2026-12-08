@@ -72,6 +72,11 @@ class PluginsPage:
         self._scan: ScanResult = scan_installed(root=root)
         self._notice = ft.Text("", size=theme.FONT_SM, color=theme.GREEN)
         self._list = ft.Column(spacing=12, expand=True, scroll=ft.ScrollMode.HIDDEN)
+        self._install_button = ft.FilledButton(
+            "Instalar plugin",
+            icon=ft.Icons.ADD,
+            on_click=self._install_clicked,
+        )
         self.control = self._build_list()
         self._render_list()
 
@@ -199,11 +204,7 @@ class PluginsPage:
                             icon=ft.Icons.FOLDER_OPEN,
                             on_click=lambda _event: self._open_folder(plugins_root()),
                         ),
-                        ft.FilledButton(
-                            "Instalar plugin",
-                            icon=ft.Icons.ADD,
-                            on_click=self._install_clicked,
-                        ),
+                        self._install_button,
                     ],
                     spacing=10,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -405,6 +406,10 @@ class PluginsPage:
         permissions = ", ".join(describe_permissions(manifest.permissions))
 
         def confirm(_event=None) -> None:
+            # Marca ocupado já no clique: o segundo clique não dispara outra.
+            if self._busy:
+                return
+            self._set_busy(True, "Instalando...")
             page.pop_dialog()
             page.run_task(self._install_async, archive)
 
@@ -469,10 +474,13 @@ class PluginsPage:
 
     def _remove_clicked(self, plugin: InstalledPlugin) -> None:
         page = self._page()
-        if page is None:
+        if page is None or self._busy:
             return
 
         def confirm(_event=None) -> None:
+            if self._busy:
+                return
+            self._set_busy(True, "Removendo...")
             page.pop_dialog()
             page.run_task(self._remove_async, plugin)
 
@@ -496,6 +504,7 @@ class PluginsPage:
         )
 
     async def _remove_async(self, plugin: InstalledPlugin) -> None:
+        self._set_busy(True, "Removendo...")
         try:
             await asyncio.to_thread(uninstall_plugin, plugin.id, root=self._root)
         except PluginError as error:
@@ -504,6 +513,8 @@ class PluginsPage:
         except OSError as error:
             self._fail("Não foi possível remover", str(error))
             return
+        finally:
+            self._set_busy(False, "")
         self._after_change(plugin.id)
         self._ok(f"{plugin.name} removido.")
 
@@ -536,7 +547,10 @@ class PluginsPage:
             self._fail("Não foi possível abrir a pasta", str(error))
 
     def _set_busy(self, busy: bool, message: str) -> None:
+        """Uma ação por vez na pasta de plugins: instalar e a lista travam."""
         self._busy = busy
+        self._install_button.disabled = busy
+        self._list.disabled = busy
         if message:
             self._notice.value = message
             self._notice.color = theme.MUTED

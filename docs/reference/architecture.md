@@ -67,7 +67,7 @@ a UI é a única camada que conhece o Flet.
 | `core/tools/cnj.py` | regra do CNJ | `extract_cnjs`, `extract_cnjs_wrapped`, `extract_near_cnjs`, `normalize_cnj`, `summarize_cnjs`, `PdfCnjCollector` |
 | `core/tools/cut.py` | regra do recorte | `split_frame`, `split_workbook` |
 | `core/tools/sort.py` | ordenação antes do recorte | `SortKey`, `SortKind`, `sort_frame` |
-| `core/tools/merge.py` | regra do merge | `ColumnRef`, `ColumnGroup`, `merge_sheets`, `move_column` |
+| `core/tools/merge.py` | regra do merge | `ColumnRef`, `ColumnGroup`, `merge_sheets`, `move_column`, `reconcile_groups` |
 | `core/plugins/manifest.py` | manifesto de plugin | `parse_manifest`, `PluginManifest`, `OptionSpec` |
 | `core/plugins/package.py` | pacote `.tar.xz` | `inspect_package`, `extract_package`, `build_package`, `verify_sidecar` |
 | `core/plugins/page.py` | página declarativa | `PageSpec`, `validate`, `coerce`, `describe_permissions` |
@@ -456,8 +456,10 @@ grupos iniciais por nome. O núcleo valida os grupos, preenche lacunas com
 prepara `SaveItem` com `Merge.xlsx` na pasta da primeira origem. `inspect_columns`
 usa `core/io.read_headers` para devolver os `ColumnRef`s sem carregar as linhas; a
 página monta o quadro arrastável e guarda os grupos em `ToolState.options`.
-`move_column` concentra a regra de mover/juntar chips. O painel é reconstruído
-quando arquivos ou abas mudam.
+`move_column` concentra a regra de mover/juntar chips e `reconcile_groups`
+ajusta o alinhamento manual quando as abas marcadas mudam (trocar os arquivos
+recomeça do quadro vazio, que dá o mesmo agrupamento por nome). A página lê as colunas em `asyncio.to_thread`,
+com cache por seleção.
 
 ## Testes
 

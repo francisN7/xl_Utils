@@ -117,8 +117,8 @@ célula vazia vira `""`. `read_headers` lê só o necessário para a UI.
 - `cnj.py`: regex com lookarounds, normalização e `summarize_cnjs` em uma passada.
 - `cut.py`: `split_frame`/`split_workbook` e `split_frame_by_parts`/
   `split_workbook_by_parts`, sem tocar no disco.
-- `merge.py`: `ColumnRef`/`ColumnGroup`, `move_column` e `merge_sheets`; o
-  resultado abre com `ORIGEM` (`stem - aba`) e `LINHA_ORIGEM` (linha de dados
+- `merge.py`: `ColumnRef`/`ColumnGroup`, `move_column`, `reconcile_groups` e
+  `merge_sheets`; o resultado abre com `ORIGEM` (`stem - aba`) e `LINHA_ORIGEM` (linha de dados
   numerada no total, com zeros à esquerda).
 
 **Observe:** nenhum módulo daqui importa Flet ou abre diálogo.
@@ -186,6 +186,9 @@ nada é sobrescrito.
 | `test_format_check.py` | conteúdo vence o nome e `.xlsm` não é divergência |
 | `test_progress.py` | contagem, log ao vivo, token e cancelamento entre arquivos |
 | `test_layout.py` | o layout alterna cartões e preserva o estado do quadro |
+| `test_layout_busy.py` | estado ocupado único (executar, salvar, escolher pasta) e Cancelar da pasta |
+| `test_layout_inputs.py` | painel parado, `InputError`, handler sem resultado e seleção de abas por caminho |
+| `test_result_panel_s41c.py` | paleta sem hex repetido, log final no loop, últimas linhas e clipboard |
 | `test_merge_page.py` | a tela cheia preserva grupos, seleção e ordem |
 | `test_theme.py` | contraste e troca de tema sem perder a estrutura |
 | `test_settings.py` | a preferência de tema persiste e cai no escuro |
@@ -199,6 +202,7 @@ nada é sobrescrito.
 | `test_plugin_loader.py` | import sob demanda, pacote sintético e erros isolados |
 | `test_plugin_page.py` | tipos de opção, defaults, validação e permissões |
 | `test_plugins_ui.py` | lista, instalar/remover, execução e falha de import |
+| `test_plugins_busy.py` | uma ação por vez na pasta de plugins (clique duplo, remover durante instalação) |
 | `test_plugin_examples.py` | os exemplos dos docs empacotam e executam |
 | `test_core.py` | ida e volta de leitura e gravação no core |
 | `test_sheets.py` | `filter_sheets` e a seleção padrão por ferramenta |

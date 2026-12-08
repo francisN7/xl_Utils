@@ -31,6 +31,7 @@ def run(
         return
 
     outcomes = []
+    partial: CnjOutcome | None = None
     cancelled = False
     for source, selected in pending:
         if token.cancelled:
@@ -38,15 +39,17 @@ def run(
             break
         progress.file_started(source.name)
         outcome = run_cnj(source, selected=selected, progress=progress, token=token)
-        outcomes.append(outcome)
         if outcome.cancelled:
             # PDF parado no meio: a lista dele está incompleta, não entra.
-            outcomes.pop()
-            append_outcomes(state, [outcome])
+            partial = outcome
             cancelled = True
             break
+        outcomes.append(outcome)
         progress.file_done(source.name)
     append_outcomes(state, outcomes)
+    if partial is not None:
+        # O log parcial vem depois dos arquivos concluídos, na ordem do lote.
+        append_outcomes(state, [partial])
     frames = prefixed_frames(outcomes, lambda outcome: outcome.sheets)
     if cancelled:
         report_cancelled(state, result, frames, len(outcomes), len(pending))

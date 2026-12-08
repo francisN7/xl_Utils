@@ -82,7 +82,9 @@ próprio, o painel de perfil e o clique no logo.
 
 A área **Plugins** lista os manifestos válidos e as pastas inválidas, instala um
 `.tar.xz` pelo seletor nativo (com o sidecar ao lado) e remove com confirmação,
-avisando que `data/` também é apagado. “Abrir” mostra a página do plugin, com
+avisando que `data/` também é apagado. Uma ação por vez: do clique em
+“Instalar” ou “Remover” no diálogo até o fim, o botão “Instalar plugin” e a
+lista ficam desabilitados, e um segundo clique não dispara outra tarefa. “Abrir” mostra a página do plugin, com
 o mesmo `ToolLayout` das nativas, montada de `[ui]` e `[[options]]`. Nenhuma opção usa
 o `label` do Flet, que corta texto longo: na caixa de seleção (`bool`) o rótulo
 é um `ft.Text` ao lado, que quebra linha e, clicado, alterna a caixa; em texto,
@@ -194,9 +196,12 @@ Os botões “+ esq.” e “+ dir.” criam uma coluna vazia ao lado; “Nova c
 acrescenta uma no fim. Uma coluna vazia só aparece como área de destino e é
 ignorada na execução. Colunas com o mesmo nome já nascem juntas; para separar
 uma correspondência automática, crie uma coluna vazia e arraste um dos chips
-para ela. Cada aba pode contribuir com no máximo uma coluna por saída. O quadro
-é refeito quando os arquivos ou as abas mudam e o estado vive em
-`ToolState.options`.
+para ela. Cada aba pode contribuir com no máximo uma coluna por saída. Trocar
+os arquivos refaz o quadro; marcar ou desmarcar abas mantém o alinhamento
+manual: o que sumiu sai e a coluna nova entra no grupo de mesmo nome (ou num
+grupo novo no fim). As colunas são lidas fora da UI thread (“Lendo as
+colunas...”) e guardadas por seleção, sem reler a cada clique. O estado vive
+em `ToolState.options`.
 
 O ícone de tela cheia ao lado do título abre o quadro sobre o conteúdo inteiro
 da página. Os cards mantêm a largura fixa e a sobra vira espaçamento entre eles;

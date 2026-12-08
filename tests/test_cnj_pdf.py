@@ -144,3 +144,36 @@ def test_cnj_page_warns_when_pdf_has_no_text(tmp_path: Path) -> None:
     assert layout.result.status == "PDF sem texto selecionável"
     assert "escaneado.pdf" in str(layout.result._detail.value)
     assert not layout.state.save_items
+
+
+def test_cancel_in_the_second_pdf_keeps_the_log_in_order(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """E1-11: o log parcial do 2º PDF entra depois do log do 1º."""
+    import xl_utils.ui.pages.cnj as cnj_page
+
+    first = write_pdf(tmp_path / "primeiro.pdf", [f"Autos {FIRST}"])
+    second = write_pdf(tmp_path / "segundo.pdf", [f"Autos {SECOND}", None])
+    third = write_pdf(tmp_path / "terceiro.pdf", [f"Autos {FIRST}"])
+    layout = _cnj_layout()
+    layout.state.select_files([first, second, third])
+    layout.state.set_sheet_names(
+        {path: [PDF_SHEET] for path in (first, second, third)}, all_sheets=True
+    )
+    real = cnj_page.run_cnj
+
+    def cancel_on_second(source: Path, **kwargs):
+        if source == second:
+            kwargs["token"].cancel()
+        return real(source, **kwargs)
+
+    monkeypatch.setattr(cnj_page, "run_cnj", cancel_on_second)
+    layout._begin([])
+    token = layout._token
+    assert token is not None
+    cnj_page.run(layout.state, layout.result, ProgressReporter(lambda _e: None), token)
+
+    log = layout.state.log.to_text()  # type: ignore[union-attr]
+    assert log.index("primeiro.pdf") < log.index("segundo.pdf")
+    assert "terceiro.pdf" not in log.split("Lendo 3 arquivo(s)...")[-1]

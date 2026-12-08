@@ -12,6 +12,7 @@ from xl_utils.core.tools.merge import (
     group_by_name,
     merge_sheets,
     move_column,
+    reconcile_groups,
 )
 
 
@@ -449,3 +450,33 @@ def test_run_merge_does_not_overwrite_an_existing_output(
     assert two_path.name == "Merge_001.xlsx"
     assert one_path.is_file()
     assert two_path.is_file()
+
+
+def test_reconcile_groups_keeps_manual_groups_and_adds_new_columns() -> None:
+    """E1-8: grupos manuais ficam; o que sumiu sai; o novo entra pelo nome."""
+    a = Path("a.xlsx")
+    b = Path("b.xlsx")
+    a_nome = ColumnRef(a, "Uma", "NOME")
+    b_nome = ColumnRef(b, "Uma", "NOME")
+    b_id = ColumnRef(b, "Uma", "ID")
+    gone = ColumnRef(a, "Uma", "VELHA")
+    new_nome = ColumnRef(a, "Duas", "NOME")
+    new_cpf = ColumnRef(a, "Duas", "CPF")
+    old = [[a_nome, b_id], [b_nome], [gone]]
+
+    groups = reconcile_groups(old, [a_nome, b_nome, b_id, new_nome, new_cpf])
+
+    assert groups == [[a_nome, b_id, new_nome], [b_nome], [new_cpf]]
+
+
+def test_reconcile_groups_never_puts_two_columns_of_one_sheet_together() -> None:
+    """Coluna nova de uma aba que já está no grupo vira grupo próprio."""
+    a = Path("a.xlsx")
+    b = Path("b.xlsx")
+    a_nome = ColumnRef(a, "Uma", "NOME")
+    b_id = ColumnRef(b, "Uma", "ID")
+    b_nome = ColumnRef(b, "Uma", "NOME")
+
+    groups = reconcile_groups([[a_nome, b_id]], [a_nome, b_id, b_nome])
+
+    assert groups == [[a_nome, b_id], [b_nome]]

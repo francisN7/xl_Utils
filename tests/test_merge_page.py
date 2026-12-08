@@ -107,8 +107,103 @@ def test_refresh_without_columns_leaves_fullscreen(monkeypatch) -> None:
         "xl_utils.ui.pages.merge.inspect_columns",
         lambda _sources: [],
     )
+    panel._columns_cache.clear()
     panel.refresh()
 
     assert not overlay.control.visible
     assert not panel._confirm.visible
     assert not panel._maximize_button.visible
+
+
+def test_fullscreen_move_updates_the_overlay_panel(monkeypatch) -> None:
+    """E1-9: na tela cheia, mover um chip atualiza o painel do OverlayHost."""
+    _state, overlay, panel = _panel(monkeypatch, _refs())
+    panel._maximize()
+    updated: list[str] = []
+    monkeypatch.setattr(panel.control, "update", lambda: updated.append("cartão"))
+    monkeypatch.setattr(overlay, "_refresh", lambda: updated.append("tela cheia"))
+
+    nome_a, nome_b = panel._groups[0]
+    panel._move(nome_b, 0, 0)
+
+    assert "tela cheia" in updated
+
+
+def test_marking_another_sheet_keeps_the_manual_alignment(monkeypatch) -> None:
+    """E1-8: mudar as colunas não desfaz o alinhamento manual."""
+    a_nome, b_nome, b_id = _refs()
+    state, _overlay, panel = _panel(monkeypatch, [a_nome, b_nome, b_id])
+    panel._add_group(len(panel._groups))
+    panel._move(b_nome, len(panel._groups) - 1, 0)  # NOME de b sai para o fim
+    panel._move(b_id, 0, 1)  # ID de b junto com NOME de a
+    assert panel._groups[0] == [a_nome, b_id]
+
+    extra = ColumnRef(Path("a.xlsx"), "Duas", "NOME")
+    monkeypatch.setattr(
+        "xl_utils.ui.pages.merge.inspect_columns",
+        lambda _sources: [a_nome, b_nome, b_id, extra],
+    )
+    state.sheet_names[Path("a.xlsx")] = ["Uma", "Duas"]
+    state.selected_sheets[Path("a.xlsx")] = {"Uma", "Duas"}
+    panel.refresh()
+
+    assert panel._groups[0] == [a_nome, b_id, extra]
+    assert [b_nome] in panel._groups
+
+
+def test_columns_are_read_once_per_selection(monkeypatch) -> None:
+    """E1-7: refresh repetido com a mesma seleção não relê os arquivos."""
+    calls: list[object] = []
+    state, _overlay, panel = _panel(monkeypatch, _refs())
+    monkeypatch.setattr(
+        "xl_utils.ui.pages.merge.inspect_columns",
+        lambda sources: calls.append(sources) or list(_refs()),
+    )
+
+    panel.refresh()
+    panel.refresh()
+    assert len(calls) == 0  # a seleção do primeiro refresh já está no cache
+
+    state.selected_sheets[Path("a.xlsx")] = {"Uma"}
+    state.sheet_names[Path("a.xlsx")] = ["Uma", "Duas"]
+    state.selected_sheets[Path("b.xlsx")] = set()
+    panel.refresh()
+    state.selected_sheets[Path("b.xlsx")] = {"Uma"}
+    panel.refresh()
+    assert len(calls) == 0
+
+
+def test_columns_are_read_off_the_ui_thread(monkeypatch) -> None:
+    """E1-7: com página, a leitura vai para a thread e o quadro fica até chegar."""
+    import asyncio
+    import threading
+
+    threads: list[threading.Thread] = []
+    state, _overlay, panel = _panel(monkeypatch, _refs())
+    before = [list(group) for group in panel._groups]
+
+    def read(_sources):
+        threads.append(threading.current_thread())
+        return list(_refs())
+
+    monkeypatch.setattr("xl_utils.ui.pages.merge.inspect_columns", read)
+    tasks: list[tuple[object, tuple[object, ...]]] = []
+
+    class Page:
+        def run_task(self, handler, *args) -> None:
+            tasks.append((handler, args))
+
+    panel._page = lambda: Page()  # type: ignore[method-assign]
+    state.sheet_names[Path("a.xlsx")] = ["Uma", "Duas"]
+    state.selected_sheets[Path("a.xlsx")] = {"Uma", "Duas"}
+    panel.refresh()
+
+    assert threads == []
+    assert panel._groups == before
+    assert panel._hint.value == "Lendo as colunas..."
+
+    handler, args = tasks[0]
+    asyncio.run(handler(*args))  # type: ignore[operator]
+
+    assert threads and threads[0] is not threading.main_thread()
+    assert panel._hint.value != "Lendo as colunas..."

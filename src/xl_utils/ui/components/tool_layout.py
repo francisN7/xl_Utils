@@ -97,6 +97,10 @@ class OverlayHost:
         self.control.visible = False
         self._refresh()
 
+    def refresh(self) -> None:
+        """Reenvia o painel ao cliente (o conteúdo mudou com ele visível)."""
+        self._refresh()
+
     def _refresh(self) -> None:
         with contextlib.suppress(RuntimeError):
             self.control.update()

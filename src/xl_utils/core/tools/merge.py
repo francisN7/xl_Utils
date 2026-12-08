@@ -52,6 +52,45 @@ def group_by_name(refs: Iterable[ColumnRef]) -> list[ColumnGroup]:
     return [ColumnGroup(tuple(columns)) for columns in groups.values()]
 
 
+def reconcile_groups(
+    groups: Iterable[Iterable[ColumnRef]],
+    refs: Iterable[ColumnRef],
+) -> list[list[ColumnRef]]:
+    """Ajusta o alinhamento atual às colunas novas sem desfazer o manual.
+
+    Colunas que sumiram saem (e grupo que ficou vazio também); as que ficam
+    mantêm grupo e ordem. Uma coluna nova entra no primeiro grupo com o mesmo
+    cabeçalho que ainda não tenha coluna da mesma aba; senão, num grupo novo
+    no fim, junto das novas de mesmo nome (como em :func:`group_by_name`).
+    """
+    present = list(refs)
+    wanted = set(present)
+    result = [[ref for ref in group if ref in wanted] for group in groups]
+    result = [group for group in result if group]
+    placed = {ref for group in result for ref in group}
+    for ref in present:
+        if ref in placed:
+            continue
+        target = next(
+            (
+                group
+                for group in result
+                if group[0].column == ref.column
+                and not any(
+                    other.source == ref.source and other.sheet == ref.sheet
+                    for other in group
+                )
+            ),
+            None,
+        )
+        if target is None:
+            result.append([ref])
+        else:
+            target.append(ref)
+        placed.add(ref)
+    return result
+
+
 def move_column(
     groups: Iterable[Iterable[ColumnRef]],
     ref: ColumnRef,
