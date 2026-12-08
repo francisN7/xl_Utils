@@ -49,7 +49,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S41d-fonte-unica.md`](sessions/S41d-fonte-unica.md) |
+| ler a spec da próxima sessão | [`sessions/S41e-dividir-tool-layout.md`](sessions/S41e-dividir-tool-layout.md) |
 
 ## Por seção (atalho)
 

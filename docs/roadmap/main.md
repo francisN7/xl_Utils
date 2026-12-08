@@ -26,7 +26,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S41a | Os 5 altos da revisão corrigidos (CSV UTF-8, texto com `=`, data do Excel, falso CNJ, Plugins). | Cada achado com teste visto falhando antes; detalhe nos commits `S41a:`. | [x] |
 | S41b | Médios de core, controllers, shared e plugins corrigidos. | Cada bug com teste visto falhando antes; detalhe nos commits `S41b:` e no relatório. | [x] |
 | S41c | Os 21 médios da UI corrigidos em 5 lotes (estado ocupado, painel, Drive, Plugins, Mesclar, CNJ). | Testes vistos falhando antes e `verificador-visual`; detalhe nos commits `S41c:` e no relatório. | [x] |
-| S41d | Fonte única para regras duplicadas | — | [ ] |
+| S41d | Dez regras duplicadas com fonte única (pasta do app, gravação atômica, prelúdio e log, lote, Recortar, PDF, plugin); seletor cita `.xlsm`/`.htm`. | Teste por fonte nova e ordem do log nas quatro ferramentas; `verificador-visual` nos dois temas; detalhe nos commits `S41d:`. | [x] |
 | S41e | Dividir `tool_layout.py` e tirar o `OverlayHost` (D-div) | — | [ ] |
 | S41h | Dividir `result_panel.py` (E2-17) | — | [ ] |
 | S41f | Dividir `manifest.py`, `package.py` e `pages/plugins.py` | — | [ ] |

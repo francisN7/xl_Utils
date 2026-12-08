@@ -99,16 +99,16 @@ arquivo. ✔ = conferido por mim no código.
 
 | ID | Onde | Problema | Correção | Ev. | Sessão |
 |---|---|---|---|---|---|
-| C5 | `shared/accounts.py:329`, `drive_auth.py:128`, `drive_cache.py:128`, `drive_store.py:116`, `settings.py:47` | escrita atômica copiada 5 vezes (`.tmp` fixo + `os.replace`), embora `profiles.py` já reuse `write_atomic` | um `write_atomic` único, com temporário único e limpeza em erro | L | S41d |
-| C6 | `shared/settings.py:16`, `accounts.py:179`, `drive_auth.py:82`, `plugins/install.py:92` | a pasta do app (`%LOCALAPPDATA%/xl_utils` ou `~/.xl_utils`) é calculada 4 vezes | `app_dir()` único | L | S41d |
-| B3 | `core/plugins/package.py:69-94`, `manifest.py:47-72` | `_WINDOWS_RESERVED` e o teste de nome reservado copiados nos dois arquivos | `core/plugins/naming.py` | L | S41d |
-| E2-12 ✔ | `ui/components/file_input.py:16`, `:68` | `ALLOWED_EXTENSIONS` repete `core/mime.py` e o texto do seletor omite `.xlsm` e `.htm` | derivar lista e texto de `core.mime` | C | S41d |
-| E1-13 | `ui/pages/all_str.py:33-43`, `cnj.py:33-49`, `cut.py:347-372` | o mesmo esqueleto de lote três vezes; só o CNJ cancela dentro do arquivo | `batch.run_each(...)` | L | S41d |
-| C18 | `controllers/all_str.py:46`, `cut.py:68`, `cnj.py:71`, `merge.py:72` | o prelúdio (leitura, filtro de abas, log “Arquivo:”/“Tipo detectado”) repetido em ordens diferentes: o log de diagnóstico muda de ferramenta para ferramenta | `load_selected(...)` único | L | S41d |
-| D10 | `ui/components/tool_layout.py:514-520` | a regra “PDF é a pseudo-aba `PDF`” e a nova detecção do formato estão na UI | `core.io.list_sheets(path, accepted)` devolve `[PDF_SHEET]` | L | S41d |
-| D11 | `ui/components/tool_layout.py:686-739`, `:998-1064` | o bloco “log do estado + `set_log` + diagnóstico” repetido 5 vezes; a limpeza de estado, 2 | `_record(...)`; `ToolState.start_run()`/`fail()` | L | S41d |
-| E1-15 | `ui/pages/cut.py:93-97`, `:424-470` | o Recortar guarda controles Flet em `state.options` e lê `.value` na thread; a validação “> 0” fica na página (o Mesclar guarda dados) | gravar valores no estado; validar no controller | L | S41d |
-| E1-17 | `ui/pages/plugin_tool.py:256-276` | a regra de saída do plugin (nome, pasta, `Path.cwd()/output` sem entrada) está na UI | levar para `controllers/plugins.execute_plugin` | L | S41d |
+| C5 | `shared/accounts.py:329`, `drive_auth.py:128`, `drive_cache.py:128`, `drive_store.py:116`, `settings.py:47` | escrita atômica copiada 5 vezes (`.tmp` fixo + `os.replace`), embora `profiles.py` já reuse `write_atomic` | um `write_atomic` único, com temporário único e limpeza em erro | L | S41d feito |
+| C6 | `shared/settings.py:16`, `accounts.py:179`, `drive_auth.py:82`, `plugins/install.py:92` | a pasta do app (`%LOCALAPPDATA%/xl_utils` ou `~/.xl_utils`) é calculada 4 vezes | `app_dir()` único | L | S41d feito |
+| B3 | `core/plugins/package.py:69-94`, `manifest.py:47-72` | `_WINDOWS_RESERVED` e o teste de nome reservado copiados nos dois arquivos | `core/plugins/naming.py` | L | S41d feito |
+| E2-12 ✔ | `ui/components/file_input.py:16`, `:68` | `ALLOWED_EXTENSIONS` repete `core/mime.py` e o texto do seletor omite `.xlsm` e `.htm` | derivar lista e texto de `core.mime` | C | S41d feito |
+| E1-13 | `ui/pages/all_str.py:33-43`, `cnj.py:33-49`, `cut.py:347-372` | o mesmo esqueleto de lote três vezes; só o CNJ cancela dentro do arquivo | `batch.run_each(...)` | L | S41d feito |
+| C18 | `controllers/all_str.py:46`, `cut.py:68`, `cnj.py:71`, `merge.py:72` | o prelúdio (leitura, filtro de abas, log “Arquivo:”/“Tipo detectado”) repetido em ordens diferentes: o log de diagnóstico muda de ferramenta para ferramenta | `load_selected(...)` único | L | S41d feito |
+| D10 | `ui/components/tool_layout.py:514-520` | a regra “PDF é a pseudo-aba `PDF`” e a nova detecção do formato estão na UI | `core.io.list_sheets(path, accepted)` devolve `[PDF_SHEET]` | L | S41d feito |
+| D11 | `ui/components/tool_layout.py:686-739`, `:998-1064` | o bloco “log do estado + `set_log` + diagnóstico” repetido 5 vezes; a limpeza de estado, 2 | `_record(...)`; `ToolState.start_run()`/`fail()` | L | S41d feito |
+| E1-15 | `ui/pages/cut.py:93-97`, `:424-470` | o Recortar guarda controles Flet em `state.options` e lê `.value` na thread; a validação “> 0” fica na página (o Mesclar guarda dados) | gravar valores no estado; validar no controller | L | S41d feito |
+| E1-17 | `ui/pages/plugin_tool.py:256-276` | a regra de saída do plugin (nome, pasta, `Path.cwd()/output` sem entrada) está na UI | levar para `controllers/plugins.execute_plugin` | L | S41d feito |
 | E2-8 | `ui/drive.py` | não importa Flet e concentra regra de I/O do Drive (tipos, cache, divisão, 403/404): é serviço, não UI; `__init__` com 11 argumentos | mover para `shared/` e agrupar as dependências | L | S41g |
 | B22 | `plugin_cli.py:30` | a CLI importa `ui.icons` e com ele o Flet em todo subcomando | importar só dentro do `check` ou levar a resolução do ícone para fora da UI | L | S41g |
 

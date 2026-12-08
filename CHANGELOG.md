@@ -28,6 +28,9 @@ decisões nos ADRs.
   continua o Picker de desktop.
 - O Picker do Drive mostra só pastas e planilhas (`.xlsx`, `.xlsm`, `.xls`,
   `.csv` e Planilha Google); um item de outro tipo é recusado antes de baixar.
+- O texto sob a área de arquivo lista todos os formatos aceitos, agora com
+  `.xlsm` e `.htm`. O log do **Mesclar** registra, para cada fonte, o arquivo
+  e o tipo detectado na mesma ordem das outras ferramentas.
 
 ### Added
 
