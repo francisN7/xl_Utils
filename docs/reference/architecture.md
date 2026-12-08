@@ -90,6 +90,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `controllers/plugins.py` | monta o `PluginRequest`, chama `run` e valida o `PluginResult` |
 | `shared/log.py` | `RunLog` e `build_diagnostics` |
 | `shared/progress.py` | `ProgressReporter`, `ProgressEvent`, `CancelToken` |
+| `shared/appdata.py` | pasta do app (`app_dir`) e gravação atômica (`write_atomic`, `write_json_atomic`) |
 | `shared/settings.py` | preferência de tema em `settings.json` |
 | `shared/system.py` | abrir pasta e URL no sistema operacional |
 | `shared/about.py` | versão, créditos, licença e endereços do Sobre (repositório, licença, ajuda) |

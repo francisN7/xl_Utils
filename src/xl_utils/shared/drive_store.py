@@ -13,12 +13,12 @@ Erros: :class:`DriveStoreError` ao gravar; leitura corrompida é ignorada.
 from __future__ import annotations
 
 import json
-import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from xl_utils.shared.accounts import default_root
+from xl_utils.shared.appdata import write_json_atomic
 from xl_utils.shared.drive_auth import DriveError
 
 FOLDER_FILE = "folders.json"
@@ -112,13 +112,7 @@ class FolderStore:
 
     def _write(self, data: dict[str, Any]) -> None:
         try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            temporary = self.path.with_name(f"{self.path.name}.tmp")
-            temporary.write_text(
-                json.dumps(data, ensure_ascii=False, indent=2),
-                encoding="utf-8",
-            )
-            os.replace(temporary, self.path)
+            write_json_atomic(self.path, data)
         except OSError as error:
             raise DriveStoreError(
                 "Não foi possível guardar a pasta autorizada do Google Drive."

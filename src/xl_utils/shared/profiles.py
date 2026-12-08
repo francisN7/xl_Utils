@@ -21,7 +21,8 @@ from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from xl_utils.shared.accounts import account_key, default_root, write_atomic
+from xl_utils.shared.accounts import account_key, default_root
+from xl_utils.shared.appdata import write_atomic
 
 PROFILES_DIR = "profiles"
 NICKNAME_LIMIT = 16

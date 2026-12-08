@@ -13,14 +13,13 @@ import base64
 import ctypes
 import hashlib
 import json
-import os
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
-from xl_utils.shared.settings import APP_DIR
+from xl_utils.shared.appdata import app_dir, write_json_atomic
 
 DRIVE_DIR = "drive"
 ACCOUNTS_DIR = "accounts"
@@ -184,9 +183,7 @@ def account_key(email: str) -> str:
 
 def default_root() -> Path:
     """Devolve ``%LOCALAPPDATA%/xl_utils/drive`` ou o equivalente em casa."""
-    local = os.environ.get("LOCALAPPDATA")
-    base = Path(local) / APP_DIR if local else Path.home() / f".{APP_DIR}"
-    return base / DRIVE_DIR
+    return app_dir() / DRIVE_DIR
 
 
 class AccountStore:
@@ -264,7 +261,7 @@ class AccountStore:
                 "client_id": account.client_id,
             }
         )
-        _write_atomic(self.path_for(account.email), payload)
+        write_json_atomic(self.path_for(account.email), payload)
 
     def remove(self, email: str) -> None:
         """Apaga só a conta indicada e, depois, o token dela no chaveiro.
@@ -295,7 +292,7 @@ class AccountStore:
         """Marca a conta selecionada; a conta precisa existir."""
         if not self.path_for(email).exists():
             raise AccountsError(f"Conta desconhecida: {email}")
-        _write_atomic(self.active_path, {"email": email})
+        write_json_atomic(self.active_path, {"email": email})
 
     def clear_active(self) -> None:
         """Remove a marca de conta selecionada, preservando as contas."""
@@ -335,15 +332,3 @@ class AccountStore:
 
 def _text(value: Any) -> str:
     return value if isinstance(value, str) else ""
-
-
-def _write_atomic(path: Path, data: dict[str, Any]) -> None:
-    write_atomic(path, json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"))
-
-
-def write_atomic(path: Path, data: bytes) -> None:
-    """Grava num ``.tmp`` ao lado e troca de uma vez: quem lê nunca vê metade."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(f"{path.name}.tmp")
-    temporary.write_bytes(data)
-    os.replace(temporary, path)

@@ -9,7 +9,6 @@ outra ferramenta pode estar usando um arquivo escolhido antes.
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import uuid
 from collections.abc import Iterable
@@ -19,6 +18,7 @@ from typing import Any
 
 from xl_utils.core.paths import safe_file_part, unique_path
 from xl_utils.shared.accounts import default_root as drive_root
+from xl_utils.shared.appdata import write_json_atomic
 
 CACHE_DIR = "cache"
 FALLBACK_STEM = "Planilha"
@@ -125,13 +125,7 @@ def _remember(directory: Path, name: str, origin: DriveOrigin) -> None:
         "parent": origin.parent,
         "account": origin.account,
     }
-    target = directory / ORIGIN_FILE
-    temporary = target.with_name(f"{target.name}.tmp")
-    temporary.write_text(
-        json.dumps({"files": data}, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    os.replace(temporary, target)
+    write_json_atomic(directory / ORIGIN_FILE, {"files": data})
 
 
 def _read(directory: Path) -> dict[str, Any]:

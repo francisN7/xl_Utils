@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import base64
 import json
-import os
 import re
 import sys
 import webbrowser
@@ -25,7 +24,7 @@ from google_auth_oauthlib.flow import InstalledAppFlow, WSGITimeoutError
 from requests import RequestException
 
 from xl_utils.shared.accounts import Account, AccountsError, protect, unprotect
-from xl_utils.shared.settings import APP_DIR
+from xl_utils.shared.appdata import app_dir, write_json_atomic
 
 AUTH_URI = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URI = "https://oauth2.googleapis.com/token"
@@ -79,9 +78,7 @@ class ClientConfig:
 
 def client_path() -> Path:
     """Devolve ``%LOCALAPPDATA%/xl_utils/drive_client.json`` ou o equivalente."""
-    local = os.environ.get("LOCALAPPDATA")
-    base = Path(local) / APP_DIR if local else Path.home() / f".{APP_DIR}"
-    return base / CLIENT_FILE
+    return app_dir() / CLIENT_FILE
 
 
 def load_client(path: Path | None = None) -> ClientConfig:
@@ -119,18 +116,12 @@ def save_client(raw: str, path: Path | None = None) -> ClientConfig:
     """
     client = _parse(raw, CLIENT_FILE)
     target = path or client_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
     payload = client.as_installed()
     entry = payload["installed"]
     if sys.platform == "win32" and client.client_secret:
         entry["client_secret"] = ""
         entry[SECRET_FIELD] = _protect_secret(client.client_secret)
-    temporary = target.with_name(f"{target.name}.tmp")
-    temporary.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    os.replace(temporary, target)
+    write_json_atomic(target, payload)
     return client
 
 

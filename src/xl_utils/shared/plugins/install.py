@@ -43,7 +43,7 @@ from xl_utils.core.plugins.package import (
     sha256_file,
     verify_sidecar,
 )
-from xl_utils.shared.settings import APP_DIR
+from xl_utils.shared.appdata import app_dir
 
 STAGING_DIR = ".staging"
 STAGING_MAX_AGE = 24 * 60 * 60
@@ -89,9 +89,7 @@ class ScanResult:
 
 def plugins_root() -> Path:
     """Devolve ``%LOCALAPPDATA%/xl_utils/plugins`` ou o equivalente em casa."""
-    local = os.environ.get("LOCALAPPDATA")
-    base = Path(local) / APP_DIR if local else Path.home() / f".{APP_DIR}"
-    return base / "plugins"
+    return app_dir() / "plugins"
 
 
 def install_package(
