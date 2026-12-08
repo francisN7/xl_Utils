@@ -56,7 +56,7 @@ a UI é a única camada que conhece o Flet.
 | Módulo | Papel | Superfície principal |
 |---|---|---|
 | `core/io.py` | lê e grava cada formato | `read_workbook`, `read_html_tables`, `list_sheets`, `read_headers`, `save_workbook`, `dump_workbook` |
-| `core/mime.py` | decide o formato pelo conteúdo | `detect_suffix`, `resolve_suffix`, `check_format`, `FormatCheck`, `PDF_ACCEPTED` |
+| `core/mime.py` | decide o formato pelo conteúdo | `detect_suffix`, `resolve_suffix`, `check_format`, `FormatCheck`, `PDF_ACCEPTED`, `picker_suffixes`, `picker_label` (seletor) |
 | `core/errors.py` | erros tipados do core | `InputError` (entrada recusada), `WorkbookReadError` (leitura) |
 | `core/pdf.py` | texto de PDF página a página (pypdfium2, sem OCR) | `iter_pdf_pages`, `pdf_page_count`, `PdfPage`, `PdfReadError` |
 | `core/paths.py` | caminhos e nomes seguros | `unique_path`, `free_name`, `default_output_dir`, `safe_file_part` |
@@ -72,6 +72,7 @@ a UI é a única camada que conhece o Flet.
 | `core/plugins/package.py` | pacote `.tar.xz` | `inspect_package`, `extract_package`, `build_package`, `verify_sidecar` |
 | `core/plugins/page.py` | página declarativa | `PageSpec`, `validate`, `coerce`, `describe_permissions` |
 | `core/plugins/errors.py` | erros do contrato | `PluginError`, `ManifestError`, `PackageError`, `InstallError` |
+| `core/plugins/naming.py` | nomes reservados do Windows (pacote e id) | `WINDOWS_RESERVED`, `is_windows_reserved` |
 
 ## Mapa dos módulos
 

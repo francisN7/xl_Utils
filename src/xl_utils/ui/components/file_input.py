@@ -6,15 +6,15 @@ from pathlib import Path
 
 import flet as ft
 
-from xl_utils.core.mime import FormatCheck
+from xl_utils.core.mime import FormatCheck, picker_label, picker_suffixes
 from xl_utils.shared.accounts import Account
 from xl_utils.shared.drive import PDF_MIME, SPREADSHEET_MIMES
 from xl_utils.ui import theme
 from xl_utils.ui.components.account_label import display_name
 from xl_utils.ui.drive import DriveSession
 
-ALLOWED_EXTENSIONS = ["xlsx", "xlsm", "xls", "csv", "html", "htm"]
-PDF_EXTENSIONS = [*ALLOWED_EXTENSIONS, "pdf"]
+ALLOWED_EXTENSIONS = [suffix.lstrip(".") for suffix in picker_suffixes()]
+PDF_EXTENSIONS = [suffix.lstrip(".") for suffix in picker_suffixes(accepts_pdf=True)]
 """Só para ferramentas que leem texto de PDF (Extrair CNJs)."""
 DRIVE_BUTTON_SIZE = 44
 DRIVE_SPACING = 10
@@ -65,8 +65,7 @@ class FileInput:
                     ft.Icon(ft.Icons.UPLOAD_FILE, size=26, color=theme.PURPLE),
                     self._dropzone_text,
                     ft.Text(
-                        "seletor nativo · .xlsx, .xls, .csv, .html"
-                        + (", .pdf" if accepts_pdf else ""),
+                        f"seletor nativo · {picker_label(accepts_pdf)}",
                         size=theme.FONT_XS,
                         color=theme.MUTED,
                     ),

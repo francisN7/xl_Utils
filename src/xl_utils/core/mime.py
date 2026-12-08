@@ -11,12 +11,26 @@ from pathlib import Path
 
 import puremagic
 
-SUPPORTED_SUFFIXES = frozenset({".csv", ".htm", ".html", ".xls", ".xlsm", ".xlsx"})
+PICKER_SUFFIXES = (".xlsx", ".xlsm", ".xls", ".csv", ".html", ".htm")
+"""Planilhas na ordem em que o seletor de arquivo as mostra."""
+
+SUPPORTED_SUFFIXES = frozenset(PICKER_SUFFIXES)
 """Planilhas: o que toda ferramenta lê."""
 
 PDF_SUFFIX = ".pdf"
 PDF_ACCEPTED = SUPPORTED_SUFFIXES | {PDF_SUFFIX}
 """Planilhas e PDF: só ferramentas que leem texto de PDF (Extrair CNJs)."""
+
+
+def picker_suffixes(accepts_pdf: bool = False) -> tuple[str, ...]:
+    """Sufixos do seletor, em ordem; o PDF entra no fim quando aceito."""
+    return (*PICKER_SUFFIXES, PDF_SUFFIX) if accepts_pdf else PICKER_SUFFIXES
+
+
+def picker_label(accepts_pdf: bool = False) -> str:
+    """Texto do seletor: ``.xlsx, .xlsm, ...`` com os mesmos sufixos aceitos."""
+    return ", ".join(picker_suffixes(accepts_pdf))
+
 
 # Formatos que o leitor trata igual. Sem isso, um ``.xlsm`` detectado como
 # ``.xlsx`` (mesmo container zip) apareceria como divergência em toda macro.

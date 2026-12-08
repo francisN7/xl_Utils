@@ -28,6 +28,7 @@ from xl_utils.core.plugins.manifest import (
     entrypoint_parts,
     parse_manifest,
 )
+from xl_utils.core.plugins.naming import is_windows_reserved
 
 MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
 MAX_EXTRACTED_BYTES = 500 * 1024 * 1024
@@ -67,32 +68,6 @@ _FORBIDDEN_SUFFIXES = frozenset(
     }
 )
 _INVALID_CHARS = frozenset('<>:"|?*')
-_WINDOWS_RESERVED = frozenset(
-    {
-        "aux",
-        "com1",
-        "com2",
-        "com3",
-        "com4",
-        "com5",
-        "com6",
-        "com7",
-        "com8",
-        "com9",
-        "con",
-        "lpt1",
-        "lpt2",
-        "lpt3",
-        "lpt4",
-        "lpt5",
-        "lpt6",
-        "lpt7",
-        "lpt8",
-        "lpt9",
-        "nul",
-        "prn",
-    }
-)
 _EXCLUDED_PARTS = frozenset(
     {
         "__pycache__",
@@ -625,7 +600,7 @@ def _validate_name(name: str, limits: PackageLimits) -> str:
             )
         if any(char in _INVALID_CHARS for char in part):
             raise PackageError("entry_unsafe", f"Caractere inválido em {part!r}.")
-        if part.casefold().split(".", 1)[0] in _WINDOWS_RESERVED:
+        if is_windows_reserved(part):
             raise PackageError("entry_unsafe", f"Nome reservado do Windows: {part}.")
     return "/".join(pure.parts)
 

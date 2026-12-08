@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from xl_utils.core.plugins.errors import ManifestError
+from xl_utils.core.plugins.naming import is_windows_reserved
 
 API_VERSION = 2
 # Minor mais nova da major atual: campos opcionais novos sobem a minor (ADR 0035).
@@ -44,32 +45,6 @@ _API_TEXT_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 _KEY_RE = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 _DIST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
-_WINDOWS_RESERVED = frozenset(
-    {
-        "aux",
-        "com1",
-        "com2",
-        "com3",
-        "com4",
-        "com5",
-        "com6",
-        "com7",
-        "com8",
-        "com9",
-        "con",
-        "lpt1",
-        "lpt2",
-        "lpt3",
-        "lpt4",
-        "lpt5",
-        "lpt6",
-        "lpt7",
-        "lpt8",
-        "lpt9",
-        "nul",
-        "prn",
-    }
-)
 
 _PLUGIN_KEYS = frozenset(
     {
@@ -188,7 +163,7 @@ def validate_id(value: str, *, source: str = "plugin.toml") -> str:
         )
     if ".." in value:
         raise ManifestError("invalid_id", f"{source}: id não pode conter '..'.")
-    if value.casefold().split(".", 1)[0] in _WINDOWS_RESERVED:
+    if is_windows_reserved(value):
         raise ManifestError(
             "invalid_id",
             f"{source}: id usa um nome reservado do Windows: {value}.",
