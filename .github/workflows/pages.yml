@@ -21,11 +21,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -51,6 +48,16 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  # Job separado: no mesmo job, o deploy-pages às vezes lista os artefatos
+  # antes de a API enxergar o recém-enviado ("Found 0 artifact(s)", S31 e
+  # S41d). Depois que o build termina, o artefato já está visível.
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
