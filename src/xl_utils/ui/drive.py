@@ -44,6 +44,15 @@ class DriveSaved:
     folder_name: str = ""
 
 
+class PartialDriveSave(drive_auth.DriveError):
+    """Placeholder até a correção do E2-7."""
+
+    def __init__(self, message: str, *, saved=(), total: int = 0) -> None:
+        super().__init__(message)
+        self.saved = list(saved)
+        self.total = total
+
+
 class FolderPickAborted(Exception):
     """O Cancelar da barra desistiu da pasta; não é recusa (ADR 0018)."""
 
@@ -86,6 +95,7 @@ class DriveSession:
         self.profiles: dict[str, Profile] = {}
         self.active: str | None = None
         self.busy = False
+        self.busy_reason = ""
         self.error: str | None = None
         self.configured = (
             drive_auth.is_configured() if configured is None else configured
@@ -124,6 +134,15 @@ class DriveSession:
         active = self._store.active()
         self.active = active if active in emails else (emails[0] if emails else None)
 
+    def _occupy(self, reason: str) -> None:
+        """Marca a sessão ocupada e diz por quê (o topo mostra o motivo)."""
+        self.busy = True
+        self.busy_reason = reason
+
+    def _release(self) -> None:
+        self.busy = False
+        self.busy_reason = ""
+
     def notify(self) -> None:
         """Avisa todos os controles inscritos."""
         for listener in self._listeners:
@@ -137,7 +156,7 @@ class DriveSession:
             self.error = "Configure o cliente OAuth do Drive antes de entrar."
             self.notify()
             return
-        self.busy = True
+        self._occupy("Conectando ao Google…")
         self.error = None
         self.notify()
         try:
@@ -149,7 +168,7 @@ class DriveSession:
         except Exception:  # noqa: BLE001 - nunca vazar token ou traceback
             self.error = "Falha inesperada ao entrar no Google Drive."
         finally:
-            self.busy = False
+            self._release()
             self.reload()
             self.notify()
 
@@ -174,7 +193,7 @@ class DriveSession:
             self.error = "Entre no Google Drive para abrir uma planilha de lá."
             self.notify()
             return []
-        self.busy = True
+        self._occupy("Abrindo do Drive…")
         self.error = None
         self.notify()
         try:
@@ -188,7 +207,7 @@ class DriveSession:
             self.error = "Falha inesperada ao abrir do Google Drive."
             paths = []
         finally:
-            self.busy = False
+            self._release()
             self.notify()
         return paths
 
@@ -299,7 +318,7 @@ class DriveSession:
         """
         if self.busy:
             raise drive_auth.DriveError("O Google Drive ainda está ocupado.")
-        self.busy = True
+        self._occupy("Escolhendo a pasta no Drive…")
         self.error = None
         self.notify()
         try:
@@ -308,7 +327,7 @@ class DriveSession:
             self.error = str(error)
             raise
         finally:
-            self.busy = False
+            self._release()
             self.notify()
 
     def _authorize_folder_sync(self, account: Account) -> FolderGrant | None:
@@ -344,7 +363,7 @@ class DriveSession:
             raise drive_auth.DriveError("O Google Drive ainda está ocupado.")
         if not items:
             return []
-        self.busy = True
+        self._occupy("Salvando no Drive…")
         self.error = None
         self.notify()
         try:
@@ -355,7 +374,7 @@ class DriveSession:
                 folder,
             )
         finally:
-            self.busy = False
+            self._release()
             self.notify()
 
     def _save_sync(
@@ -380,6 +399,28 @@ class DriveSession:
                 raise
         saved: list[DriveSaved] = []
         parts = [part for item in items for part in split_item(item)]
+        try:
+            self._upload_parts(client, parts, parent, folder, saved)
+        except Exception as error:
+            if not saved:
+                raise
+            raise PartialDriveSave(
+                f"{len(saved)} de {len(parts)} arquivo(s) gravado(s) antes da "
+                f"falha: {error}",
+                saved=saved,
+                total=len(parts),
+            ) from error
+        return saved
+
+    def _upload_parts(
+        self,
+        client: DriveClient,
+        parts: Sequence[SaveItem],
+        parent: str | None,
+        folder: FolderGrant | None,
+        saved: list[DriveSaved],
+    ) -> None:
+        """Grava parte por parte; ``saved`` guarda o que já chegou ao Drive."""
         for item in parts:
             try:
                 data = dump_workbook(item.sheets)
@@ -401,7 +442,6 @@ class DriveSession:
                     folder_name=folder.name if folder else "Meu Drive",
                 )
             )
-        return saved
 
     def import_client(self, path: Path) -> None:
         """Importa o JSON do cliente OAuth escolhido pelo usuário."""

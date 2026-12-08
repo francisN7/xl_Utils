@@ -165,15 +165,19 @@ class AccountSettings:
         self._update()
 
     def save(self, page: ft.Page) -> None:
-        """Grava o rascunho na conta aberta e fecha o diálogo."""
+        """Grava o rascunho na conta aberta; fecha o diálogo só sem erro."""
         if self._account is None:
             return
-        page.pop_dialog()
         self._session.save_profile(
             self._account.email,
             clean_nickname(self._nickname.value),
             self._photo,
         )
+        if self._session.error:
+            self._show_message(self._session.error)
+            self._update()
+            return
+        page.pop_dialog()
 
     def cancel(self, page: ft.Page) -> None:
         """Fecha sem gravar nada."""

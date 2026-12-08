@@ -39,7 +39,12 @@ from xl_utils.ui.components.sheet_selector import (
     SheetSelector,
     loading_text,
 )
-from xl_utils.ui.drive import DriveSaved, DriveSession, FolderPickAborted
+from xl_utils.ui.drive import (
+    DriveSaved,
+    DriveSession,
+    FolderPickAborted,
+    PartialDriveSave,
+)
 from xl_utils.ui.state import ToolState
 
 RunHandler = Callable[
@@ -1014,6 +1019,9 @@ class ToolLayout:
                 folder.folder_id if folder else "",
             )
             return
+        except PartialDriveSave as error:
+            self._drive_partial(error)
+            return
         except (drive_auth.DriveError, SaveError) as error:
             self._save_failed(error)
             return
@@ -1023,6 +1031,19 @@ class ToolLayout:
         finally:
             self._set_busy("")
         self._drive_saved(saved, account, note)
+
+    def _drive_partial(self, error: PartialDriveSave) -> None:
+        """Gravação parada no meio: diz o que já está no Drive antes do erro."""
+        log = self.state.log or RunLog()
+        for item in error.saved:
+            log.success(f"Salvo no Drive: {item.name}")
+        self.state.log = log
+        self._save_failed(error)
+        names = ", ".join(item.name for item in error.saved)
+        self.result.set_save_error(
+            "Salvo em parte no Drive",
+            f"Já no Drive: {names}. {error} Salvar de novo grava todos outra vez.",
+        )
 
     def _drive_saved(
         self,

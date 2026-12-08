@@ -261,7 +261,9 @@ Google”.
   próprio diálogo. Sair apaga a foto e o apelido da conta (ADR 0031).
 - **Abrir do Drive:** o botão ao lado da dropzone abre direto na conta
   selecionada, sem perguntar; o tooltip diz qual é, pelo apelido.
-- **Durante o login:** o topo e o painel mostram “Conectando ao Google…”. Se o
+- **Sessão ocupada:** o topo e o painel dizem o que está em curso
+  (“Conectando ao Google…”, “Abrindo do Drive…”, “Escolhendo a pasta no
+  Drive…” ou “Salvando no Drive…”). Se o
   usuário negar o acesso ou o navegador não responder em três minutos, a
   mensagem aparece no topo do painel e nada fica travado.
 
@@ -274,9 +276,17 @@ arquivo, mesmo com outra selecionada; o tooltip do botão diz qual. Se essa cont
 saiu do app, o botão fica desabilitado e pede para entrar de novo com ela. A
 primeira gravação pede a pasta no Picker e lembra a concessão por conta; as
 seguintes gravam direto. Enquanto a pasta é escolhida no navegador, o
-**Cancelar** do topo desiste da escolha. Recusar a pasta manda
-o resultado para a raiz do Meu Drive, com aviso. O sucesso mostra o nome, a
-pasta e o botão **Abrir no Drive**.
+**Cancelar** do topo desiste da escolha: nada é gravado e o painel volta a
+“Pronto para salvar”. Recusar a pasta no Picker (ou “Salvar na raiz”) manda
+o resultado para a raiz do Meu Drive, com aviso; com o Drive ocupado, o
+painel avisa e não grava (ADR 0018). Executar, salvar e escolher a pasta
+bloqueiam o Executar e a troca de arquivo até acabar. O sucesso mostra o nome,
+a pasta e o botão **Abrir no Drive**. Se a gravação parar no meio de várias
+partes, o painel mostra “Salvo em parte no Drive” com o que já foi gravado, e
+o log lista cada arquivo.
+
+No diálogo da conta, **Salvar** grava apelido e foto antes de fechar; se a
+gravação falhar, o diálogo fica aberto com o erro.
 
 ## Resultado e prévia
 

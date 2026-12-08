@@ -93,7 +93,7 @@ class TopMenu:
         session = self._session
         if session.busy:
             return ft.Text(
-                "Conectando ao Google…",
+                _busy_text(session),
                 size=theme.FONT_SM,
                 color=theme.YELLOW,
             )
@@ -134,7 +134,7 @@ class TopMenu:
 
         if session.busy:
             controls.append(
-                _note("Conectando ao Google…", theme.YELLOW),
+                _note(_busy_text(session), theme.YELLOW),
             )
             return controls
 
@@ -306,3 +306,8 @@ def _note(message: str, color: str) -> ft.Control:
         padding=ft.Padding.symmetric(horizontal=14, vertical=8),
         width=PANEL_WIDTH,
     )
+
+
+def _busy_text(session: DriveSession) -> str:
+    """O que a sessão está fazendo; sem motivo, o login (estado de origem)."""
+    return getattr(session, "busy_reason", "") or "Conectando ao Google…"

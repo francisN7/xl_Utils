@@ -494,3 +494,38 @@ def test_dialog_width_follows_the_window(store: accounts.AccountStore) -> None:
     _gear(menu).on_click(None)
 
     assert menu.settings.dialog.content.width == 284
+
+
+def test_busy_trigger_names_what_the_session_is_doing(
+    store: accounts.AccountStore,
+) -> None:
+    """E2-9: o topo diz a operação ocupada, não sempre “Conectando”."""
+    session = _login(store, "ana@example.com")
+    menu = TopMenu(session)
+
+    session.busy = True
+    session.busy_reason = "Salvando no Drive…"
+    session.notify()
+
+    assert _texts(menu.trigger) == ["Salvando no Drive…"]
+
+
+def test_failed_profile_save_keeps_the_dialog_open(
+    store: accounts.AccountStore,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """E2-10: se gravar o perfil falha, o diálogo fica aberto com o erro."""
+    session = _login(store, "ana@example.com")
+    menu = TopMenu(session)
+    page = _open_settings(menu)
+
+    def broken(*_args: object) -> None:
+        raise OSError("disco cheio")
+
+    monkeypatch.setattr(session._profiles, "save", broken)
+    menu.settings.nickname_field.value = "Trabalho"
+    menu.settings.save(page)
+
+    assert page.dialogs != []
+    assert menu.settings._message.visible
+    assert menu.settings._message.value == "Não foi possível gravar o perfil da conta."

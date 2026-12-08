@@ -25,7 +25,7 @@ from xl_utils.shared.drive_store import FolderGrant, FolderStore
 from xl_utils.shared.profiles import Profile
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.components.tool_layout import ToolLayout
-from xl_utils.ui.drive import DriveSaved, DriveSession
+from xl_utils.ui.drive import DriveSaved, DriveSession, PartialDriveSave
 
 NOME = "saida.xlsx"
 
@@ -597,3 +597,64 @@ def test_expired_grant_forgets_the_folder_and_asks_again(
 
     assert drive.forgotten == [("ana@example.com", "pasta")]
     assert page.dialog is not None
+
+
+class _FlakyClient(_SaveClient):
+    """Grava o primeiro arquivo e falha no segundo."""
+
+    def upload(self, name: str, data: bytes, **kwargs: Any) -> DriveFile:
+        if self.created:
+            raise DriveApiError("Cota excedida.", status=403)
+        return super().upload(name, data, **kwargs)
+
+
+def test_partial_drive_save_carries_what_was_saved(tmp_path: Path) -> None:
+    """E2-7: falha no 2º de 3 uploads não esconde o 1º, já no Drive."""
+    session = _save_session(tmp_path, _FlakyClient())
+
+    with pytest.raises(PartialDriveSave) as caught:
+        asyncio.run(
+            session.save_to_drive(_account(), [_item(), _item(), _item()], None)
+        )
+
+    assert [item.name for item in caught.value.saved] == [NOME]
+    assert caught.value.total == 3
+    assert "Cota excedida" in str(caught.value)
+
+
+def test_busy_reason_follows_the_operation(tmp_path: Path) -> None:
+    """E2-9: a sessão diz por que está ocupada enquanto grava."""
+    seen: list[str] = []
+
+    class Client(_SaveClient):
+        def upload(self, name: str, data: bytes, **kwargs: Any) -> DriveFile:
+            seen.append(session.busy_reason)
+            return super().upload(name, data, **kwargs)
+
+    session = _save_session(tmp_path, Client())
+    asyncio.run(session.save_to_drive(_account(), [_item()], None))
+
+    assert seen == ["Salvando no Drive…"]
+    assert session.busy_reason == ""
+
+
+def test_partial_save_shows_what_is_already_in_the_drive(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """E2-7: a tela e o log dizem o que já foi gravado antes da falha."""
+    first = DriveSaved(name=NOME, web_link="", folder_name="Teste")
+    drive = _FakeDrive(
+        grant=FolderGrant("pasta", "Teste"),
+        error=PartialDriveSave("Cota excedida.", saved=[first], total=2),
+    )
+    layout, _ = _cached_layout(tmp_path, drive, monkeypatch)
+
+    asyncio.run(
+        layout._drive_upload(drive.accounts[0], [_item(), _item()], drive.grant, True)
+    )
+
+    assert layout.result.status == "Salvo em parte no Drive"
+    assert NOME in layout.result._detail.value
+    assert layout.state.log is not None
+    assert f"Salvo no Drive: {NOME}" in layout.state.log.to_text()
