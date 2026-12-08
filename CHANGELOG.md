@@ -93,6 +93,38 @@ decisões nos ADRs.
   links do venv), mostra erro em vez de traceback quando não consegue gravar e
   não deixa `.tar.xz` sem sidecar; o `check` confere o sidecar antes de abrir o
   pacote, e pacote com o fim do xz cortado ou com lixo depois é recusado.
+- Enquanto o app executa, grava ou espera a pasta do Drive, **Executar** e a
+  troca de arquivo ficam bloqueados; antes dava para começar outra execução no
+  meio da gravação.
+- O **Cancelar** durante a escolha da pasta no Drive não grava mais na raiz do
+  Meu Drive: volta a “Pronto para salvar”. Com o Drive ocupado, o painel avisa
+  em vez de gravar na raiz. Recusar a pasta no seletor do Drive continua
+  gravando na raiz, com aviso.
+- Se a gravação no Drive parar no meio de várias partes, o painel mostra
+  “Salvo em parte no Drive” com o que já foi gravado.
+- O menu do topo diz o que o Drive está fazendo (abrindo, escolhendo a pasta,
+  salvando), não sempre “Conectando ao Google…”.
+- **Copiar log** e **Copiar diagnóstico** funcionam no navegador e no Linux
+  sem `xclip`, e avisam ao lado se copiaram ou não.
+- Lote longo não deixa mais o log lento: a tela mostra as últimas 200 linhas e
+  o **Copiar log** leva todas.
+- Arquivo de formato não identificado não mostra mais “Pronto para
+  executar.”; um erro interno não aparece mais como “Confira a seleção”; e uma
+  ferramenta que termina sem resultado não fica em “Executando...”.
+- Executar de novo esconde o caminho e o **Abrir pasta** da execução anterior.
+- Em entradas com nome (como AGENDA e PROCESSOS), escolher o segundo arquivo
+  não desmarca mais as abas escolhidas no primeiro.
+- **Mesclar**: marcar mais uma aba não desfaz o alinhamento manual das
+  colunas; as colunas são lidas sem travar a janela; e arrastar na tela cheia
+  aparece na hora.
+- **Extrair CNJs**: cancelar no meio do segundo PDF mantém o log na ordem dos
+  arquivos.
+- **Plugins**: clique duplo em Instalar ou Remover não dispara a ação duas
+  vezes, e a lista fica travada enquanto uma ação está em curso.
+- Ao gravar o apelido ou a foto da conta, se der erro, o diálogo fica aberto
+  com a mensagem.
+- No tema claro, trocar para o escuro não pinta mais os textos sutis com a cor
+  dos chips.
 
 - O aviso “Lendo as abas...” no painel de resultado não fica mais preso
   depois da leitura: volta a “Pronto para executar.”. Com vários arquivos, o

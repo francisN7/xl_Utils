@@ -211,7 +211,7 @@
           <li>Executar não grava nada: o resultado fica na prévia até você escolher onde salvar.</li>
           <li><b>Salvar</b> abre o seletor do sistema: um arquivo quando há uma saída, uma pasta quando há várias.</li>
           <li><b>Salvar em output/</b> grava na pasta <code>output</code> ao lado da planilha original, sem perguntar.</li>
-          <li>Se a planilha veio do Drive, esse botão vira <b>Salvar no Drive</b> e grava na mesma conta. Na primeira vez, você escolhe a pasta; depois, ele grava direto.</li>
+          <li>Se a planilha veio do Drive, esse botão vira <b>Salvar no Drive</b> e grava na mesma conta. Na primeira vez, você escolhe a pasta; depois, ele grava direto. <b>Cancelar</b> enquanto escolhe a pasta não grava nada; fechar o seletor sem escolher grava na raiz do Meu Drive, com aviso. Se a gravação parar no meio, o painel diz o que já foi para o Drive.</li>
           <li>Com uma saída, <b>Salvar</b> grava com o nome que você escolheu no seletor. Se o arquivo já existe, o próprio sistema pergunta antes de substituir.</li>
           <li>Em <b>Salvar em output/</b> e com várias saídas numa pasta, nada é substituído: nome que já existe ganha <code>_001</code>, <code>_002</code>…</li>
           <li>Aba com mais de 1.000.000 de linhas sai em várias partes (<code>_parte1</code>, <code>_parte2</code>…), cada uma com o cabeçalho, porque o Excel não abre mais que isso numa aba.</li>
@@ -221,7 +221,7 @@
         <ul>
           <li>A planilha original nunca é alterada nem renomeada.</li>
           <li>Tudo é processado no seu computador. O que vai para o Drive é só o que você mandou salvar lá.</li>
-          <li>Se algo der errado, <b>Copiar diagnóstico</b> junta versões, arquivos, opções e o erro para enviar a quem for ajudar.</li>
+          <li>Se algo der errado, <b>Copiar diagnóstico</b> junta versões, arquivos, opções e o erro para enviar a quem for ajudar. Ao lado aparece se copiou ou não.</li>
         </ul>
       </section>
 
@@ -308,6 +308,7 @@
           <li>Cada coluna do quadro vira uma coluna da saída. Colunas com o mesmo nome já começam juntas.</li>
           <li>Arraste os chips para juntar colunas de nomes diferentes (ex.: <code>CPF</code> e <code>Documento</code>) ou para separá-las. O primeiro chip da coluna dá o nome do cabeçalho.</li>
           <li>Uma aba entra com no máximo uma coluna em cada coluna da saída.</li>
+          <li>Marcar ou desmarcar abas mantém o que você já arrumou: colunas novas entram junto das de mesmo nome. Trocar os arquivos recomeça o quadro.</li>
           <li>Dá para criar uma coluna vazia à esquerda ou à direita e abrir o quadro em tela cheia.</li>
         </ul>
         <h3>Saída</h3>

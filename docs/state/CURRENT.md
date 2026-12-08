@@ -4,19 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S41b — Médios de core, controllers, shared e plugins corrigidos
-- **Próxima:** S41c — Médios da UI (`docs/sessions/S41c-medios-da-ui.md`)
+- **Última concluída:** S41c — Médios da UI corrigidos
+- **Próxima:** S41d — Fonte única (`docs/sessions/S41d-fonte-unica.md`)
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `29b84dc` — S41a: Plugins atualiza a tela só no loop (último antes da S41b)
-- **Decisões:** ADRs 0015–0039 (adendos: 0004 S41b, 0018 S25, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a). Pendente de adendo: 0018 na S41c (Cancelar da barra não grava na raiz).
+- **Retorno:** `50ba304` — S41b: fechamento (último antes da S41c)
+- **Decisões:** ADRs 0015–0039 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a).
 
 ## Pronto
 
-- S41 relatório `docs/reference/code-review-s41.md` (S41a–S41g antes da S42); S41a: 5 altos corrigidos com teste (CSV, xlsx literal, data nativa, falso CNJ, Plugins no loop). S41b: 14 médios de core/serviços (A9 e B2 confirmados); relatório marca “feito” na coluna Sessão.
+- S41 relatório `docs/reference/code-review-s41.md` (S41a–S41g antes da S42); S41a: 5 altos corrigidos com teste (CSV, xlsx literal, data nativa, falso CNJ, Plugins no loop). S41b: 14 médios de core/serviços. S41c: 21 médios da UI em 5 lotes (8 suspeitas confirmadas); relatório marca “feito” na coluna Sessão.
 
 ## Próximo passo
 
-Executar a S41c (médios da UI, custo G: lotes); depois S41d–S41g, nesta ordem. Visto na S41a, sem reproduzir: uma vez a instalação de plugin parou em “Conferindo o pacote...” no `--web`; se voltar, investigar na S41c. Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
+Executar a S41d (fonte única, custo M: lotes); depois S41e–S41g, nesta ordem. Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
 ## Arquivos-chave
 
@@ -29,7 +29,7 @@ Executar a S41c (médios da UI, custo G: lotes); depois S41d–S41g, nesta ordem
 - `PopupMenuItem` sem submenu; `SubmenuButton` sem `close()`: diálogo via `MenuItemButton` (`--web`: ~1 s).
 - Cabeçalhos (ferramentas, Plugins, Início, plugin ilegível, tela cheia da prévia) reservam a faixa do menu só via `theme.menu_band(...)` (some abaixo de 600 px; estado de módulo, zerado no `conftest`); nome/apelido no topo ≤16; `account_for` sem a conta de origem dá `None`; fakes de sessão têm `profile_for`.
 - `drive.file` só vê o que o app criou ou o Picker concedeu (até em pasta concedida); `drive_picker.json` vazio = Picker de desktop; testes isolam `LOCALAPPDATA`; Picker JS com token ruim: 403.
-- Linux: tudo em `~/.xl_utils/`, token no chaveiro; testes nunca o tocam (`conftest` usa `KeyringVault` em memória).
+- Linux: tudo em `~/.xl_utils/`, token no chaveiro; testes nunca o tocam (`conftest` usa `KeyringVault` em memória). Google exige `client_secret` no cliente Desktop mesmo com PKCE (S25).
 - `check_docs.py` exige todo `src/xl_utils/**/*.py` citado em `architecture.md` (Mapa dos módulos) ou no code tour.
 - Flet `save_file` sem `src_bytes` cria o arquivo vazio no desktop: saída única usa `overwrite=True` (`core/save.py`); não voltar ao `unique_path` ali.
 - `OverlayHost` tem slot único: o das opções é do quadro do Mesclar; a prévia usa o seu. Painel de tela cheia reserva `TOP_MENU_RESERVE` à direita, senão o botão fica sob o menu do topo. Sem Esc (o app não trata teclado).
@@ -47,10 +47,10 @@ Executar a S41c (médios da UI, custo G: lotes); depois S41d–S41g, nesta ordem
 - AppImage: piso glibc 2.39; janela é `com.appveyor.flet` (Flet ignora
   `FLET_APP_ID`); sem `--web` no executável; teste limpo via Podman + X11
   (`--ipc=host`, `XAUTHORITY`). Print do desktop só da janela do app.
-- Google exige `client_secret` no cliente Desktop mesmo com PKCE (S25).
 - PDF só onde a ferramenta passa `accepts_pdf` (`PDF_ACCEPTED` em `check_format`/`resolve_suffix`); PDF tem pseudo-aba `PDF`. Testes escrevem PDF à mão (`tests/pdf_helpers.write_pdf`); spike S28 tem `PROCESSOS.pdf` (60 p.) e `ESCANEADO.pdf`.
 - Revisão S41: linhas valem para `abfe645`; conferir o trecho e marcar “SNN feito” na coluna **Sessão**. Pyright: `uvx pyright --pythonpath .venv/bin/python src` (sem o venv sobra ruído de import).
-- S41b: reparo de leitura só no CSV (ADR 0004); HTML sem tabela dá “Import html5lib failed” (já era). `VaultError` sobe de `AccountStore.list` e o `reload` do Drive o põe em `error`.
+- S41b: reparo de leitura só no CSV (ADR 0004); `VaultError` sobe de `AccountStore.list` e vai para `error` no `reload`.
+- S41c: `ToolLayout._busy` (`run`/`save`/`pick`) é o estado ocupado único; erro de entrada é `InputError` (`core/errors.py`), `ValueError` cru é falha inesperada; o log final entra pelo loop (`_show_final_log`), nunca na thread; Mesclar lê colunas em `to_thread` com cache por seleção.
 - `.gitignore` tem `*temp*`: arquivo com "temp" no nome (ex.: templates) some do Git.
 - Build usa as versões do `uv.lock` (subir o Flet: conferir o patch do
   `flet-cli`); `.ps1` com BOM, senão o PowerShell 5.1 lê como ANSI.
