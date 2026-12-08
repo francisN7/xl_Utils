@@ -16,7 +16,7 @@
 
 ## Próximo passo
 
-Executar a S41d (fonte única, custo M: lotes); depois S41e–S41g, nesta ordem. Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
+Executar a S41d (fonte única, custo M: lotes); depois S41e, S41h, S41f e S41g, nesta ordem (S41e de custo G dividida em S41e e S41h). Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
 ## Arquivos-chave
 

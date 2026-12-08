@@ -176,6 +176,6 @@ próprias. Custo: P (≤ meio dia), M (um dia), G (mais de um dia).
 | 2 | S41b | Médios de core, controllers, shared e plugins: A5–A9, B1, B2, B4–B6, C1–C4 | M |
 | 3 | S41c | Médios da UI: D0–D6, D8, E1-2, E1-7–E1-9, E1-11, E2-1, E2-3–E2-7, E2-9, E2-10 | G |
 | 4 | S41d | Fonte única: C5, C6, B3, E2-12, E1-13, C18, D10, D11, E1-15, E1-17 | M |
-| 5 | S41e | Divisão do `tool_layout.py` e do `result_panel.py` (D-div, E2-17), com o `OverlayHost` próprio | G |
+| 5 | S41e, S41h | Divisão do `tool_layout.py` com o `OverlayHost` próprio (D-div, S41e) e do `result_panel.py` (E2-17, S41h) | M + M |
 | 6 | S41f | Divisão de `manifest.py`, `package.py` e `pages/plugins.py` (B25, B26, E1-div) | M |
 | 7 | S41g | Tipos e camadas no CI: paleta tipada, pyright a zero, contratos de camada, E2-8, B22, `RUF100` (T1–T3) | G |

@@ -13,7 +13,7 @@ visível, salvo onde o relatório aponta erro (E2-12: o texto do seletor omite
 
 ## Fora de escopo
 
-- Dividir `tool_layout.py`/`result_panel.py` (S41e) e os arquivos de plugins
+- Dividir `tool_layout.py`/`result_panel.py` (S41e e S41h) e os arquivos de plugins
   (S41f); E2-8 e B22 (S41g).
 - Baixos, exceto um no mesmo trecho que saia de graça.
 
@@ -72,4 +72,4 @@ visível, salvo onde o relatório aponta erro (E2-12: o texto do seletor omite
 
 ## Próximo depois desta
 
-S41e — Dividir `tool_layout.py` e `result_panel.py` (conferir `docs/roadmap/main.md`).
+S41e — Dividir `tool_layout.py` e tirar o `OverlayHost`; depois S41h, `result_panel.py` (conferir `docs/roadmap/main.md`).
