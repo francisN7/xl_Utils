@@ -44,6 +44,10 @@ class DriveSaved:
     folder_name: str = ""
 
 
+class FolderPickAborted(Exception):
+    """O Cancelar da barra desistiu da pasta; não é recusa (ADR 0018)."""
+
+
 class DriveSession:
     """Contas, conta ativa e o login em andamento.
 
@@ -225,7 +229,12 @@ class DriveSession:
             raise
         return paths
 
-    def _pick(self, account: Account, **options: object) -> drive_pick.PickedFiles:
+    def _pick(
+        self,
+        account: Account,
+        cancel: threading.Event | None = None,
+        **options: object,
+    ) -> drive_pick.PickedFiles:
         """Escolhe no Picker JS quando há API key; senão, no Picker de desktop.
 
         O Picker JS usa o token da conta, renovado antes de abrir a página: a
@@ -233,7 +242,7 @@ class DriveSession:
         a config do Picker, o de desktop pede um consentimento por escolha.
         Roda fora da UI thread; :meth:`cancel_pick` interrompe a espera.
         """
-        cancel = threading.Event()
+        cancel = cancel or threading.Event()
         self._pick_cancel = cancel
         try:
             config = self._picker_config()
@@ -283,11 +292,13 @@ class DriveSession:
     async def authorize_folder(self, account: Account) -> FolderGrant | None:
         """Pede uma pasta no Picker e guarda a concessão por conta.
 
-        Roda fora da UI thread. Cancelar não é erro: devolve ``None`` para o
-        chamador cair na raiz do Meu Drive.
+        Roda fora da UI thread. Recusar no Picker não é erro: devolve ``None``
+        para o chamador cair na raiz do Meu Drive. O Cancelar da barra
+        (:meth:`cancel_pick`) levanta :class:`FolderPickAborted` e sessão
+        ocupada é ``DriveError``: nos dois casos nada vai para a raiz.
         """
         if self.busy:
-            return None
+            raise drive_auth.DriveError("O Google Drive ainda está ocupado.")
         self.busy = True
         self.error = None
         self.notify()
@@ -301,7 +312,10 @@ class DriveSession:
             self.notify()
 
     def _authorize_folder_sync(self, account: Account) -> FolderGrant | None:
-        selection = self._pick(account, folders=True)
+        cancel = threading.Event()
+        selection = self._pick(account, cancel, folders=True)
+        if cancel.is_set():
+            raise FolderPickAborted
         if selection.cancelled:
             return None
         folder_id = selection.ids[0]

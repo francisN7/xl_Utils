@@ -40,6 +40,7 @@ class ResultPanel:
         self._output: Path | None = None
         self._drive_link = ""
         self._kind = "idle"
+        self._ready_text = ("Pronto para salvar", "")
         self._diagnostics = ""
         self._dispatch: Dispatcher | None = None
         self.preview = PreviewTable()
@@ -324,6 +325,18 @@ class ResultPanel:
         detail: str = "",
     ) -> None:
         """Mostra a prévia e as ações de salvar, antes de existir arquivo."""
+        self._ready_text = (message, detail)
+        self._show_ready()
+        self.preview.set_frames(frames)
+        self._refresh()
+
+    def back_to_ready(self) -> None:
+        """Volta a “pronto para salvar” sem refazer a prévia (pasta cancelada)."""
+        self._show_ready()
+        self._refresh()
+
+    def _show_ready(self) -> None:
+        message, detail = self._ready_text
         self._output = None
         self._kind = "ready"
         self._icon.name = ft.Icons.SAVE
@@ -337,8 +350,6 @@ class ResultPanel:
         self._drive_link = ""
         self._save_row.visible = True
         self._hide_progress()
-        self.preview.set_frames(frames)
-        self._refresh()
 
     def set_drive_mode(
         self,

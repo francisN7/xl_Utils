@@ -206,3 +206,19 @@ Picker e o número do projeto embutidos, só na cópia do build. Regras:
 - **Contenção:** escopo `drive.file`, PKCE, API key restrita à Picker API e
   projeto sem faturamento limitam o que alguém faz com os valores extraídos;
   rotação descrita no guia.
+
+## Adendo S41c — Cancelar da barra e sessão ocupada não vão para a raiz
+
+A queda na raiz do Meu Drive vale só para a **recusa**: o usuário fecha o
+Picker ou clica em “Salvar na raiz”. Decisão do dono na S41 (achado D1 de
+`docs/reference/code-review-s41.md`):
+
+- **Cancelar da barra** durante a escolha de pasta: `authorize_folder`
+  levanta `FolderPickAborted`; nada é gravado e o painel volta a “pronto para
+  salvar”, com a prévia e os botões de salvar.
+- **Sessão ocupada:** `authorize_folder` levanta `DriveError` (“O Google
+  Drive ainda está ocupado.”), como o `save_to_drive`; antes devolvia `None` e
+  o resultado ia para a raiz sem o usuário escolher.
+- O `ToolLayout` tem um estado “ocupado” único (executar, salvar, escolher
+  pasta): enquanto dura, Executar, a troca de arquivo e de abas ficam
+  bloqueados (D2, D3).
