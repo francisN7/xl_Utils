@@ -318,8 +318,12 @@ A prévia mostra:
   **Restaurar** (`FULLSCREEN_EXIT`); a aba escolhida vale nos dois modos e
   limpar a prévia fecha a tela cheia. A tela cheia usa um `OverlayHost` próprio
   no `ToolLayout` (o das opções guarda o quadro do Mesclar); sem Esc;
-- “Copiar log” copia os eventos; “Copiar diagnóstico” copia versões, arquivos,
-  abas, opções, resultado e, quando houver, tipo, mensagem, causa e traceback;
+- “Copiar log” copia todos os eventos; “Copiar diagnóstico” copia versões,
+  arquivos, abas, opções, resultado e, quando houver, tipo, mensagem, causa e
+  traceback. Os dois usam o clipboard do Flet (desktop e `--web`) e avisam
+  ao lado “copiado” (verde) ou “Não foi possível copiar.” (vermelho);
+- o log na tela mostra só as últimas 200 linhas, com uma linha que conta as
+  anteriores (elas seguem no “Copiar log”);
 - cabeçalho da tabela com fundo próprio, acompanhando a rolagem;
 - valores vazios aparecem como célula vazia, não como `nan`;
 - a planilha original nunca é alterada.

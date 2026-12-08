@@ -39,7 +39,8 @@ LIGHT = {
     "TEXT": "#1F1F1F",
     "MUTED": "#6C664B",
     "SUBTLE_TEXT": "#4B4636",
-    "CHIP_TEXT": "#4B4636",
+    # Hex próprio: a troca de tema mapeia por valor e precisa ser injetiva.
+    "CHIP_TEXT": "#4A4537",
     "PURPLE": "#644AC9",
     "PINK": "#A3144D",
     "GREEN": "#14710A",

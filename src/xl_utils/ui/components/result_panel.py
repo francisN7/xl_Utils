@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 
 import flet as ft
 import pandas as pd
-import pyperclip
 
 from xl_utils.shared.log import LogEvent, RunLog
 from xl_utils.shared.progress import ProgressEvent
@@ -20,6 +19,9 @@ if TYPE_CHECKING:
     from xl_utils.ui.drive import DriveSaved
 
 _LOG_MAX_HEIGHT = 160
+# A tela mostra só as últimas linhas; “Copiar log” leva todas (lote longo).
+LOG_VISIBLE_LINES = 200
+COPY_FAILED = "Não foi possível copiar."
 
 Dispatcher = Callable[[Callable[[], None]], None]
 
@@ -40,6 +42,8 @@ class ResultPanel:
         self._output: Path | None = None
         self._drive_link = ""
         self._kind = "idle"
+        self._log_lines: list[str] = []
+        self._clipboard: ft.Clipboard | None = None
         self._ready_text = ("Pronto para salvar", "")
         self._diagnostics = ""
         self._dispatch: Dispatcher | None = None
@@ -137,6 +141,12 @@ class ResultPanel:
                 text_style=ft.TextStyle(size=theme.FONT_XS),
             ),
         )
+        self._copy_note = ft.Text(
+            "",
+            size=theme.FONT_XS,
+            color=theme.MUTED,
+            visible=False,
+        )
         self._log = ft.Text(
             "",
             size=theme.FONT_XS,
@@ -168,6 +178,7 @@ class ResultPanel:
                         ),
                         ft.Row(
                             controls=[
+                                self._copy_note,
                                 self._copy_diagnostics_button,
                                 self._copy_button,
                             ],
@@ -273,44 +284,48 @@ class ResultPanel:
         self._progress_bar.visible = False
         self._progress_text.visible = False
 
-    def set_idle(self, message: str = "Selecione um arquivo para começar.") -> None:
-        self._output = None
-        self._kind = "idle"
-        self._diagnostics = ""
-        self._icon.name = ft.Icons.INFO_OUTLINE
-        self._icon.color = theme.MUTED
+    def _apply_state(
+        self,
+        kind: str,
+        icon: str,
+        color: str,
+        message: str,
+        detail: str = "",
+    ) -> None:
+        """Troca o estado e zera os campos de saída da execução anterior.
+
+        Cada ``set_*`` chama esta rotina e depois mostra só o que é seu:
+        caminho, “Abrir pasta”, link do Drive e ações de salvar começam
+        escondidos, para nada da execução anterior sobrar na tela.
+        """
+        self._kind = kind
+        self._icon.name = icon
+        self._icon.color = color
         self._status.value = message
-        self._detail.value = ""
+        self._detail.value = detail
+        self._output = None
         self._path.value = ""
         self._path.visible = False
         self._open_button.visible = False
-        self._drive_link_button.visible = False
         self._drive_link = ""
+        self._drive_link_button.visible = False
         self._save_row.visible = False
+
+    def set_idle(self, message: str = "Selecione um arquivo para começar.") -> None:
+        self._apply_state("idle", ft.Icons.INFO_OUTLINE, theme.MUTED, message)
+        self._diagnostics = ""
         self._hide_progress()
         self.set_log([])
         self.preview.set_frames(None)
         self._refresh()
 
     def set_info(self, message: str, detail: str = "") -> None:
-        self._kind = "info"
-        self._icon.name = ft.Icons.INFO_OUTLINE
-        self._icon.color = theme.CYAN
-        self._status.value = message
-        self._detail.value = detail
-        self._save_row.visible = False
-        self._drive_link_button.visible = False
+        self._apply_state("info", ft.Icons.INFO_OUTLINE, theme.CYAN, message, detail)
         self._hide_progress()
         self._refresh()
 
     def set_running(self, message: str = "Executando...") -> None:
-        self._kind = "running"
-        self._icon.name = ft.Icons.HOURGLASS_EMPTY
-        self._icon.color = theme.YELLOW
-        self._status.value = message
-        self._detail.value = ""
-        self._save_row.visible = False
-        self._drive_link_button.visible = False
+        self._apply_state("running", ft.Icons.HOURGLASS_EMPTY, theme.YELLOW, message)
         self._refresh()
 
     def set_cancelling(self) -> None:
@@ -337,17 +352,7 @@ class ResultPanel:
 
     def _show_ready(self) -> None:
         message, detail = self._ready_text
-        self._output = None
-        self._kind = "ready"
-        self._icon.name = ft.Icons.SAVE
-        self._icon.color = theme.PURPLE
-        self._status.value = message
-        self._detail.value = detail
-        self._path.value = ""
-        self._path.visible = False
-        self._open_button.visible = False
-        self._drive_link_button.visible = False
-        self._drive_link = ""
+        self._apply_state("ready", ft.Icons.SAVE, theme.PURPLE, message, detail)
         self._save_row.visible = True
         self._hide_progress()
 
@@ -370,13 +375,7 @@ class ResultPanel:
         self._refresh()
 
     def set_saving(self, message: str = "Salvando...") -> None:
-        self._kind = "running"
-        self._icon.name = ft.Icons.HOURGLASS_EMPTY
-        self._icon.color = theme.YELLOW
-        self._status.value = message
-        self._detail.value = ""
-        self._save_row.visible = False
-        self._drive_link_button.visible = False
+        self._apply_state("running", ft.Icons.HOURGLASS_EMPTY, theme.YELLOW, message)
         self._hide_progress()
         self._refresh()
 
@@ -387,18 +386,13 @@ class ResultPanel:
         message: str,
         detail: str = "",
     ) -> None:
+        self._apply_state(
+            "success", ft.Icons.CHECK_CIRCLE, theme.GREEN, message, detail
+        )
         self._output = Path(output_path)
-        self._kind = "success"
-        self._icon.name = ft.Icons.CHECK_CIRCLE
-        self._icon.color = theme.GREEN
-        self._status.value = message
-        self._detail.value = detail
         self._path.value = str(self._output)
         self._path.visible = True
         self._open_button.visible = True
-        self._drive_link_button.visible = False
-        self._drive_link = ""
-        self._save_row.visible = False
         self._hide_progress()
         self.preview.set_frames(frames)
         self._refresh()
@@ -411,45 +405,39 @@ class ResultPanel:
         note: str = "",
     ) -> None:
         """Mostra os arquivos recém-gravados no Drive, com link para abrir."""
-        self._output = None
-        self._kind = "success"
-        self._icon.name = ft.Icons.CLOUD_DONE
-        self._icon.color = theme.GREEN
         folder = saved[0].folder_name if saved else "Meu Drive"
         if len(saved) == 1:
-            self._status.value = "Salvo no Drive"
+            status = "Salvo no Drive"
             parts = [folder, saved[0].name]
-            self._path.value = f"{folder}/{saved[0].name}"
-            self._drive_link = saved[0].web_link
+            path = f"{folder}/{saved[0].name}"
+            link = saved[0].web_link
         else:
-            self._status.value = f"{len(saved)} arquivos salvos no Drive"
+            status = f"{len(saved)} arquivos salvos no Drive"
             parts = [folder, f"{len(saved)} arquivos"]
-            self._path.value = folder
-            self._drive_link = ""
+            path = folder
+            link = ""
         if account:
             parts.append(account)
         if note:
             parts.append(note)
-        self._detail.value = " · ".join(parts)
+        self._apply_state(
+            "success",
+            ft.Icons.CLOUD_DONE,
+            theme.GREEN,
+            status,
+            " · ".join(parts),
+        )
+        self._path.value = path
         self._path.visible = True
-        self._open_button.visible = False
-        self._drive_link_button.visible = bool(self._drive_link)
-        self._save_row.visible = False
+        self._drive_link = link
+        self._drive_link_button.visible = bool(link)
         self._hide_progress()
         self.preview.set_frames(frames)
         self._refresh()
 
     def set_save_error(self, message: str, detail: str = "") -> None:
         """Relata falha de escrita mantendo a prévia e as ações de salvar."""
-        self._kind = "ready"
-        self._icon.name = ft.Icons.ERROR_OUTLINE
-        self._icon.color = theme.RED
-        self._status.value = message
-        self._detail.value = detail
-        self._path.value = ""
-        self._path.visible = False
-        self._open_button.visible = False
-        self._drive_link_button.visible = False
+        self._apply_state("ready", ft.Icons.ERROR_OUTLINE, theme.RED, message, detail)
         self._save_row.visible = True
         self._hide_progress()
         self._refresh()
@@ -461,17 +449,7 @@ class ResultPanel:
         detail: str = "",
     ) -> None:
         """Mostra o que já foi calculado, sem liberar a gravação incompleta."""
-        self._output = None
-        self._kind = "cancelled"
-        self._icon.name = ft.Icons.CANCEL
-        self._icon.color = theme.YELLOW
-        self._status.value = message
-        self._detail.value = detail
-        self._path.value = ""
-        self._path.visible = False
-        self._open_button.visible = False
-        self._drive_link_button.visible = False
-        self._save_row.visible = False
+        self._apply_state("cancelled", ft.Icons.CANCEL, theme.YELLOW, message, detail)
         self._hide_progress()
         self.preview.set_frames(frames)
         self._refresh()
@@ -483,30 +461,25 @@ class ResultPanel:
         *,
         keep_preview: bool = False,
     ) -> None:
-        self._output = None
-        self._kind = "error"
-        self._icon.name = ft.Icons.ERROR_OUTLINE
-        self._icon.color = theme.RED
-        self._status.value = message
-        self._detail.value = detail
-        self._path.visible = False
-        self._open_button.visible = False
-        self._drive_link_button.visible = False
-        self._save_row.visible = False
+        self._apply_state("error", ft.Icons.ERROR_OUTLINE, theme.RED, message, detail)
         self._hide_progress()
         if not keep_preview:
             self.preview.set_frames(None)
         self._refresh()
+
+    @property
+    def log_text(self) -> str:
+        """Devolve o log inteiro, inclusive as linhas fora da tela."""
+        return "\n".join(self._log_lines)
 
     def set_log(self, log: RunLog | Sequence[str]) -> None:
         if isinstance(log, RunLog):
             text = log.to_text()
         else:
             text = "\n".join(str(line) for line in log)
-        self._log.value = text
-        lines = text.splitlines() if text else []
-        self._log_section.visible = bool(lines)
-        self._resize_log(len(lines))
+        self._log_lines = text.splitlines() if text else []
+        self._copy_note.visible = False
+        self._render_log()
         self._refresh()
 
     def set_diagnostics(self, text: str) -> None:
@@ -518,10 +491,19 @@ class ResultPanel:
         self._refresh()
 
     def _append_log_line(self, line: str) -> None:
-        current = self._log.value or ""
-        self._log.value = f"{current}\n{line}".strip()
-        self._log_section.visible = True
-        self._resize_log(len(self._log.value.splitlines()))
+        self._log_lines.extend(part for part in str(line).splitlines() if part)
+        self._render_log()
+
+    def _render_log(self) -> None:
+        """Mostra as últimas linhas: o custo por linha nova não cresce com o lote."""
+        lines = self._log_lines
+        hidden = len(lines) - LOG_VISIBLE_LINES
+        shown = lines[-LOG_VISIBLE_LINES:] if hidden > 0 else lines
+        if hidden > 0:
+            shown = [f"… {hidden} linha(s) anteriores em “Copiar log”.", *shown]
+        self._log.value = "\n".join(shown)
+        self._log_section.visible = bool(lines)
+        self._resize_log(len(shown))
 
     def _resize_log(self, lines: int) -> None:
         """Limita a altura do log para a prévia manter uma área útil."""
@@ -547,16 +529,43 @@ class ResultPanel:
         open_url(self._drive_link)
 
     def _copy_log(self, _event=None) -> None:
-        if not self._log.value:
-            return
-        with contextlib.suppress(Exception):
-            pyperclip.copy(self._log.value)
+        if self._log_lines:
+            self._copy(self.log_text, "Log copiado.")
 
     def _copy_diagnostics(self, _event=None) -> None:
-        if not self._diagnostics:
+        if self._diagnostics:
+            self._copy(self._diagnostics, "Diagnóstico copiado.")
+
+    def _copy(self, text: str, done: str) -> None:
+        """Copia pelo clipboard do Flet (vale no desktop e no ``--web``)."""
+        page = self._page()
+        if page is None:
+            self._copy_result(COPY_FAILED)
             return
-        with contextlib.suppress(Exception):
-            pyperclip.copy(self._diagnostics)
+        page.run_task(self._copy_async, page, text, done)
+
+    async def _copy_async(self, page: ft.Page, text: str, done: str) -> None:
+        try:
+            if self._clipboard is None:
+                self._clipboard = ft.Clipboard()
+                page.services.append(self._clipboard)
+            await self._clipboard.set(text)
+        except Exception:  # noqa: BLE001 - o aviso diz que não copiou
+            self._copy_result(COPY_FAILED)
+            return
+        self._copy_result(done)
+
+    def _copy_result(self, message: str) -> None:
+        self._copy_note.value = message
+        self._copy_note.color = theme.RED if message == COPY_FAILED else theme.GREEN
+        self._copy_note.visible = True
+        self._refresh()
+
+    def _page(self) -> ft.Page | None:
+        try:
+            return self.control.page
+        except RuntimeError:
+            return None
 
     def _refresh(self) -> None:
         if self._dispatch is not None:

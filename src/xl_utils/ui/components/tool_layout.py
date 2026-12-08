@@ -629,6 +629,7 @@ class ToolLayout:
         try:
             self._execute(reporter)
         finally:
+            self._show_final_log()
             self._finish()
 
     async def _execute_async(self) -> None:
@@ -674,6 +675,9 @@ class ToolLayout:
             await worker
         finally:
             self.result.set_dispatcher(None)
+            # Log final só no loop e depois do ``finish``: na thread ele
+            # corria com os eventos ao vivo ainda na fila (linhas repetidas).
+            self._show_final_log()
             self._finish()
 
     def _execute(self, progress: ProgressReporter | NullReporter) -> None:
@@ -707,8 +711,12 @@ class ToolLayout:
             elif self.result.kind == "info":
                 log.warning(self.result.status)
         finally:
-            self.result.set_log(log)
+            self.state.log = log
             self.result.set_diagnostics(self._diagnostics(failure))
+
+    def _show_final_log(self) -> None:
+        if self.state.log is not None:
+            self.result.set_log(self.state.log)
 
     def _finish(self) -> None:
         """Devolve o controle à janela depois da execução."""
