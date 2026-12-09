@@ -505,7 +505,7 @@ def test_save_is_blocked_when_the_origin_account_left(
     assert layout.result._save_drive_button.tooltip == message
     assert page.tasks == []
     assert layout.result.status == "Não foi possível salvar"
-    assert layout.result._detail.value == message
+    assert layout.result.detail == message
 
 
 def test_save_without_origin_email_asks_to_open_again(
@@ -526,9 +526,7 @@ def test_save_without_origin_email_asks_to_open_again(
     layout.drive_flow._save_drive_clicked()
 
     assert page.tasks == []
-    assert layout.result._detail.value == (
-        "Abra o arquivo de novo pelo Drive para salvar lá."
-    )
+    assert layout.result.detail == ("Abra o arquivo de novo pelo Drive para salvar lá.")
 
 
 def test_drive_mode_shows_the_drive_button_instead_of_output(
@@ -657,6 +655,6 @@ def test_partial_save_shows_what_is_already_in_the_drive(
     )
 
     assert layout.result.status == "Salvo em parte no Drive"
-    assert NOME in layout.result._detail.value
+    assert NOME in layout.result.detail
     assert layout.state.log is not None
     assert f"Salvo no Drive: {NOME}" in layout.state.log.to_text()

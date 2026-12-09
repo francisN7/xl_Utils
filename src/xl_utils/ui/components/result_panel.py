@@ -15,6 +15,7 @@ from xl_utils.ui import theme
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.preview_table import Dispatcher, PreviewTable
 from xl_utils.ui.components.result_log import LogSection
+from xl_utils.ui.components.result_status import StatusHeader
 
 if TYPE_CHECKING:
     from xl_utils.ui.drive import DriveSaved
@@ -56,26 +57,7 @@ class ResultPanel:
             refresh=lambda: self._refresh(),
         )
 
-        self._icon = ft.Icon(ft.Icons.INFO_OUTLINE, color=theme.MUTED, size=18)
-        self._status = ft.Text(
-            "Aguardando arquivo.",
-            size=theme.FONT_SM,
-            weight=ft.FontWeight.BOLD,
-        )
-        self._detail = ft.Text("", size=theme.FONT_SM, color=theme.MUTED)
-        self._progress_text = ft.Text(
-            "",
-            size=theme.FONT_XS,
-            color=theme.MUTED,
-            visible=False,
-        )
-        self._progress_bar = ft.ProgressBar(
-            value=0,
-            bar_height=4,
-            color=theme.PURPLE,
-            bgcolor=theme.BORDER,
-            visible=False,
-        )
+        self.header = StatusHeader()
         self._path = ft.Text(
             "",
             size=theme.FONT_XS,
@@ -134,21 +116,8 @@ class ResultPanel:
         )
         self.control = ft.Column(
             controls=[
-                ft.Row(
-                    controls=[
-                        self._icon,
-                        ft.Column(
-                            controls=[self._status, self._detail],
-                            spacing=0,
-                            expand=True,
-                        ),
-                    ],
-                    spacing=10,
-                ),
-                ft.Column(
-                    controls=[self._progress_text, self._progress_bar],
-                    spacing=4,
-                ),
+                self.header.status_row,
+                self.header.progress,
                 self._path,
                 self._save_row,
                 ft.Row(
@@ -172,12 +141,12 @@ class ResultPanel:
     @property
     def status(self) -> str:
         """Devolve a linha de status exibida agora."""
-        return str(self._status.value or "")
+        return self.header.status
 
     @property
     def detail(self) -> str:
         """Devolve a linha de detalhe exibida abaixo do status."""
-        return str(self._detail.value or "")
+        return self.header.detail
 
     @property
     def diagnostics(self) -> str:
@@ -195,37 +164,20 @@ class ResultPanel:
 
     def start_progress(self, total: int) -> None:
         """Mostra a barra indeterminada antes do primeiro arquivo."""
-        self._progress_bar.value = None
-        self._progress_bar.visible = True
-        self._progress_text.value = f"Arquivo 0 de {total}"
-        self._progress_text.visible = True
+        self.header.start_progress(total)
         self._refresh()
 
     def apply_progress(self, event: ProgressEvent) -> None:
         """Atualiza barra, texto e log sempre no loop da página."""
+        running = self._kind == "running"
         if event.kind == "log":
             self.log.append(event.text)
-            self._update_now()
-            return
-        if event.kind == "stage":
-            self._progress_text.value = event.text
-            self._progress_text.visible = self._kind == "running"
+        elif event.kind == "stage":
+            self.header.show_stage(event.text, running)
             self.log.append(LogEvent("info", event.text).to_line())
-            self._update_now()
-            return
-        visible = self._kind == "running"
-        if event.kind in ("start", "file_started"):
-            self._progress_bar.value = None
         else:
-            self._progress_bar.value = event.value
-        self._progress_bar.visible = visible
-        self._progress_text.value = event.text
-        self._progress_text.visible = visible
+            self.header.apply_progress(event, running)
         self._update_now()
-
-    def _hide_progress(self) -> None:
-        self._progress_bar.visible = False
-        self._progress_text.visible = False
 
     def _apply_state(
         self,
@@ -247,10 +199,7 @@ class ResultPanel:
         ``keep_progress`` deixa a barra visível (só durante a execução).
         """
         self._kind = kind
-        self._icon.name = icon
-        self._icon.color = color
-        self._status.value = message
-        self._detail.value = detail
+        self.header.show(icon, color, message, detail)
         self._output = None
         self._path.value = ""
         self._path.visible = False
@@ -259,7 +208,7 @@ class ResultPanel:
         self._drive_link_button.visible = False
         self._save_row.visible = save
         if not keep_progress:
-            self._hide_progress()
+            self.header.hide_progress()
         if not isinstance(frames, _Keep):
             self.preview.set_frames(frames)
 
@@ -287,7 +236,7 @@ class ResultPanel:
 
     def set_cancelling(self) -> None:
         """Avisa que a parada só acontece quando o item atual terminar."""
-        self._detail.value = "Cancelando após o item atual..."
+        self.header.set_detail("Cancelando após o item atual...")
         self._refresh()
 
     def set_ready(

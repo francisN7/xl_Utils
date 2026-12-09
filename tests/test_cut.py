@@ -564,7 +564,7 @@ def test_page_sorts_and_reports_the_rows_left_at_the_end(tmp_path: Path) -> None
 
     preview = next(iter(state.result.values()))
     assert preview["Id"].tolist() == ["b", "d", "a", "c", "e"]
-    assert "1 vazio(s) e 1 não convertido(s) no fim" in result._detail.value
+    assert "1 vazio(s) e 1 não convertido(s) no fim" in result.detail
 
 
 def test_page_ignores_the_order_when_unchecked(tmp_path: Path) -> None:

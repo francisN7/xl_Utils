@@ -148,7 +148,7 @@ def test_busy_drive_warns_instead_of_saving_to_root(xlsx_file: Path) -> None:
 
     assert drive.uploads == []
     assert layout.result.status == "Não foi possível salvar"
-    assert "ocupado" in layout.result._detail.value
+    assert "ocupado" in layout.result.detail
 
 
 def test_refusal_in_the_picker_still_goes_to_root(xlsx_file: Path) -> None:

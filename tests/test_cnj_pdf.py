@@ -127,7 +127,7 @@ def test_cnj_page_summarizes_pdf_notes(processos_pdf: Path) -> None:
     layout.runner._run()
 
     assert layout.result.kind == "ready"
-    detail = str(layout.result._detail.value)
+    detail = str(layout.result.detail)
     assert "2 CNJ(s) único(s)" in detail
     assert "1 página(s) sem texto" in detail
     assert "1 quase CNJ para revisar" in detail
@@ -143,7 +143,7 @@ def test_cnj_page_warns_when_pdf_has_no_text(tmp_path: Path) -> None:
 
     assert layout.result.kind == "info"
     assert layout.result.status == "PDF sem texto selecionável"
-    assert "escaneado.pdf" in str(layout.result._detail.value)
+    assert "escaneado.pdf" in str(layout.result.detail)
     assert not layout.state.save_items
 
 

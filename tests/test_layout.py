@@ -205,7 +205,7 @@ def test_progress_stage_updates_text_and_log_immediately() -> None:
     texts = _texts(panel.control)
     assert "Lendo planilha" in texts
     assert "[INFO] Lendo planilha" in texts
-    assert panel._progress_bar.value is None
+    assert panel.header._progress_bar.value is None
 
 
 def test_progress_bar_is_indeterminate_while_a_file_runs() -> None:
@@ -216,12 +216,12 @@ def test_progress_bar_is_indeterminate_while_a_file_runs() -> None:
     panel.apply_progress(
         ProgressEvent(kind="file_started", total=2, completed=0, index=1, name="a")
     )
-    assert panel._progress_bar.value is None
+    assert panel.header._progress_bar.value is None
 
     panel.apply_progress(
         ProgressEvent(kind="file_done", total=2, completed=1, name="a")
     )
-    assert panel._progress_bar.value == 0.5
+    assert panel.header._progress_bar.value == 0.5
 
 
 def test_every_tool_page_can_be_built() -> None:
@@ -295,7 +295,7 @@ def test_save_to_output_does_not_mention_a_chosen_destination(
     handler, args = page.tasks[0]
     asyncio.run(handler(*args))  # type: ignore[operator]
 
-    detail = layout.result._detail.value
+    detail = layout.result.detail
     assert layout.result.kind == "success"
     assert detail == "Arquivo gravado em output/."
     assert "destino escolhido" not in detail
@@ -317,7 +317,7 @@ def test_save_dialog_names_the_chosen_destination(
     asyncio.run(layout.saver._pick_and_save([_save_item(tmp_path)]))
 
     assert layout.result.kind == "success"
-    assert layout.result._detail.value == "Arquivo gravado no destino escolhido."
+    assert layout.result.detail == "Arquivo gravado no destino escolhido."
     assert target.exists()
 
 
