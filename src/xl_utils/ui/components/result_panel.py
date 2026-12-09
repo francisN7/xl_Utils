@@ -66,7 +66,7 @@ class ResultPanel:
                 self.actions.save_row,
                 self.actions.links_row,
                 self.log.control,
-                ft.Divider(height=1, color=theme.BORDER),
+                ft.Divider(height=1, color=theme.palette.BORDER),
                 self.preview.control,
             ],
             spacing=10,
@@ -148,21 +148,23 @@ class ResultPanel:
 
     def set_idle(self, message: str = "Selecione um arquivo para começar.") -> None:
         self._apply_state(
-            "idle", ft.Icons.INFO_OUTLINE, theme.MUTED, message, frames=None
+            "idle", ft.Icons.INFO_OUTLINE, theme.palette.MUTED, message, frames=None
         )
         self.log.set_diagnostics("")
         self.set_log([])
         self._refresh()
 
     def set_info(self, message: str, detail: str = "") -> None:
-        self._apply_state("info", ft.Icons.INFO_OUTLINE, theme.CYAN, message, detail)
+        self._apply_state(
+            "info", ft.Icons.INFO_OUTLINE, theme.palette.CYAN, message, detail
+        )
         self._refresh()
 
     def set_running(self, message: str = "Executando...") -> None:
         self._apply_state(
             "running",
             ft.Icons.HOURGLASS_EMPTY,
-            theme.YELLOW,
+            theme.palette.YELLOW,
             message,
             keep_progress=True,
         )
@@ -194,7 +196,7 @@ class ResultPanel:
         self._apply_state(
             "ready",
             ft.Icons.SAVE,
-            theme.PURPLE,
+            theme.palette.PURPLE,
             message,
             detail,
             save=True,
@@ -217,7 +219,9 @@ class ResultPanel:
         self._refresh()
 
     def set_saving(self, message: str = "Salvando...") -> None:
-        self._apply_state("running", ft.Icons.HOURGLASS_EMPTY, theme.YELLOW, message)
+        self._apply_state(
+            "running", ft.Icons.HOURGLASS_EMPTY, theme.palette.YELLOW, message
+        )
         self._refresh()
 
     def set_success(
@@ -230,7 +234,7 @@ class ResultPanel:
         self._apply_state(
             "success",
             ft.Icons.CHECK_CIRCLE,
-            theme.GREEN,
+            theme.palette.GREEN,
             message,
             detail,
             frames=frames,
@@ -264,7 +268,7 @@ class ResultPanel:
         self._apply_state(
             "success",
             ft.Icons.CLOUD_DONE,
-            theme.GREEN,
+            theme.palette.GREEN,
             status,
             " · ".join(parts),
             frames=frames,
@@ -277,7 +281,7 @@ class ResultPanel:
         self._apply_state(
             "ready",
             ft.Icons.ERROR_OUTLINE,
-            theme.RED,
+            theme.palette.RED,
             message,
             detail,
             save=True,
@@ -294,7 +298,7 @@ class ResultPanel:
         self._apply_state(
             "cancelled",
             ft.Icons.CANCEL,
-            theme.YELLOW,
+            theme.palette.YELLOW,
             message,
             detail,
             frames=frames,
@@ -311,7 +315,7 @@ class ResultPanel:
         self._apply_state(
             "error",
             ft.Icons.ERROR_OUTLINE,
-            theme.RED,
+            theme.palette.RED,
             message,
             detail,
             frames=KEEP if keep_preview else None,

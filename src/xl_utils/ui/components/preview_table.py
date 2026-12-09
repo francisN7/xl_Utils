@@ -33,7 +33,7 @@ class PreviewTable:
         self._empty = ft.Text(
             "Nenhum resultado para pré-visualizar.",
             size=theme.FONT_SM,
-            color=theme.MUTED,
+            color=theme.palette.MUTED,
         )
         self._body = ft.Container(
             height=0,
@@ -98,7 +98,7 @@ class PreviewTable:
                 expand=True,
             ),
             padding=24,
-            bgcolor=theme.BACKGROUND,
+            bgcolor=theme.palette.BACKGROUND,
             expand=True,
         )
 
@@ -209,14 +209,14 @@ class PreviewTable:
         return ft.DataTable(
             columns=columns,
             rows=rows,
-            heading_row_color=theme.BACKGROUND_DEEP,
+            heading_row_color=theme.palette.BACKGROUND_DEEP,
             heading_text_style=ft.TextStyle(
-                color=theme.MUTED,
+                color=theme.palette.MUTED,
                 size=theme.FONT_XS,
                 weight=ft.FontWeight.BOLD,
             ),
-            data_text_style=ft.TextStyle(color=theme.TEXT, size=theme.FONT_XS),
-            border=ft.Border.all(1, theme.BORDER),
+            data_text_style=ft.TextStyle(color=theme.palette.TEXT, size=theme.FONT_XS),
+            border=ft.Border.all(1, theme.palette.BORDER),
             border_radius=8,
             column_spacing=18,
             horizontal_margin=10,

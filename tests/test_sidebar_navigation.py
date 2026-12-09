@@ -23,7 +23,7 @@ def _active(sidebar: Sidebar) -> list[str]:
     return [
         page_id
         for page_id, (container, _icon, _label) in sidebar._items.items()
-        if container.bgcolor == theme.SURFACE
+        if container.bgcolor == theme.palette.SURFACE
     ]
 
 

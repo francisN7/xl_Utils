@@ -88,7 +88,7 @@ class ToolLayout:
         self._summary = ft.Text(
             "",
             size=theme.FONT_SM,
-            color=theme.MUTED,
+            color=theme.palette.MUTED,
             expand=True,
             max_lines=1,
             overflow=ft.TextOverflow.ELLIPSIS,
@@ -122,7 +122,7 @@ class ToolLayout:
                                 ft.Text(
                                     description,
                                     size=theme.FONT_SM,
-                                    color=theme.MUTED,
+                                    color=theme.palette.MUTED,
                                 ),
                             ],
                             spacing=2,
@@ -133,10 +133,10 @@ class ToolLayout:
                                 "Pronto",
                                 size=theme.FONT_XS,
                                 weight=ft.FontWeight.BOLD,
-                                color=theme.GREEN,
+                                color=theme.palette.GREEN,
                             ),
-                            bgcolor=theme.SUCCESS_BG,
-                            border=ft.Border.all(1, theme.SUCCESS_BORDER),
+                            bgcolor=theme.palette.SUCCESS_BG,
+                            border=ft.Border.all(1, theme.palette.SUCCESS_BORDER),
                             border_radius=999,
                             padding=ft.Padding.symmetric(
                                 vertical=5,
@@ -158,7 +158,7 @@ class ToolLayout:
                             label,
                             size=theme.FONT_XS,
                             weight=ft.FontWeight.BOLD,
-                            color=theme.CHIP_TEXT,
+                            color=theme.palette.CHIP_TEXT,
                         ),
                         self.inputs.labeled_control(label).control,
                     ],
@@ -170,7 +170,7 @@ class ToolLayout:
             entrada_controls = [self.file_input.control]
         if not self.inputs.first_sheet_only:
             entrada_controls += [
-                ft.Divider(height=1, color=theme.BORDER),
+                ft.Divider(height=1, color=theme.palette.BORDER),
                 self.sheet_selector.control,
             ]
         if note:
@@ -178,7 +178,7 @@ class ToolLayout:
                 ft.Text(
                     note,
                     size=theme.FONT_XS,
-                    color=theme.MUTED,
+                    color=theme.palette.MUTED,
                 )
             )
         entrada = ft.Column(
@@ -229,7 +229,7 @@ class ToolLayout:
         action_bar = ft.Container(
             content=ft.Column(
                 controls=[
-                    ft.Divider(height=1, color=theme.BORDER),
+                    ft.Divider(height=1, color=theme.palette.BORDER),
                     ft.Row(
                         controls=[self._summary, self._cancel_button, self._run_button],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -290,7 +290,7 @@ def _card(
                     title,
                     size=theme.FONT_SM,
                     weight=ft.FontWeight.BOLD,
-                    color=theme.CHIP_TEXT,
+                    color=theme.palette.CHIP_TEXT,
                 ),
                 content,
             ],
@@ -298,8 +298,8 @@ def _card(
             expand=True,
         ),
         padding=16,
-        bgcolor=theme.SURFACE,
-        border=ft.Border.all(1, theme.BORDER),
+        bgcolor=theme.palette.SURFACE,
+        border=ft.Border.all(1, theme.palette.BORDER),
         border_radius=12,
         clip_behavior=ft.ClipBehavior.HARD_EDGE,
         expand=expand,

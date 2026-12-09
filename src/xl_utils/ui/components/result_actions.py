@@ -35,7 +35,7 @@ class SaveActions:
             "",
             size=theme.FONT_XS,
             font_family="Consolas",
-            color=theme.CYAN,
+            color=theme.palette.CYAN,
             selectable=True,
             visible=False,
         )
@@ -81,7 +81,7 @@ class SaveActions:
                 ft.Text(
                     "Nada é gravado até você escolher o destino.",
                     size=theme.FONT_XS,
-                    color=theme.MUTED,
+                    color=theme.palette.MUTED,
                 ),
             ],
             spacing=4,

@@ -117,7 +117,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `shared/plugins/loader.py` | importa `lib/` no primeiro Executar |
 | `shared/plugins/reader.py` | `WorkbookReader`: leitura dos plugins pelo pipeline nativo |
 | `ui/state.py` | `ToolState`, estado de cada ferramenta entre navegações (`start_run`, `fail`) |
-| `ui/theme.py` | tokens Dracula/Alucard, `apply` e `restyle` |
+| `ui/theme.py` | `Palette` (tokens Dracula/Alucard, acesso `theme.palette.TOKEN`), `apply` e `restyle` |
 | `ui/assets.py` | acha `assets/` no dev e no executável |
 | `ui/icons.py` | resolve o `[ui] icon` do plugin para um ícone Flet (`extension` se faltar) |
 | `ui/drive.py` | `DriveSession`: estado do Drive, login, abrir e salvar fora da UI thread |

@@ -67,15 +67,13 @@ def test_restore_button_and_theme_change_keep_the_groups(monkeypatch) -> None:
 
     mapping = theme.color_mapping("dark", "light")
     theme.apply("light")
-    try:
-        theme.restyle(overlay.control, mapping)
+    theme.restyle(overlay.control, mapping)
 
-        assert overlay.control.visible
-        assert overlay.control.bgcolor == theme.LIGHT["BACKGROUND"]
-        assert panel._confirm.visible
-    finally:
-        theme.apply("dark")
+    assert overlay.control.visible
+    assert overlay.control.bgcolor == theme.LIGHT.BACKGROUND
+    assert panel._confirm.visible
 
+    theme.apply("dark")
     panel._restore_button.on_click(None)
 
     assert not overlay.control.visible

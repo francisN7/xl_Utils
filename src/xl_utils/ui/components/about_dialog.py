@@ -93,7 +93,7 @@ class AboutDialog:
             on_click=lambda _event: self._open(url),
             style=ft.ButtonStyle(
                 padding=ft.Padding.only(left=4),
-                color=theme.PURPLE,
+                color=theme.palette.PURPLE,
                 text_style=ft.TextStyle(
                     size=theme.FONT_SM,
                     decoration=ft.TextDecoration.UNDERLINE,
@@ -113,12 +113,12 @@ def _header() -> ft.Control:
                             about.APP_NAME,
                             size=theme.FONT_TITLE,
                             weight=ft.FontWeight.BOLD,
-                            color=theme.TEXT,
+                            color=theme.palette.TEXT,
                         ),
                         ft.Text(
                             f"Versão {about.app_version()}",
                             size=theme.FONT_XS,
-                            color=theme.MUTED,
+                            color=theme.palette.MUTED,
                         ),
                     ],
                     spacing=0,
@@ -135,7 +135,7 @@ def _header() -> ft.Control:
 def _row(label: str, value: ft.Control) -> ft.Control:
     return ft.Row(
         controls=[
-            ft.Text(label, size=theme.FONT_SM, color=theme.MUTED),
+            ft.Text(label, size=theme.FONT_SM, color=theme.palette.MUTED),
             value,
         ],
         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,

@@ -30,7 +30,10 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S41e | `tool_layout.py` (1216 linhas) dividido: tela no `ToolLayout` (326), entradas, execução, gravação local e Drive em controladores próprios, estado ocupado em `tool_busy` e `OverlayHost` sem ciclo de tipos. | Testes sem mudar asserções (só o acesso); `verificador-visual` nas quatro ferramentas e nos dois temas; detalhe nos commits `S41e:`. | [x] |
 | S41h | `result_panel.py` (578 linhas) dividido: estado único (`PanelKind`, `_apply_state`) e partes de status, ações de salvar e log em módulos próprios. | Testes sem mudar asserções (só o acesso); `verificador-visual` no `--web` nos dois temas; detalhe nos commits `S41h:`. | [x] |
 | S41f | Contrato de plugins dividido: `manifest.py` (825) em `api_version`, `manifest_model`, `manifest_fields` e `manifest_options` (`_options` por tipo); `package.py` (724) em `sidecar`, `package_rules`, `archive` e `build`, com `package.py` como fachada; `pages/plugins.py` (590 → 405) com cartões e diálogos em `ui/components/plugin_cards.py`; E1-4 e E1-6 de graça. | Testes sem mudar asserções (só o alvo do `monkeypatch` do sidecar); `xl-utils-plugin check` no `_molde` igual; `verificador-visual` no `--web` (instalar, abrir, remover, dois temas); detalhe nos commits `S41f:`. | [x] |
-| S41g | Tipos e camadas no CI | — | [ ] |
+| S41g | Paleta tipada (T1, fragmento 1): `Palette` congelada em `ui/theme.py`, acesso `theme.palette.TOKEN`, sem `globals().update`. | Testes sem mudar asserções (só o acesso); pyright sem os erros de tema; `verificador-visual` nos dois temas. | [x] |
+| S41i | Tipos fora da UI (T1, fragmento 2): os 29 erros restantes e pyright básico no CI e no `verificador`. | Pyright a zero; testes verdes. | [ ] |
+| S41j | Camadas (T2, fragmento 3): E2-8 (`ui/drive.py` → `shared/`), B22 (`plugin_cli.py` sem Flet) e contrato de camadas. | Contrato falhando de propósito num caso de teste. | [ ] |
+| S41k | Ruff (T3, fragmento 4): `RUF100` (26 `noqa` sem uso) e `ARG`. | Lint verde com as regras ligadas. | [ ] |
 | S42 | OCR de PDF escaneado ou imagem para planilha | — | [ ] |
 | S43 | Lançamento da 0.5.0 | — | [ ] |
 

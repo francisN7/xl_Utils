@@ -67,7 +67,7 @@ class PluginsPage:
         self._busy = False
 
         self._scan: ScanResult = scan_installed(root=root)
-        self._notice = ft.Text("", size=theme.FONT_SM, color=theme.GREEN)
+        self._notice = ft.Text("", size=theme.FONT_SM, color=theme.palette.GREEN)
         self._list = ft.Column(spacing=12, expand=True, scroll=ft.ScrollMode.HIDDEN)
         self._install_button = ft.FilledButton(
             "Instalar plugin",
@@ -191,7 +191,7 @@ class PluginsPage:
                                     "Instalar é confiar no "
                                     "código: as permissões são avisos, não sandbox.",
                                     size=theme.FONT_SM,
-                                    color=theme.MUTED,
+                                    color=theme.palette.MUTED,
                                 ),
                             ],
                             spacing=2,
@@ -379,17 +379,17 @@ class PluginsPage:
         self._list.disabled = busy
         if message:
             self._notice.value = message
-            self._notice.color = theme.MUTED
+            self._notice.color = theme.palette.MUTED
         self._refresh()
 
     def _ok(self, message: str) -> None:
         self._notice.value = message
-        self._notice.color = theme.GREEN
+        self._notice.color = theme.palette.GREEN
         self._refresh()
 
     def _fail(self, title: str, detail: str) -> None:
         self._notice.value = f"{title}: {detail}"
-        self._notice.color = theme.RED
+        self._notice.color = theme.palette.RED
         self._refresh()
 
     def _refresh(self) -> None:

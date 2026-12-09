@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import threading
 from pathlib import Path
 
@@ -14,12 +15,12 @@ from xl_utils.ui.components.tool_layout import ToolLayout
 
 def test_palettes_never_repeat_a_color() -> None:
     """E2-1: mapeamento por hex só é reversível se a paleta não repete cor."""
-    for palette in theme.PALETTES.values():
-        values = [value.upper() for value in palette.values()]
+    for colors in theme.PALETTES.values():
+        values = [value.upper() for value in dataclasses.asdict(colors).values()]
         assert len(values) == len(set(values))
     there = theme.color_mapping("dark", "light")
     back = theme.color_mapping("light", "dark")
-    for token, value in theme.DARK.items():
+    for token, value in dataclasses.asdict(theme.DARK).items():
         assert back[there[value.upper()].upper()] == value, token
 
 

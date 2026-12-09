@@ -70,9 +70,9 @@ def avatar(
             initials(account),
             size=max(10, int(radius * 0.8)),
             weight=ft.FontWeight.W_600,
-            color=theme.BACKGROUND,
+            color=theme.palette.BACKGROUND,
         ),
         foreground_image_src=photo or None,
-        bgcolor=theme.PURPLE,
+        bgcolor=theme.palette.PURPLE,
         radius=radius,
     )

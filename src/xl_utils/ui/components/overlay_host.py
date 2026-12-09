@@ -15,7 +15,7 @@ class OverlayHost:
         self.control = ft.Container(
             content=self._slot,
             visible=False,
-            bgcolor=theme.BACKGROUND,
+            bgcolor=theme.palette.BACKGROUND,
             expand=True,
             on_click=lambda _event: None,
         )

@@ -78,13 +78,13 @@ class TopMenu:
         self._submenu.style = ft.ButtonStyle(
             padding=ft.Padding.symmetric(horizontal=8, vertical=4),
             shape=ft.RoundedRectangleBorder(radius=20),
-            overlay_color=theme.SELECTED_BG,
+            overlay_color=theme.palette.SELECTED_BG,
         )
         self._submenu.menu_style = ft.MenuStyle(
-            bgcolor=theme.SURFACE,
+            bgcolor=theme.palette.SURFACE,
             padding=ft.Padding.symmetric(vertical=6),
             shape=ft.RoundedRectangleBorder(radius=12),
-            side=ft.BorderSide(1, theme.BORDER),
+            side=ft.BorderSide(1, theme.palette.BORDER),
         )
         self._submenu.content = self._trigger()
         self._submenu.controls = self._panel()
@@ -95,14 +95,22 @@ class TopMenu:
             return ft.Text(
                 _busy_text(session),
                 size=theme.FONT_SM,
-                color=theme.YELLOW,
+                color=theme.palette.YELLOW,
             )
         account = session.active_account
         if account is None:
             return ft.Row(
                 controls=[
-                    ft.Icon(ft.Icons.ACCOUNT_CIRCLE, color=theme.SUBTLE_TEXT, size=22),
-                    ft.Text("Entrar com Google", size=theme.FONT_SM, color=theme.TEXT),
+                    ft.Icon(
+                        ft.Icons.ACCOUNT_CIRCLE,
+                        color=theme.palette.SUBTLE_TEXT,
+                        size=22,
+                    ),
+                    ft.Text(
+                        "Entrar com Google",
+                        size=theme.FONT_SM,
+                        color=theme.palette.TEXT,
+                    ),
                 ],
                 spacing=8,
                 tight=True,
@@ -118,11 +126,13 @@ class TopMenu:
                         nickname=profile.nickname,
                     ),
                     size=theme.FONT_SM,
-                    color=theme.TEXT,
+                    color=theme.palette.TEXT,
                     max_lines=1,
                     overflow=ft.TextOverflow.ELLIPSIS,
                 ),
-                ft.Icon(ft.Icons.ARROW_DROP_DOWN, color=theme.SUBTLE_TEXT, size=20),
+                ft.Icon(
+                    ft.Icons.ARROW_DROP_DOWN, color=theme.palette.SUBTLE_TEXT, size=20
+                ),
             ],
             spacing=8,
             tight=True,
@@ -134,12 +144,12 @@ class TopMenu:
 
         if session.busy:
             controls.append(
-                _note(_busy_text(session), theme.YELLOW),
+                _note(_busy_text(session), theme.palette.YELLOW),
             )
             return controls
 
         if session.error:
-            controls.append(_note(session.error, theme.RED))
+            controls.append(_note(session.error, theme.palette.RED))
 
         account = session.active_account
         if account is None:
@@ -159,17 +169,17 @@ class TopMenu:
                     controls=[self._other(item) for item in others],
                     expanded=False,
                     dense=True,
-                    text_color=theme.TEXT,
-                    collapsed_text_color=theme.SUBTLE_TEXT,
-                    icon_color=theme.TEXT,
-                    collapsed_icon_color=theme.SUBTLE_TEXT,
+                    text_color=theme.palette.TEXT,
+                    collapsed_text_color=theme.palette.SUBTLE_TEXT,
+                    icon_color=theme.palette.TEXT,
+                    collapsed_icon_color=theme.palette.SUBTLE_TEXT,
                     tile_padding=ft.Padding.symmetric(horizontal=12),
                     shape=ft.RoundedRectangleBorder(radius=0),
                     collapsed_shape=ft.RoundedRectangleBorder(radius=0),
                     width=PANEL_WIDTH,
                 )
             )
-        controls.append(ft.Divider(height=1, color=theme.BORDER))
+        controls.append(ft.Divider(height=1, color=theme.palette.BORDER))
         controls.append(
             self._action("Adicionar conta", ft.Icons.PERSON_ADD, self._login)
         )
@@ -190,8 +200,8 @@ class TopMenu:
 
     def _action(self, label: str, icon: ft.IconData, handler) -> ft.MenuItemButton:
         return ft.MenuItemButton(
-            content=ft.Text(label, size=theme.FONT_SM, color=theme.TEXT),
-            leading=ft.Icon(icon, color=theme.SUBTLE_TEXT, size=18),
+            content=ft.Text(label, size=theme.FONT_SM, color=theme.palette.TEXT),
+            leading=ft.Icon(icon, color=theme.palette.SUBTLE_TEXT, size=18),
             on_click=handler,
             width=PANEL_WIDTH,
         )
@@ -261,7 +271,7 @@ def _header(
                             display_name(account, nickname=profile.nickname),
                             size=theme.FONT_MD,
                             weight=ft.FontWeight.W_600,
-                            color=theme.TEXT,
+                            color=theme.palette.TEXT,
                             max_lines=1,
                             overflow=ft.TextOverflow.ELLIPSIS,
                         ),
@@ -274,7 +284,7 @@ def _header(
                 ft.MenuItemButton(
                     content=ft.Icon(
                         ft.Icons.SETTINGS_OUTLINED,
-                        color=theme.SUBTLE_TEXT,
+                        color=theme.palette.SUBTLE_TEXT,
                         size=18,
                     ),
                     tooltip="Configurar conta",
@@ -283,7 +293,7 @@ def _header(
                     style=ft.ButtonStyle(
                         padding=ft.Padding.all(6),
                         shape=ft.CircleBorder(),
-                        overlay_color=theme.SELECTED_BG,
+                        overlay_color=theme.palette.SELECTED_BG,
                     ),
                 ),
             ],
@@ -296,7 +306,7 @@ def _header(
 
 
 def _muted(text: ft.Text) -> ft.Text:
-    text.color = theme.MUTED
+    text.color = theme.palette.MUTED
     return text
 
 

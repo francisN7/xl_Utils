@@ -283,7 +283,7 @@ def test_error_appears_on_top_of_the_panel(store: accounts.AccountStore) -> None
 
     note = menu.panel[0]
     assert _texts(note) == ["Acesso negado."]
-    assert note.content.color == theme.RED
+    assert note.content.color == theme.palette.RED
 
 
 def test_long_email_is_truncated_with_the_full_value_in_tooltip(
@@ -303,14 +303,12 @@ def test_long_email_is_truncated_with_the_full_value_in_tooltip(
 
 def test_refresh_follows_the_current_theme(store: accounts.AccountStore) -> None:
     menu = TopMenu(_login(store, "ana@example.com"))
-    try:
-        theme.apply("light")
-        menu.refresh()
-        assert menu.control.controls[0].menu_style.bgcolor == theme.LIGHT["SURFACE"]
-    finally:
-        theme.apply("dark")
-        menu.refresh()
-    assert menu.control.controls[0].menu_style.bgcolor == theme.DARK["SURFACE"]
+    theme.apply("light")
+    menu.refresh()
+    assert menu.control.controls[0].menu_style.bgcolor == theme.LIGHT.SURFACE
+    theme.apply("dark")
+    menu.refresh()
+    assert menu.control.controls[0].menu_style.bgcolor == theme.DARK.SURFACE
 
 
 def test_header_has_a_gear_that_closes_the_panel(store: accounts.AccountStore) -> None:
@@ -463,7 +461,7 @@ def test_bad_photo_shows_a_message_and_keeps_the_draft(
     assert settings.photo is None
     assert message in settings._message.value
     assert settings._message.visible is True
-    assert settings._message.color == theme.RED
+    assert settings._message.color == theme.palette.RED
 
 
 def test_photo_is_read_from_the_path_when_bytes_are_missing(

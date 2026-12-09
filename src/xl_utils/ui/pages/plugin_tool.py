@@ -109,7 +109,7 @@ def _options_panel(
         hint = _hint(option)
         if hint:
             fields.append(
-                ft.Text(hint, size=theme.FONT_XS, color=theme.MUTED),
+                ft.Text(hint, size=theme.FONT_XS, color=theme.palette.MUTED),
             )
     return ft.Column(controls=fields, spacing=8)
 
@@ -277,7 +277,7 @@ def _broken(plugin: InstalledPlugin, detail: str) -> ft.Control:
                         padding=ft.Padding.only(right=theme.TOP_MENU_RESERVE),
                     )
                 ),
-                ft.Text(detail, size=theme.FONT_SM, color=theme.RED),
+                ft.Text(detail, size=theme.FONT_SM, color=theme.palette.RED),
             ],
             spacing=8,
         ),

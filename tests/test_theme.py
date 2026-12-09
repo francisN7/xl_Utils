@@ -1,3 +1,4 @@
+import dataclasses
 from types import SimpleNamespace
 
 import flet as ft
@@ -7,13 +8,6 @@ from xl_utils import app
 from xl_utils.shared import settings
 from xl_utils.ui import theme
 from xl_utils.ui.components.sidebar import COMPACT_WIDTH, WIDE_WIDTH, Sidebar
-
-
-@pytest.fixture(autouse=True)
-def _reset_theme():
-    theme.apply("dark")
-    yield
-    theme.apply("dark")
 
 
 def _luminance(color: str) -> float:
@@ -36,40 +30,42 @@ def _contrast(foreground: str, background: str) -> float:
 
 
 def test_palettes_share_the_same_tokens() -> None:
-    assert theme.DARK.keys() == theme.LIGHT.keys()
+    assert (
+        dataclasses.asdict(theme.DARK).keys() == dataclasses.asdict(theme.LIGHT).keys()
+    )
 
 
 def test_light_palette_is_not_pure_white() -> None:
-    assert "#FFFFFF" not in theme.LIGHT.values()
-    assert theme.LIGHT["SURFACE"] != theme.LIGHT["BACKGROUND"]
+    assert "#FFFFFF" not in dataclasses.asdict(theme.LIGHT).values()
+    assert theme.LIGHT.SURFACE != theme.LIGHT.BACKGROUND
 
 
 def test_apply_switches_the_active_tokens() -> None:
     theme.apply("light")
 
-    assert theme.LIGHT["BACKGROUND"] == theme.BACKGROUND
-    assert theme.LIGHT["TEXT"] == theme.TEXT
+    assert theme.LIGHT.BACKGROUND == theme.palette.BACKGROUND
+    assert theme.LIGHT.TEXT == theme.palette.TEXT
 
     theme.apply("dark")
 
-    assert theme.DARK["BACKGROUND"] == theme.BACKGROUND
-    assert theme.DARK["TEXT"] == theme.TEXT
+    assert theme.DARK.BACKGROUND == theme.palette.BACKGROUND
+    assert theme.DARK.TEXT == theme.palette.TEXT
 
 
 def test_apply_falls_back_to_dark() -> None:
     assert theme.apply("sepia") == "dark"
-    assert theme.DARK["BACKGROUND"] == theme.BACKGROUND
+    assert theme.DARK.BACKGROUND == theme.palette.BACKGROUND
 
 
 @pytest.mark.parametrize("mode", ["dark", "light"])
 def test_build_theme_uses_the_requested_palette(mode: str) -> None:
-    palette = theme.PALETTES[mode]
+    colors = theme.PALETTES[mode]
     built = theme.build_theme(mode)
 
-    assert built.color_scheme.primary == palette["PURPLE"]
-    assert built.color_scheme.surface == palette["SURFACE"]
-    assert built.color_scheme.on_surface == palette["TEXT"]
-    assert built.color_scheme.outline == palette["BORDER"]
+    assert built.color_scheme.primary == colors.PURPLE
+    assert built.color_scheme.surface == colors.SURFACE
+    assert built.color_scheme.on_surface == colors.TEXT
+    assert built.color_scheme.outline == colors.BORDER
 
 
 LIGHT_TEXT_PAIRS = [
@@ -97,12 +93,15 @@ LIGHT_TEXT_PAIRS = [
 
 @pytest.mark.parametrize(("foreground", "background"), LIGHT_TEXT_PAIRS)
 def test_light_palette_text_meets_aa(foreground: str, background: str) -> None:
-    assert _contrast(theme.LIGHT[foreground], theme.LIGHT[background]) >= 4.5
+    assert (
+        _contrast(getattr(theme.LIGHT, foreground), getattr(theme.LIGHT, background))
+        >= 4.5
+    )
 
 
 @pytest.mark.parametrize("background", ["BACKGROUND", "BACKGROUND_DEEP", "SURFACE"])
 def test_dark_primary_text_meets_aa(background: str) -> None:
-    assert _contrast(theme.DARK["TEXT"], theme.DARK[background]) >= 4.5
+    assert _contrast(theme.DARK.TEXT, getattr(theme.DARK, background)) >= 4.5
 
 
 def test_sidebar_button_toggles_without_a_restart_prompt() -> None:
@@ -126,36 +125,36 @@ def test_sidebar_button_toggles_without_a_restart_prompt() -> None:
 
 
 def test_restyle_swaps_explicit_colors_and_keeps_the_text() -> None:
-    label = ft.Text("conteúdo", color=theme.MUTED)
-    log = ft.Text("#282A36", color=theme.SUBTLE_TEXT)
+    label = ft.Text("conteúdo", color=theme.palette.MUTED)
+    log = ft.Text("#282A36", color=theme.palette.SUBTLE_TEXT)
     button = ft.TextButton(
         "Salvar",
         style=ft.ButtonStyle(
-            color=theme.SUBTLE_TEXT,
-            icon_color=theme.MUTED,
+            color=theme.palette.SUBTLE_TEXT,
+            icon_color=theme.palette.MUTED,
         ),
     )
     card = ft.Container(
         content=ft.Column(controls=[label, log, button]),
-        bgcolor=theme.SURFACE,
-        border=ft.Border.all(1, theme.BORDER),
+        bgcolor=theme.palette.SURFACE,
+        border=ft.Border.all(1, theme.palette.BORDER),
     )
 
     theme.restyle(card, theme.color_mapping("dark", "light"))
 
-    assert label.color == theme.LIGHT["MUTED"]
-    assert log.color == theme.LIGHT["SUBTLE_TEXT"]
+    assert label.color == theme.LIGHT.MUTED
+    assert log.color == theme.LIGHT.SUBTLE_TEXT
     assert log.value == "#282A36"
-    assert card.bgcolor == theme.LIGHT["SURFACE"]
-    assert card.border.top.color == theme.LIGHT["BORDER"]
-    assert button.style.color == theme.LIGHT["SUBTLE_TEXT"]
-    assert button.style.icon_color == theme.LIGHT["MUTED"]
+    assert card.bgcolor == theme.LIGHT.SURFACE
+    assert card.border.top.color == theme.LIGHT.BORDER
+    assert button.style.color == theme.LIGHT.SUBTLE_TEXT
+    assert button.style.icon_color == theme.LIGHT.MUTED
 
 
 def test_restyle_rebuilds_borders_instead_of_mutating_them() -> None:
     card = ft.Container(
-        bgcolor=theme.SURFACE,
-        border=ft.Border.all(1, theme.BORDER),
+        bgcolor=theme.palette.SURFACE,
+        border=ft.Border.all(1, theme.palette.BORDER),
         border_radius=12,
     )
     original_border = card.border
@@ -165,11 +164,11 @@ def test_restyle_rebuilds_borders_instead_of_mutating_them() -> None:
 
     assert card.border_radius == 12
     assert card.border is not original_border
-    assert card.border.top.color == theme.LIGHT["BORDER"]
+    assert card.border.top.color == theme.LIGHT.BORDER
     # O Border.all compartilha o mesmo lado; a reconstrução mantém isso.
     assert card.border.top is card.border.left
     # Nada foi mutado no objeto original: o Flet recebe o campo inteiro.
-    assert original_side.color == theme.DARK["BORDER"]
+    assert original_side.color == theme.DARK.BORDER
 
 
 def _find(control: object, kind: type) -> object | None:
@@ -224,21 +223,21 @@ def test_main_toggles_the_theme_live(monkeypatch: pytest.MonkeyPatch) -> None:
     assert isinstance(button, ft.TextButton)
 
     assert page.theme_mode == ft.ThemeMode.DARK
-    assert sidebar_control.bgcolor == theme.DARK["BACKGROUND_DEEP"]
+    assert sidebar_control.bgcolor == theme.DARK.BACKGROUND_DEEP
 
     button.on_click(None)
 
     assert saved == ["light"]
     assert page.theme_mode == ft.ThemeMode.LIGHT
-    assert page.bgcolor == theme.LIGHT["BACKGROUND"]
-    assert sidebar_control.bgcolor == theme.LIGHT["BACKGROUND_DEEP"]
+    assert page.bgcolor == theme.LIGHT.BACKGROUND
+    assert sidebar_control.bgcolor == theme.LIGHT.BACKGROUND_DEEP
     assert button.content == "Tema escuro"
 
     button.on_click(None)
 
     assert saved == ["light", "dark"]
     assert page.theme_mode == ft.ThemeMode.DARK
-    assert sidebar_control.bgcolor == theme.DARK["BACKGROUND_DEEP"]
+    assert sidebar_control.bgcolor == theme.DARK.BACKGROUND_DEEP
     assert button.content == "Tema claro"
 
 

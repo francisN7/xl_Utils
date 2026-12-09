@@ -103,6 +103,14 @@ def _isolated_app_data(
 
 
 @pytest.fixture(autouse=True)
+def _palette_state(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cada teste começa (e termina) com a paleta escura ativa."""
+    from xl_utils.ui import theme
+
+    monkeypatch.setattr(theme, "palette", theme.DARK)
+
+
+@pytest.fixture(autouse=True)
 def _menu_band_state(monkeypatch: pytest.MonkeyPatch) -> None:
     """Reserva do menu do topo é estado de módulo: cada teste parte do largo."""
     from xl_utils.ui import theme

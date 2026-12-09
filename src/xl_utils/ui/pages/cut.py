@@ -73,7 +73,7 @@ class CutOptions:
         self._mode_hint = ft.Text(
             "O resto final fica no último arquivo.",
             size=theme.FONT_XS,
-            color=theme.MUTED,
+            color=theme.palette.MUTED,
         )
 
         self._enabled = ft.Checkbox(
@@ -81,7 +81,7 @@ class CutOptions:
             value=False,
             on_change=self._enabled_changed,
         )
-        self._sort_hint = ft.Text("", size=theme.FONT_XS, color=theme.MUTED)
+        self._sort_hint = ft.Text("", size=theme.FONT_XS, color=theme.palette.MUTED)
         self._sheet = _dropdown("Aba", on_select=self._sheet_changed)
         self._rows = [_PriorityRow(number, self._row_changed) for number in (1, 2, 3)]
         self._copy = ft.TextButton(

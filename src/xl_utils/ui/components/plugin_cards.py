@@ -22,7 +22,7 @@ def card(content: ft.Control, *, border: str) -> ft.Container:
     """Caixa de cartão da lista."""
     return ft.Container(
         content=content,
-        bgcolor=theme.SURFACE,
+        bgcolor=theme.palette.SURFACE,
         border=ft.Border.all(1, border),
         border_radius=12,
         padding=16,
@@ -36,7 +36,7 @@ def empty_list() -> ft.Control:
         "Nenhum plugin instalado ainda. Use “Instalar plugin” "
         "com um pacote .tar.xz e o sidecar .sha256.",
         size=theme.FONT_SM,
-        color=theme.MUTED,
+        color=theme.palette.MUTED,
     )
 
 
@@ -63,7 +63,7 @@ def plugin_card(
                     controls=[
                         ft.Icon(
                             plugin_icon(manifest.ui.icon if manifest else ""),
-                            color=theme.PURPLE,
+                            color=theme.palette.PURPLE,
                             size=20,
                         ),
                         ft.Column(
@@ -76,7 +76,7 @@ def plugin_card(
                                 ft.Text(
                                     f"{plugin.id} · v{plugin.version} · {api}",
                                     size=theme.FONT_XS,
-                                    color=theme.MUTED,
+                                    color=theme.palette.MUTED,
                                 ),
                             ],
                             spacing=1,
@@ -102,12 +102,14 @@ def plugin_card(
                     spacing=10,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
                 ),
-                ft.Text(description, size=theme.FONT_SM, color=theme.SUBTLE_TEXT),
-                ft.Text(permissions, size=theme.FONT_XS, color=theme.ORANGE),
+                ft.Text(
+                    description, size=theme.FONT_SM, color=theme.palette.SUBTLE_TEXT
+                ),
+                ft.Text(permissions, size=theme.FONT_XS, color=theme.palette.ORANGE),
                 ft.Text(
                     str(plugin.path),
                     size=theme.FONT_XS,
-                    color=theme.MUTED,
+                    color=theme.palette.MUTED,
                     max_lines=1,
                     overflow=ft.TextOverflow.ELLIPSIS,
                     tooltip=str(plugin.path),
@@ -115,7 +117,7 @@ def plugin_card(
             ],
             spacing=8,
         ),
-        border=theme.BORDER,
+        border=theme.palette.BORDER,
     )
 
 
@@ -132,7 +134,9 @@ def invalid_card(
             controls=[
                 ft.Row(
                     controls=[
-                        ft.Icon(ft.Icons.ERROR_OUTLINE, color=theme.RED, size=20),
+                        ft.Icon(
+                            ft.Icons.ERROR_OUTLINE, color=theme.palette.RED, size=20
+                        ),
                         ft.Column(
                             controls=[
                                 ft.Text(
@@ -143,7 +147,7 @@ def invalid_card(
                                 ft.Text(
                                     f"{code} · {message}",
                                     size=theme.FONT_XS,
-                                    color=theme.RED,
+                                    color=theme.palette.RED,
                                 ),
                             ],
                             spacing=1,
@@ -162,12 +166,12 @@ def invalid_card(
                     "Corrija ou remova esta pasta manualmente; ela não "
                     "aparece como ferramenta.",
                     size=theme.FONT_XS,
-                    color=theme.MUTED,
+                    color=theme.palette.MUTED,
                 ),
             ],
             spacing=8,
         ),
-        border=theme.ERROR_BG,
+        border=theme.palette.ERROR_BG,
     )
 
 
@@ -192,19 +196,19 @@ def install_dialog(
                 ft.Text(
                     f"{manifest.id} · API {manifest.api_label}",
                     size=theme.FONT_XS,
-                    color=theme.MUTED,
+                    color=theme.palette.MUTED,
                 ),
                 ft.Text(manifest.description, size=theme.FONT_SM),
                 ft.Text(
                     f"Permissões declaradas: {permissions}.",
                     size=theme.FONT_SM,
-                    color=theme.ORANGE,
+                    color=theme.palette.ORANGE,
                 ),
                 ft.Text(
                     "O plugin roda no mesmo processo, com os direitos "
                     "do seu usuário. Instale só o que você confia.",
                     size=theme.FONT_XS,
-                    color=theme.MUTED,
+                    color=theme.palette.MUTED,
                 ),
             ],
             spacing=8,

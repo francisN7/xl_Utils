@@ -10,24 +10,24 @@ class StatusHeader:
     """Mostra o estado do painel; quem chama ``update()`` é o painel."""
 
     def __init__(self) -> None:
-        self._icon = ft.Icon(ft.Icons.INFO_OUTLINE, color=theme.MUTED, size=18)
+        self._icon = ft.Icon(ft.Icons.INFO_OUTLINE, color=theme.palette.MUTED, size=18)
         self._status = ft.Text(
             "Aguardando arquivo.",
             size=theme.FONT_SM,
             weight=ft.FontWeight.BOLD,
         )
-        self._detail = ft.Text("", size=theme.FONT_SM, color=theme.MUTED)
+        self._detail = ft.Text("", size=theme.FONT_SM, color=theme.palette.MUTED)
         self._progress_text = ft.Text(
             "",
             size=theme.FONT_XS,
-            color=theme.MUTED,
+            color=theme.palette.MUTED,
             visible=False,
         )
         self._progress_bar = ft.ProgressBar(
             value=0,
             bar_height=4,
-            color=theme.PURPLE,
-            bgcolor=theme.BORDER,
+            color=theme.palette.PURPLE,
+            bgcolor=theme.palette.BORDER,
             visible=False,
         )
         self.status_row = ft.Row(

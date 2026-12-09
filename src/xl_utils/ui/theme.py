@@ -6,61 +6,89 @@ import weakref
 
 import flet as ft
 
-DARK = {
-    "BACKGROUND": "#282A36",
-    "BACKGROUND_DEEP": "#21222C",
-    "SURFACE": "#343746",
-    "BORDER": "#44475A",
-    "TEXT": "#F8F8F2",
-    "MUTED": "#6272A4",
-    "SUBTLE_TEXT": "#C9CBDC",
-    "CHIP_TEXT": "#B8BCD0",
-    "PURPLE": "#BD93F9",
-    "PINK": "#FF79C6",
-    "GREEN": "#50FA7B",
-    "YELLOW": "#F1FA8C",
-    "RED": "#FF5555",
-    "CYAN": "#8BE9FD",
-    "ORANGE": "#FFB86C",
-    "SUCCESS_BG": "#22342A",
-    "SUCCESS_BORDER": "#2C4A38",
-    "ERROR_BG": "#3A2428",
-    "INFO_BG": "#1F3438",
-    "SELECTED_BG": "#2D2A47",
-    "ICON_BG": "#332B45",
-}
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class Palette:
+    """Um campo por token de cor; a UI lê sempre ``theme.palette.TOKEN``."""
+
+    BACKGROUND: str
+    BACKGROUND_DEEP: str
+    SURFACE: str
+    BORDER: str
+    TEXT: str
+    MUTED: str
+    SUBTLE_TEXT: str
+    CHIP_TEXT: str
+    PURPLE: str
+    PINK: str
+    GREEN: str
+    YELLOW: str
+    RED: str
+    CYAN: str
+    ORANGE: str
+    SUCCESS_BG: str
+    SUCCESS_BORDER: str
+    ERROR_BG: str
+    INFO_BG: str
+    SELECTED_BG: str
+    ICON_BG: str
+
+
+DARK = Palette(
+    BACKGROUND="#282A36",
+    BACKGROUND_DEEP="#21222C",
+    SURFACE="#343746",
+    BORDER="#44475A",
+    TEXT="#F8F8F2",
+    MUTED="#6272A4",
+    SUBTLE_TEXT="#C9CBDC",
+    CHIP_TEXT="#B8BCD0",
+    PURPLE="#BD93F9",
+    PINK="#FF79C6",
+    GREEN="#50FA7B",
+    YELLOW="#F1FA8C",
+    RED="#FF5555",
+    CYAN="#8BE9FD",
+    ORANGE="#FFB86C",
+    SUCCESS_BG="#22342A",
+    SUCCESS_BORDER="#2C4A38",
+    ERROR_BG="#3A2428",
+    INFO_BG="#1F3438",
+    SELECTED_BG="#2D2A47",
+    ICON_BG="#332B45",
+)
 
 # Variante clara do Dracula (Alucard): creme quente, sem branco puro.
-LIGHT = {
-    "BACKGROUND": "#F2EEE1",
-    "BACKGROUND_DEEP": "#E9E4D4",
-    "SURFACE": "#FBF7E9",
-    "BORDER": "#D7D0BC",
-    "TEXT": "#1F1F1F",
-    "MUTED": "#6C664B",
-    "SUBTLE_TEXT": "#4B4636",
+LIGHT = Palette(
+    BACKGROUND="#F2EEE1",
+    BACKGROUND_DEEP="#E9E4D4",
+    SURFACE="#FBF7E9",
+    BORDER="#D7D0BC",
+    TEXT="#1F1F1F",
+    MUTED="#6C664B",
+    SUBTLE_TEXT="#4B4636",
     # Hex próprio: a troca de tema mapeia por valor e precisa ser injetiva.
-    "CHIP_TEXT": "#4A4537",
-    "PURPLE": "#644AC9",
-    "PINK": "#A3144D",
-    "GREEN": "#14710A",
-    "YELLOW": "#75600F",
-    "RED": "#B02A1C",
-    "CYAN": "#036A96",
-    "ORANGE": "#A34D14",
-    "SUCCESS_BG": "#E6F2DB",
-    "SUCCESS_BORDER": "#A9C79A",
-    "ERROR_BG": "#F8E3DD",
-    "INFO_BG": "#E1EEF2",
-    "SELECTED_BG": "#E7E1F5",
-    "ICON_BG": "#ECE6F8",
-}
+    CHIP_TEXT="#4A4537",
+    PURPLE="#644AC9",
+    PINK="#A3144D",
+    GREEN="#14710A",
+    YELLOW="#75600F",
+    RED="#B02A1C",
+    CYAN="#036A96",
+    ORANGE="#A34D14",
+    SUCCESS_BG="#E6F2DB",
+    SUCCESS_BORDER="#A9C79A",
+    ERROR_BG="#F8E3DD",
+    INFO_BG="#E1EEF2",
+    SELECTED_BG="#E7E1F5",
+    ICON_BG="#ECE6F8",
+)
 
-PALETTES = {"dark": DARK, "light": LIGHT}
+PALETTES: dict[str, Palette] = {"dark": DARK, "light": LIGHT}
 DEFAULT_MODE = "dark"
 
-# Tokens ativos: apply() troca o conjunto antes de a UI ser montada.
-globals().update(DARK)
+# Paleta ativa: apply() troca o objeto antes de a UI ser montada.
+palette: Palette = DARK
 
 # Menor tamanho usado na UI: dicas, contadores, logs e células da tabela.
 FONT_XS = 12
@@ -123,7 +151,8 @@ def _apply_menu_band(container: ft.Container) -> None:
 def apply(mode: str) -> str:
     """Ativa a paleta de ``mode`` e devolve o modo efetivo (escuro no fallback)."""
     active = mode if mode in PALETTES else DEFAULT_MODE
-    globals().update(PALETTES[active])
+    global palette
+    palette = PALETTES[active]
     return active
 
 
@@ -175,7 +204,10 @@ def color_mapping(old_mode: str, new_mode: str) -> dict[str, str]:
     """Mapeia as cores da paleta antiga para os tokens da nova."""
     old = PALETTES.get(old_mode, DARK)
     new = PALETTES.get(new_mode, DARK)
-    return {old[token].upper(): new[token] for token in old}
+    return {
+        getattr(old, field.name).upper(): getattr(new, field.name)
+        for field in dataclasses.fields(Palette)
+    }
 
 
 def restyle(control: object, mapping: dict[str, str]) -> None:
@@ -251,22 +283,22 @@ def _restyle_value(
 
 def build_theme(mode: str = DEFAULT_MODE) -> ft.Theme:
     """Devolve o tema Flet da paleta pedida."""
-    palette = PALETTES.get(mode, DARK)
+    colors = PALETTES.get(mode, DARK)
     return ft.Theme(
         use_material3=True,
         color_scheme=ft.ColorScheme(
-            primary=palette["PURPLE"],
-            on_primary=palette["BACKGROUND_DEEP"],
-            secondary=palette["PINK"],
-            on_secondary=palette["BACKGROUND_DEEP"],
-            surface=palette["SURFACE"],
-            on_surface=palette["TEXT"],
-            surface_container=palette["BACKGROUND"],
-            surface_container_high=palette["SURFACE"],
-            surface_container_highest=palette["BORDER"],
-            outline=palette["BORDER"],
-            outline_variant=palette["BORDER"],
-            error=palette["RED"],
-            on_error=palette["BACKGROUND_DEEP"],
+            primary=colors.PURPLE,
+            on_primary=colors.BACKGROUND_DEEP,
+            secondary=colors.PINK,
+            on_secondary=colors.BACKGROUND_DEEP,
+            surface=colors.SURFACE,
+            on_surface=colors.TEXT,
+            surface_container=colors.BACKGROUND,
+            surface_container_high=colors.SURFACE,
+            surface_container_highest=colors.BORDER,
+            outline=colors.BORDER,
+            outline_variant=colors.BORDER,
+            error=colors.RED,
+            on_error=colors.BACKGROUND_DEEP,
         ),
     )

@@ -51,14 +51,14 @@ class LogSection:
         self._copy_note = ft.Text(
             "",
             size=theme.FONT_XS,
-            color=theme.MUTED,
+            color=theme.palette.MUTED,
             visible=False,
         )
         self._log = ft.Text(
             "",
             size=theme.FONT_XS,
             font_family="Consolas",
-            color=theme.SUBTLE_TEXT,
+            color=theme.palette.SUBTLE_TEXT,
             selectable=True,
         )
         self._log_box = ft.Container(
@@ -68,8 +68,8 @@ class LogSection:
                 expand=True,
             ),
             height=0,
-            bgcolor=theme.BACKGROUND_DEEP,
-            border=ft.Border.all(1, theme.BORDER),
+            bgcolor=theme.palette.BACKGROUND_DEEP,
+            border=ft.Border.all(1, theme.palette.BORDER),
             border_radius=8,
             padding=10,
         )
@@ -81,7 +81,7 @@ class LogSection:
                             "Log",
                             size=theme.FONT_SM,
                             weight=ft.FontWeight.BOLD,
-                            color=theme.MUTED,
+                            color=theme.palette.MUTED,
                         ),
                         ft.Row(
                             controls=[
@@ -174,6 +174,8 @@ class LogSection:
 
     def _copy_result(self, message: str) -> None:
         self._copy_note.value = message
-        self._copy_note.color = theme.RED if message == COPY_FAILED else theme.GREEN
+        self._copy_note.color = (
+            theme.palette.RED if message == COPY_FAILED else theme.palette.GREEN
+        )
         self._copy_note.visible = True
         self._refresh()

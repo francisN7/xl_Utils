@@ -195,7 +195,7 @@ class AccountSettings:
 
     def _show_message(self, text: str) -> None:
         self._message.value = text
-        self._message.color = theme.RED
+        self._message.color = theme.palette.RED
         self._message.visible = bool(text)
 
     def _update(self) -> None:
@@ -219,5 +219,5 @@ def _dialog_width(page: ft.Page) -> int:
 
 
 def _muted(text: ft.Text) -> ft.Text:
-    text.color = theme.MUTED
+    text.color = theme.palette.MUTED
     return text

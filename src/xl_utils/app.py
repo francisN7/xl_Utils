@@ -31,7 +31,7 @@ def main(page: ft.Page) -> None:
 
     page.title = "xl_Utils"
     page.padding = 0
-    page.bgcolor = theme.BACKGROUND
+    page.bgcolor = theme.palette.BACKGROUND
     page.theme_mode = ft.ThemeMode.LIGHT if mode == "light" else ft.ThemeMode.DARK
     page.theme = build_theme("light")
     page.dark_theme = build_theme("dark")
@@ -100,7 +100,7 @@ def main(page: ft.Page) -> None:
         mapping = theme.color_mapping(mode, next_mode)
         theme.apply(next_mode)
         mode = next_mode
-        page.bgcolor = theme.BACKGROUND
+        page.bgcolor = theme.palette.BACKGROUND
         page.theme_mode = ft.ThemeMode.LIGHT if mode == "light" else ft.ThemeMode.DARK
         theme.restyle(sidebar.control, mapping)
         theme.restyle(menu_overlay, mapping)

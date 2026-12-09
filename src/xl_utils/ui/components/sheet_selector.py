@@ -38,19 +38,19 @@ class SheetSelector:
         self._loading = False
         self._busy = False
 
-        self._counter = ft.Text(size=theme.FONT_XS, color=theme.MUTED)
+        self._counter = ft.Text(size=theme.FONT_XS, color=theme.palette.MUTED)
         self._groups = ft.Column(spacing=10)
-        self._empty = ft.Text(size=theme.FONT_XS, color=theme.MUTED)
+        self._empty = ft.Text(size=theme.FONT_XS, color=theme.palette.MUTED)
         self._spinner = ft.ProgressRing(
             width=14,
             height=14,
             stroke_width=2,
-            color=theme.PURPLE,
+            color=theme.palette.PURPLE,
         )
         self._loading_text = ft.Text(
             LOADING_TEXT,
             size=theme.FONT_XS,
-            color=theme.PURPLE,
+            color=theme.palette.PURPLE,
         )
         self._loading_row = ft.Row(
             controls=[self._spinner, self._loading_text],
@@ -77,7 +77,7 @@ class SheetSelector:
                                 "Abas",
                                 size=theme.FONT_XS,
                                 weight=ft.FontWeight.BOLD,
-                                color=theme.CHIP_TEXT,
+                                color=theme.palette.CHIP_TEXT,
                             ),
                             self._counter,
                             self._all_button,
@@ -160,7 +160,7 @@ class SheetSelector:
                     ft.Text(
                         f"{prefix}{path.name} · {len(names)} aba(s)",
                         size=theme.FONT_XS,
-                        color=theme.MUTED,
+                        color=theme.palette.MUTED,
                     )
                 )
             controls.append(
@@ -179,13 +179,13 @@ class SheetSelector:
 
     def _empty_text(self) -> tuple[str, str]:
         if self._state.sheet_count > 0:
-            return "", theme.MUTED
+            return "", theme.palette.MUTED
         if self._failures:
             detail = "\n".join(self._failures)
-            return f"Não foi possível listar as abas:\n{detail}", theme.RED
+            return f"Não foi possível listar as abas:\n{detail}", theme.palette.RED
         if self._state.files:
-            return "Nenhuma aba encontrada.", theme.MUTED
-        return "Selecione um arquivo para escolher as abas.", theme.MUTED
+            return "Nenhuma aba encontrada.", theme.palette.MUTED
+        return "Selecione um arquivo para escolher as abas.", theme.palette.MUTED
 
     def _chip(self, path: Path, name: str, selected: bool) -> ft.Control:
         return ft.Container(
@@ -194,13 +194,15 @@ class SheetSelector:
                     ft.Icon(
                         ft.Icons.CHECK,
                         size=12,
-                        color=theme.PURPLE,
+                        color=theme.palette.PURPLE,
                         visible=selected,
                     ),
                     ft.Text(
                         name,
                         size=theme.FONT_XS,
-                        color=theme.TEXT if selected else theme.CHIP_TEXT,
+                        color=theme.palette.TEXT
+                        if selected
+                        else theme.palette.CHIP_TEXT,
                         max_lines=1,
                         overflow=ft.TextOverflow.ELLIPSIS,
                     ),
@@ -209,8 +211,12 @@ class SheetSelector:
                 tight=True,
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
             ),
-            bgcolor=theme.SELECTED_BG if selected else theme.BACKGROUND_DEEP,
-            border=ft.Border.all(1, theme.PURPLE if selected else theme.BORDER),
+            bgcolor=theme.palette.SELECTED_BG
+            if selected
+            else theme.palette.BACKGROUND_DEEP,
+            border=ft.Border.all(
+                1, theme.palette.PURPLE if selected else theme.palette.BORDER
+            ),
             border_radius=999,
             padding=ft.Padding.symmetric(vertical=6, horizontal=10),
             ink=True,

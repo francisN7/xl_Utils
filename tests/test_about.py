@@ -3,7 +3,6 @@
 import platform
 
 import flet as ft
-import pytest
 
 import xl_utils
 from xl_utils.shared import about
@@ -11,13 +10,6 @@ from xl_utils.ui import theme
 from xl_utils.ui.components import about_dialog as about_module
 from xl_utils.ui.components.about_dialog import AboutDialog
 from xl_utils.ui.components.sidebar import Sidebar
-
-
-@pytest.fixture(autouse=True)
-def _reset_theme():
-    theme.apply("dark")
-    yield
-    theme.apply("dark")
 
 
 class _FakePage:
@@ -151,7 +143,7 @@ def test_dialog_uses_the_active_theme() -> None:
     dialog, _page, _urls = _open()
 
     link = _find(dialog.dialog.content, ft.TextButton, about.LICENSE_ID)
-    assert link.style.color == theme.LIGHT["PURPLE"]
+    assert link.style.color == theme.LIGHT.PURPLE
 
 
 def test_sidebar_version_opens_about() -> None:

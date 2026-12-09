@@ -30,8 +30,8 @@ def tool_card(
                 ft.Row(
                     controls=[
                         ft.Container(
-                            content=ft.Icon(icon, size=20, color=theme.PURPLE),
-                            bgcolor=theme.ICON_BG,
+                            content=ft.Icon(icon, size=20, color=theme.palette.PURPLE),
+                            bgcolor=theme.palette.ICON_BG,
                             border_radius=8,
                             padding=8,
                         ),
@@ -46,7 +46,9 @@ def tool_card(
                             overflow=ft.TextOverflow.ELLIPSIS,
                             tooltip=label,
                         ),
-                        ft.Icon(ft.Icons.ARROW_FORWARD, size=16, color=theme.MUTED),
+                        ft.Icon(
+                            ft.Icons.ARROW_FORWARD, size=16, color=theme.palette.MUTED
+                        ),
                     ],
                     spacing=10,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -57,7 +59,7 @@ def tool_card(
                     content=ft.Text(
                         description,
                         size=theme.FONT_SM,
-                        color=theme.MUTED,
+                        color=theme.palette.MUTED,
                         max_lines=DESCRIPTION_MAX_LINES,
                         overflow=ft.TextOverflow.ELLIPSIS,
                         tooltip=description,
@@ -69,15 +71,15 @@ def tool_card(
                     "Abrir ferramenta →",
                     size=theme.FONT_SM,
                     weight=ft.FontWeight.BOLD,
-                    color=theme.PURPLE,
+                    color=theme.palette.PURPLE,
                 ),
             ],
             spacing=10,
             expand=True,
         ),
         on_click=lambda _event: on_click(),
-        bgcolor=theme.SURFACE,
-        border=ft.Border.all(1, theme.BORDER),
+        bgcolor=theme.palette.SURFACE,
+        border=ft.Border.all(1, theme.palette.BORDER),
         border_radius=12,
         padding=16,
         height=CARD_HEIGHT,
@@ -151,7 +153,7 @@ class HomePage:
                                         "cada uma é preservado enquanto você "
                                         "navega.",
                                         size=theme.FONT_SM,
-                                        color=theme.MUTED,
+                                        color=theme.palette.MUTED,
                                     ),
                                 ],
                                 spacing=4,
@@ -169,7 +171,7 @@ class HomePage:
                         "Toda leitura passa pelo pipeline de texto seguro: nada de "
                         "notação científica, zeros perdidos ou emojis.",
                         size=theme.FONT_XS,
-                        color=theme.MUTED,
+                        color=theme.palette.MUTED,
                         italic=True,
                     ),
                 ],

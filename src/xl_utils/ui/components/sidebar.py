@@ -39,11 +39,11 @@ def logo_mark() -> ft.Control:
             "x",
             size=19,
             weight=ft.FontWeight.BOLD,
-            color=theme.BACKGROUND_DEEP,
+            color=theme.palette.BACKGROUND_DEEP,
         ),
         width=LOGO_SIZE,
         height=LOGO_SIZE,
-        bgcolor=theme.PURPLE,
+        bgcolor=theme.palette.PURPLE,
         border_radius=9,
         alignment=ft.Alignment.CENTER,
     )
@@ -98,9 +98,9 @@ class Sidebar:
                 expand=True,
             ),
             width=WIDE_WIDTH,
-            bgcolor=theme.BACKGROUND_DEEP,
+            bgcolor=theme.palette.BACKGROUND_DEEP,
             border=ft.Border.only(
-                right=ft.BorderSide(1, theme.BORDER),
+                right=ft.BorderSide(1, theme.palette.BORDER),
             ),
             padding=ft.Padding.only(
                 left=10,
@@ -153,9 +153,9 @@ class Sidebar:
         """Destaca um item (lista ou rodapé) e devolve os demais ao neutro."""
         for item_id, (container, icon, label) in self._items.items():
             active = item_id == page_id
-            container.bgcolor = theme.SURFACE if active else None
-            icon.color = theme.PURPLE if active else theme.MUTED
-            label.color = theme.TEXT if active else theme.SUBTLE_TEXT
+            container.bgcolor = theme.palette.SURFACE if active else None
+            icon.color = theme.palette.PURPLE if active else theme.palette.MUTED
+            label.color = theme.palette.TEXT if active else theme.palette.SUBTLE_TEXT
         self._refresh()
 
     def _item(
@@ -164,11 +164,11 @@ class Sidebar:
         icon: ft.IconData,
         label: str,
     ) -> ft.Container:
-        icon_control = ft.Icon(icon, size=20, color=theme.MUTED)
+        icon_control = ft.Icon(icon, size=20, color=theme.palette.MUTED)
         label_control = ft.Text(
             label,
             size=14,
-            color=theme.SUBTLE_TEXT,
+            color=theme.palette.SUBTLE_TEXT,
             expand=True,
         )
         container = ft.Container(
@@ -200,7 +200,7 @@ class Sidebar:
                 ft.Text(
                     "planilhas",
                     size=theme.FONT_XS,
-                    color=theme.MUTED,
+                    color=theme.palette.MUTED,
                 ),
             ],
             spacing=0,
@@ -225,14 +225,14 @@ class Sidebar:
             style=ft.ButtonStyle(
                 padding=ft.Padding.symmetric(horizontal=8, vertical=4),
                 text_style=ft.TextStyle(size=theme.FONT_SM),
-                color=theme.SUBTLE_TEXT,
-                icon_color=theme.MUTED,
+                color=theme.palette.SUBTLE_TEXT,
+                icon_color=theme.palette.MUTED,
             ),
         )
         # No trilho o rótulo não cabe: o mesmo comando vira só ícone com tooltip.
         self._theme_icon_button = ft.IconButton(
             icon=self._theme_action_icon(),
-            icon_color=theme.MUTED,
+            icon_color=theme.palette.MUTED,
             icon_size=20,
             tooltip=self._theme_action_label(),
             on_click=self._toggle_theme,
@@ -244,7 +244,7 @@ class Sidebar:
         self._version_text = ft.Text(
             about.version_label(),
             size=theme.FONT_XS,
-            color=theme.MUTED,
+            color=theme.palette.MUTED,
         )
         self._version_button = ft.TextButton(
             content=ft.Row(
@@ -253,7 +253,7 @@ class Sidebar:
                         width=7,
                         height=7,
                         border_radius=999,
-                        bgcolor=theme.GREEN,
+                        bgcolor=theme.palette.GREEN,
                     ),
                     self._version_text,
                 ],
@@ -264,7 +264,7 @@ class Sidebar:
             on_click=self._open_about,
             style=ft.ButtonStyle(
                 padding=ft.Padding.symmetric(horizontal=8, vertical=4),
-                overlay_color=theme.SELECTED_BG,
+                overlay_color=theme.palette.SELECTED_BG,
             ),
         )
         self._status = ft.Container(

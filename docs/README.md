@@ -49,7 +49,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S41g-tipos-e-camadas-no-ci.md`](sessions/S41g-tipos-e-camadas-no-ci.md) |
+| ler a spec da próxima sessão | [`sessions/S41i-tipos-fora-da-ui.md`](sessions/S41i-tipos-fora-da-ui.md) |
 
 ## Por seção (atalho)
 

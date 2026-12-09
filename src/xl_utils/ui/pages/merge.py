@@ -59,11 +59,11 @@ class MergeOptions:
             visible=False,
             on_click=lambda _event: self._maximize(),
         )
-        self._hint = ft.Text(size=theme.FONT_XS, color=theme.MUTED)
+        self._hint = ft.Text(size=theme.FONT_XS, color=theme.palette.MUTED)
         self._error = ft.Text(
             "",
             size=theme.FONT_XS,
-            color=theme.RED,
+            color=theme.palette.RED,
             visible=False,
         )
         self._board = ft.Row(wrap=True, spacing=10, run_spacing=10)
@@ -81,11 +81,11 @@ class MergeOptions:
             spacing=8,
         )
 
-        self._full_hint = ft.Text(size=theme.FONT_XS, color=theme.MUTED)
+        self._full_hint = ft.Text(size=theme.FONT_XS, color=theme.palette.MUTED)
         self._full_error = ft.Text(
             "",
             size=theme.FONT_XS,
-            color=theme.RED,
+            color=theme.palette.RED,
             visible=False,
         )
         self._full_board = ft.Row(
@@ -139,7 +139,7 @@ class MergeOptions:
                 expand=True,
             ),
             padding=24,
-            bgcolor=theme.BACKGROUND,
+            bgcolor=theme.palette.BACKGROUND,
             expand=True,
         )
         overlay.mount(self._panel)
@@ -283,7 +283,7 @@ class MergeOptions:
                     ft.Text(
                         "Solte uma coluna aqui",
                         size=theme.FONT_XS,
-                        color=theme.MUTED,
+                        color=theme.palette.MUTED,
                     ),
                     ft.IconButton(
                         icon=ft.Icons.CLOSE,
@@ -318,10 +318,10 @@ class MergeOptions:
             content=ft.Column(controls=controls, spacing=6),
             width=_CARD_WIDTH,
             padding=10,
-            bgcolor=theme.BACKGROUND_DEEP,
+            bgcolor=theme.palette.BACKGROUND_DEEP,
             border=ft.Border.all(
                 1,
-                theme.BORDER if group else theme.PURPLE,
+                theme.palette.BORDER if group else theme.palette.PURPLE,
             ),
             border_radius=10,
         )
@@ -343,7 +343,7 @@ class MergeOptions:
                 padding=ft.Padding.symmetric(horizontal=4, vertical=0),
                 text_style=ft.TextStyle(
                     size=theme.FONT_XS,
-                    color=theme.MUTED,
+                    color=theme.palette.MUTED,
                 ),
             ),
         )
@@ -381,7 +381,9 @@ class MergeOptions:
                                     else ft.Icons.DRAG_INDICATOR
                                 ),
                                 size=12,
-                                color=theme.PURPLE if header else theme.MUTED,
+                                color=theme.palette.PURPLE
+                                if header
+                                else theme.palette.MUTED,
                             ),
                             ft.Text(
                                 ref.column,
@@ -397,7 +399,7 @@ class MergeOptions:
                     ft.Text(
                         f"{ref.source.name} · {ref.sheet}",
                         size=theme.FONT_XS,
-                        color=theme.MUTED,
+                        color=theme.palette.MUTED,
                         max_lines=1,
                         overflow=ft.TextOverflow.ELLIPSIS,
                     ),
@@ -406,10 +408,10 @@ class MergeOptions:
             ),
             width=_CHIP_WIDTH,
             padding=ft.Padding.symmetric(vertical=5, horizontal=8),
-            bgcolor=theme.SURFACE,
+            bgcolor=theme.palette.SURFACE,
             border=ft.Border.all(
                 1,
-                theme.PURPLE if header else theme.BORDER,
+                theme.palette.PURPLE if header else theme.palette.BORDER,
             ),
             border_radius=8,
             tooltip=f"{ref.source}\n{ref.sheet} · {ref.column}",

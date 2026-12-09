@@ -56,28 +56,28 @@ class FileInput:
         self._hint = ft.Text(
             "Nenhum arquivo selecionado.",
             size=theme.FONT_XS,
-            color=theme.MUTED,
+            color=theme.palette.MUTED,
         )
 
         self._dropzone = ft.Container(
             content=ft.Column(
                 controls=[
-                    ft.Icon(ft.Icons.UPLOAD_FILE, size=26, color=theme.PURPLE),
+                    ft.Icon(ft.Icons.UPLOAD_FILE, size=26, color=theme.palette.PURPLE),
                     self._dropzone_text,
                     ft.Text(
                         f"seletor nativo · {picker_label(accepts_pdf)}",
                         size=theme.FONT_XS,
-                        color=theme.MUTED,
+                        color=theme.palette.MUTED,
                     ),
                 ],
                 spacing=4,
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             ),
             on_click=self._open_picker,
-            border=ft.Border.all(1, theme.BORDER),
+            border=ft.Border.all(1, theme.palette.BORDER),
             border_radius=12,
             padding=22,
-            bgcolor=theme.BACKGROUND_DEEP,
+            bgcolor=theme.palette.BACKGROUND_DEEP,
             ink=True,
             expand=True,
         )
@@ -86,9 +86,9 @@ class FileInput:
             content=_drive_icon(),
             width=DRIVE_BUTTON_SIZE,
             height=DRIVE_BUTTON_SIZE,
-            border=ft.Border.all(1, theme.BORDER),
+            border=ft.Border.all(1, theme.palette.BORDER),
             border_radius=12,
-            bgcolor=theme.BACKGROUND_DEEP,
+            bgcolor=theme.palette.BACKGROUND_DEEP,
             alignment=ft.Alignment.CENTER,
             ink=True,
             tooltip=_drive_tooltip(drive),
@@ -177,13 +177,13 @@ class FileInput:
         self._drive_waiting = waiting
         if waiting:
             self._drive_button.content = ft.Icon(
-                ft.Icons.CLOSE, size=22, color=theme.RED
+                ft.Icons.CLOSE, size=22, color=theme.palette.RED
             )
             self._drive_button.tooltip = "Cancelar a escolha no Google Drive"
             self._drive_button.on_click = self._cancel_drive
             self._drive_button.disabled = False
             self._hint.value = "Escolha no navegador que abriu, ou cancele no ×."
-            self._hint.color = theme.MUTED
+            self._hint.color = theme.palette.MUTED
             self._refresh()
             return
         self._drive_button.content = _drive_icon()
@@ -211,7 +211,7 @@ class FileInput:
 
     def _show_error(self, message: str) -> None:
         self._hint.value = message
-        self._hint.color = theme.RED
+        self._hint.color = theme.palette.RED
         self._refresh()
 
     def set_files(self, paths: list[Path]) -> None:
@@ -245,7 +245,7 @@ class FileInput:
 
     def _render(self) -> None:
         self._file_rows.controls = [self._file_row(path) for path in self._files]
-        self._hint.color = theme.MUTED
+        self._hint.color = theme.palette.MUTED
         if self._files:
             self._hint.value = f"{len(self._files)} arquivo(s) selecionado(s)."
             self._dropzone_text.value = (
@@ -275,9 +275,9 @@ class FileInput:
                             path.suffix.upper().lstrip(".") or "FILE",
                             size=theme.FONT_XS,
                             weight=ft.FontWeight.BOLD,
-                            color=theme.GREEN,
+                            color=theme.palette.GREEN,
                         ),
-                        bgcolor=theme.SUCCESS_BG,
+                        bgcolor=theme.palette.SUCCESS_BG,
                         border_radius=5,
                         padding=6,
                     ),
@@ -297,8 +297,8 @@ class FileInput:
                 spacing=10,
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
             ),
-            bgcolor=theme.BACKGROUND_DEEP,
-            border=ft.Border.all(1, theme.BORDER),
+            bgcolor=theme.palette.BACKGROUND_DEEP,
+            border=ft.Border.all(1, theme.palette.BORDER),
             border_radius=8,
             padding=9,
         )
@@ -309,7 +309,7 @@ class FileInput:
             ft.Text(
                 _format_size(size),
                 size=theme.FONT_XS,
-                color=theme.MUTED,
+                color=theme.palette.MUTED,
             ),
         ]
         check = self._formats.get(path)
@@ -318,7 +318,7 @@ class FileInput:
                 ft.Text(
                     f"Não foi possível identificar o formato ({check.reason})",
                     size=theme.FONT_XS,
-                    color=theme.RED,
+                    color=theme.palette.RED,
                 )
             )
         elif check is not None and check.diverges:
@@ -326,7 +326,7 @@ class FileInput:
                 ft.Text(
                     check.reason,
                     size=theme.FONT_XS,
-                    color=theme.ORANGE,
+                    color=theme.palette.ORANGE,
                 )
             )
         return details
@@ -337,7 +337,7 @@ class FileInput:
 
 
 def _drive_icon() -> ft.Icon:
-    return ft.Icon(ft.Icons.ADD_TO_DRIVE, size=22, color=theme.PURPLE)
+    return ft.Icon(ft.Icons.ADD_TO_DRIVE, size=22, color=theme.palette.PURPLE)
 
 
 def _drive_tooltip(drive: DriveSession | None) -> str:
