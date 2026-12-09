@@ -39,6 +39,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S42c | Converter PDF para XLSX, fragmento 3: núcleo da tabela em `core/` (palavras, grade/posição, aba TEXTO). | — | [ ] |
 | S42d | Converter PDF para XLSX, fragmento 4: controller, página, registro, aviso do CNJ e docs. | — | [ ] |
 | S42e | OCR, fragmento 5: `flet pack`, instalador, AppImage, ADR e `ajuda.html`. | — | [ ] |
+| S42f | Converter PDF para XLSX, fragmento 6: teste completo da ferramenta (todos os casos da S42b–S42e, UI e executável). | — | [ ] |
 | S43 | Lançamento da 0.5.0 | — | [ ] |
 
 ## Backlog
