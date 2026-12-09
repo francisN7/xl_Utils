@@ -75,7 +75,11 @@ execução e aciona o `CancelToken` entregue ao handler. A gravação fica em
 **Observe:** `InputController.check_formats` é o gate de formato; ele não renomeia o arquivo.
 `_fail` separa `WorkbookReadError`, `ValueError` e falha inesperada. Nenhum
 `update` de UI parte da thread de trabalho: `ResultPanel` e `PreviewTable` usam
-o dispatcher do loop.
+o dispatcher do loop. O `ResultPanel` (`result_panel.py`) guarda o estado
+(`PanelKind`; todo `set_*` passa por `_apply_state`) e compõe partes que não
+chamam `update()`: `StatusHeader` (`result_status.py`: ícone, status e
+progresso), `SaveActions` (`result_actions.py`: salvar, caminho e abrir) e
+`LogSection` (`result_log.py`: log, diagnóstico e copiar).
 
 ### 3. Uma página — `ui/pages/all_str.py`
 
@@ -248,12 +252,12 @@ nada é sobrescrito.
 | mudar o carregamento de plugin | `shared/plugins/loader.py` + teste em `test_plugin_loader.py` |
 | mudar a leitura de texto/emojis | `core/tools/all_str.py` + `core/text.py` |
 | mudar nome de arquivo de saída | `controllers/cut.py` ou `core/paths.py` |
-| mudar a tela de salvar | `ui/components/result_panel.py` + `core/save.py` |
+| mudar a tela de salvar | `ui/components/result_actions.py` + `ui/components/tool_save.py` + `core/save.py` |
 | mudar a gravação no Drive | `shared/drive.py` + `drive_web_pick.py` + `drive_store.py` + `ui/drive.py` + `ui/components/tool_drive_save.py` |
 | mudar a regra do merge | `core/tools/merge.py` |
 | mudar a regra do recorte | `core/tools/cut.py` + `controllers/cut.py` + `ui/pages/cut.py` |
 | mudar o aviso de formato | `core/mime.py` + `ui/components/tool_inputs.py` |
-| mudar a barra de progresso | `shared/progress.py` + `ui/components/result_panel.py` |
+| mudar a barra de progresso | `shared/progress.py` + `ui/components/result_status.py` |
 | mudar o log ao vivo ou o cancelamento | `shared/progress.py` + `ui/components/tool_run.py` + páginas |
 | mudar o painel de perfis, a foto ou o apelido | `ui/components/top_menu.py` + `account_settings.py` + `account_label.py` + `shared/profiles.py` |
 | mudar o Sobre ou a versão no rodapé | `shared/about.py` + `ui/components/about_dialog.py` + `ui/components/sidebar.py` |

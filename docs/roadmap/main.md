@@ -28,7 +28,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S41c | Os 21 médios da UI corrigidos em 5 lotes (estado ocupado, painel, Drive, Plugins, Mesclar, CNJ). | Testes vistos falhando antes e `verificador-visual`; detalhe nos commits `S41c:` e no relatório. | [x] |
 | S41d | Dez regras duplicadas com fonte única (pasta do app, gravação atômica, prelúdio e log, lote, Recortar, PDF, plugin); seletor cita `.xlsm`/`.htm`. | Teste por fonte nova e ordem do log nas quatro ferramentas; `verificador-visual` nos dois temas; detalhe nos commits `S41d:`. | [x] |
 | S41e | `tool_layout.py` (1216 linhas) dividido: tela no `ToolLayout` (326), entradas, execução, gravação local e Drive em controladores próprios, estado ocupado em `tool_busy` e `OverlayHost` sem ciclo de tipos. | Testes sem mudar asserções (só o acesso); `verificador-visual` nas quatro ferramentas e nos dois temas; detalhe nos commits `S41e:`. | [x] |
-| S41h | Dividir `result_panel.py` (E2-17) | — | [ ] |
+| S41h | `result_panel.py` (578 linhas) dividido: estado único (`PanelKind`, `_apply_state`) e partes de status, ações de salvar e log em módulos próprios. | Testes sem mudar asserções (só o acesso); `verificador-visual` no `--web` nos dois temas; detalhe nos commits `S41h:`. | [x] |
 | S41f | Dividir `manifest.py`, `package.py` e `pages/plugins.py` | — | [ ] |
 | S41g | Tipos e camadas no CI | — | [ ] |
 | S42 | OCR de PDF escaneado ou imagem para planilha | — | [ ] |
@@ -192,6 +192,9 @@ e conferência da S30 no desktop. O ciclo 0012 fecha com a release.
 | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|
 | Layout de página em janela < 600 px: colunas das ferramentas (Entrada/Opções × Resultado) empilhadas e cabeçalho de Plugins com os botões abaixo do título (visto na S38, `--web` a 375 px: texto quebra letra a letra) | baixo | médio | S38 |
+| Ícone do status do painel de resultado nunca muda (fica o “i” cinza): `StatusHeader.show` grava em `Icon.name`, mas no Flet 1.x o campo é `icon` (visto pelo pyright na S41h, `ui/components/result_status.py`); corrigir com teste que veja o ícone trocar | médio | baixo | — |
+| App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`) | alto | baixo | — |
+| Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) | baixo | baixo | — |
 | Alinhar detalhes visuais finos. Exemplo visto pelo dono (2026-12-07): o círculo de hover do botão de configurações (engrenagem do menu do topo, `ui/components/top_menu.py`) não fica centrado no ícone. Na sessão, varrer os outros botões de ícone atrás do mesmo tipo de desalinhamento | baixo | baixo | — |
 
 ## Manutenção
