@@ -64,6 +64,8 @@ verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
 | `core/ocr.py` | OCR de PDF escaneado e imagem página a página (tesserocr, `por` em `ocr_data/`) | `iter_ocr_pages`, `tessdata_dir`, `OcrPage`, `OcrError` |
 | `core/table/words.py` | palavras com caixa, do PDF textual e do OCR (um motor por arquivo) | `Word`, `pdf_words`, `ocr_words`, `open_word_engine` |
 | `core/table/layout.py` | tabela de uma página a partir de palavras: grade, posição, junção de célula | `PageTable`, `OutsideLine`, `grid_table`, `position_table`, `implicit_bounds`, `join_cell`, `drop_excel_band` |
+| `core/table/image.py` | pixels da página: endireitar, achar as linhas da grade e apagá-las (único com numpy de imagem) | `deskew`, `grid_lines`, `erase_lines` |
+| `core/table/page.py` | uma página vira tabela: imagem com OCR ou PDF com texto; grade com recuo para posição | `table_from_image`, `table_from_words` |
 | `core/paths.py` | caminhos e nomes seguros | `unique_path`, `free_name`, `default_output_dir`, `safe_file_part` |
 | `core/save.py` | grava só depois da escolha | `SaveItem`, `save_chosen`, `save_to_output`, `save_item`, `split_item`, `ROW_LIMIT` |
 | `core/text.py` | limpeza de texto | `remove_emojis` |

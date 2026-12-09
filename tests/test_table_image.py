@@ -1,0 +1,81 @@
+"""Testes da tabela de uma página: imagens fictícias (OCR) e PDF textual."""
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import pypdfium2 as pdfium
+import pytest
+from pdf_helpers import write_pdf
+from table_helpers import ROWS, draw_table
+from tesserocr import PyTessBaseAPI
+
+from xl_utils.core.table.image import deskew, grid_lines
+from xl_utils.core.table.page import table_from_image
+from xl_utils.core.table.words import open_word_engine, pdf_words
+
+
+@pytest.fixture(scope="module")
+def api() -> Iterator[PyTessBaseAPI]:
+    with open_word_engine() as engine:
+        yield engine
+
+
+def _rows(image, api) -> list[list[str]]:
+    table = table_from_image(image, api)
+    assert table is not None
+    return table.rows
+
+
+def test_com_borda_usa_a_grade(api: PyTessBaseAPI) -> None:
+    table = table_from_image(draw_table(ROWS, borders=True), api)
+    assert table is not None
+    assert table.mode == "grade"
+    assert table.rows == ROWS
+
+
+def test_sem_borda_recua_para_a_posicao(api: PyTessBaseAPI) -> None:
+    table = table_from_image(draw_table(ROWS, borders=False), api)
+    assert table is not None
+    assert table.mode == "posicao"
+    assert table.rows == ROWS
+
+
+def _multiline() -> list[list[str]]:
+    rows = [list(row) for row in ROWS]
+    rows[2][1] = "Campinas\nSao Paulo"
+    return rows
+
+
+def test_multilinha_com_borda_fica_numa_celula(api: PyTessBaseAPI) -> None:
+    expected = [list(row) for row in ROWS]
+    expected[2][1] = "Campinas Sao Paulo"
+    assert _rows(draw_table(_multiline(), borders=True), api) == expected
+
+
+def test_multilinha_sem_borda_fica_numa_celula_so(api: PyTessBaseAPI) -> None:
+    expected = [list(row) for row in ROWS]
+    expected[2][1] = "Campinas Sao Paulo"
+    assert _rows(draw_table(_multiline(), borders=False), api) == expected
+
+
+def test_inclinada_so_passa_com_deskew(api: PyTessBaseAPI) -> None:
+    tilted = draw_table(ROWS, borders=True, tilt=1.5)
+    ys, _ = grid_lines(tilted)
+    assert len(ys) != len(ROWS) + 1  # a grade inclinada não é detectada
+    _, angle = deskew(tilted)
+    assert 1.0 <= abs(angle) <= 2.0
+    assert _rows(tilted, api) == ROWS
+
+
+def test_pdf_textual_da_palavras_em_ordem_de_cima_para_baixo(tmp_path: Path) -> None:
+    path = write_pdf(tmp_path / "t.pdf", ["Alfa Beta\nGama"])
+    document = pdfium.PdfDocument(path)
+    try:
+        page = document[0]
+        words = pdf_words(page, 2.0)
+        page.close()
+    finally:
+        document.close()
+    assert [w.text for w in words] == ["Alfa", "Beta", "Gama"]
+    assert words[0].cy < words[2].cy
+    assert words[0].x1 < words[1].x0

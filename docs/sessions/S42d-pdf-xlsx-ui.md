@@ -1,6 +1,6 @@
 # S42d — Converter PDF para XLSX: ferramenta na UI (rascunho)
 
-> Depende da S42c (núcleo) e do lote 1 da S42b (entrada de imagem). Plano na abertura.
+> Depende da S42c2 (documento) e do lote 1 da S42b (entrada de imagem). Plano na abertura.
 
 ## Objetivo
 
