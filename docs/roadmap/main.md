@@ -27,7 +27,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S41b | Médios de core, controllers, shared e plugins corrigidos. | Cada bug com teste visto falhando antes; detalhe nos commits `S41b:` e no relatório. | [x] |
 | S41c | Os 21 médios da UI corrigidos em 5 lotes (estado ocupado, painel, Drive, Plugins, Mesclar, CNJ). | Testes vistos falhando antes e `verificador-visual`; detalhe nos commits `S41c:` e no relatório. | [x] |
 | S41d | Dez regras duplicadas com fonte única (pasta do app, gravação atômica, prelúdio e log, lote, Recortar, PDF, plugin); seletor cita `.xlsm`/`.htm`. | Teste por fonte nova e ordem do log nas quatro ferramentas; `verificador-visual` nos dois temas; detalhe nos commits `S41d:`. | [x] |
-| S41e | Dividir `tool_layout.py` e tirar o `OverlayHost` (D-div) | — | [ ] |
+| S41e | `tool_layout.py` (1216 linhas) dividido: tela no `ToolLayout` (326), entradas, execução, gravação local e Drive em controladores próprios, estado ocupado em `tool_busy` e `OverlayHost` sem ciclo de tipos. | Testes sem mudar asserções (só o acesso); `verificador-visual` nas quatro ferramentas e nos dois temas; detalhe nos commits `S41e:`. | [x] |
 | S41h | Dividir `result_panel.py` (E2-17) | — | [ ] |
 | S41f | Dividir `manifest.py`, `package.py` e `pages/plugins.py` | — | [ ] |
 | S41g | Tipos e camadas no CI | — | [ ] |

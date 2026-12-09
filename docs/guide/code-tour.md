@@ -23,7 +23,7 @@ app.py                          monta a janela e a navegação
 └─ ui/pages/registry.py         lista as ferramentas
    └─ ui/pages/<ferramenta>.py  conecta a página ao controller
       └─ ui/components/tool_layout.py
-         │                      ciclo: entrada → formato → execução em segundo plano → prévia
+         │                      monta a tela; tool_inputs → tool_run → tool_save/tool_drive_save
          └─ controllers/<ferramenta>.py
             │                   orquestra leitura, seleção e SaveItem
             └─ core/tools/all_str.py
@@ -57,16 +57,22 @@ entender por que a sidebar não é `NavigationRail`, leia o ADR 0003.
 
 ### 2. Ciclo de uma ferramenta — `ui/components/tool_layout.py`
 
-`_run` é o coração: valida o `ToolState`, chama `_check_formats`, bloqueia
+O `ToolLayout` só monta a tela e compõe os controladores, que falam entre si
+pelo layout: `InputController` (`tool_inputs.py`: arquivos, formato e abas),
+`RunController` (`tool_run.py`), `SaveController` (`tool_save.py`) e
+`DriveSaveFlow` (`tool_drive_save.py`); o estado ocupado único (`run`, `save`,
+`pick`), o log e o diagnóstico ficam em `ToolBusy` (`tool_busy.py`).
+
+`RunController._run` é o coração: valida o `ToolState`, chama `check_formats`, bloqueia
 formato não identificado e entrega o handler a `_execute_async`. Com página, o
 trabalho vai para `asyncio.to_thread`; sem página, roda no próprio loop. Os
 marcos de `shared/progress.py` e as etapas dos controllers voltam por uma fila
 e atualizam barra, texto e log no loop. Enquanto um arquivo roda, a barra fica
 indeterminada; entre arquivos, ela avança. O botão vira “Cancelar” durante a
 execução e aciona o `CancelToken` entregue ao handler. A gravação fica em
-`_save_clicked`/`_pick_and_save`, que só gravam depois da escolha.
+`SaveController._save_clicked`/`_pick_and_save`, que só gravam depois da escolha.
 
-**Observe:** `_check_formats` é o gate de formato; ele não renomeia o arquivo.
+**Observe:** `InputController.check_formats` é o gate de formato; ele não renomeia o arquivo.
 `_fail` separa `WorkbookReadError`, `ValueError` e falha inesperada. Nenhum
 `update` de UI parte da thread de trabalho: `ResultPanel` e `PreviewTable` usam
 o dispatcher do loop.
@@ -243,12 +249,12 @@ nada é sobrescrito.
 | mudar a leitura de texto/emojis | `core/tools/all_str.py` + `core/text.py` |
 | mudar nome de arquivo de saída | `controllers/cut.py` ou `core/paths.py` |
 | mudar a tela de salvar | `ui/components/result_panel.py` + `core/save.py` |
-| mudar a gravação no Drive | `shared/drive.py` + `drive_web_pick.py` + `drive_store.py` + `ui/drive.py` + `tool_layout.py` |
+| mudar a gravação no Drive | `shared/drive.py` + `drive_web_pick.py` + `drive_store.py` + `ui/drive.py` + `ui/components/tool_drive_save.py` |
 | mudar a regra do merge | `core/tools/merge.py` |
 | mudar a regra do recorte | `core/tools/cut.py` + `controllers/cut.py` + `ui/pages/cut.py` |
-| mudar o aviso de formato | `core/mime.py` + `ui/components/tool_layout.py` |
+| mudar o aviso de formato | `core/mime.py` + `ui/components/tool_inputs.py` |
 | mudar a barra de progresso | `shared/progress.py` + `ui/components/result_panel.py` |
-| mudar o log ao vivo ou o cancelamento | `shared/progress.py` + `ui/components/tool_layout.py` + páginas |
+| mudar o log ao vivo ou o cancelamento | `shared/progress.py` + `ui/components/tool_run.py` + páginas |
 | mudar o painel de perfis, a foto ou o apelido | `ui/components/top_menu.py` + `account_settings.py` + `account_label.py` + `shared/profiles.py` |
 | mudar o Sobre ou a versão no rodapé | `shared/about.py` + `ui/components/about_dialog.py` + `ui/components/sidebar.py` |
 | mudar tema ou preferência salva | `ui/theme.py` + `shared/settings.py` + `ui/components/sidebar.py` |

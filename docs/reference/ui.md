@@ -114,7 +114,7 @@ remover. Abrir a ferramenta também não lê planilha; a leitura começa no cliq
 | `OptionsPanel` (em `tool_layout`) | Controles específicos; aparece só quando há opção editável e guarda o valor no `ToolState`. |
 | `result_panel` | Status, caminho de saída, abrir pasta, log e prévia. |
 | `preview_table` | Primeiras linhas do resultado, somente leitura. |
-| `tool_layout` | Cabeçalho, cartões, barra de ação, estados e a área de tela cheia; aceita entradas rotuladas no lugar da lista única. |
+| `tool_layout` | Cabeçalho, cartões, barra de ação e a área de tela cheia (`overlay_host`); aceita entradas rotuladas no lugar da lista única. O comportamento fica nos controladores `tool_inputs`, `tool_run`, `tool_save` e `tool_drive_save`, com o estado ocupado em `tool_busy`. |
 | `account_label` | Nome de exibição, e-mail curto e avatar (foto ou iniciais) de uma conta. |
 | `account_settings` | Diálogo “Configurar conta”: foto e apelido. |
 | `client_import` | Seletor do JSON do cliente OAuth no primeiro login. |

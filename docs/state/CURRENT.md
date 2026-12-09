@@ -4,19 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S41d — Fonte única para regras duplicadas
-- **Próxima:** S41e — Dividir `tool_layout.py` (`docs/sessions/S41e-dividir-tool-layout.md`)
+- **Última concluída:** S41e — Dividir `tool_layout.py`
+- **Próxima:** S41h — Dividir `result_panel.py` (`docs/sessions/S41h-dividir-result-panel.md`)
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `bc2e05f` — Processo: roadmap enxuto (último antes da S41d)
+- **Retorno:** `61bfe76` — CI: Pages em dois jobs (último antes da S41e)
 - **Decisões:** ADRs 0015–0039 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a).
 
 ## Pronto
 
-- S41 relatório `docs/reference/code-review-s41.md` (S41a–S41g antes da S42); S41a: 5 altos corrigidos com teste (CSV, xlsx literal, data nativa, falso CNJ, Plugins no loop). S41b: 14 médios de core/serviços. S41c: 21 médios da UI em 5 lotes (8 suspeitas confirmadas). S41d: 10 duplicações com fonte única em 4 lotes; relatório marca “feito” na coluna Sessão.
+- S41 relatório `docs/reference/code-review-s41.md` (S41a–S41g antes da S42); S41a: 5 altos corrigidos com teste (CSV, xlsx literal, data nativa, falso CNJ, Plugins no loop). S41b: 14 médios de core/serviços. S41c: 21 médios da UI em 5 lotes (8 suspeitas confirmadas). S41d: 10 duplicações com fonte única em 4 lotes; relatório marca “feito” na coluna Sessão. S41e: `tool_layout` dividido em 4 lotes (D-div feito).
 
 ## Próximo passo
 
-Executar a S41e (divisão do `tool_layout`, custo M: lotes); depois S41h, S41f e S41g, nesta ordem. Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
+Executar a S41h (divisão do `result_panel`, custo M: lotes); depois S41f e S41g, nesta ordem. Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
 ## Arquivos-chave
 
@@ -50,7 +50,7 @@ Executar a S41e (divisão do `tool_layout`, custo M: lotes); depois S41h, S41f e
 - PDF só onde a ferramenta passa `accepts_pdf` (`PDF_ACCEPTED` em `check_format`/`resolve_suffix`); PDF tem pseudo-aba `PDF`. Testes escrevem PDF à mão (`tests/pdf_helpers.write_pdf`); spike S28 tem `PROCESSOS.pdf` (60 p.) e `ESCANEADO.pdf`.
 - Revisão S41: linhas valem para `abfe645`; conferir o trecho e marcar “SNN feito” na coluna **Sessão**. Pyright: `uvx pyright --pythonpath .venv/bin/python src` (sem o venv sobra ruído de import).
 - S41b: reparo de leitura só no CSV (ADR 0004); `VaultError` sobe de `AccountStore.list` e vai para `error` no `reload`. S41c: `ToolLayout._busy` (`run`/`save`/`pick`) é o estado ocupado único; erro de entrada é `InputError` (`core/errors.py`), `ValueError` cru é falha inesperada; o log final entra pelo loop (`_show_final_log`), nunca na thread; Mesclar lê colunas em `to_thread` com cache por seleção.
-- S41d: pasta do app e gravação atômica só em `shared/appdata.py` (temporário único `nome.XXXX.tmp`); prelúdio e ordem do log em `controllers/loading.load_selected`; lote em `batch.run_each`; Recortar guarda valores em `state.options` (o `on_change` grava; teste dispara o evento); PDF → pseudo-aba em `core.io.list_sheets(path, accepted)`.
+- S41d: pasta do app e gravação atômica só em `shared/appdata.py` (temporário único `nome.XXXX.tmp`); prelúdio e ordem do log em `controllers/loading.load_selected`; lote em `batch.run_each`; Recortar guarda valores em `state.options` (o `on_change` grava; teste dispara o evento); PDF → pseudo-aba em `core.io.list_sheets(path, accepted)`. S41e: `ToolLayout` só monta a tela; `inputs`/`runner`/`saver`/`drive_flow`/`busy` (`tool_*.py`) falam entre si pelo layout (`host._page()`, `host._refresh()`), senão os testes que trocam esses métodos no layout quebram; testes usam `layout.runner._run` etc.
 - `.gitignore` tem `*temp*`: arquivo com "temp" no nome (ex.: templates) some do Git.
 - Build usa as versões do `uv.lock` (subir o Flet: conferir o patch do
   `flet-cli`); `.ps1` com BOM, senão o PowerShell 5.1 lê como ANSI.

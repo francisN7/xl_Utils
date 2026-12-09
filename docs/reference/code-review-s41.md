@@ -116,8 +116,8 @@ arquivo. ✔ = conferido por mim no código.
 
 | ID | Arquivo | Proposta | Sessão |
 |---|---|---|---|
-| D-div | `ui/components/tool_layout.py` (1157) | `overlay_host.py` (desfaz o ciclo de tipos); `ToolLayout` só monta a tela e compõe `InputController` (entradas e abas), `RunController` (execução), `SaveController` (gravação local) e `DriveSaveFlow` (gravação no Drive), com um estado único “ocupado” | S41e |
-| E2-17 | `ui/components/result_panel.py` (558) | nove `set_*` repetem 8–12 atribuições; dividir em cabeçalho de status, ações de salvar e seção de log, com um `_apply_state` e `kind` como `Literal` | S41e |
+| D-div | `ui/components/tool_layout.py` (1157) | `overlay_host.py` (desfaz o ciclo de tipos); `ToolLayout` só monta a tela e compõe `InputController` (entradas e abas), `RunController` (execução), `SaveController` (gravação local) e `DriveSaveFlow` (gravação no Drive), com um estado único “ocupado” | S41e feito (mais `tool_busy.py` para o estado ocupado) |
+| E2-17 | `ui/components/result_panel.py` (558) | nove `set_*` repetem 8–12 atribuições; dividir em cabeçalho de status, ações de salvar e seção de log, com um `_apply_state` e `kind` como `Literal` | S41h |
 | B25 | `core/plugins/manifest.py` (855) | modelo e limites; versão da API (`API_*`, `parse_semver`); helpers de campo; validação, com `_options` partido por tipo | S41f |
 | B26 | `core/plugins/package.py` (685) | `sidecar.py`, regras de entrada, `build.py` e leitura/extração; o `__init__` mantém a superfície | S41f |
 | E1-div | `ui/pages/plugins.py` (564) | cartões e diálogos para `ui/components/plugin_cards.py` | S41f |
