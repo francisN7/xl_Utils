@@ -124,3 +124,17 @@ def test_cli_check_shows_icon_and_warns_unknown(tmp_path: Path) -> None:
 
         assert checked.returncode == 0, checked.stderr
         assert expected in checked.stdout
+
+
+def test_importing_plugin_cli_does_not_load_flet() -> None:
+    code = (
+        "import sys, xl_utils.plugin_cli; sys.exit(1 if 'flet' in sys.modules else 0)"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
