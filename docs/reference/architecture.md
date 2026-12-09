@@ -124,6 +124,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/pages/plugin_tool.py` | página declarativa montada do manifesto |
 | `ui/components/tool_layout.py` | `ToolLayout` e `OptionsPanel`: monta a tela de uma ferramenta e compõe os controladores |
 | `ui/components/tool_inputs.py` | `InputController`: entradas (simples ou rotuladas), formato real e leitura das abas |
+| `ui/components/tool_run.py` | `RunController`: Executar e Cancelar, handler na thread e log final no loop |
 | `ui/components/tool_busy.py` | `ToolBusy`: estado ocupado único (`run`/`save`/`pick`), log e diagnóstico |
 | `ui/components/overlay_host.py` | `OverlayHost`: área que cobre a página (opções e prévia em tela cheia) |
 | `ui/components/file_input.py` | dropzone, lista de arquivos e botão do Drive |

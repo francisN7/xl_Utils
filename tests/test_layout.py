@@ -84,11 +84,11 @@ def test_run_handler_leaves_the_ui_thread(xlsx_file: Path, monkeypatch) -> None:
             asyncio.run(callback())
 
     monkeypatch.setattr(layout, "_page", lambda: FakePage())
-    layout._run()
+    layout.runner._run()
 
     assert handler_threads
     assert handler_threads[0] is not threading.main_thread()
-    assert tokens == [layout._token]
+    assert tokens == [layout.runner._token]
     assert all(thread is threading.main_thread() for thread in update_threads)
     assert layout.result.status == "Concluído"
     assert not layout.state.running
@@ -174,19 +174,19 @@ def test_execute_button_becomes_cancel_while_running(xlsx_file: Path) -> None:
     )
     layout.state.select_files([xlsx_file])
 
-    layout._begin([])
+    layout.runner._begin([])
 
     assert layout._cancel_button.visible
     assert not layout._run_button.visible
     assert not layout._cancel_button.disabled
 
-    layout._cancel_clicked()
+    layout.runner._cancel_clicked()
 
-    assert layout._token is not None
-    assert layout._token.cancelled
+    assert layout.runner._token is not None
+    assert layout.runner._token.cancelled
     assert layout._cancel_button.disabled
 
-    layout._finish()
+    layout.runner._finish()
 
     assert layout._run_button.visible
     assert not layout._cancel_button.visible
@@ -326,7 +326,7 @@ def test_loading_notice_clears_when_the_sheets_arrive(xlsx_file: Path) -> None:
     layout.state.select_files([xlsx_file])
     layout.inputs.sheet_loading = True
 
-    layout._run()
+    layout.runner._run()
     assert layout.result.kind == "info"
     assert layout.result.status == "Lendo as abas..."
 
@@ -349,7 +349,7 @@ def test_loading_notice_clears_to_the_missing_input_text(
     layout.state.select_files([agenda])
     layout.inputs.sheet_loading = True
 
-    layout._run()
+    layout.runner._run()
     layout.inputs._apply_sheet_names(*layout.inputs._read_sheet_names([agenda]))
 
     assert layout.result.kind == "idle"
@@ -386,7 +386,7 @@ def test_sheet_load_shows_progress_per_file(
     layout.state.select_files(files)
     layout.inputs.sheet_loading = True
     layout.sheet_selector.set_loading(True)
-    layout._run()
+    layout.runner._run()
     seen: list[tuple[str, str]] = []
 
     async def to_thread(function, *args):
@@ -413,7 +413,7 @@ def test_stale_sheet_load_leaves_the_new_notice_alone(
     layout = ToolLayout("Obsoleta", "Teste")
     layout.state.select_files(files)
     layout.inputs.sheet_loading = True
-    layout._run()
+    layout.runner._run()
     calls = 0
 
     async def to_thread(function, *args):

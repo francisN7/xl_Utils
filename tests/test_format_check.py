@@ -160,7 +160,7 @@ def test_unidentified_format_blocks_the_run(tmp_path: Path) -> None:
         for text in _texts(layout.control)
     )
 
-    layout._run()
+    layout.runner._run()
 
     assert source.read_bytes() == before
     assert not calls
@@ -187,7 +187,7 @@ def test_divergence_is_logged_and_does_not_block(
     layout = ToolLayout("Teste", "Teste", run_handler=handler)
 
     layout.file_input.set_files([renamed])
-    layout._run()
+    layout.runner._run()
 
     assert renamed.read_bytes() == before
     assert calls

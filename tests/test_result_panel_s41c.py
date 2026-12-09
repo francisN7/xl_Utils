@@ -46,7 +46,7 @@ def test_final_log_is_applied_on_the_loop(xlsx_file: Path, monkeypatch) -> None:
             asyncio.run(callback(*args))
 
     layout._page = lambda: Page()  # type: ignore[method-assign]
-    layout._run()
+    layout.runner._run()
 
     assert threads
     assert all(thread is threading.main_thread() for thread in threads)

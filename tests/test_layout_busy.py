@@ -113,7 +113,7 @@ def test_run_is_blocked_while_the_folder_is_chosen(xlsx_file: Path) -> None:
     def during() -> None:
         seen["run_visible"] = layout._run_button.visible
         seen["cancel_visible"] = layout._cancel_button.visible
-        layout._run()
+        layout.runner._run()
         seen["tasks"] = len(page.tasks)
 
     drive = _Drive(on_authorize=during)
@@ -170,7 +170,7 @@ def test_run_is_blocked_while_saving_to_output(xlsx_file: Path) -> None:
     def work() -> list[Path]:
         seen["run_disabled"] = layout._run_button.disabled
         seen["input_busy"] = layout.file_input._busy
-        layout._run()
+        layout.runner._run()
         seen["tasks"] = len(page.tasks)
         return [xlsx_file]
 

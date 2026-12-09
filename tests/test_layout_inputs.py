@@ -22,7 +22,7 @@ class _Page:
 
 def _run(layout: ToolLayout) -> None:
     layout._page = lambda: _Page()  # type: ignore[method-assign]
-    layout._run()
+    layout.runner._run()
 
 
 def _book(path: Path, *names: str) -> Path:

@@ -294,7 +294,7 @@ def test_execute_uses_frames_and_builds_a_save_item(
     layout.state.set_sheet_names({xlsx_file: ["Dados"]}, all_sheets=True)
     layout._run_button.disabled = False
 
-    layout._run()
+    layout.runner._run()
 
     assert layout.result.kind == "ready"
     assert layout.state.result is not None
@@ -339,7 +339,7 @@ def run(request):
     dropdowns = _find(layout.control, ft.Dropdown)
     dropdowns[0].value = "b"
 
-    layout._run()
+    layout.runner._run()
 
     assert layout.result.kind == "info"
     assert layout.result.status == "Opções"
@@ -423,7 +423,7 @@ def test_invalid_option_stops_before_the_plugin(
     fields = _find(layout.control, ft.TextField)
     fields[1].value = "0"
 
-    layout._run()
+    layout.runner._run()
 
     assert loader.loaded_ids() == ()
     assert layout.result.kind == "error"
@@ -445,7 +445,7 @@ def test_broken_plugin_isolates_the_import_error(
     layout.state.set_sheet_names({xlsx_file: ["Dados"]}, all_sheets=True)
     layout._run_button.disabled = False
 
-    layout._run()
+    layout.runner._run()
 
     assert layout.result.kind == "error"
     assert "falha ao importar main:run" in layout.result.diagnostics
@@ -566,7 +566,7 @@ def test_named_inputs_show_the_sheet_chips(tmp_path: Path) -> None:
     assert "AGENDA · agenda.xlsx · 2 aba(s)" in _texts(layout.sheet_selector.control)
 
     layout.sheet_selector._toggle(path, "Primeira")
-    layout._run()
+    layout.runner._run()
 
     message = " ".join(_texts(layout.result.control))
     assert "sheets=Segunda" in message
@@ -584,7 +584,7 @@ def test_first_sheet_only_hides_the_chips_and_reads_one_sheet(
     assert not _contains(layout.control, layout.sheet_selector.control)
     assert layout.state.selected_sheets == {path: {"Primeira"}}
 
-    layout._run()
+    layout.runner._run()
 
     message = " ".join(_texts(layout.result.control))
     assert "sheets=Primeira" in message

@@ -9,22 +9,12 @@ from typing import Protocol
 
 import flet as ft
 
-from xl_utils.core.errors import InputError, WorkbookReadError
-from xl_utils.core.mime import (
-    FormatCheck,
-)
 from xl_utils.core.save import SaveError, SaveItem, save_chosen, save_to_output
 from xl_utils.shared import drive_auth, drive_cache
 from xl_utils.shared.accounts import Account
 from xl_utils.shared.drive import FolderPermissionError
 from xl_utils.shared.drive_store import FolderGrant
 from xl_utils.shared.log import RunLog
-from xl_utils.shared.progress import (
-    CancelToken,
-    NullReporter,
-    ProgressEvent,
-    ProgressReporter,
-)
 from xl_utils.ui import theme
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.result_panel import ResultPanel
@@ -33,11 +23,11 @@ from xl_utils.ui.components.sheet_selector import (
 )
 from xl_utils.ui.components.tool_busy import ToolBusy
 from xl_utils.ui.components.tool_inputs import (
-    LOADING_DETAIL,
     Hint,
     InputController,
     ReadyCheck,
 )
+from xl_utils.ui.components.tool_run import RunController, RunHandler
 from xl_utils.ui.drive import (
     DriveSaved,
     DriveSession,
@@ -45,13 +35,6 @@ from xl_utils.ui.drive import (
     PartialDriveSave,
 )
 from xl_utils.ui.state import ToolState
-
-RunHandler = Callable[
-    [ToolState, ResultPanel, ProgressReporter | NullReporter, CancelToken],
-    None,
-]
-
-NO_RESULT = "A ferramenta terminou sem resultado"
 
 SAVED_CHOSEN = "no destino escolhido"
 SAVED_OUTPUT = "em output/"
@@ -90,7 +73,6 @@ class ToolLayout:
     ) -> None:
         self.state = ToolState()
         self._title = title
-        self._run_handler = run_handler
         self._drive = drive
         self.inputs = InputController(
             self,
@@ -112,7 +94,7 @@ class ToolLayout:
         if drive is not None:
             drive.subscribe(self._drive_changed)
         self.busy = ToolBusy(self)
-        self._token: CancelToken | None = None
+        self.runner = RunController(self, run_handler)
         self._save_picker = ft.FilePicker()
         self._save_picker_attached = False
         self.sheet_selector = SheetSelector(
@@ -135,13 +117,13 @@ class ToolLayout:
             "Executar",
             icon=ft.Icons.PLAY_ARROW,
             disabled=True,
-            on_click=self._run,
+            on_click=self.runner._run,
         )
         self._cancel_button = ft.OutlinedButton(
             "Cancelar",
             icon=ft.Icons.CANCEL,
             visible=False,
-            on_click=self._cancel_clicked,
+            on_click=self.runner._cancel_clicked,
         )
 
         header = theme.menu_band(
@@ -291,195 +273,6 @@ class ToolLayout:
             fit=ft.StackFit.EXPAND,
             expand=True,
         )
-
-    def _run(self, _event=None) -> None:
-        if self.busy.reason:
-            return
-        if self.inputs.sheet_loading:
-            self.result.set_info(self.inputs.loading_status(), LOADING_DETAIL)
-            return
-        checks = self.inputs.check_formats()
-        blocked = [check for check in checks if not check.identified]
-        if blocked:
-            self._block_formats(blocked)
-            return
-        if self._run_handler is None:
-            self.result.set_info(
-                "Ferramenta em migração",
-                "A lógica será conectada na sessão desta ferramenta.",
-            )
-            return
-        self._start_run(checks)
-
-    def _start_run(self, checks: list[FormatCheck]) -> None:
-        """Começa a execução, seja logo após o formato, seja após confirmar."""
-        self.inputs.update_summary()
-        self._begin(checks)
-        page = self._page()
-        if page is None or not hasattr(page, "run_task"):
-            self._execute_sync()
-        else:
-            page.run_task(self._execute_async)
-
-    def _begin(self, checks: list[FormatCheck]) -> None:
-        """Prepara o estado e o painel antes de entregar o trabalho à thread."""
-        self._token = CancelToken()
-        self.state.start_run()
-        log = RunLog()
-        for check in checks:
-            if check.diverges:
-                log.warning(
-                    f"{check.path.name}: conteúdo {check.detected} · "
-                    f"nome {check.declared}; lido como {check.effective}"
-                )
-            else:
-                log.info(f"{check.path.name}: lido como {check.effective}")
-        log.info(f"Lendo {len(self.state.files)} arquivo(s)...")
-        self.busy.record(log, diagnostics=False)
-        self.result.set_running(f"Executando {len(self.state.files)} arquivo(s)...")
-        self.result.start_progress(len(self.state.files))
-        self.busy.set("run")
-
-    def _cancel_clicked(self, _event=None) -> None:
-        """Pede a parada cooperativa; o item em curso termina antes.
-
-        Na escolha de pasta, o mesmo botão desiste da pasta (ADR 0018): o
-        resultado volta a “pronto para salvar”, sem gravar na raiz.
-        """
-        if self.busy.reason == "pick" and self._drive is not None:
-            self._drive.cancel_pick()
-            return
-        if self.busy.reason != "run" or self._token is None:
-            return
-        self._token.cancel()
-        self._cancel_button.disabled = True
-        self._summary.value = "Cancelando após o item atual..."
-        self.result.set_cancelling()
-        self._refresh()
-
-    def _execute_sync(self) -> None:
-        """Executa no próprio loop quando não há página (testes headless)."""
-        reporter = ProgressReporter(self.result.apply_progress)
-        try:
-            self._execute(reporter)
-        finally:
-            self._show_final_log()
-            self._finish()
-
-    async def _execute_async(self) -> None:
-        """Roda o handler em uma thread e consome os eventos no loop da página."""
-        loop = asyncio.get_running_loop()
-        events: asyncio.Queue[ProgressEvent] = asyncio.Queue()
-
-        def emit(event: ProgressEvent) -> None:
-            with contextlib.suppress(RuntimeError):
-                loop.call_soon_threadsafe(events.put_nowait, event)
-
-        def warn(message: str) -> None:
-            if self.state.log is not None:
-                self.state.log.warning(message)
-
-        reporter = ProgressReporter(emit, on_error=warn)
-        self.result.set_dispatcher(loop.call_soon_threadsafe)
-
-        async def execute_and_finish() -> None:
-            try:
-                await asyncio.to_thread(self._execute, reporter)
-            finally:
-                reporter.finish()
-                events.put_nowait(
-                    ProgressEvent(
-                        kind="finish",
-                        total=reporter.total,
-                        completed=reporter.completed,
-                    )
-                )
-
-        worker = asyncio.create_task(execute_and_finish())
-        try:
-            while True:
-                event = await events.get()
-                self.result.apply_progress(event)
-                if event.kind == "finish":
-                    break
-                # Deixa o loop processar a atualização enviada pelo painel antes
-                # de consumir o próximo evento; sem isso, lotes rápidos acumulam
-                # todos os eventos e a tela só muda no fim.
-                await asyncio.sleep(0)
-            await worker
-        finally:
-            self.result.set_dispatcher(None)
-            # Log final só no loop e depois do ``finish``: na thread ele
-            # corria com os eventos ao vivo ainda na fila (linhas repetidas).
-            self._show_final_log()
-            self._finish()
-
-    def _execute(self, progress: ProgressReporter | NullReporter) -> None:
-        """Chama o handler e registra o resultado da execução."""
-        progress.start(len(self.state.files))
-        log = self.state.log or RunLog()
-        token = self._token or CancelToken()
-        failure: BaseException | None = None
-        try:
-            self._run_handler(self.state, self.result, progress, token)
-        except WorkbookReadError as error:
-            failure = error
-            self._fail(error, "Não foi possível ler a planilha")
-        except InputError as error:
-            failure = error
-            self._fail(error, "Confira a seleção")
-        except Exception as error:  # noqa: BLE001 - mostra qualquer falha na UI
-            failure = error
-            self._fail(error, "Falha inesperada", include_type=True)
-        else:
-            if self.result.kind == "running":
-                self.result.set_error(
-                    NO_RESULT,
-                    "A execução acabou sem mostrar resultado nem erro.",
-                )
-                log.error(NO_RESULT)
-            elif self.result.kind == "success":
-                log.success(f"Concluído: {self.result.status}")
-            elif self.result.kind == "ready":
-                log.success("Pronto para salvar")
-            elif self.result.kind == "info":
-                log.warning(self.result.status)
-        finally:
-            self.state.log = log
-            self.result.set_diagnostics(self.busy.diagnostics(failure))
-
-    def _show_final_log(self) -> None:
-        if self.state.log is not None:
-            self.result.set_log(self.state.log)
-
-    def _finish(self) -> None:
-        """Devolve o controle à janela depois da execução."""
-        self.state.running = False
-        self.inputs.update_summary()
-        self.busy.set("")
-
-    def _block_formats(self, failures: list[FormatCheck]) -> None:
-        """Para a execução antes da leitura se nenhum formato for identificado."""
-        detail = "; ".join(f"{check.path.name}: {check.reason}" for check in failures)
-        log = RunLog().error(f"Formato não identificado: {detail}")
-        self.state.fail(detail)
-        self.result.set_error("Não foi possível identificar o formato", detail)
-        self.busy.record(log)
-
-    def _fail(
-        self,
-        error: BaseException,
-        title: str,
-        *,
-        include_type: bool = False,
-    ) -> None:
-        """Mostra o título amigável e mantém a mensagem original e o trace."""
-        self.state.error = str(error)
-        self.state.error_detail = traceback.format_exc()
-        detail = f"{type(error).__name__}: {error}" if include_type else str(error)
-        self.result.set_error(title, detail or type(error).__name__)
-        if self.state.log is not None:
-            self.state.log.error(f"{type(error).__name__}: {error}")
 
     def _save_clicked(self, _event=None) -> None:
         """Abre o seletor nativo: arquivo para uma saída, pasta para várias."""

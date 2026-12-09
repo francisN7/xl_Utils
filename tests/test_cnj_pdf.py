@@ -109,7 +109,7 @@ def test_only_the_cnj_tool_accepts_pdf(processos_pdf: Path) -> None:
     assert [tool.id for tool in TOOLS if "PDF" in tool.description] == ["cnj"]
 
     other.file_input.set_files([processos_pdf])
-    other._run()
+    other.runner._run()
     assert other.result.status == "Não foi possível identificar o formato"
 
 
@@ -124,7 +124,7 @@ def test_cnj_page_summarizes_pdf_notes(processos_pdf: Path) -> None:
     layout = _cnj_layout()
     layout.file_input.set_files([processos_pdf])
 
-    layout._run()
+    layout.runner._run()
 
     assert layout.result.kind == "ready"
     detail = str(layout.result._detail.value)
@@ -139,7 +139,7 @@ def test_cnj_page_warns_when_pdf_has_no_text(tmp_path: Path) -> None:
     layout = _cnj_layout()
     layout.file_input.set_files([scanned])
 
-    layout._run()
+    layout.runner._run()
 
     assert layout.result.kind == "info"
     assert layout.result.status == "PDF sem texto selecionável"
@@ -170,8 +170,8 @@ def test_cancel_in_the_second_pdf_keeps_the_log_in_order(
         return real(source, **kwargs)
 
     monkeypatch.setattr(cnj_page, "run_cnj", cancel_on_second)
-    layout._begin([])
-    token = layout._token
+    layout.runner._begin([])
+    token = layout.runner._token
     assert token is not None
     cnj_page.run(layout.state, layout.result, ProgressReporter(lambda _e: None), token)
 
