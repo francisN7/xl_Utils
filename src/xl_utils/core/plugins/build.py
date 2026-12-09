@@ -88,7 +88,7 @@ def build_package(
         with tarfile.open(
             output,
             "w:xz",
-            preset=9 | lzma.PRESET_EXTREME,
+            preset=9 | lzma.PRESET_EXTREME,  # pyright: ignore[reportArgumentType]  # tipado só 0-9
         ) as tar:
             for name, path in files:
                 info = tar.gettarinfo(str(path), arcname=name)

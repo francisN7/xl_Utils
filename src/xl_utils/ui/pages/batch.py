@@ -18,8 +18,18 @@ Pending = list[tuple[Path, Collection[str] | None]]
 class Outcome(Protocol):
     """Estrutura comum aos dataclasses de resultado de cada ferramenta."""
 
-    source: Path
-    log: RunLog
+    @property
+    def source(self) -> Path: ...
+
+    @property
+    def log(self) -> RunLog: ...
+
+
+class Logged(Protocol):
+    """Resultado que só expõe o log (ex.: o do Mesclar, sem arquivo único)."""
+
+    @property
+    def log(self) -> RunLog: ...
 
 
 @dataclass(slots=True)
@@ -78,7 +88,7 @@ def pending_files(state: ToolState, result: ResultPanel) -> Pending | None:
     return pending
 
 
-def join_logs(outcomes: Sequence[Outcome]) -> RunLog:
+def join_logs(outcomes: Sequence[Logged]) -> RunLog:
     """Concatena os logs por arquivo, com uma linha em branco entre arquivos."""
     log = RunLog()
     for outcome in outcomes:
@@ -88,7 +98,7 @@ def join_logs(outcomes: Sequence[Outcome]) -> RunLog:
     return log
 
 
-def append_outcomes(state: ToolState, outcomes: Sequence[Outcome]) -> None:
+def append_outcomes(state: ToolState, outcomes: Sequence[Logged]) -> None:
     """Acrescenta os logs dos resultados ao log de execução do estado."""
     log = state.log or RunLog()
     log.extend(join_logs(outcomes))
@@ -116,9 +126,9 @@ def report_cancelled(
     )
 
 
-def prefixed_frames(
-    outcomes: Sequence[Outcome],
-    frames_of: Callable[[Outcome], dict[str, pd.DataFrame]],
+def prefixed_frames[T: Outcome](
+    outcomes: Sequence[T],
+    frames_of: Callable[[T], dict[str, pd.DataFrame]],
 ) -> dict[str, pd.DataFrame]:
     """Identifica a prévia pelo arquivo quando vários rodam juntos."""
     if len(outcomes) == 1:

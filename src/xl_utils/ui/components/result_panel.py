@@ -122,7 +122,7 @@ class ResultPanel:
     def _apply_state(
         self,
         kind: PanelKind,
-        icon: str,
+        icon: ft.IconData,
         color: str,
         message: str,
         detail: str = "",

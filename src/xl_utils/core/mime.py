@@ -129,7 +129,7 @@ def check_format(
 
 def _pick_suffix(declared: str, detected: str | None, accepted: Collection[str]) -> str:
     """Aplica a precedência: conteúdo suportado > extensão suportada > resto."""
-    if detected in accepted:
+    if detected is not None and detected in accepted:
         return detected
     if declared in accepted:
         return declared

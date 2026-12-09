@@ -81,9 +81,10 @@ class DriveSaveFlow:
         if len(folders) > 1:
             self._ask_drive_folder(page, account, items, "")
             return
-        grant = self._drive.folder_grant(account, folders[0])
+        folder = next(iter(folders))
+        grant = self._drive.folder_grant(account, folder)
         if grant is None:
-            self._ask_drive_folder(page, account, items, folders[0])
+            self._ask_drive_folder(page, account, items, folder)
             return
         page.run_task(self._drive_upload, account, items, grant, False)
 

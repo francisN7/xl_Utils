@@ -14,12 +14,16 @@ import csv
 import io
 from collections.abc import Collection, Iterable, Mapping
 from pathlib import Path
+from typing import Literal
 
 import pandas as pd
 
 from xl_utils.core.errors import WorkbookReadError
 from xl_utils.core.mime import PDF_SUFFIX, SUPPORTED_SUFFIXES, resolve_suffix
 from xl_utils.core.paths import unique_path
+
+type HtmlFlavor = Literal["lxml", "bs4", "html5lib"]
+type ExcelEngine = Literal["openpyxl", "calamine"]
 
 _INVALID_SHEET_CHARS = frozenset("[]:*?/\\")
 _MAX_SHEET_NAME = 31
@@ -36,7 +40,7 @@ _CSV_HEADER_ROWS = 50
 def read_workbook(
     path: Path,
     *,
-    dtype: str | None = str,
+    dtype: type[str] | None = str,
 ) -> dict[str, pd.DataFrame]:
     """Lê todas as abas de um arquivo suportado.
 
@@ -62,8 +66,8 @@ def read_workbook(
 def read_html_tables(
     path: Path,
     *,
-    dtype: str | None,
-    flavor: str | None = None,
+    dtype: type[str] | None,
+    flavor: HtmlFlavor | None = None,
 ) -> dict[str, pd.DataFrame]:
     """Lê cada tabela HTML como uma aba ``PáginaN``.
 
@@ -216,7 +220,7 @@ def _write_workbook(
 def _read_csv(
     path: Path,
     *,
-    dtype: str | None,
+    dtype: type[str] | None,
     nrows: int | None = None,
 ) -> pd.DataFrame:
     """Lê CSV detectando encoding e separador antes de confiar no padrão.
@@ -274,14 +278,14 @@ def _most_common_delimiter(sample: str) -> str:
     """Fallback para uma amostra de uma linha: escolhe o separador mais comum."""
     first_line = sample.splitlines()[0] if sample else ""
     counts = {delimiter: first_line.count(delimiter) for delimiter in _CSV_DELIMITERS}
-    best = max(counts, key=counts.get)
+    best = max(counts, key=counts.__getitem__)
     return best if counts[best] else ","
 
 
 def _read_csv_loose(
     path: Path,
     *,
-    dtype: str | None,
+    dtype: type[str] | None,
     nrows: int | None,
 ) -> pd.DataFrame:
     """Tenta cada encoding deixando o pandas inferir o separador."""
@@ -361,8 +365,8 @@ def _unique_labels(labels: Iterable[str]) -> list[str]:
 def _read_excel(
     path: Path,
     *,
-    dtype: str | None,
-    engine: str,
+    dtype: type[str] | None,
+    engine: ExcelEngine,
 ) -> dict[str, pd.DataFrame]:
     sheets = pd.read_excel(
         path,

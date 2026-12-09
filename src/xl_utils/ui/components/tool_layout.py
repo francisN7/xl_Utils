@@ -26,7 +26,8 @@ from xl_utils.ui.state import ToolState
 class OptionsPanel(Protocol):
     """Controle de opções que se reconstrói quando a entrada muda."""
 
-    control: ft.Control
+    @property
+    def control(self) -> ft.Control: ...
 
     def refresh(self) -> None: ...
 

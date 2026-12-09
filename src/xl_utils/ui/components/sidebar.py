@@ -2,6 +2,7 @@
 
 import contextlib
 from collections.abc import Callable, Sequence
+from typing import cast
 
 import flet as ft
 
@@ -135,7 +136,7 @@ class Sidebar:
         for container, _icon, label in self._items.values():
             label.visible = not compact
             container.tooltip = label.value if compact else None
-            container.content.alignment = alignment
+            container.content.alignment = alignment  # pyright: ignore[reportAttributeAccessIssue, reportOptionalMemberAccess]  # content é Row
         self._logo_title.visible = not compact
         self._logo_row.alignment = alignment
         self._logo_box.padding = ft.Padding.only(
@@ -145,7 +146,8 @@ class Sidebar:
         self._theme_icon_button.visible = compact
         self._version_text.visible = not compact
         self._status.padding = ft.Padding.only(left=0 if compact else 2, top=6)
-        self._status.content.horizontal_alignment = (
+        status_column = cast(ft.Column, self._status.content)
+        status_column.horizontal_alignment = (
             ft.CrossAxisAlignment.CENTER if compact else ft.CrossAxisAlignment.START
         )
 

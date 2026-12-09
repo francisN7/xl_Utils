@@ -179,7 +179,7 @@ def install_dialog(
     info: PackageInfo,
     *,
     on_confirm: Callable[[], None],
-    on_cancel: Callable[[], None],
+    on_cancel: Callable[[], object],
 ) -> ft.AlertDialog:
     """Confirmação de instalação com nome, API e permissões declaradas."""
     manifest = info.manifest
@@ -226,7 +226,7 @@ def remove_dialog(
     plugin: InstalledPlugin,
     *,
     on_confirm: Callable[[], None],
-    on_cancel: Callable[[], None],
+    on_cancel: Callable[[], object],
 ) -> ft.AlertDialog:
     """Confirmação de remoção do plugin e da pasta ``data/`` dele."""
     return ft.AlertDialog(

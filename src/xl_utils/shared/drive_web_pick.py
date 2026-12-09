@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from importlib import resources
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeGuard
 
 from xl_utils.shared.drive import FOLDER_MIME, SPREADSHEET_MIMES
 from xl_utils.shared.drive_auth import DriveAuthError, DriveConfigError, client_path
@@ -389,7 +389,7 @@ class _PickerPage:
         return Handler
 
 
-def _valid_ids(ids: object, *, multiple: bool) -> bool:
+def _valid_ids(ids: object, *, multiple: bool) -> TypeGuard[list[str]]:
     """IDs do Drive em lista não vazia; um só quando a ferramenta pede um."""
     if not isinstance(ids, list) or not ids:
         return False

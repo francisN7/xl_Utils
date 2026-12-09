@@ -60,4 +60,5 @@ def parse_semver(
             "manifest_invalid",
             f"{source}: '{field}' deve ser SemVer X.Y.Z.",
         )
-    return tuple(int(part) for part in match.groups())
+    major, minor, patch = (int(part) for part in match.groups())
+    return major, minor, patch

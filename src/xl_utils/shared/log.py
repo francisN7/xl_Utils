@@ -2,7 +2,7 @@
 
 import platform
 import traceback as traceback_lib
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
@@ -105,7 +105,7 @@ def build_diagnostics(
     *,
     tool: str = "",
     files: Sequence[Path] = (),
-    sheets: Mapping[Path, Sequence[str]] | None = None,
+    sheets: Mapping[Path, Collection[str]] | None = None,
     formats: Mapping[Path, FormatCheck] | None = None,
     options: Mapping[str, object] | None = None,
     message: str = "",
@@ -204,8 +204,10 @@ def _format_value(value: object) -> str:
         and hasattr(value, "sheet")
         and hasattr(value, "column")
     ):
-        source = Path(str(value.source)).name
-        return f"{source} · {value.sheet} · {value.column}"
+        source = Path(str(getattr(value, "source"))).name  # noqa: B009
+        sheet = getattr(value, "sheet")  # noqa: B009
+        column = getattr(value, "column")  # noqa: B009
+        return f"{source} · {sheet} · {column}"
     if isinstance(value, Mapping):
         items = ", ".join(f"{key}={_format_value(item)}" for key, item in value.items())
         return "{" + items + "}"

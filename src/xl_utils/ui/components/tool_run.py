@@ -171,7 +171,9 @@ class RunController:
         token = self._token or CancelToken()
         failure: BaseException | None = None
         try:
-            self._run_handler(self._host.state, self._host.result, progress, token)
+            self._run_handler(  # pyright: ignore[reportOptionalCall]  # run() já checou
+                self._host.state, self._host.result, progress, token
+            )
         except WorkbookReadError as error:
             failure = error
             self._fail(error, "Não foi possível ler a planilha")

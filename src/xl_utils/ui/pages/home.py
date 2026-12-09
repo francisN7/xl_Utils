@@ -116,7 +116,7 @@ class HomePage:
         self.control = self._build()
 
     def _build(self) -> ft.Container:
-        cards = [
+        cards: list[ft.Control] = [
             tool_card(
                 tool.icon,
                 tool.label,
@@ -136,7 +136,7 @@ class HomePage:
         )
         return ft.Container(
             content=ft.Column(
-                controls=[
+                controls=[  # pyright: ignore[reportArgumentType]  # lista de tipos mistos
                     # Cabeçalho reserva a faixa do menu do topo, como as
                     # demais páginas; a grade abaixo mantém a largura toda.
                     theme.menu_band(

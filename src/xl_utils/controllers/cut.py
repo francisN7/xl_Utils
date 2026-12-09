@@ -115,6 +115,7 @@ def run_cut(
         blocks = split_workbook_by_parts(sheets, parts)
         rule = f"Arquivos por aba: {parts}"
     else:
+        assert rows_per_file is not None  # validado acima
         blocks = split_workbook(sheets, rows_per_file)
         rule = f"Linhas por arquivo: {rows_per_file}"
     reporter.note(log, f"{source.name}: recortando · {rule}")

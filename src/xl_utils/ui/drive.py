@@ -8,6 +8,7 @@ import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from xl_utils.core.io import dump_workbook
 from xl_utils.core.paths import free_name
@@ -252,7 +253,7 @@ class DriveSession:
         self,
         account: Account,
         cancel: threading.Event | None = None,
-        **options: object,
+        **options: Any,
     ) -> drive_pick.PickedFiles:
         """Escolhe no Picker JS quando há API key; senão, no Picker de desktop.
 

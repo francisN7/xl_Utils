@@ -17,7 +17,7 @@ CELL_MAX_WIDTH = 260
 # acima disso a célula ganha largura fixa e tooltip com o texto inteiro.
 CELL_MAX_CHARS = 40
 
-Dispatcher = Callable[[Callable[[], None]], None]
+Dispatcher = Callable[[Callable[[], None]], object]
 
 
 class PreviewTable:
@@ -253,7 +253,7 @@ def _sheet_dropdown(on_select: Callable) -> ft.Dropdown:
 
 def _cell(value: object) -> str:
     try:
-        if pd.isna(value):
+        if pd.isna(value):  # pyright: ignore[reportGeneralTypeIssues]  # array: ValueError abaixo
             return ""
     except TypeError, ValueError:
         pass

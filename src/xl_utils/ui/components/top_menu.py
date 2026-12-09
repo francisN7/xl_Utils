@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 from collections.abc import Callable
+from typing import cast
 
 import flet as ft
 
@@ -52,7 +53,7 @@ class TopMenu:
     @property
     def trigger(self) -> ft.Control:
         """Conteúdo do botão do topo (avatar e nome, ou “Entrar com Google”)."""
-        return self._submenu.content
+        return cast(ft.Control, self._submenu.content)
 
     @property
     def settings(self) -> AccountSettings:

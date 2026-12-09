@@ -180,7 +180,9 @@ def sort_frame(frame: pd.DataFrame, keys: Sequence[SortKey]) -> SortResult:
         for row, (raw, result) in enumerate(zip(values, derived, strict=True)):
             if result is None:
                 (empty_rows if is_empty(raw) else unconverted_rows).add(row)
-        valid = sorted({item for item in derived if item is not None})
+        valid = sorted(
+            {item for item in derived if item is not None}  # pyright: ignore[reportArgumentType]  # chaves comparáveis
+        )
         rank = {item: position for position, item in enumerate(valid)}
         helpers[f"invalid_{index}"] = [int(item is None) for item in derived]
         helpers[f"rank_{index}"] = [

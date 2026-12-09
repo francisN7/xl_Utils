@@ -15,7 +15,7 @@ import webbrowser
 from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlparse
 
 from google.auth.exceptions import GoogleAuthError
@@ -197,13 +197,16 @@ def authorize(
     client = client or load_client()
     flow = build_flow(client)
     try:
-        credentials = flow.run_local_server(
-            host="127.0.0.1",
-            port=0,
-            open_browser=open_browser,
-            timeout_seconds=timeout,
-            authorization_prompt_message=None,
-            success_message=SUCCESS_MESSAGE,
+        credentials = cast(
+            Credentials,  # o fluxo instalado sempre devolve credenciais de usuário
+            flow.run_local_server(
+                host="127.0.0.1",
+                port=0,
+                open_browser=open_browser,
+                timeout_seconds=timeout,
+                authorization_prompt_message=None,  # pyright: ignore[reportArgumentType]  # lib aceita None
+                success_message=SUCCESS_MESSAGE,
+            ),
         )
     except WSGITimeoutError as error:
         raise DriveAuthError(
