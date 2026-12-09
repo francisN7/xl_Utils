@@ -119,7 +119,7 @@ def test_run_is_blocked_while_the_folder_is_chosen(xlsx_file: Path) -> None:
     drive = _Drive(on_authorize=during)
     layout, page = _ready_layout(xlsx_file, drive)
 
-    asyncio.run(layout._drive_pick_folder(drive.accounts[0], [_item()]))
+    asyncio.run(layout.drive_flow._drive_pick_folder(drive.accounts[0], [_item()]))
 
     assert seen == {"run_visible": False, "cancel_visible": True, "tasks": 0}
     assert layout._run_button.visible
@@ -131,7 +131,7 @@ def test_bar_cancel_returns_to_ready_without_saving(xlsx_file: Path) -> None:
     drive = _Drive(error=FolderPickAborted())
     layout, _ = _ready_layout(xlsx_file, drive)
 
-    asyncio.run(layout._drive_pick_folder(drive.accounts[0], [_item()]))
+    asyncio.run(layout.drive_flow._drive_pick_folder(drive.accounts[0], [_item()]))
 
     assert drive.uploads == []
     assert layout.result.kind == "ready"
@@ -144,7 +144,7 @@ def test_busy_drive_warns_instead_of_saving_to_root(xlsx_file: Path) -> None:
     drive = _Drive(error=drive_auth.DriveError("O Google Drive ainda está ocupado."))
     layout, _ = _ready_layout(xlsx_file, drive)
 
-    asyncio.run(layout._drive_pick_folder(drive.accounts[0], [_item()]))
+    asyncio.run(layout.drive_flow._drive_pick_folder(drive.accounts[0], [_item()]))
 
     assert drive.uploads == []
     assert layout.result.status == "Não foi possível salvar"
@@ -156,7 +156,7 @@ def test_refusal_in_the_picker_still_goes_to_root(xlsx_file: Path) -> None:
     drive = _Drive()
     layout, _ = _ready_layout(xlsx_file, drive)
 
-    asyncio.run(layout._drive_pick_folder(drive.accounts[0], [_item()]))
+    asyncio.run(layout.drive_flow._drive_pick_folder(drive.accounts[0], [_item()]))
 
     assert drive.uploads == [None]
     assert layout.result.kind == "success"
@@ -174,7 +174,7 @@ def test_run_is_blocked_while_saving_to_output(xlsx_file: Path) -> None:
         seen["tasks"] = len(page.tasks)
         return [xlsx_file]
 
-    asyncio.run(layout._write(work, "em output/"))
+    asyncio.run(layout.saver._write(work, "em output/"))
 
     assert seen == {"run_disabled": True, "input_busy": True, "tasks": 0}
     assert layout.result.status == "Salvo com sucesso"

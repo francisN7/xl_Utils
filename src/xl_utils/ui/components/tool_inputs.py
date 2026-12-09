@@ -107,7 +107,7 @@ class InputController:
         host._run_button.disabled = not self.ready()
         host.result.set_idle(self.idle_message())
         self.refresh_options()
-        host._update_drive_mode()
+        host.drive_flow._update_drive_mode()
         host._refresh()
         self._start_sheet_load()
 

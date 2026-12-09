@@ -291,7 +291,7 @@ def test_save_to_output_does_not_mention_a_chosen_destination(
     layout._page = lambda: page  # type: ignore[method-assign]
     layout.state.save_items = [_save_item(tmp_path)]
 
-    layout._save_output_clicked()
+    layout.saver._save_output_clicked()
     handler, args = page.tasks[0]
     asyncio.run(handler(*args))  # type: ignore[operator]
 
@@ -312,9 +312,9 @@ def test_save_dialog_names_the_chosen_destination(
     async def save_file(**_kwargs) -> str:
         return str(target)
 
-    monkeypatch.setattr(layout._save_picker, "save_file", save_file)
+    monkeypatch.setattr(layout.saver._save_picker, "save_file", save_file)
 
-    asyncio.run(layout._pick_and_save([_save_item(tmp_path)]))
+    asyncio.run(layout.saver._pick_and_save([_save_item(tmp_path)]))
 
     assert layout.result.kind == "success"
     assert layout.result._detail.value == "Arquivo gravado no destino escolhido."

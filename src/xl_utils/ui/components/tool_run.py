@@ -96,8 +96,8 @@ class RunController:
         Na escolha de pasta, o mesmo botão desiste da pasta (ADR 0018): o
         resultado volta a “pronto para salvar”, sem gravar na raiz.
         """
-        if self._host.busy.reason == "pick" and self._host._drive is not None:
-            self._host._drive.cancel_pick()
+        if self._host.busy.reason == "pick":
+            self._host.drive_flow.cancel_pick()
             return
         if self._host.busy.reason != "run" or self._token is None:
             return

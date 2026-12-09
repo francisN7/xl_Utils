@@ -481,7 +481,7 @@ def test_drive_mode_names_the_origin_account_in_the_tooltip(
     layout, _ = _cached_layout(tmp_path, _FakeDrive(), monkeypatch)
     layout.state.files = [tmp_path / NOME]
 
-    layout._update_drive_mode()
+    layout.drive_flow._update_drive_mode()
 
     button = layout.result._save_drive_button
     assert button.disabled is False
@@ -497,8 +497,8 @@ def test_save_is_blocked_when_the_origin_account_left(
     layout, page = _cached_layout(tmp_path, drive, monkeypatch)
     layout.state.files = [tmp_path / NOME]
 
-    layout._update_drive_mode()
-    layout._save_drive_clicked()
+    layout.drive_flow._update_drive_mode()
+    layout.drive_flow._save_drive_clicked()
 
     message = "Entre de novo com ana@example.com para salvar no Drive."
     assert layout.result._save_drive_button.disabled is True
@@ -523,7 +523,7 @@ def test_save_without_origin_email_asks_to_open_again(
     )
     drive.account_for = lambda origins: None  # type: ignore[method-assign]
 
-    layout._save_drive_clicked()
+    layout.drive_flow._save_drive_clicked()
 
     assert page.tasks == []
     assert layout.result._detail.value == (
@@ -552,7 +552,7 @@ def test_drive_save_shows_success_and_link(
     drive = _FakeDrive(grant=FolderGrant("pasta", "Teste"))
     layout, page = _cached_layout(tmp_path, drive, monkeypatch)
 
-    layout._save_drive_clicked()
+    layout.drive_flow._save_drive_clicked()
     handler, args = page.tasks[0]
     asyncio.run(handler(*args))  # type: ignore[operator]
 
@@ -568,7 +568,7 @@ def test_missing_grant_opens_the_folder_dialog(
     drive = _FakeDrive(grant=None)
     layout, page = _cached_layout(tmp_path, drive, monkeypatch)
 
-    layout._save_drive_clicked()
+    layout.drive_flow._save_drive_clicked()
 
     assert page.dialog is not None
     assert page.dialog.title.value == "Autorizar a pasta no Drive"
@@ -587,7 +587,7 @@ def test_expired_grant_forgets_the_folder_and_asks_again(
     drive.grant = FolderGrant("pasta", "Teste")
 
     asyncio.run(
-        layout._drive_upload(
+        layout.drive_flow._drive_upload(
             drive.accounts[0],
             list(layout.state.save_items),
             drive.grant,
@@ -651,7 +651,9 @@ def test_partial_save_shows_what_is_already_in_the_drive(
     layout, _ = _cached_layout(tmp_path, drive, monkeypatch)
 
     asyncio.run(
-        layout._drive_upload(drive.accounts[0], [_item(), _item()], drive.grant, True)
+        layout.drive_flow._drive_upload(
+            drive.accounts[0], [_item(), _item()], drive.grant, True
+        )
     )
 
     assert layout.result.status == "Salvo em parte no Drive"
