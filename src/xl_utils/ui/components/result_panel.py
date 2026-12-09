@@ -3,7 +3,7 @@
 import contextlib
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final, Literal
 
 import flet as ft
 import pandas as pd
@@ -13,7 +13,7 @@ from xl_utils.shared.progress import ProgressEvent
 from xl_utils.shared.system import open_folder, open_url
 from xl_utils.ui import theme
 from xl_utils.ui.components.overlay_host import OverlayHost
-from xl_utils.ui.components.preview_table import PreviewTable
+from xl_utils.ui.components.preview_table import Dispatcher, PreviewTable
 
 if TYPE_CHECKING:
     from xl_utils.ui.drive import DriveSaved
@@ -23,7 +23,17 @@ _LOG_MAX_HEIGHT = 160
 LOG_VISIBLE_LINES = 200
 COPY_FAILED = "Não foi possível copiar."
 
-Dispatcher = Callable[[Callable[[], None]], None]
+# “Salvando” usa ``running`` e falha de gravação usa ``ready``: quem lê o
+# estado (fim da execução, aviso de abas) trata os dois como os originais.
+PanelKind = Literal["idle", "info", "running", "ready", "success", "cancelled", "error"]
+Frames = dict[str, pd.DataFrame] | None
+
+
+class _Keep:
+    """Marca “não mexer na prévia” no ``_apply_state``."""
+
+
+KEEP: Final = _Keep()
 
 
 class ResultPanel:
@@ -41,7 +51,7 @@ class ResultPanel:
         self._on_save_drive = on_save_drive
         self._output: Path | None = None
         self._drive_link = ""
-        self._kind = "idle"
+        self._kind: PanelKind = "idle"
         self._log_lines: list[str] = []
         self._clipboard: ft.Clipboard | None = None
         self._ready_text = ("Pronto para salvar", "")
@@ -227,7 +237,7 @@ class ResultPanel:
         )
 
     @property
-    def kind(self) -> str:
+    def kind(self) -> PanelKind:
         """Devolve o estado: idle, info, running, ready, success, cancelled ou error."""
         return self._kind
 
@@ -235,6 +245,11 @@ class ResultPanel:
     def status(self) -> str:
         """Devolve a linha de status exibida agora."""
         return str(self._status.value or "")
+
+    @property
+    def detail(self) -> str:
+        """Devolve a linha de detalhe exibida abaixo do status."""
+        return str(self._detail.value or "")
 
     @property
     def diagnostics(self) -> str:
@@ -286,17 +301,22 @@ class ResultPanel:
 
     def _apply_state(
         self,
-        kind: str,
+        kind: PanelKind,
         icon: str,
         color: str,
         message: str,
         detail: str = "",
+        *,
+        save: bool = False,
+        frames: Frames | _Keep = KEEP,
+        keep_progress: bool = False,
     ) -> None:
-        """Troca o estado e zera os campos de saída da execução anterior.
+        """Caminho único dos ``set_*``: troca o estado e limpa a execução anterior.
 
-        Cada ``set_*`` chama esta rotina e depois mostra só o que é seu:
-        caminho, “Abrir pasta”, link do Drive e ações de salvar começam
-        escondidos, para nada da execução anterior sobrar na tela.
+        Caminho, “Abrir pasta” e link do Drive sempre começam escondidos; cada
+        ``set_*`` mostra depois só o que é seu. ``save`` mostra as ações de
+        salvar, ``frames`` troca a prévia (``KEEP`` a mantém) e
+        ``keep_progress`` deixa a barra visível (só durante a execução).
         """
         self._kind = kind
         self._icon.name = icon
@@ -309,23 +329,32 @@ class ResultPanel:
         self._open_button.visible = False
         self._drive_link = ""
         self._drive_link_button.visible = False
-        self._save_row.visible = False
+        self._save_row.visible = save
+        if not keep_progress:
+            self._hide_progress()
+        if not isinstance(frames, _Keep):
+            self.preview.set_frames(frames)
 
     def set_idle(self, message: str = "Selecione um arquivo para começar.") -> None:
-        self._apply_state("idle", ft.Icons.INFO_OUTLINE, theme.MUTED, message)
+        self._apply_state(
+            "idle", ft.Icons.INFO_OUTLINE, theme.MUTED, message, frames=None
+        )
         self._diagnostics = ""
-        self._hide_progress()
         self.set_log([])
-        self.preview.set_frames(None)
         self._refresh()
 
     def set_info(self, message: str, detail: str = "") -> None:
         self._apply_state("info", ft.Icons.INFO_OUTLINE, theme.CYAN, message, detail)
-        self._hide_progress()
         self._refresh()
 
     def set_running(self, message: str = "Executando...") -> None:
-        self._apply_state("running", ft.Icons.HOURGLASS_EMPTY, theme.YELLOW, message)
+        self._apply_state(
+            "running",
+            ft.Icons.HOURGLASS_EMPTY,
+            theme.YELLOW,
+            message,
+            keep_progress=True,
+        )
         self._refresh()
 
     def set_cancelling(self) -> None:
@@ -341,8 +370,7 @@ class ResultPanel:
     ) -> None:
         """Mostra a prévia e as ações de salvar, antes de existir arquivo."""
         self._ready_text = (message, detail)
-        self._show_ready()
-        self.preview.set_frames(frames)
+        self._show_ready(frames)
         self._refresh()
 
     def back_to_ready(self) -> None:
@@ -350,11 +378,17 @@ class ResultPanel:
         self._show_ready()
         self._refresh()
 
-    def _show_ready(self) -> None:
+    def _show_ready(self, frames: Frames | _Keep = KEEP) -> None:
         message, detail = self._ready_text
-        self._apply_state("ready", ft.Icons.SAVE, theme.PURPLE, message, detail)
-        self._save_row.visible = True
-        self._hide_progress()
+        self._apply_state(
+            "ready",
+            ft.Icons.SAVE,
+            theme.PURPLE,
+            message,
+            detail,
+            save=True,
+            frames=frames,
+        )
 
     def set_drive_mode(
         self,
@@ -376,7 +410,6 @@ class ResultPanel:
 
     def set_saving(self, message: str = "Salvando...") -> None:
         self._apply_state("running", ft.Icons.HOURGLASS_EMPTY, theme.YELLOW, message)
-        self._hide_progress()
         self._refresh()
 
     def set_success(
@@ -387,14 +420,17 @@ class ResultPanel:
         detail: str = "",
     ) -> None:
         self._apply_state(
-            "success", ft.Icons.CHECK_CIRCLE, theme.GREEN, message, detail
+            "success",
+            ft.Icons.CHECK_CIRCLE,
+            theme.GREEN,
+            message,
+            detail,
+            frames=frames,
         )
         self._output = Path(output_path)
         self._path.value = str(self._output)
         self._path.visible = True
         self._open_button.visible = True
-        self._hide_progress()
-        self.preview.set_frames(frames)
         self._refresh()
 
     def set_drive_success(
@@ -426,20 +462,24 @@ class ResultPanel:
             theme.GREEN,
             status,
             " · ".join(parts),
+            frames=frames,
         )
         self._path.value = path
         self._path.visible = True
         self._drive_link = link
         self._drive_link_button.visible = bool(link)
-        self._hide_progress()
-        self.preview.set_frames(frames)
         self._refresh()
 
     def set_save_error(self, message: str, detail: str = "") -> None:
         """Relata falha de escrita mantendo a prévia e as ações de salvar."""
-        self._apply_state("ready", ft.Icons.ERROR_OUTLINE, theme.RED, message, detail)
-        self._save_row.visible = True
-        self._hide_progress()
+        self._apply_state(
+            "ready",
+            ft.Icons.ERROR_OUTLINE,
+            theme.RED,
+            message,
+            detail,
+            save=True,
+        )
         self._refresh()
 
     def set_cancelled(
@@ -449,9 +489,14 @@ class ResultPanel:
         detail: str = "",
     ) -> None:
         """Mostra o que já foi calculado, sem liberar a gravação incompleta."""
-        self._apply_state("cancelled", ft.Icons.CANCEL, theme.YELLOW, message, detail)
-        self._hide_progress()
-        self.preview.set_frames(frames)
+        self._apply_state(
+            "cancelled",
+            ft.Icons.CANCEL,
+            theme.YELLOW,
+            message,
+            detail,
+            frames=frames,
+        )
         self._refresh()
 
     def set_error(
@@ -461,10 +506,14 @@ class ResultPanel:
         *,
         keep_preview: bool = False,
     ) -> None:
-        self._apply_state("error", ft.Icons.ERROR_OUTLINE, theme.RED, message, detail)
-        self._hide_progress()
-        if not keep_preview:
-            self.preview.set_frames(None)
+        self._apply_state(
+            "error",
+            ft.Icons.ERROR_OUTLINE,
+            theme.RED,
+            message,
+            detail,
+            frames=KEEP if keep_preview else None,
+        )
         self._refresh()
 
     @property
