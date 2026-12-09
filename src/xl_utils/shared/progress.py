@@ -170,7 +170,7 @@ class ProgressReporter(NullReporter):
         )
         try:
             self._emit(event)
-        except Exception as error:  # noqa: BLE001 - progresso nunca derruba a execução
+        except Exception as error:  # progresso nunca derruba a execução
             if self._on_error is not None:
                 detail = f"Progresso indisponível: {type(error).__name__}: {error}"
                 with contextlib.suppress(Exception):

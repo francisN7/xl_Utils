@@ -111,7 +111,7 @@ class DriveSession:
             self._store.set_active(account.email)
         except (drive_auth.DriveError, accounts.AccountsError) as error:
             self.error = str(error)
-        except Exception:  # noqa: BLE001 - nunca vazar token ou traceback
+        except Exception:  # nunca vazar token ou traceback
             self.error = "Falha inesperada ao entrar no Google Drive."
         finally:
             self._release()
@@ -149,7 +149,7 @@ class DriveSession:
         except (drive_auth.DriveError, accounts.AccountsError) as error:
             self.error = str(error)
             paths = []
-        except Exception:  # noqa: BLE001 - nunca vazar token ou traceback
+        except Exception:  # nunca vazar token ou traceback
             self.error = "Falha inesperada ao abrir do Google Drive."
             paths = []
         finally:

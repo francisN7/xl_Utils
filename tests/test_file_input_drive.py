@@ -268,10 +268,10 @@ class _WaitingSession(_FakeSession):
 
     async def open_from_drive(
         self,
-        account: Account,
+        _account: Account,
         *,
-        multiple: bool = False,
-        mimetypes: Sequence[str] = SPREADSHEET_MIMES,
+        multiple: bool = False,  # noqa: ARG002  # assinatura de DriveSession, por nome
+        mimetypes: Sequence[str] = SPREADSHEET_MIMES,  # noqa: ARG002  # idem, por nome
     ) -> list[Path]:
         button = self.control._drive_button  # type: ignore[union-attr]
         self.busy = True

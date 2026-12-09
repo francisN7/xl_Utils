@@ -70,7 +70,7 @@ def test_generic_text_detection_keeps_a_supported_extension(
 ) -> None:
     source = tmp_path / "entrada.csv"
     source.write_text("codigo,nome\n000123,Ana\n", encoding="utf-8")
-    monkeypatch.setattr("xl_utils.core.mime.detect_suffix", lambda path: ".txt")
+    monkeypatch.setattr("xl_utils.core.mime.detect_suffix", lambda _path: ".txt")
 
     check = check_format(source)
 
@@ -104,7 +104,7 @@ def test_htm_and_html_are_equivalent(
         "<table><tr><th>a</th></tr><tr><td>1</td></tr></table>",
         encoding="utf-8",
     )
-    monkeypatch.setattr("xl_utils.core.mime.detect_suffix", lambda path: ".htm")
+    monkeypatch.setattr("xl_utils.core.mime.detect_suffix", lambda _path: ".htm")
 
     check = check_format(source)
 
@@ -150,7 +150,7 @@ def test_unidentified_format_blocks_the_run(tmp_path: Path) -> None:
     layout = ToolLayout(
         "Teste",
         "Teste",
-        run_handler=lambda state, result, _progress, _token: calls.append(state.files),
+        run_handler=lambda state, _result, _progress, _token: calls.append(state.files),
     )
 
     layout.file_input.set_files([source])

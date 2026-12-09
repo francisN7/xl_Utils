@@ -62,7 +62,7 @@ class _Transport:
 
 def _client(*responses: _Response) -> tuple[DriveClient, _Transport]:
     transport = _Transport(*responses)
-    client = DriveClient(lambda force: "token-ficticio", transport=transport)
+    client = DriveClient(lambda _force: "token-ficticio", transport=transport)
     return client, transport
 
 
@@ -139,7 +139,7 @@ def _save_session(tmp_path: Path, client: Any) -> DriveSession:
     return DriveSession(
         store=store,
         deps=DriveDeps(
-            client_factory=lambda account: client,
+            client_factory=lambda _account: client,
         ),
         configured=True,
         folders=FolderStore(tmp_path / "drive"),
@@ -157,7 +157,7 @@ class _SaveClient:
             raise DriveApiError("Arquivo não encontrado no Drive.", status=404)
         return DriveFile(id=folder_id, name="Teste", mime_type=FOLDER_MIME)
 
-    def exists(self, parent: str | None, name: str) -> bool:
+    def exists(self, _parent: str | None, name: str) -> bool:
         return name in self.names
 
     def upload(
@@ -286,7 +286,7 @@ def test_authorize_folder_stores_the_grant(tmp_path: Path) -> None:
         tmp_path,
         drive_pick.PickedFiles(ids=("pasta",), access_token="curto"),
     )
-    session.service.deps.client_for_pick = lambda token: _PickClient()
+    session.service.deps.client_for_pick = lambda _token: _PickClient()
 
     grant = asyncio.run(session.authorize_folder(_account()))
 
@@ -303,7 +303,7 @@ def test_authorize_folder_rejects_a_file_and_cancel_returns_none(
         tmp_path,
         drive_pick.PickedFiles(ids=("arquivo",), access_token="curto"),
     )
-    session.service.deps.client_for_pick = lambda token: _PickClient(XLSX_MIME)
+    session.service.deps.client_for_pick = lambda _token: _PickClient(XLSX_MIME)
 
     with pytest.raises(DriveApiError, match="não é uma pasta"):
         asyncio.run(session.authorize_folder(_account()))
@@ -413,18 +413,18 @@ class _FakeDrive:
             self.accounts[0] if not wanted else None,
         )
 
-    def folder_grant(self, account: accounts.Account, folder_id: str):
+    def folder_grant(self, _account: accounts.Account, _folder_id: str):
         return self.grant
 
     def forget_folder(self, account: accounts.Account, folder_id: str) -> None:
         self.forgotten.append((account.email, folder_id))
         self.grant = None
 
-    async def authorize_folder(self, account: accounts.Account):
+    async def authorize_folder(self, _account: accounts.Account):
         self.authorized += 1
         return self.grant
 
-    async def save_to_drive(self, account, items, folder):
+    async def save_to_drive(self, _account, items, folder):
         if self.saved_error is not None:
             raise self.saved_error
         return [
@@ -438,7 +438,7 @@ class _FakeDrive:
         ]
 
 
-def _layout(tmp_path: Path, drive: _FakeDrive) -> tuple[ToolLayout, _FakePage]:
+def _layout(_tmp_path: Path, drive: _FakeDrive) -> tuple[ToolLayout, _FakePage]:
     layout = ToolLayout("Teste", "Descrição", drive=drive)  # type: ignore[arg-type]
     page = _FakePage()
     layout._page = lambda: page  # type: ignore[method-assign]
@@ -451,11 +451,11 @@ def _cached_layout(
     monkeypatch: pytest.MonkeyPatch,
 ) -> tuple[ToolLayout, _FakePage]:
     layout, page = _layout(tmp_path, drive)
-    monkeypatch.setattr(drive_cache, "is_cached", lambda path: True)
+    monkeypatch.setattr(drive_cache, "is_cached", lambda _path: True)
     monkeypatch.setattr(
         drive_cache,
         "origins",
-        lambda paths: [
+        lambda _paths: [
             drive_cache.DriveOrigin(
                 file_id="id",
                 name=NOME,
@@ -464,7 +464,7 @@ def _cached_layout(
             )
         ],
     )
-    monkeypatch.setattr(drive_cache, "parents", lambda paths: ("pasta",))
+    monkeypatch.setattr(drive_cache, "parents", lambda _paths: ("pasta",))
     layout.state.save_items = [_item()]
     return layout, page
 
@@ -522,11 +522,11 @@ def test_save_without_origin_email_asks_to_open_again(
     monkeypatch.setattr(
         drive_cache,
         "origins",
-        lambda paths: [
+        lambda _paths: [
             drive_cache.DriveOrigin(file_id="id", name=NOME, parent="pasta")
         ],
     )
-    drive.account_for = lambda origins: None  # type: ignore[method-assign]
+    drive.account_for = lambda _origins: None  # type: ignore[method-assign]
 
     layout.drive_flow._save_drive_clicked()
 
@@ -540,7 +540,7 @@ def test_drive_mode_shows_the_drive_button_instead_of_output(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     layout, _ = _layout(tmp_path, _FakeDrive())
-    monkeypatch.setattr(drive_cache, "is_cached", lambda path: True)
+    monkeypatch.setattr(drive_cache, "is_cached", lambda _path: True)
 
     layout.inputs._files_changed([xlsx_file])
 

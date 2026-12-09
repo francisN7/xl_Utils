@@ -160,7 +160,7 @@ class DriveSaveFlow:
         except drive_auth.DriveError as error:
             self._host.saver.save_failed(error)
             return
-        except Exception as error:  # noqa: BLE001 - falha de autorização
+        except Exception as error:  # falha de autorização
             self._host.saver.save_failed(
                 SaveError(f"Falha ao autorizar a pasta: {error}")
             )
@@ -224,7 +224,7 @@ class DriveSaveFlow:
         except (drive_auth.DriveError, SaveError) as error:
             self._host.saver.save_failed(error)
             return
-        except Exception as error:  # noqa: BLE001 - falha de gravação
+        except Exception as error:  # falha de gravação
             self._host.saver.save_failed(
                 SaveError(f"Falha ao salvar no Drive: {error}")
             )

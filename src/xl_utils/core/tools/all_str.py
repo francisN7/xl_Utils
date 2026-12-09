@@ -25,7 +25,7 @@ def prepare_workbook(path: Path) -> dict[str, pd.DataFrame]:
     """
     try:
         sheets = read_workbook(path, dtype=str)
-    except Exception as error:  # noqa: BLE001 - qualquer falha ganha um retry
+    except Exception as error:  # qualquer falha ganha um retry
         sheets = _read_with_repair(path, error)
 
     return {name: frame.map(remove_emojis) for name, frame in sheets.items()}
@@ -53,7 +53,7 @@ def _read_with_repair(
 
     try:
         return {"Planilha1": _read_csv_loose(path, dtype=str, nrows=None)}
-    except Exception as error:  # noqa: BLE001 - devolve uma falha única e clara
+    except Exception as error:  # devolve uma falha única e clara
         raise WorkbookReadError(
             f"Não foi possível ler {path.name}: {original}"
         ) from error

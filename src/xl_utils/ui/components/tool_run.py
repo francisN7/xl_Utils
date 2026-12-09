@@ -180,7 +180,7 @@ class RunController:
         except InputError as error:
             failure = error
             self._fail(error, "Confira a seleção")
-        except Exception as error:  # noqa: BLE001 - mostra qualquer falha na UI
+        except Exception as error:  # mostra qualquer falha na UI
             failure = error
             self._fail(error, "Falha inesperada", include_type=True)
         else:

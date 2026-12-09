@@ -110,7 +110,7 @@ def _import_plugin(plugin_dir: Path, manifest: PluginManifest) -> LoadedPlugin:
         ready = True
     except PluginLoadError:
         raise
-    except Exception as error:  # noqa: BLE001 - o erro do plugin vira diagnóstico
+    except Exception as error:  # o erro do plugin vira diagnóstico
         raise PluginLoadError(
             "plugin_import_failed",
             f"{manifest.id}: falha ao importar {manifest.entrypoint}: "

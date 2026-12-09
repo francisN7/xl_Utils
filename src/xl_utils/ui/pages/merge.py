@@ -488,7 +488,7 @@ def _inspect(sources: Sequence[tuple[Path, set[str]]]) -> tuple[list[ColumnRef],
     """Lê os cabeçalhos das abas marcadas e devolve o texto da dica."""
     try:
         refs = inspect_columns(sources)
-    except Exception as error:  # noqa: BLE001 - erro exibido no cartão de opções
+    except Exception as error:  # erro exibido no cartão de opções
         return [], f"Não foi possível ler as colunas: {error}"
     if not refs:
         return [], "Nenhuma coluna encontrada nas abas marcadas."

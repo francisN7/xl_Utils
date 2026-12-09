@@ -62,7 +62,7 @@ class SaveController:
                 destination = await self._save_picker.get_directory_path(
                     dialog_title="Selecione a pasta de destino",
                 )
-        except Exception as error:  # noqa: BLE001 - mantém a prévia utilizável
+        except Exception as error:  # mantém a prévia utilizável
             self.save_failed(SaveError(f"Não foi possível abrir o seletor: {error}"))
             return
         if not destination:
@@ -105,7 +105,7 @@ class SaveController:
         except SaveError as error:
             self.save_failed(error)
             return
-        except Exception as error:  # noqa: BLE001 - falha de escrita tipada aqui
+        except Exception as error:  # falha de escrita tipada aqui
             self.save_failed(SaveError(f"Falha ao salvar: {error}"))
             return
         finally:

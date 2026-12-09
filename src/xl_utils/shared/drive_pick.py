@@ -139,7 +139,7 @@ def pick_files(
 def _exchange(flow: InstalledAppFlow, code: str) -> str:
     try:
         payload = flow.fetch_token(code=code)
-    except Exception as error:  # noqa: BLE001 - vira mensagem segura
+    except Exception as error:  # vira mensagem segura
         raise DriveAuthError(_friendly(error)) from error
     access = payload.get("access_token") if isinstance(payload, dict) else None
     return access if isinstance(access, str) else ""
@@ -229,7 +229,7 @@ class _PickerServer:
             # travar o laço de espera, que também confere cancelar e prazo.
             timeout = HANDLER_TIMEOUT
 
-            def log_message(self, *args: object) -> None:
+            def log_message(self, *_args: object) -> None:
                 return
 
             def do_GET(self) -> None:

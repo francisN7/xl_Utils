@@ -167,7 +167,7 @@ class LogSection:
                 self._clipboard = ft.Clipboard()
                 page.services.append(self._clipboard)
             await self._clipboard.set(text)
-        except Exception:  # noqa: BLE001 - o aviso diz que não copiou
+        except Exception:  # o aviso diz que não copiou
             self._copy_result(COPY_FAILED)
             return
         self._copy_result(done)

@@ -212,7 +212,7 @@ def authorize(
         raise DriveAuthError(
             "Tempo esgotado esperando o navegador. Tente entrar de novo."
         ) from error
-    except Exception as error:  # noqa: BLE001 - toda falha vira mensagem segura
+    except Exception as error:  # toda falha vira mensagem segura
         raise DriveAuthError(_friendly(error)) from error
 
     if not credentials.refresh_token:

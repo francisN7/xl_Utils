@@ -48,7 +48,7 @@ class _FakeGoogle:
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
-            def log_message(self, *args: object) -> None:
+            def log_message(self, *_args: object) -> None:
                 return
 
             def do_GET(self) -> None:
@@ -141,7 +141,12 @@ class _Browser:
         self.urls: list[str] = []
         self._follow = follow
 
-    def open(self, url: str, new: int = 0, autoraise: bool = True) -> bool:
+    def open(
+        self,
+        url: str,
+        new: int = 0,  # noqa: ARG002  # assinatura de webbrowser, chamado por nome
+        autoraise: bool = True,  # noqa: ARG002  # idem, oauthlib chama por nome
+    ) -> bool:
         self.urls.append(url)
         if self._follow:
             threading.Thread(target=self._fetch, args=(url,), daemon=True).start()
@@ -157,7 +162,7 @@ class _Browser:
 @pytest.fixture
 def browser(monkeypatch: pytest.MonkeyPatch) -> _Browser:
     controller = _Browser()
-    monkeypatch.setattr(webbrowser, "get", lambda name=None: controller)
+    monkeypatch.setattr(webbrowser, "get", lambda _name=None: controller)
     return controller
 
 
@@ -185,9 +190,9 @@ def test_picker_asks_only_for_drive_file_and_online_access(
     assert "allow_multiple" not in google.query
 
 
+@pytest.mark.usefixtures("browser")
 def test_picker_returns_the_chosen_ids_and_the_short_token(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     picked = pick_files(_client(google), timeout=10)
 
@@ -198,27 +203,27 @@ def test_picker_returns_the_chosen_ids_and_the_short_token(
     assert google.token_calls == 1
 
 
+@pytest.mark.usefixtures("browser")
 def test_multiple_is_requested_when_the_tool_accepts_several_files(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     pick_files(_client(google), multiple=True, timeout=10)
 
     assert google.query["allow_multiple"] == ["true"]
 
 
+@pytest.mark.usefixtures("browser")
 def test_login_hint_preselects_the_account_chosen_in_the_app(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     pick_files(_client(google), login_hint="ana@example.com", timeout=10)
 
     assert google.query["login_hint"] == ["ana@example.com"]
 
 
+@pytest.mark.usefixtures("browser")
 def test_file_picker_shows_only_spreadsheets_and_navigable_folders(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     pick_files(_client(google), timeout=10)
 
@@ -227,9 +232,9 @@ def test_file_picker_shows_only_spreadsheets_and_navigable_folders(
     assert "allow_folder_selection" not in google.query
 
 
+@pytest.mark.usefixtures("browser")
 def test_folder_picker_restricts_the_results_to_folders(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     pick_files(_client(google), folders=True, timeout=10)
 
@@ -238,9 +243,9 @@ def test_folder_picker_restricts_the_results_to_folders(
     assert "allow_multiple" not in google.query
 
 
+@pytest.mark.usefixtures("browser")
 def test_cancelled_picker_is_not_an_error(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     google.error = "access_denied"
 
@@ -250,9 +255,9 @@ def test_cancelled_picker_is_not_an_error(
     assert picked.access_token == ""
 
 
+@pytest.mark.usefixtures("browser")
 def test_closing_the_picker_after_consent_is_a_cancel(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     google.cancelled_before_pick = True
 
@@ -262,9 +267,9 @@ def test_closing_the_picker_after_consent_is_a_cancel(
     assert google.token_calls == 0
 
 
+@pytest.mark.usefixtures("browser")
 def test_a_state_from_another_request_is_rejected(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     google.wrong_state = True
 
@@ -281,9 +286,9 @@ def test_no_redirect_times_out(google: _FakeGoogle) -> None:
     assert "Tempo esgotado" in str(error.value)
 
 
+@pytest.mark.usefixtures("browser")
 def test_refused_token_never_leaks_the_secret(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     google.refuse_token = True
 

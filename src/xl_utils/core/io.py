@@ -153,7 +153,7 @@ def read_headers(path: Path) -> dict[str, list[str]]:
                     name: [str(column) for column in frame.columns]
                     for name, frame in read_workbook(path, dtype=str).items()
                 }
-    except Exception as error:  # noqa: BLE001 - devolve uma falha única e clara
+    except Exception as error:  # devolve uma falha única e clara
         raise WorkbookReadError(
             f"Não foi possível ler as colunas de {path.name}: {error}"
         ) from error
@@ -301,7 +301,7 @@ def _read_csv_loose(
                 keep_default_na=False,
                 nrows=nrows,
             )
-        except Exception as error:  # noqa: BLE001 - tenta o próximo encoding
+        except Exception as error:  # tenta o próximo encoding
             last_error = error
 
     assert last_error is not None
@@ -312,7 +312,7 @@ def _excel_sheet_names(path: Path, *, engine: str) -> list[str]:
     try:
         with pd.ExcelFile(path, engine=engine) as workbook:
             return [str(name) for name in workbook.sheet_names]
-    except Exception as error:  # noqa: BLE001 - devolve uma falha única e clara
+    except Exception as error:  # devolve uma falha única e clara
         raise WorkbookReadError(
             f"Não foi possível listar as abas de {path.name}: {error}"
         ) from error
@@ -321,7 +321,7 @@ def _excel_sheet_names(path: Path, *, engine: str) -> list[str]:
 def _list_html_sheets(path: Path) -> list[str]:
     try:
         return list(read_workbook(path, dtype=str))
-    except Exception as error:  # noqa: BLE001 - devolve uma falha única e clara
+    except Exception as error:  # devolve uma falha única e clara
         raise WorkbookReadError(
             f"Não foi possível listar as abas de {path.name}: {error}"
         ) from error

@@ -248,7 +248,7 @@ class DriveService:
         for item in parts:
             try:
                 data = dump_workbook(item.sheets)
-            except Exception as error:  # noqa: BLE001 - vira falha de gravação
+            except Exception as error:  # vira falha de gravação
                 raise SaveError(
                     f"Não foi possível preparar {item.suggested_name}: {error}"
                 ) from error

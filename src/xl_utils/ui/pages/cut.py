@@ -176,7 +176,7 @@ class CutOptions:
             columns = sheet_columns(
                 [(path, selected) for path, selected in sources if selected]
             )
-        except Exception as error:  # noqa: BLE001 - erro exibido no cartão de opções
+        except Exception as error:  # erro exibido no cartão de opções
             self._set_columns((), {})
             return f"Não foi possível ler as colunas: {error}"
         self._set_columns(signature, columns)

@@ -518,7 +518,7 @@ def _drive_session(
     )
     asyncio.run(session.connect())
     client = _FakeClient(fail=fail)
-    session.service.deps.client_for_pick = lambda token: client
+    session.service.deps.client_for_pick = lambda _token: client
     return session, client, calls
 
 
@@ -703,7 +703,7 @@ def _web_session(
     cache_root,
     *,
     web_picker,
-    token_for=lambda account: "acesso-da-conta",
+    token_for=lambda _account: "acesso-da-conta",
     config: PickerConfig | None = _PICKER,
 ) -> tuple[DriveSession, list[dict[str, object]]]:
     desktop: list[dict[str, object]] = []
@@ -725,7 +725,7 @@ def _web_session(
         configured=True,
     )
     asyncio.run(session.connect())
-    session.service.deps.client_factory = lambda account: _FakeClient()
+    session.service.deps.client_factory = lambda _account: _FakeClient()
     return session, desktop
 
 
@@ -760,7 +760,7 @@ def test_without_a_picker_key_the_desktop_picker_is_used(
     session, desktop = _web_session(
         store,
         tmp_path,
-        web_picker=lambda *args, **kwargs: web.append(args),
+        web_picker=lambda *args, **_kwargs: web.append(args),
         config=None,
     )
 
@@ -776,13 +776,13 @@ def test_a_refused_token_is_a_message_before_the_browser_opens(
 ) -> None:
     web: list[object] = []
 
-    def refused(account: accounts.Account) -> str:
+    def refused(_account: accounts.Account) -> str:
         raise drive_auth.DriveAuthError("O Google recusou a renovação desta conta.")
 
     session, _ = _web_session(
         store,
         tmp_path,
-        web_picker=lambda *args, **kwargs: web.append(args),
+        web_picker=lambda *args, **_kwargs: web.append(args),
         token_for=refused,
     )
 
@@ -820,7 +820,7 @@ def test_cancel_pick_releases_the_waiting_picker(
     store: accounts.AccountStore,
     tmp_path,
 ) -> None:
-    def web_picker(config, token, *, cancel, **kwargs):
+    def web_picker(_config, _token, *, cancel, **_kwargs):
         session.cancel_pick()
         assert cancel.is_set()
         return drive_pick.PickedFiles()

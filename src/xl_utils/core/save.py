@@ -112,7 +112,7 @@ def save_item(
                     overwrite=overwrite and len(parts) == 1,
                 )
             )
-        except Exception as error:  # noqa: BLE001 - uma falha tipada para a UI
+        except Exception as error:  # uma falha tipada para a UI
             raise SaveError(
                 f"Não foi possível salvar {target.name}: {error}"
             ) from error

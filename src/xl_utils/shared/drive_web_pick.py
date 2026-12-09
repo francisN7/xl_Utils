@@ -339,7 +339,7 @@ class _PickerPage:
             # travar o laço de espera, que também confere cancelar e prazo.
             timeout = 5
 
-            def log_message(self, *args: object) -> None:
+            def log_message(self, *_args: object) -> None:
                 return  # a página carrega o token: nada de log de acesso
 
             def do_GET(self) -> None:

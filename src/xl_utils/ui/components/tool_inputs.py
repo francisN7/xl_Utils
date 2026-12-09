@@ -237,7 +237,7 @@ class InputController:
         for path in files:
             try:
                 names[path] = list_sheets(path, self._accepted)
-            except Exception as error:  # noqa: BLE001 - erro exibido no seletor
+            except Exception as error:  # erro exibido no seletor
                 failures.append(f"{path.name}: {error}")
         return names, failures
 
@@ -261,7 +261,7 @@ class InputController:
             host.result.set_idle(self.idle_message())
         self._selection_changed(host.state.selected_sheets)
 
-    def _selection_changed(self, selection: dict[Path, set[str]]) -> None:
+    def _selection_changed(self, _selection: dict[Path, set[str]]) -> None:
         if not self._host.state.files:
             return
         self.update_summary()

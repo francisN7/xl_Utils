@@ -52,7 +52,7 @@ class _FakeGoogle:
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
-            def log_message(self, *args: object) -> None:
+            def log_message(self, *_args: object) -> None:
                 return
 
             def do_GET(self) -> None:
@@ -151,7 +151,12 @@ class _Browser:
         self.urls: list[str] = []
         self._follow = follow
 
-    def open(self, url: str, new: int = 0, autoraise: bool = True) -> bool:
+    def open(
+        self,
+        url: str,
+        new: int = 0,  # noqa: ARG002  # assinatura de webbrowser, chamado por nome
+        autoraise: bool = True,  # noqa: ARG002  # idem, oauthlib chama por nome
+    ) -> bool:
         self.urls.append(url)
         if self._follow:
             threading.Thread(target=self._fetch, args=(url,), daemon=True).start()
@@ -167,7 +172,7 @@ class _Browser:
 @pytest.fixture
 def browser(monkeypatch: pytest.MonkeyPatch) -> _Browser:
     controller = _Browser()
-    monkeypatch.setattr(webbrowser, "get", lambda name=None: controller)
+    monkeypatch.setattr(webbrowser, "get", lambda _name=None: controller)
     return controller
 
 
@@ -201,9 +206,9 @@ def test_login_completes_with_pkce_state_and_ephemeral_port(
     assert "access_type=offline" in browser.urls[0]
 
 
+@pytest.mark.usefixtures("browser")
 def test_login_denied_is_reported_without_hanging(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     google.deny = True
 
@@ -213,9 +218,9 @@ def test_login_denied_is_reported_without_hanging(
     assert "cancelada" in str(error.value)
 
 
+@pytest.mark.usefixtures("browser")
 def test_login_rejects_a_state_from_another_request(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     google.wrong_state = True
 
@@ -231,7 +236,7 @@ def test_login_times_out_when_the_browser_never_returns(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     controller = _Browser(follow=False)
-    monkeypatch.setattr(webbrowser, "get", lambda name=None: controller)
+    monkeypatch.setattr(webbrowser, "get", lambda _name=None: controller)
 
     with pytest.raises(drive_auth.DriveAuthError) as error:
         drive_auth.authorize(_client(google), timeout=1)
@@ -239,9 +244,9 @@ def test_login_times_out_when_the_browser_never_returns(
     assert "Tempo esgotado" in str(error.value)
 
 
+@pytest.mark.usefixtures("browser")
 def test_login_never_leaks_the_token_in_the_error(
     google: _FakeGoogle,
-    browser: _Browser,
 ) -> None:
     google.deny = True
 
