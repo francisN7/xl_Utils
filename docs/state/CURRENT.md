@@ -5,7 +5,7 @@
 ## Sessão
 
 - **Última concluída:** S42b — entrada de imagem (`accepted`, Drive, aba IMAGEM) e spike da tabela (`docs/reference/spike-s42b-tabela.md`)
-- **Próxima:** S42c — núcleo da tabela em `core/` (`docs/sessions/S42c-tabela-core.md`); depois S42d (UI), S42e (build), S42f (teste completo) e S43
+- **Próxima:** S42c — núcleo da tabela em `core/` (`docs/sessions/S42c1-tabela-pagina.md`); depois S42d (UI), S42e (build), S42f (teste completo) e S43
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
 - **Retorno:** `f958232` — S42a: encerramento (último antes da S42b)
 - **Decisões:** ADRs 0015–0039 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a).
