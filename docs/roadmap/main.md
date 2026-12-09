@@ -35,7 +35,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S41j | Camadas (T2, fragmento 3): regra de I/O do Drive em `shared/drive_service.py`, `plugin_cli.py` sem Flet e contrato de camadas por `ast` em `tests/test_layers.py`. | Contrato falhando de propósito num caso de teste; verificador verde (978 testes); detalhe nos commits `S41j:` e no ADR 0002. | [x] |
 | S41k | Ruff (T3, fragmento 4): `RUF100` e `ARG` ligados; 24 `noqa` sem uso saem (motivo vira comentário); `ARG` zerado em `src/` (`_`) e em `tests/` (`usefixtures`, `_` e 6 `noqa` com motivo para o que o código real chama por nome); sem ignore por pasta. | Lint, formato, pyright, docs e 979 testes verdes, sem mudar asserções; detalhe no commit `S41k:`. | [x] |
 | S42a | OCR, fragmento 1: `core/ocr.py` lê PNG, TIFF multipágina e PDF escaneado (tesserocr, `por` do tessdata_best em `ocr_data/`), com o filtro do `all_str`. | Imagens fictícias viram texto nos testes; lint, formato, pyright, docs e 992 testes verdes; detalhe nos commits `S42a:`. | [x] |
-| S42b | Converter PDF para XLSX, fragmento 2: entrada de imagem (seletor, Drive, aba IMAGEM) e spike da reconstrução de tabela (grade e posição). | — | [ ] |
+| S42b | Converter PDF para XLSX, fragmento 2: entrada de imagem (seletor, Drive, aba IMAGEM) e spike da reconstrução de tabela (grade e posição). | Lote 1: `accepted` no lugar de `accepts_pdf`, MIMEs de imagem, aba IMAGEM. Spike: grade com recuo para posição, 98% das células na captura do dono e 99–100% nas fictícias ([`reference/spike-s42b-tabela.md`](../reference/spike-s42b-tabela.md)); lint, formato, pyright, docs e testes verdes; commits `S42b:`. | [x] |
 | S42c | Converter PDF para XLSX, fragmento 3: núcleo da tabela em `core/` (palavras, grade/posição, aba TEXTO). | — | [ ] |
 | S42d | Converter PDF para XLSX, fragmento 4: controller, página, registro, aviso do CNJ e docs. | — | [ ] |
 | S42e | OCR, fragmento 5: `flet pack`, instalador, AppImage, ADR e `ajuda.html`. | — | [ ] |
@@ -172,14 +172,15 @@ confere isso no CI; não há verificador de tipos; `ui/components/tool_layout.py
 (685), `ui/components/result_panel.py` (553) e `ui/pages/plugins.py` (537)
 passam do alerta de 500 linhas.
 
-#### 11. OCR: PDF escaneado ou imagem para planilha → S42
+#### 11. Converter PDF para XLSX (tabela em PDF ou imagem) → S42
 
-Ferramenta nova: recebe PDF escaneado ou imagem, sem texto selecionável,
-reconhece o texto por OCR e gera `.xlsx` ou `.csv`. O motor de OCR, o peso dele
-no instalador e o formato da saída se decidem na sessão. Para aceitar PDF do
-Drive, a ferramenta passa `(*SPREADSHEET_MIMES, PDF_MIME)` em `mimetypes` até
-`DriveSession.open_from_drive` (o catálogo já tem `PDF_MIME`, S24); imagem pede
-MIME novo no catálogo de `shared/drive.py`.
+Ferramenta nova: recebe PDF (com texto, escaneado ou misto) ou imagem de uma
+planilha e devolve um `.xlsx` com a tabela em células, mais a aba `TEXTO` com o
+que ficou fora dela. Fragmentada: S42a motor de OCR (`core/ocr.py`), S42b imagem
+na entrada e spike da tabela
+([`../reference/spike-s42b-tabela.md`](../reference/spike-s42b-tabela.md)), S42c
+núcleo em `core/`, S42d controller, página e docs, S42e build (`flet pack`,
+instalador, AppImage, ADR do motor). Saída só `.xlsx` (ADR 0008).
 
 #### 12. Lançamento da 0.5.0 → S43
 
