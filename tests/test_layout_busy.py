@@ -11,10 +11,11 @@ import pytest
 
 from xl_utils.core.save import SaveItem
 from xl_utils.shared import accounts, drive_auth, drive_pick
+from xl_utils.shared.drive_service import DriveDeps, DriveSaved, FolderPickAborted
 from xl_utils.shared.drive_store import FolderGrant, FolderStore
 from xl_utils.shared.profiles import Profile
 from xl_utils.ui.components.tool_layout import ToolLayout
-from xl_utils.ui.drive import DriveSaved, DriveSession, FolderPickAborted
+from xl_utils.ui.drive import DriveSession
 
 NOME = "saida.xlsx"
 
@@ -190,9 +191,11 @@ def _session(tmp_path: Path, picker) -> DriveSession:
     )
     return DriveSession(
         store=store,
+        deps=DriveDeps(
+            picker=picker,
+            picker_config=lambda: None,
+        ),
         configured=True,
-        picker=picker,
-        picker_config=lambda: None,
         folders=FolderStore(tmp_path / "drive"),
     )
 

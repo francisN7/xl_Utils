@@ -21,11 +21,12 @@ from xl_utils.shared.drive import (
     DriveFile,
     FolderPermissionError,
 )
+from xl_utils.shared.drive_service import DriveDeps, DriveSaved, PartialDriveSave
 from xl_utils.shared.drive_store import FolderGrant, FolderStore
 from xl_utils.shared.profiles import Profile
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.components.tool_layout import ToolLayout
-from xl_utils.ui.drive import DriveSaved, DriveSession, PartialDriveSave
+from xl_utils.ui.drive import DriveSession
 
 NOME = "saida.xlsx"
 
@@ -137,8 +138,10 @@ def _save_session(tmp_path: Path, client: Any) -> DriveSession:
     )
     return DriveSession(
         store=store,
+        deps=DriveDeps(
+            client_factory=lambda account: client,
+        ),
         configured=True,
-        client_factory=lambda account: client,
         folders=FolderStore(tmp_path / "drive"),
     )
 
@@ -269,8 +272,10 @@ def _folder_session(
 
     session = DriveSession(
         store=store,
+        deps=DriveDeps(
+            picker=picker,
+        ),
         configured=True,
-        picker=picker,
         folders=FolderStore(tmp_path / "drive"),
     )
     return session, calls
@@ -281,7 +286,7 @@ def test_authorize_folder_stores_the_grant(tmp_path: Path) -> None:
         tmp_path,
         drive_pick.PickedFiles(ids=("pasta",), access_token="curto"),
     )
-    session._client_for_pick = lambda token: _PickClient()  # type: ignore[method-assign]
+    session.service.deps.client_for_pick = lambda token: _PickClient()
 
     grant = asyncio.run(session.authorize_folder(_account()))
 
@@ -298,7 +303,7 @@ def test_authorize_folder_rejects_a_file_and_cancel_returns_none(
         tmp_path,
         drive_pick.PickedFiles(ids=("arquivo",), access_token="curto"),
     )
-    session._client_for_pick = lambda token: _PickClient(XLSX_MIME)  # type: ignore[method-assign]
+    session.service.deps.client_for_pick = lambda token: _PickClient(XLSX_MIME)
 
     with pytest.raises(DriveApiError, match="não é uma pasta"):
         asyncio.run(session.authorize_folder(_account()))

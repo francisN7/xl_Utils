@@ -18,7 +18,7 @@ from xl_utils.ui.components.result_log import LogSection
 from xl_utils.ui.components.result_status import StatusHeader
 
 if TYPE_CHECKING:
-    from xl_utils.ui.drive import DriveSaved
+    from xl_utils.shared.drive_service import DriveSaved
 
 # “Salvando” usa ``running`` e falha de gravação usa ``ready``: quem lê o
 # estado (fim da execução, aviso de abas) trata os dois como os originais.

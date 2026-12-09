@@ -13,6 +13,7 @@ from xl_utils.shared.drive import (
     DriveApiError,
     DriveFile,
 )
+from xl_utils.shared.drive_service import DriveDeps
 from xl_utils.shared.drive_web_pick import PickerConfig
 from xl_utils.ui.components.top_menu import TopMenu
 from xl_utils.ui.drive import DriveSession
@@ -49,7 +50,9 @@ def _account(email: str) -> accounts.Account:
 def _session(store: accounts.AccountStore, email: str) -> DriveSession:
     return DriveSession(
         store=store,
-        authorize=lambda: _account(email),
+        deps=DriveDeps(
+            authorize=lambda: _account(email),
+        ),
         configured=True,
     )
 
@@ -204,7 +207,9 @@ def test_failure_keeps_the_previous_accounts(store: accounts.AccountStore) -> No
     asyncio.run(_session(store, "ana@example.com").connect())
     failing = DriveSession(
         store=store,
-        authorize=lambda: (_ for _ in ()).throw(RuntimeError("boom")),
+        deps=DriveDeps(
+            authorize=lambda: (_ for _ in ()).throw(RuntimeError("boom")),
+        ),
         configured=True,
     )
 
@@ -236,7 +241,11 @@ def test_configuration_error_reaches_the_user(store: accounts.AccountStore) -> N
 
     session = DriveSession(
         store=store,
-        authorize=lambda: (_ for _ in ()).throw(DriveConfigError("falta o client_id")),
+        deps=DriveDeps(
+            authorize=lambda: (_ for _ in ()).throw(
+                DriveConfigError("falta o client_id")
+            ),
+        ),
         configured=True,
     )
 
@@ -337,7 +346,9 @@ def test_missing_configuration_blocks_login(store: accounts.AccountStore) -> Non
         calls.append(1)
         return _account("ana@example.com")
 
-    session = DriveSession(store=store, authorize=authorize, configured=False)
+    session = DriveSession(
+        store=store, deps=DriveDeps(authorize=authorize), configured=False
+    )
 
     asyncio.run(session.connect())
 
@@ -363,7 +374,9 @@ def test_import_client_enables_login(
     )
     session = DriveSession(
         store=store,
-        authorize=lambda: _account("ana@example.com"),
+        deps=DriveDeps(
+            authorize=lambda: _account("ana@example.com"),
+        ),
         configured=False,
     )
 
@@ -382,7 +395,9 @@ def test_import_client_reports_a_bad_file(
     source.write_text("{}", encoding="utf-8")
     session = DriveSession(
         store=store,
-        authorize=lambda: _account("ana@example.com"),
+        deps=DriveDeps(
+            authorize=lambda: _account("ana@example.com"),
+        ),
         configured=False,
     )
 
@@ -410,7 +425,9 @@ def test_first_login_imports_the_client_then_connects(
     )
     session = DriveSession(
         store=store,
-        authorize=lambda: _account("ana@example.com"),
+        deps=DriveDeps(
+            authorize=lambda: _account("ana@example.com"),
+        ),
         configured=False,
     )
 
@@ -431,7 +448,9 @@ def test_first_login_stops_when_the_picker_is_cancelled(
 ) -> None:
     session = DriveSession(
         store=store,
-        authorize=lambda: _account("ana@example.com"),
+        deps=DriveDeps(
+            authorize=lambda: _account("ana@example.com"),
+        ),
         configured=False,
     )
     menu = TopMenu(session, importer=_FakeImporter(ok=False))
@@ -490,14 +509,16 @@ def _drive_session(
 
     session = DriveSession(
         store=store,
-        authorize=lambda: _account("ana@example.com"),
+        deps=DriveDeps(
+            authorize=lambda: _account("ana@example.com"),
+            picker=picker,
+            cache_root=cache_root,
+        ),
         configured=True,
-        picker=picker,
-        cache_root=cache_root,
     )
     asyncio.run(session.connect())
     client = _FakeClient(fail=fail)
-    session._client_for_pick = lambda token: client
+    session.service.deps.client_for_pick = lambda token: client
     return session, client, calls
 
 
@@ -582,9 +603,11 @@ def test_open_from_drive_without_an_account_explains(
     calls: list[object] = []
     session = DriveSession(
         store=store,
-        picker=lambda **kwargs: calls.append(kwargs),
+        deps=DriveDeps(
+            picker=lambda **kwargs: calls.append(kwargs),
+            cache_root=tmp_path,
+        ),
         configured=True,
-        cache_root=tmp_path,
     )
 
     paths = asyncio.run(session.open_from_drive())
@@ -691,16 +714,18 @@ def _web_session(
 
     session = DriveSession(
         store=store,
-        authorize=lambda: _account("ana@example.com"),
+        deps=DriveDeps(
+            authorize=lambda: _account("ana@example.com"),
+            picker=picker,
+            web_picker=web_picker,
+            picker_config=lambda: config,
+            token_for=token_for,
+            cache_root=cache_root,
+        ),
         configured=True,
-        picker=picker,
-        web_picker=web_picker,
-        picker_config=lambda: config,
-        token_for=token_for,
-        cache_root=cache_root,
     )
     asyncio.run(session.connect())
-    session._client_factory = lambda account: _FakeClient()
+    session.service.deps.client_factory = lambda account: _FakeClient()
     return session, desktop
 
 
@@ -777,10 +802,12 @@ def test_a_half_filled_picker_config_is_explained(
 
     session = DriveSession(
         store=store,
-        authorize=lambda: _account("ana@example.com"),
+        deps=DriveDeps(
+            authorize=lambda: _account("ana@example.com"),
+            picker_config=broken,
+            cache_root=tmp_path,
+        ),
         configured=True,
-        picker_config=broken,
-        cache_root=tmp_path,
     )
     asyncio.run(session.connect())
 

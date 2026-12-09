@@ -49,7 +49,9 @@ flowchart LR
 
 As setas mostram quem importa quem: `core/` não importa ninguém de fora dele;
 `shared/` pode usar o core (o `reader` dos plugins lê pelo `prepare_workbook`);
-a UI é a única camada que conhece o Flet.
+a UI é a única camada que conhece o Flet. O teste `tests/test_layers.py`
+verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
+`controllers` e `shared` sem `ui` e sem Flet, e sem ciclos em tempo de execução.
 
 ## Mapa do core
 
@@ -110,6 +112,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `shared/drive_web_pick.py` | Picker JavaScript em `127.0.0.1` com o token da conta (ADR 0026) |
 | `shared/drive.py` | cliente REST da Drive API (ler, exportar, criar) |
 | `shared/drive_cache.py` | cópia local do arquivo aberto e `_origins.json` |
+| `shared/drive_service.py` | `DriveService` e `DriveDeps`: escolher, abrir, autorizar pasta e gravar no Drive, fora da UI thread (S41j) |
 | `shared/drive_store.py` | pastas concedidas por conta (`folders.json`) |
 | `shared/profiles.py` | apelido e foto locais de cada conta |
 | `shared/plugins/api.py` | API pública do plugin: `PluginRequest`, `PluginResult`, `ReadError` |
@@ -120,7 +123,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/theme.py` | `Palette` (tokens Dracula/Alucard, acesso `theme.palette.TOKEN`), `apply` e `restyle` |
 | `ui/assets.py` | acha `assets/` no dev e no executável |
 | `ui/icons.py` | resolve o `[ui] icon` do plugin para um ícone Flet (`extension` se faltar) |
-| `ui/drive.py` | `DriveSession`: estado do Drive, login, abrir e salvar fora da UI thread |
+| `ui/drive.py` | `DriveSession`: estado do Drive, login e ocupação; chama o `DriveService` em `to_thread` |
 | `ui/pages/registry.py` | `TOOLS` e `FOOTER_PAGES`: a lista do que a navegação mostra |
 | `ui/pages/home.py` | `HomePage`: hub com um cartão por nativa e por plugin válido |
 | `ui/pages/all_str.py` | página do Tratamento de Texto |
@@ -181,7 +184,7 @@ flowchart TD
     F --> G["ResultPanel<br/>prévia e “Pronto para salvar”"]
     G --> H{"escolha do usuário"}
     H -->|Salvar / output/| I["core/save.py<br/>grava, divide em _parteN"]
-    H -->|Salvar no Drive| J["ui/drive.py → shared/drive.py<br/>upload na pasta de origem"]
+    H -->|Salvar no Drive| J["ui/drive.py → shared/drive_service.py<br/>upload na pasta de origem"]
 ```
 
 ## Leitura segura
@@ -305,7 +308,7 @@ arquivo escolhido e para o Drive. O limite fica abaixo do teto do Excel
 Para o Google Drive, `core/io.dump_workbook` gera os mesmos bytes em memória,
 sem tocar no disco; `core/paths.free_name` aplica a mesma convenção `_001` a um
 nome de pasta remota. O upload e o destino ficam em `shared/drive.py` e
-`ui/drive.py`.
+`shared/drive_service.py`.
 
 ## Logging e erros
 
@@ -437,8 +440,8 @@ cria o arquivo por upload multipart, lista nomes para não sobrescrever e devolv
 `webViewLink`; `drive_store.py` guarda `drive/folders.json` por conta e pasta.
 `profiles.py` guarda o perfil local de cada conta em `drive/profiles/` (apelido
 em JSON e foto em PNG 256 px, nomeados pelo hash do e-mail; ADR 0031).
-`ui/drive.py` resolve a conta e a pasta, gera o `.xlsx` em memória e grava fora
-da UI thread; `ToolLayout` mostra o diálogo de concessão quando a pasta ainda
+`shared/drive_service.py` resolve a pasta, gera o `.xlsx` em memória e grava; o
+`DriveSession` (`ui/drive.py`) só o chama fora da UI thread; `ToolLayout` mostra o diálogo de concessão quando a pasta ainda
 não foi autorizada e cai na raiz se o usuário recusar. Ver o adendo da S9c ao
 ADR 0018.
 

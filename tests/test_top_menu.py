@@ -49,7 +49,7 @@ def _login(
     """Entra com cada e-mail em ordem; o último fica selecionado."""
     session = DriveSession(store=store, configured=True)
     for email in emails:
-        session._authorize = lambda email=email: _account(email, name)
+        session.service.deps.authorize = lambda email=email: _account(email, name)
         asyncio.run(session.connect())
     return session
 

@@ -3,59 +3,16 @@
 from __future__ import annotations
 
 import asyncio
-import shutil
-import threading
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
-from xl_utils.core.io import dump_workbook
-from xl_utils.core.paths import free_name
-from xl_utils.core.save import SaveError, SaveItem, split_item
-from xl_utils.shared import (
-    accounts,
-    drive_auth,
-    drive_cache,
-    drive_pick,
-    drive_web_pick,
-)
+from xl_utils.core.save import SaveItem
+from xl_utils.shared import accounts, drive_auth, drive_cache
 from xl_utils.shared.accounts import Account, AccountStore
-from xl_utils.shared.drive import (
-    SPREADSHEET_MIMES,
-    DriveApiError,
-    DriveClient,
-    DriveFile,
-    FolderPermissionError,
-    static_token,
-    token_provider,
-)
+from xl_utils.shared.drive import SPREADSHEET_MIMES
+from xl_utils.shared.drive_service import DriveDeps, DriveSaved, DriveService
 from xl_utils.shared.drive_store import FolderGrant, FolderStore
-from xl_utils.shared.drive_web_pick import PickerConfig
 from xl_utils.shared.profiles import Profile, ProfileStore
-
-
-@dataclass(frozen=True, slots=True)
-class DriveSaved:
-    """Um arquivo que acabou de ser gravado no Drive."""
-
-    name: str
-    web_link: str = ""
-    folder_id: str = ""
-    folder_name: str = ""
-
-
-class PartialDriveSave(drive_auth.DriveError):
-    """Placeholder até a correção do E2-7."""
-
-    def __init__(self, message: str, *, saved=(), total: int = 0) -> None:
-        super().__init__(message)
-        self.saved = list(saved)
-        self.total = total
-
-
-class FolderPickAborted(Exception):
-    """O Cancelar da barra desistiu da pasta; não é recusa (ADR 0018)."""
 
 
 class DriveSession:
@@ -68,28 +25,16 @@ class DriveSession:
     def __init__(
         self,
         store: AccountStore | None = None,
-        authorize: Callable[[], Account] | None = None,
         *,
+        deps: DriveDeps | None = None,
         configured: bool | None = None,
-        picker: Callable[..., drive_pick.PickedFiles] | None = None,
-        web_picker: Callable[..., drive_pick.PickedFiles] | None = None,
-        picker_config: Callable[[], PickerConfig | None] | None = None,
-        token_for: Callable[[Account], str] | None = None,
-        client_factory: Callable[[Account], DriveClient] | None = None,
-        cache_root: Path | None = None,
         folders: FolderStore | None = None,
         profiles: ProfileStore | None = None,
     ) -> None:
         self._store = store or AccountStore()
-        self._authorize = authorize or drive_auth.authorize
-        self._picker = picker or drive_pick.pick_files
-        self._web_picker = web_picker or drive_web_pick.pick_in_browser
-        self._picker_config = picker_config or drive_web_pick.load_picker_config
-        self._token_for = token_for or _fresh_token
-        self._pick_cancel: threading.Event | None = None
-        self._client_factory = client_factory or _client_for
-        self._cache_root = cache_root
-        self._folders = folders or FolderStore(root=self._store.root)
+        self.service = DriveService(
+            deps or DriveDeps(), folders or FolderStore(root=self._store.root)
+        )
         self._profiles = profiles or ProfileStore(root=self._store.root)
         self._listeners: list[Callable[[], None]] = []
         self.accounts: list[Account] = []
@@ -161,7 +106,7 @@ class DriveSession:
         self.error = None
         self.notify()
         try:
-            account = await asyncio.to_thread(self._authorize)
+            account = await asyncio.to_thread(self.service.deps.authorize)
             self._store.save(account)
             self._store.set_active(account.email)
         except (drive_auth.DriveError, accounts.AccountsError) as error:
@@ -199,7 +144,7 @@ class DriveSession:
         self.notify()
         try:
             paths = await asyncio.to_thread(
-                self._open_sync, target, multiple, mimetypes
+                self.service.open_sync, target, multiple, mimetypes
             )
         except (drive_auth.DriveError, accounts.AccountsError) as error:
             self.error = str(error)
@@ -212,76 +157,9 @@ class DriveSession:
             self.notify()
         return paths
 
-    def _open_sync(
-        self,
-        account: Account,
-        multiple: bool,
-        mimetypes: Sequence[str],
-    ) -> list[Path]:
-        """Parte bloqueante de :meth:`open_from_drive`."""
-        selection = self._pick(account, multiple=multiple, mimetypes=mimetypes)
-        if selection.cancelled:
-            return []
-        client = (
-            self._client_for_pick(selection.access_token)
-            if selection.access_token
-            else self._client_factory(account)
-        )
-        # Todos os metadados antes de qualquer download: um item fora do tipo
-        # recusa a escolha inteira, sem deixar cópia parcial no cache.
-        files = [client.metadata(file_id) for file_id in selection.ids]
-        _refuse_other_types(files, mimetypes)
-        directory = drive_cache.new_session(self._cache_root)
-        try:
-            paths: list[Path] = []
-            for metadata in files:
-                data, name = client.payload(metadata)
-                origin = drive_cache.DriveOrigin(
-                    file_id=metadata.id,
-                    name=name,
-                    mime_type=metadata.mime_type,
-                    parent=metadata.parents[0] if metadata.parents else "",
-                    account=account.email,
-                )
-                paths.append(drive_cache.store(directory, name, data, origin=origin))
-        except Exception:
-            shutil.rmtree(directory, ignore_errors=True)
-            raise
-        return paths
-
-    def _pick(
-        self,
-        account: Account,
-        cancel: threading.Event | None = None,
-        **options: Any,  # repassados como estão ao Picker de desktop ou ao JS
-    ) -> drive_pick.PickedFiles:
-        """Escolhe no Picker JS quando há API key; senão, no Picker de desktop.
-
-        O Picker JS usa o token da conta, renovado antes de abrir a página: a
-        concessão vale para ele e não há tela de consentimento (ADR 0026). Sem
-        a config do Picker, o de desktop pede um consentimento por escolha.
-        Roda fora da UI thread; :meth:`cancel_pick` interrompe a espera.
-        """
-        cancel = cancel or threading.Event()
-        self._pick_cancel = cancel
-        try:
-            config = self._picker_config()
-            if config is None:
-                return self._picker(login_hint=account.email, cancel=cancel, **options)
-            token = self._token_for(account)
-            return self._web_picker(config, token, cancel=cancel, **options)
-        finally:
-            self._pick_cancel = None
-
     def cancel_pick(self) -> None:
         """Desiste da escolha em curso no navegador; vira escolha vazia."""
-        cancel = self._pick_cancel
-        if cancel is not None:
-            cancel.set()
-
-    def _client_for_pick(self, token: str) -> DriveClient:
-        """Cliente que usa o token curto devolvido pelo próprio Picker."""
-        return DriveClient(static_token(token))
+        self.service.cancel_pick()
 
     def account_for(
         self,
@@ -300,12 +178,12 @@ class DriveSession:
 
     def folder_grant(self, account: Account, folder_id: str) -> FolderGrant | None:
         """Devolve a concessão já guardada para a pasta, se existir."""
-        return self._folders.get(account.email, folder_id)
+        return self.service.folders.get(account.email, folder_id)
 
     def forget_folder(self, account: Account, folder_id: str) -> None:
         """Esquece uma concessão que o Google deixou de aceitar."""
         try:
-            self._folders.forget(account.email, folder_id)
+            self.service.folders.forget(account.email, folder_id)
         except drive_auth.DriveError:
             return
 
@@ -314,8 +192,8 @@ class DriveSession:
 
         Roda fora da UI thread. Recusar no Picker não é erro: devolve ``None``
         para o chamador cair na raiz do Meu Drive. O Cancelar da barra
-        (:meth:`cancel_pick`) levanta :class:`FolderPickAborted` e sessão
-        ocupada é ``DriveError``: nos dois casos nada vai para a raiz.
+        (:meth:`cancel_pick`) levanta ``FolderPickAborted`` (``shared.drive_service``)
+        e sessão ocupada é ``DriveError``: nos dois casos nada vai para a raiz.
         """
         if self.busy:
             raise drive_auth.DriveError("O Google Drive ainda está ocupado.")
@@ -323,31 +201,13 @@ class DriveSession:
         self.error = None
         self.notify()
         try:
-            return await asyncio.to_thread(self._authorize_folder_sync, account)
+            return await asyncio.to_thread(self.service.authorize_folder_sync, account)
         except (drive_auth.DriveError, accounts.AccountsError) as error:
             self.error = str(error)
             raise
         finally:
             self._release()
             self.notify()
-
-    def _authorize_folder_sync(self, account: Account) -> FolderGrant | None:
-        cancel = threading.Event()
-        selection = self._pick(account, cancel, folders=True)
-        if cancel.is_set():
-            raise FolderPickAborted
-        if selection.cancelled:
-            return None
-        folder_id = selection.ids[0]
-        client = (
-            self._client_for_pick(selection.access_token)
-            if selection.access_token
-            else self._client_factory(account)
-        )
-        metadata = client.metadata(folder_id)
-        if not metadata.is_folder:
-            raise DriveApiError("O item escolhido não é uma pasta do Drive.")
-        return self._folders.save(account.email, folder_id, metadata.name)
 
     async def save_to_drive(
         self,
@@ -369,7 +229,7 @@ class DriveSession:
         self.notify()
         try:
             return await asyncio.to_thread(
-                self._save_sync,
+                self.service.save_sync,
                 account,
                 tuple(items),
                 folder,
@@ -377,72 +237,6 @@ class DriveSession:
         finally:
             self._release()
             self.notify()
-
-    def _save_sync(
-        self,
-        account: Account,
-        items: Sequence[SaveItem],
-        folder: FolderGrant | None,
-    ) -> list[DriveSaved]:
-        client = self._client_factory(account)
-        parent = folder.folder_id if folder else None
-        if parent:
-            try:
-                client.metadata(parent)
-            except DriveApiError as error:
-                if error.status in {403, 404}:
-                    raise FolderPermissionError(
-                        "Esta conta não vê a pasta de destino. Use a mesma "
-                        "conta que abriu a planilha e autorize a pasta no "
-                        "seletor do Drive.",
-                        status=error.status,
-                    ) from error
-                raise
-        saved: list[DriveSaved] = []
-        parts = [part for item in items for part in split_item(item)]
-        try:
-            self._upload_parts(client, parts, parent, folder, saved)
-        except Exception as error:
-            if not saved:
-                raise
-            raise PartialDriveSave(
-                f"{len(saved)} de {len(parts)} arquivo(s) gravado(s) antes da "
-                f"falha: {error}",
-                saved=saved,
-                total=len(parts),
-            ) from error
-        return saved
-
-    def _upload_parts(
-        self,
-        client: DriveClient,
-        parts: Sequence[SaveItem],
-        parent: str | None,
-        folder: FolderGrant | None,
-        saved: list[DriveSaved],
-    ) -> None:
-        """Grava parte por parte; ``saved`` guarda o que já chegou ao Drive."""
-        for item in parts:
-            try:
-                data = dump_workbook(item.sheets)
-            except Exception as error:  # noqa: BLE001 - vira falha de gravação
-                raise SaveError(
-                    f"Não foi possível preparar {item.suggested_name}: {error}"
-                ) from error
-            name = free_name(
-                Path(item.suggested_name).stem or "Planilha",
-                ".xlsx",
-                lambda candidate: client.exists(parent, candidate),
-            )
-            uploaded = client.upload(name, data, parent=parent)
-            saved.append(
-                DriveSaved(
-                    name=uploaded.name or name,
-                    web_link=uploaded.web_view_link,
-                    folder_id=parent or "",
-                    folder_name=folder.name if folder else "Meu Drive",
-                )
-            )
 
     def import_client(self, path: Path) -> None:
         """Importa o JSON do cliente OAuth escolhido pelo usuário."""
@@ -501,23 +295,3 @@ class DriveSession:
             self._store.clear_active()
         self.reload()
         self.notify()
-
-
-def _refuse_other_types(files: Sequence[DriveFile], mimetypes: Sequence[str]) -> None:
-    """Rede de segurança do filtro do Picker: nada fora do tipo é baixado."""
-    for file in files:
-        if not file.accepted_by(mimetypes):
-            raise DriveApiError(
-                f"“{file.name}” não é de um tipo que esta ferramenta lê; "
-                "nada foi baixado."
-            )
-
-
-def _fresh_token(account: Account) -> str:
-    """Token de acesso da conta, renovado agora, para entregar ao Picker JS."""
-    return token_provider(account, drive_auth.load_client())(False)
-
-
-def _client_for(account: Account) -> DriveClient:
-    """Monta o cliente da Drive API com o refresh token da conta."""
-    return DriveClient(token_provider(account, drive_auth.load_client()))
