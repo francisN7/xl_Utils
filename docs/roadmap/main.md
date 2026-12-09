@@ -29,7 +29,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S41d | Dez regras duplicadas com fonte única (pasta do app, gravação atômica, prelúdio e log, lote, Recortar, PDF, plugin); seletor cita `.xlsm`/`.htm`. | Teste por fonte nova e ordem do log nas quatro ferramentas; `verificador-visual` nos dois temas; detalhe nos commits `S41d:`. | [x] |
 | S41e | `tool_layout.py` (1216 linhas) dividido: tela no `ToolLayout` (326), entradas, execução, gravação local e Drive em controladores próprios, estado ocupado em `tool_busy` e `OverlayHost` sem ciclo de tipos. | Testes sem mudar asserções (só o acesso); `verificador-visual` nas quatro ferramentas e nos dois temas; detalhe nos commits `S41e:`. | [x] |
 | S41h | `result_panel.py` (578 linhas) dividido: estado único (`PanelKind`, `_apply_state`) e partes de status, ações de salvar e log em módulos próprios. | Testes sem mudar asserções (só o acesso); `verificador-visual` no `--web` nos dois temas; detalhe nos commits `S41h:`. | [x] |
-| S41f | Dividir `manifest.py`, `package.py` e `pages/plugins.py` | — | [ ] |
+| S41f | Contrato de plugins dividido: `manifest.py` (825) em `api_version`, `manifest_model`, `manifest_fields` e `manifest_options` (`_options` por tipo); `package.py` (724) em `sidecar`, `package_rules`, `archive` e `build`, com `package.py` como fachada; `pages/plugins.py` (590 → 405) com cartões e diálogos em `ui/components/plugin_cards.py`; E1-4 e E1-6 de graça. | Testes sem mudar asserções (só o alvo do `monkeypatch` do sidecar); `xl-utils-plugin check` no `_molde` igual; `verificador-visual` no `--web` (instalar, abrir, remover, dois temas); detalhe nos commits `S41f:`. | [x] |
 | S41g | Tipos e camadas no CI | — | [ ] |
 | S42 | OCR de PDF escaneado ou imagem para planilha | — | [ ] |
 | S43 | Lançamento da 0.5.0 | — | [ ] |
@@ -149,7 +149,7 @@ Os achados viraram oito sessões de correção, aprovadas pelo dono em 2026-12-0
 e feitas nesta ordem antes da S42: S41a altos (M), S41b médios de core e
 serviços (M), S41c médios da UI (G), S41d fonte única (M), S41e divisão do
 `tool_layout` (M), S41h divisão do `result_panel` (M; a S41e de custo G
-foi dividida em duas), S41f divisão do contrato de plugins (M) e
+foi dividida em duas), S41f divisão do contrato de plugins (M, feita) e
 S41g tipos e camadas no CI (G).
 
 Revisar o repo inteiro atrás de bugs de lógica e execução, decisões ruins ou
@@ -192,6 +192,9 @@ e conferência da S30 no desktop. O ciclo 0012 fecha com a release.
 | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|
 | Layout de página em janela < 600 px: colunas das ferramentas (Entrada/Opções × Resultado) empilhadas e cabeçalho de Plugins com os botões abaixo do título (visto na S38, `--web` a 375 px: texto quebra letra a letra) | baixo | médio | S38 |
+| Cabeçalho de Plugins a 800 px: o texto de apoio fica numa coluna de ~130 px e quebra em 9 linhas (visto na S41f; entra junto do item de janela < 600 px acima) | baixo | baixo | — |
+| Instalar plugin repetido mostra o código cru: “Não foi possível instalar: plugin_duplicate: Já existe…” (`ui/pages/plugins.py`, `_install_async`/`_fail`; visto na S41f) | baixo | baixo | — |
+| Contraste fraco do texto secundário (id · versão, caminho, ajuda do cabeçalho) no tema Dracula nos cartões de Plugins; medido só a olho (visto na S41f) | baixo | baixo | — |
 | Ícone do status do painel de resultado nunca muda (fica o “i” cinza): `StatusHeader.show` grava em `Icon.name`, mas no Flet 1.x o campo é `icon` (visto pelo pyright na S41h, `ui/components/result_status.py`); corrigir com teste que veja o ícone trocar | médio | baixo | — |
 | App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`) | alto | baixo | — |
 | Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) | baixo | baixo | — |
