@@ -35,6 +35,11 @@ app.py                          monta a janela e a navegação
                   └─ core/save.py          grava só depois da escolha
 
 core/plugins/                   manifesto e pacote .tar.xz, sem Flet
+  manifest.py                   parse_manifest; reexporta o modelo
+  api_version.py                versão da API e SemVer (base, sem ciclo)
+  manifest_model.py             dataclasses e limites do manifesto
+  manifest_fields.py            leitores de campo do TOML
+  manifest_options.py           [[options]], uma função por tipo
 shared/plugins/install.py       instala, descobre e remove plugins
 shared/plugins/loader.py        importa lib/ na primeira execução
 shared/plugins/reader.py        request.reader: lê pelo pipeline all_str

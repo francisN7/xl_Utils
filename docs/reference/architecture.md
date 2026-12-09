@@ -68,7 +68,11 @@ a UI é a única camada que conhece o Flet.
 | `core/tools/cut.py` | regra do recorte | `split_frame`, `split_workbook` |
 | `core/tools/sort.py` | ordenação antes do recorte | `SortKey`, `SortKind`, `sort_frame` |
 | `core/tools/merge.py` | regra do merge | `ColumnRef`, `ColumnGroup`, `merge_sheets`, `move_column`, `reconcile_groups` |
-| `core/plugins/manifest.py` | manifesto de plugin | `parse_manifest`, `PluginManifest`, `OptionSpec` |
+| `core/plugins/manifest.py` | manifesto de plugin: `parse_manifest` e as tabelas `[plugin]`, `[permissions]`, `[ui]`; reexporta o modelo | `parse_manifest`, `PluginManifest`, `OptionSpec` |
+| `core/plugins/api_version.py` | versão da API (`API_*`, retiradas) e SemVer; base da cadeia, sem importar a validação | `API_VERSION`, `api_label`, `parse_semver` |
+| `core/plugins/manifest_model.py` | modelo tipado e limites de tamanho do manifesto | `PluginManifest`, `OptionSpec`, `MAX_*` |
+| `core/plugins/manifest_fields.py` | leitores de campo (tabela, texto, chave, booleano) | `read_table`, `required_text`, `read_key` |
+| `core/plugins/manifest_options.py` | `[[options]]`, uma função por tipo | `parse_options` |
 | `core/plugins/package.py` | pacote `.tar.xz` | `inspect_package`, `extract_package`, `build_package`, `verify_sidecar` |
 | `core/plugins/page.py` | página declarativa | `PageSpec`, `validate`, `coerce`, `describe_permissions` |
 | `core/plugins/errors.py` | erros do contrato | `PluginError`, `ManifestError`, `PackageError`, `InstallError` |
