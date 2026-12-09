@@ -6,12 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from xl_utils.core.io import list_sheets
-from xl_utils.core.mime import (
-    PDF_ACCEPTED,
-    SUPPORTED_SUFFIXES,
-    FormatCheck,
-    check_format,
-)
+from xl_utils.core.mime import FormatCheck, check_format
 from xl_utils.ui.components.file_input import FileInput
 from xl_utils.ui.components.sheet_selector import LOADING_TEXT, loading_text
 from xl_utils.ui.drive import DriveSession
@@ -44,11 +39,11 @@ class InputController:
         ready: ReadyCheck | None,
         hint: Hint | None,
         drive: DriveSession | None,
-        accepts_pdf: bool,
+        accepted: frozenset[str],
     ) -> None:
         self._host = host
-        # Só o Extrair CNJs lê PDF; nas outras o PDF fica "não identificado".
-        self._accepted = PDF_ACCEPTED if accepts_pdf else SUPPORTED_SUFFIXES
+        # Só o que a ferramenta lê; o resto fica "não identificado".
+        self._accepted = accepted
         self._ready_check = ready
         self._hint = hint
         self._default_all_sheets = default_all_sheets
@@ -65,7 +60,7 @@ class InputController:
                     lambda files, name=label: self._labeled_changed(name, files),
                     multiple=False,
                     drive=drive,
-                    accepts_pdf=accepts_pdf,
+                    accepted=accepted,
                 )
             self.file_input = next(iter(self._file_inputs.values()))
         else:
@@ -73,7 +68,7 @@ class InputController:
                 self._files_changed,
                 multiple=multiple_files,
                 drive=drive,
-                accepts_pdf=accepts_pdf,
+                accepted=accepted,
             )
         self.formats: dict[Path, FormatCheck] = {}
         self.sheet_loading = False

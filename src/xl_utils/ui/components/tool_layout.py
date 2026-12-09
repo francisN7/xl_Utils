@@ -10,6 +10,7 @@ from typing import Protocol
 
 import flet as ft
 
+from xl_utils.core.mime import SUPPORTED_SUFFIXES
 from xl_utils.ui import theme
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.result_panel import ResultPanel
@@ -53,7 +54,7 @@ class ToolLayout:
         hint: Hint | None = None,
         run_handler: RunHandler | None = None,
         drive: DriveSession | None = None,
-        accepts_pdf: bool = False,
+        accepted: frozenset[str] = SUPPORTED_SUFFIXES,
     ) -> None:
         self.state = ToolState()
         self._title = title
@@ -70,7 +71,7 @@ class ToolLayout:
             ready=ready,
             hint=hint,
             drive=drive,
-            accepts_pdf=accepts_pdf,
+            accepted=accepted,
         )
         self.file_input = self.inputs.file_input
         self.result = ResultPanel(

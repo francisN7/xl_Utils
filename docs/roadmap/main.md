@@ -35,8 +35,10 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S41j | Camadas (T2, fragmento 3): regra de I/O do Drive em `shared/drive_service.py`, `plugin_cli.py` sem Flet e contrato de camadas por `ast` em `tests/test_layers.py`. | Contrato falhando de propósito num caso de teste; verificador verde (978 testes); detalhe nos commits `S41j:` e no ADR 0002. | [x] |
 | S41k | Ruff (T3, fragmento 4): `RUF100` e `ARG` ligados; 24 `noqa` sem uso saem (motivo vira comentário); `ARG` zerado em `src/` (`_`) e em `tests/` (`usefixtures`, `_` e 6 `noqa` com motivo para o que o código real chama por nome); sem ignore por pasta. | Lint, formato, pyright, docs e 979 testes verdes, sem mudar asserções; detalhe no commit `S41k:`. | [x] |
 | S42a | OCR, fragmento 1: `core/ocr.py` lê PNG, TIFF multipágina e PDF escaneado (tesserocr, `por` do tessdata_best em `ocr_data/`), com o filtro do `all_str`. | Imagens fictícias viram texto nos testes; lint, formato, pyright, docs e 992 testes verdes; detalhe nos commits `S42a:`. | [x] |
-| S42b | OCR, fragmento 2: ferramenta na UI, imagem no seletor e no Drive, formato da saída | — | [ ] |
-| S42c | OCR, fragmento 3: `flet pack`, instalador, AppImage, ADR e `ajuda.html` | — | [ ] |
+| S42b | Converter PDF para XLSX, fragmento 2: entrada de imagem (seletor, Drive, aba IMAGEM) e spike da reconstrução de tabela (grade e posição). | — | [ ] |
+| S42c | Converter PDF para XLSX, fragmento 3: núcleo da tabela em `core/` (palavras, grade/posição, aba TEXTO). | — | [ ] |
+| S42d | Converter PDF para XLSX, fragmento 4: controller, página, registro, aviso do CNJ e docs. | — | [ ] |
+| S42e | OCR, fragmento 5: `flet pack`, instalador, AppImage, ADR e `ajuda.html`. | — | [ ] |
 | S43 | Lançamento da 0.5.0 | — | [ ] |
 
 ## Backlog

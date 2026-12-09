@@ -19,7 +19,12 @@ from typing import Literal
 import pandas as pd
 
 from xl_utils.core.errors import WorkbookReadError
-from xl_utils.core.mime import PDF_SUFFIX, SUPPORTED_SUFFIXES, resolve_suffix
+from xl_utils.core.mime import (
+    IMAGE_SUFFIXES,
+    PDF_SUFFIX,
+    SUPPORTED_SUFFIXES,
+    resolve_suffix,
+)
 from xl_utils.core.paths import unique_path
 
 type HtmlFlavor = Literal["lxml", "bs4", "html5lib"]
@@ -95,6 +100,9 @@ def read_html_tables(
 PDF_SHEET = "PDF"
 """Pseudo-aba de um PDF no seletor: o texto de todas as páginas."""
 
+IMAGE_SHEET = "IMAGEM"
+"""Pseudo-aba de uma imagem no seletor: a imagem inteira."""
+
 
 def list_sheets(
     path: Path,
@@ -103,13 +111,16 @@ def list_sheets(
     """Devolve os nomes das abas de um arquivo suportado, na ordem original.
 
     Excel lê apenas os metadados do livro. CSV tem uma aba sintética e HTML
-    precisa ser analisado, porque cada tabela vira uma aba. PDF, só quando
-    ``accepted`` o inclui, tem uma pseudo-aba (``PDF_SHEET``).
+    precisa ser analisado, porque cada tabela vira uma aba. PDF e imagem, só
+    quando ``accepted`` os inclui, têm uma pseudo-aba (``PDF_SHEET`` e
+    ``IMAGE_SHEET``).
     """
     suffix = resolve_suffix(path, accepted)
 
     if suffix == PDF_SUFFIX and PDF_SUFFIX in accepted:
         return [PDF_SHEET]
+    if suffix in IMAGE_SUFFIXES and suffix in accepted:
+        return [IMAGE_SHEET]
     if suffix == ".csv":
         return ["Planilha1"]
     if suffix in {".html", ".htm"}:

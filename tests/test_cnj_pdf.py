@@ -7,8 +7,8 @@ from pdf_helpers import write_pdf
 
 from xl_utils.controllers.cnj import run_cnj
 from xl_utils.core.io import PDF_SHEET
+from xl_utils.core.mime import PDF_ACCEPTED
 from xl_utils.shared.progress import CancelToken, ProgressReporter
-from xl_utils.ui.components.file_input import ALLOWED_EXTENSIONS, PDF_EXTENSIONS
 from xl_utils.ui.components.tool_layout import ToolLayout
 from xl_utils.ui.pages.cnj import run as run_cnj_page
 from xl_utils.ui.pages.registry import TOOLS
@@ -37,7 +37,7 @@ def _cnj_layout() -> ToolLayout:
         multiple_files=True,
         default_all_sheets=True,
         run_handler=run_cnj_page,
-        accepts_pdf=True,
+        accepted=PDF_ACCEPTED,
     )
 
 
@@ -104,8 +104,16 @@ def test_only_the_cnj_tool_accepts_pdf(processos_pdf: Path) -> None:
     cnj = _cnj_layout()
     other = ToolLayout("Outra", "Teste", multiple_files=True)
 
-    assert cnj.file_input._extensions == PDF_EXTENSIONS
-    assert other.file_input._extensions == ALLOWED_EXTENSIONS
+    assert cnj.file_input._extensions == [
+        "xlsx",
+        "xlsm",
+        "xls",
+        "csv",
+        "html",
+        "htm",
+        "pdf",
+    ]
+    assert other.file_input._extensions == ["xlsx", "xlsm", "xls", "csv", "html", "htm"]
     assert [tool.id for tool in TOOLS if "PDF" in tool.description] == ["cnj"]
 
     other.file_input.set_files([processos_pdf])

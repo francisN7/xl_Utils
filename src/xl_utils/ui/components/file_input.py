@@ -6,18 +6,30 @@ from pathlib import Path
 
 import flet as ft
 
-from xl_utils.core.mime import FormatCheck, picker_label, picker_suffixes
+from xl_utils.core.mime import (
+    SUPPORTED_SUFFIXES,
+    FormatCheck,
+    has_spreadsheet,
+    picker_label,
+    picker_suffixes,
+)
 from xl_utils.shared.accounts import Account
-from xl_utils.shared.drive import PDF_MIME, SPREADSHEET_MIMES
+from xl_utils.shared.drive import mimes_for
 from xl_utils.ui import theme
 from xl_utils.ui.components.account_label import display_name
 from xl_utils.ui.drive import DriveSession
 
-ALLOWED_EXTENSIONS = [suffix.lstrip(".") for suffix in picker_suffixes()]
-PDF_EXTENSIONS = [suffix.lstrip(".") for suffix in picker_suffixes(accepts_pdf=True)]
-"""Só para ferramentas que leem texto de PDF (Extrair CNJs)."""
 DRIVE_BUTTON_SIZE = 44
 DRIVE_SPACING = 10
+
+
+def _dropzone_label(multiple: bool, sheets: bool) -> str:
+    """Chamada da dropzone: sem planilha aceita, o certo é "arquivo"."""
+    if sheets:
+        return "Clique para selecionar " + (
+            "as planilhas" if multiple else "a planilha"
+        )
+    return "Clique para selecionar " + ("os arquivos" if multiple else "o arquivo")
 
 
 class FileInput:
@@ -29,14 +41,13 @@ class FileInput:
         *,
         multiple: bool = False,
         drive: DriveSession | None = None,
-        accepts_pdf: bool = False,
+        accepted: frozenset[str] = SUPPORTED_SUFFIXES,
     ) -> None:
         self._on_change = on_change
         self._multiple = multiple
-        self._extensions = PDF_EXTENSIONS if accepts_pdf else ALLOWED_EXTENSIONS
-        self._mimetypes = (
-            (*SPREADSHEET_MIMES, PDF_MIME) if accepts_pdf else SPREADSHEET_MIMES
-        )
+        self._extensions = [suffix.lstrip(".") for suffix in picker_suffixes(accepted)]
+        self._mimetypes = mimes_for(accepted)
+        sheets = has_spreadsheet(accepted)
         self._drive = drive
         self._files: list[Path] = []
         self._formats: dict[Path, FormatCheck] = {}
@@ -46,9 +57,7 @@ class FileInput:
         self._picker_attached = False
 
         self._dropzone_text = ft.Text(
-            "Clique para selecionar as planilhas"
-            if multiple
-            else "Clique para selecionar a planilha",
+            _dropzone_label(multiple, sheets),
             size=theme.FONT_SM,
             weight=ft.FontWeight.BOLD,
         )
@@ -65,7 +74,7 @@ class FileInput:
                     ft.Icon(ft.Icons.UPLOAD_FILE, size=26, color=theme.palette.PURPLE),
                     self._dropzone_text,
                     ft.Text(
-                        f"seletor nativo · {picker_label(accepts_pdf)}",
+                        f"seletor nativo · {picker_label(accepted)}",
                         size=theme.FONT_XS,
                         color=theme.palette.MUTED,
                     ),

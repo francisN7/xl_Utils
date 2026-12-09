@@ -8,8 +8,9 @@ from pathlib import Path
 
 import flet as ft
 
+from xl_utils.core.mime import OCR_ACCEPTED, PDF_ACCEPTED, SUPPORTED_SUFFIXES
 from xl_utils.shared.accounts import Account
-from xl_utils.shared.drive import PDF_MIME, SPREADSHEET_MIMES
+from xl_utils.shared.drive import PDF_MIME, SPREADSHEET_MIMES, mimes_for
 from xl_utils.shared.profiles import Profile
 from xl_utils.ui.components.file_input import FileInput
 
@@ -81,12 +82,12 @@ def _account(email: str, name: str = "") -> Account:
 
 
 def _input(
-    drive: _FakeSession, *, accepts_pdf: bool = False
+    drive: _FakeSession, *, accepted: frozenset[str] = SUPPORTED_SUFFIXES
 ) -> tuple[FileInput, _FakePage]:
     control = FileInput(
         lambda _files: None,
         drive=drive,  # type: ignore[arg-type]
-        accepts_pdf=accepts_pdf,
+        accepted=accepted,
     )
     page = _FakePage()
     control._page = lambda: page  # type: ignore[method-assign]
@@ -149,7 +150,7 @@ def test_pdf_tool_asks_the_drive_for_pdf_too(tmp_path: Path) -> None:
     source = tmp_path / "PROCESSOS.pdf"
     source.write_bytes(b"x")
     session = _FakeSession([_account("ana@example.com")], paths=[source])
-    control, page = _input(session, accepts_pdf=True)
+    control, page = _input(session, accepted=PDF_ACCEPTED)
 
     control._open_drive()
     handler, args = page.tasks[0]
@@ -298,3 +299,23 @@ def test_the_drive_button_becomes_cancel_while_the_browser_waits() -> None:
     assert control._drive_button.content.icon == ft.Icons.ADD_TO_DRIVE
     assert control._drive_button.on_click == control._open_drive
     assert control._hint.value == "Nenhum arquivo selecionado."
+
+
+def test_mimes_for_follow_the_accepted_suffixes() -> None:
+    assert mimes_for(SUPPORTED_SUFFIXES) == SPREADSHEET_MIMES
+    assert mimes_for(PDF_ACCEPTED) == (*SPREADSHEET_MIMES, PDF_MIME)
+    assert mimes_for(OCR_ACCEPTED) == (
+        PDF_MIME,
+        "image/png",
+        "image/jpeg",
+        "image/tiff",
+        "image/bmp",
+    )
+
+
+def test_image_input_says_file_not_sheet() -> None:
+    sheets = FileInput(lambda _files: None)
+    images = FileInput(lambda _files: None, accepted=OCR_ACCEPTED, multiple=True)
+
+    assert sheets._dropzone_text.value == "Clique para selecionar a planilha"
+    assert images._dropzone_text.value == "Clique para selecionar os arquivos"

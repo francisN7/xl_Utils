@@ -27,6 +27,7 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from requests import RequestException, Response
 
+from xl_utils.core.mime import PDF_SUFFIX, PICKER_SUFFIXES
 from xl_utils.shared.accounts import Account
 from xl_utils.shared.drive_auth import (
     ClientConfig,
@@ -48,6 +49,13 @@ PDF_MIME = "application/pdf"
 #: O que o Picker mostra por padrão: planilhas que o pipeline lê. O PDF fica no
 #: catálogo, mas só a ferramenta que o ler (Extrair CNJs, OCR) o liga.
 SPREADSHEET_MIMES = (SHEET_MIME, XLSX_MIME, XLSM_MIME, XLS_MIME, CSV_MIME)
+#: Imagens que o OCR lê, com o sufixo que cada MIME vale.
+IMAGE_MIME_SUFFIXES = {
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/tiff": ".tif",
+    "image/bmp": ".bmp",
+}
 METADATA_FIELDS = "id,name,mimeType,size,parents,webViewLink"
 REQUEST_TIMEOUT = (10, 60)
 EXPORT_LIMIT = 10 * 1024 * 1024
@@ -60,7 +68,26 @@ _MIME_SUFFIXES = {
     "text/html": ".html",
     "application/xhtml+xml": ".html",
     PDF_MIME: ".pdf",
+    **IMAGE_MIME_SUFFIXES,
 }
+
+
+def mimes_for(accepted: Collection[str]) -> tuple[str, ...]:
+    """MIMEs que o Picker do Drive mostra para os sufixos aceitos."""
+    mimes: list[str] = []
+    if any(suffix in accepted for suffix in PICKER_SUFFIXES):
+        mimes.extend(SPREADSHEET_MIMES)
+    if PDF_SUFFIX in accepted:
+        mimes.append(PDF_MIME)
+    mimes.extend(
+        mime
+        for mime, suffix in IMAGE_MIME_SUFFIXES.items()
+        if suffix in accepted
+        or (suffix == ".jpg" and ".jpeg" in accepted)
+        or (suffix == ".tif" and ".tiff" in accepted)
+    )
+    return tuple(mimes)
+
 
 #: Recebe ``force`` e devolve um token de acesso válido.
 TokenProvider = Callable[[bool], str]

@@ -3,10 +3,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 from pdf_helpers import write_pdf
+from PIL import Image
 
 from xl_utils.core.errors import WorkbookReadError
-from xl_utils.core.io import PDF_SHEET, list_sheets
-from xl_utils.core.mime import PDF_ACCEPTED
+from xl_utils.core.io import IMAGE_SHEET, PDF_SHEET, list_sheets
+from xl_utils.core.mime import OCR_ACCEPTED, PDF_ACCEPTED
 from xl_utils.core.tools.sheets import default_selection, filter_sheets
 
 
@@ -146,3 +147,23 @@ def test_default_selection_first_only_marks_the_first_even_for_one_file() -> Non
     )
 
     assert selection == {Path("a.xlsx"): {"Uma"}, Path("b.xlsx"): {"Três"}}
+
+
+@pytest.mark.parametrize("name", ["tabela.png", "tabela.jpg", "tabela.tif"])
+def test_list_sheets_gives_the_image_pseudo_sheet_when_images_are_accepted(
+    tmp_path: Path, name: str
+) -> None:
+    image = tmp_path / name
+    Image.new("RGB", (20, 20), "white").save(image)
+
+    assert list_sheets(image, OCR_ACCEPTED) == [IMAGE_SHEET]
+
+
+def test_list_sheets_refuses_an_image_when_images_are_not_accepted(
+    tmp_path: Path,
+) -> None:
+    image = tmp_path / "tabela.png"
+    Image.new("RGB", (20, 20), "white").save(image)
+
+    with pytest.raises(ValueError, match="Formato não suportado"):
+        list_sheets(image)

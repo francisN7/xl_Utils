@@ -28,14 +28,22 @@ OCR_ACCEPTED = IMAGE_SUFFIXES | {PDF_SUFFIX}
 """Imagem e PDF: o que a ferramenta de OCR lê (sem planilhas)."""
 
 
-def picker_suffixes(accepts_pdf: bool = False) -> tuple[str, ...]:
-    """Sufixos do seletor, em ordem; o PDF entra no fim quando aceito."""
-    return (*PICKER_SUFFIXES, PDF_SUFFIX) if accepts_pdf else PICKER_SUFFIXES
+def picker_suffixes(accepted: Collection[str] = SUPPORTED_SUFFIXES) -> tuple[str, ...]:
+    """Sufixos do seletor, em ordem: planilhas, ``.pdf`` e imagens ordenadas."""
+    sheets = tuple(suffix for suffix in PICKER_SUFFIXES if suffix in accepted)
+    pdf = (PDF_SUFFIX,) if PDF_SUFFIX in accepted else ()
+    images = tuple(sorted(IMAGE_SUFFIXES & set(accepted)))
+    return (*sheets, *pdf, *images)
 
 
-def picker_label(accepts_pdf: bool = False) -> str:
+def picker_label(accepted: Collection[str] = SUPPORTED_SUFFIXES) -> str:
     """Texto do seletor: ``.xlsx, .xlsm, ...`` com os mesmos sufixos aceitos."""
-    return ", ".join(picker_suffixes(accepts_pdf))
+    return ", ".join(picker_suffixes(accepted))
+
+
+def has_spreadsheet(accepted: Collection[str]) -> bool:
+    """Indica se ``accepted`` inclui alguma planilha."""
+    return any(suffix in accepted for suffix in PICKER_SUFFIXES)
 
 
 # Formatos que o leitor trata igual. Sem isso, um ``.xlsm`` detectado como

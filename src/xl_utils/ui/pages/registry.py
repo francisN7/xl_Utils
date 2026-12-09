@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 import flet as ft
 
+from xl_utils.core.mime import PDF_ACCEPTED, SUPPORTED_SUFFIXES
 from xl_utils.ui.components.tool_layout import (
     OptionsFactory,
     RunHandler,
@@ -42,7 +43,7 @@ def _tool(
     multiple_files: bool = False,
     default_all_sheets: bool = False,
     run_handler: RunHandler | None = None,
-    accepts_pdf: bool = False,
+    accepted: frozenset[str] = SUPPORTED_SUFFIXES,
 ) -> ToolPage:
     def build(drive: DriveSession | None = None) -> ft.Control:
         return ToolLayout(
@@ -54,7 +55,7 @@ def _tool(
             default_all_sheets=default_all_sheets,
             run_handler=run_handler,
             drive=drive,
-            accepts_pdf=accepts_pdf,
+            accepted=accepted,
         ).control
 
     return ToolPage(
@@ -88,7 +89,7 @@ TOOLS: tuple[ToolPage, ...] = (
         multiple_files=True,
         default_all_sheets=True,
         run_handler=run_cnj,
-        accepts_pdf=True,
+        accepted=PDF_ACCEPTED,
     ),
     _tool(
         "cut",

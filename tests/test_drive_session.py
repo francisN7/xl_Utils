@@ -832,3 +832,13 @@ def test_cancel_pick_releases_the_waiting_picker(
     assert paths == []
     assert session.error is None
     session.cancel_pick()  # sem escolha em curso: nada a fazer
+
+
+def test_drive_item_with_an_image_mime_has_an_image_suffix() -> None:
+    from xl_utils.shared.drive import DriveFile
+
+    item = DriveFile(id="1", name="foto", mime_type="image/jpeg")
+
+    assert item.suffix == ".jpg"
+    assert item.accepted_by(("image/jpeg",))
+    assert not item.accepted_by(("application/pdf",))
