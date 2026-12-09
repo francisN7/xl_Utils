@@ -253,7 +253,7 @@ class DriveSession:
         self,
         account: Account,
         cancel: threading.Event | None = None,
-        **options: Any,
+        **options: Any,  # repassados como estão ao Picker de desktop ou ao JS
     ) -> drive_pick.PickedFiles:
         """Escolhe no Picker JS quando há API key; senão, no Picker de desktop.
 

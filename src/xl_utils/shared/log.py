@@ -204,6 +204,7 @@ def _format_value(value: object) -> str:
         and hasattr(value, "sheet")
         and hasattr(value, "column")
     ):
+        # getattr literal: o pyright não estreita o tipo depois do hasattr
         source = Path(str(getattr(value, "source"))).name  # noqa: B009
         sheet = getattr(value, "sheet")  # noqa: B009
         column = getattr(value, "column")  # noqa: B009

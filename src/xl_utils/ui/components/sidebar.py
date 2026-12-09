@@ -146,6 +146,7 @@ class Sidebar:
         self._theme_icon_button.visible = compact
         self._version_text.visible = not compact
         self._status.padding = ft.Padding.only(left=0 if compact else 2, top=6)
+        # o conteúdo do status é uma Column montada no __init__
         status_column = cast(ft.Column, self._status.content)
         status_column.horizontal_alignment = (
             ft.CrossAxisAlignment.CENTER if compact else ft.CrossAxisAlignment.START

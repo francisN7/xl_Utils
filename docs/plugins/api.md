@@ -23,7 +23,7 @@ Importe de `xl_utils.shared.plugins.api`:
 | `reader` | `WorkbookReader` | lê planilhas pelo pipeline das nativas; veja abaixo |
 | `options` | `Mapping[str, object]` | opções já convertidas para `str`, `int` ou `bool` |
 | `log` | `RunLog` | log canônico da execução |
-| `progress` | `ProgressReporter` | marcos ao vivo da barra |
+| `progress` | `ProgressReporter` ou `NullReporter` (mesmos métodos) | marcos ao vivo da barra |
 | `cancel` | `CancelToken` | pedido cooperativo de parada |
 | `data_dir` | `Path` | pasta `data/` do plugin, criada e persistente |
 | `plugin_dir` | `Path` | raiz instalada do plugin; trate como somente leitura |

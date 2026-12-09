@@ -127,7 +127,7 @@ arquivo. ✔ = conferido por mim no código.
 Decisão do dono na S41: só medir e recomendar; ligar no CI numa sessão de
 correção (S41g).
 
-- **T1 — pyright (paleta tipada: S41g feito; o resto na S41i):** os 173 erros de tema somem com uma paleta tipada (objeto com
+- **T1 — pyright (paleta tipada: S41g feito; tipos fora do tema e CI: S41i feito):** os 173 erros de tema somem com uma paleta tipada (objeto com
   um campo por token, trocado por `apply`) no lugar de `globals().update`; isso
   também resolve a restauração manual da paleta nos testes (`test_theme.py:12`,
   `test_about.py:16`, `test_merge_page.py:69`, `test_top_menu.py:307`). Os 29

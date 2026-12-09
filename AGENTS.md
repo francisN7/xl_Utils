@@ -78,7 +78,7 @@ docs/               mapa, estado, roadmap (ativo e ciclos), guias, ADRs
 | Ação | Comando |
 |---|---|
 | dev | `uv run xl-utils` (`--web`: mesma UI no navegador, porta 8550) |
-| lint | `uv run ruff check src tests` |
+| lint · tipos | `uv run ruff check src tests` · `uv run pyright` (básico, só `src/`) |
 | format | `uv run ruff format src tests` |
 | test | `uv run pytest` |
 | docs | `uv run python scripts/check_docs.py` |
@@ -86,7 +86,7 @@ docs/               mapa, estado, roadmap (ativo e ciclos), guias, ADRs
 
 ## Definition of Done
 
-- [ ] lint, testes e docs verdes
+- [ ] lint, tipos, testes e docs verdes
 - [ ] ferramenta funciona com arquivo real
 - [ ] docs afetados atualizados
 - [ ] `CURRENT.md`, roadmap e `CHANGELOG.md` atualizados

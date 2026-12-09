@@ -53,6 +53,7 @@ class TopMenu:
     @property
     def trigger(self) -> ft.Control:
         """Conteúdo do botão do topo (avatar e nome, ou “Entrar com Google”)."""
+        # content é o Control montado em _build; o Flet o tipa como StrOrControl
         return cast(ft.Control, self._submenu.content)
 
     @property

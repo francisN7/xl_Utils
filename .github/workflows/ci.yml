@@ -26,6 +26,9 @@ jobs:
       - name: Format
         run: uv run ruff format --check src tests
 
+      - name: Types
+        run: uv run pyright
+
       - name: Test
         run: uv run pytest
 

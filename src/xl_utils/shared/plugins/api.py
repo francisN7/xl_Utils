@@ -15,7 +15,7 @@ import pandas as pd
 from xl_utils.core.save import SaveItem
 from xl_utils.shared.log import RunLog
 from xl_utils.shared.plugins.reader import ReadError, WorkbookReader
-from xl_utils.shared.progress import CancelToken, NullReporter
+from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,7 +28,7 @@ class PluginRequest:
     reader: WorkbookReader
     options: Mapping[str, object]
     log: RunLog
-    progress: NullReporter
+    progress: ProgressReporter | NullReporter
     cancel: CancelToken
     data_dir: Path
     plugin_dir: Path
