@@ -4,19 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S41k — Ruff (`RUF100` e `ARG` ligados, lint verde)
-- **Próxima:** S42 — OCR (`docs/sessions/S42-ocr.md`, porte G: o `planejador` propõe fragmentos); depois S43
+- **Última concluída:** S42a — OCR, núcleo (`core/ocr.py`, tesserocr e `por` do tessdata_best)
+- **Próxima:** S42b — OCR na UI (`docs/sessions/S42b-ocr-ui.md`); depois S42c e S43
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `6da6eac` — S41j: contrato de camadas (último antes da S41k)
+- **Retorno:** `4f486a8` — docs: linha da S41j no roadmap (último antes da S42a)
 - **Decisões:** ADRs 0015–0039 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a).
 
 ## Pronto
 
-- S41 relatório `docs/reference/code-review-s41.md` (S41a–S41g antes da S42); S41a: 5 altos corrigidos com teste (CSV, xlsx literal, data nativa, falso CNJ, Plugins no loop). S41b: 14 médios de core/serviços. S41c: 21 médios da UI em 5 lotes (8 suspeitas confirmadas). S41d: 10 duplicações com fonte única em 4 lotes; relatório marca “feito” na coluna Sessão. S41e: `tool_layout` dividido em 4 lotes (D-div feito). S41h: `result_panel` dividido em 4 lotes (E2-17 feito). S41f: contrato de plugins dividido em 3 lotes (B25, B26, E1-div feitos). S41g: paleta tipada (T1, parte da UI: pyright sem erro de tema). S41i: 70 erros de pyright a zero em `src/`; CI e `verificador` rodam `uv run pyright`. S41j: E2-8 e B22 feitos; camadas verificadas por teste. S41k: T3 feito, 24 `noqa` sem uso fora e `ARG` zerado.
+- S41 relatório `docs/reference/code-review-s41.md` (S41a–S41g antes da S42); S41a: 5 altos corrigidos com teste (CSV, xlsx literal, data nativa, falso CNJ, Plugins no loop). S41b: 14 médios de core/serviços. S41c: 21 médios da UI em 5 lotes (8 suspeitas confirmadas). S41d: 10 duplicações com fonte única em 4 lotes; relatório marca “feito” na coluna Sessão. S41e: `tool_layout` dividido em 4 lotes (D-div feito). S41h: `result_panel` dividido em 4 lotes (E2-17 feito). S41f: contrato de plugins dividido em 3 lotes (B25, B26, E1-div feitos). S41g: paleta tipada (T1, parte da UI: pyright sem erro de tema). S41i: 70 erros de pyright a zero em `src/`; CI e `verificador` rodam `uv run pyright`. S41j: E2-8 e B22 feitos; camadas verificadas por teste. S41k: T3 feito, 24 `noqa` sem uso fora e `ARG` zerado. S42a: `core/ocr.py` (`iter_ocr_pages`, `OcrPage`, `OcrError`), `clean_text` público, `IMAGE_SUFFIXES`/`OCR_ACCEPTED`; D1 tesserocr e D2 tessdata_best (~8 MB) fechadas.
 
 ## Próximo passo
 
-Abrir a S42 (OCR; `planejador` propõe fragmentos e o dono decide motor, peso no instalador e formato). Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
+Abrir a S42b (OCR na UI; o dono decide D3: formato das linhas e se há `.csv`). Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
 ## Arquivos-chave
 

@@ -49,7 +49,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S42-ocr.md`](sessions/S42-ocr.md) |
+| ler a spec da próxima sessão | [`sessions/S42b-ocr-ui.md`](sessions/S42b-ocr-ui.md) |
 
 ## Por seção (atalho)
 
