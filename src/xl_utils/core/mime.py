@@ -21,6 +21,12 @@ PDF_SUFFIX = ".pdf"
 PDF_ACCEPTED = SUPPORTED_SUFFIXES | {PDF_SUFFIX}
 """Planilhas e PDF: só ferramentas que leem texto de PDF (Extrair CNJs)."""
 
+IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"})
+"""Imagens que o OCR lê."""
+
+OCR_ACCEPTED = IMAGE_SUFFIXES | {PDF_SUFFIX}
+"""Imagem e PDF: o que a ferramenta de OCR lê (sem planilhas)."""
+
 
 def picker_suffixes(accepts_pdf: bool = False) -> tuple[str, ...]:
     """Sufixos do seletor, em ordem; o PDF entra no fim quando aceito."""
@@ -37,6 +43,8 @@ def picker_label(accepts_pdf: bool = False) -> str:
 _EQUIVALENT_SUFFIXES = (
     frozenset({".xlsx", ".xlsm"}),
     frozenset({".htm", ".html"}),
+    frozenset({".jpg", ".jpeg"}),
+    frozenset({".tif", ".tiff"}),
 )
 
 

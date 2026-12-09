@@ -59,7 +59,7 @@ def iter_pdf_pages(path: Path) -> Iterator[PdfPage]:
                     textpage.close()
             finally:
                 page.close()
-            yield PdfPage(number=index + 1, text=_clean(raw))
+            yield PdfPage(number=index + 1, text=clean_text(raw))
     finally:
         document.close()
 
@@ -74,7 +74,7 @@ def _open(path: Path) -> pdfium.PdfDocument:
         ) from error
 
 
-def _clean(text: str) -> str:
+def clean_text(text: str) -> str:
     """Uniformiza as quebras e passa pelo mesmo filtro de emojis do all_str."""
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "")
     cleaned = remove_emojis(text)

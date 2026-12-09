@@ -58,9 +58,10 @@ verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
 | Módulo | Papel | Superfície principal |
 |---|---|---|
 | `core/io.py` | lê e grava cada formato | `read_workbook`, `read_html_tables`, `list_sheets` (PDF → `PDF_SHEET`), `read_headers`, `save_workbook`, `dump_workbook` |
-| `core/mime.py` | decide o formato pelo conteúdo | `detect_suffix`, `resolve_suffix`, `check_format`, `FormatCheck`, `PDF_ACCEPTED`, `picker_suffixes`, `picker_label` (seletor) |
+| `core/mime.py` | decide o formato pelo conteúdo | `detect_suffix`, `resolve_suffix`, `check_format`, `FormatCheck`, `PDF_ACCEPTED`, `IMAGE_SUFFIXES`, `OCR_ACCEPTED`, `picker_suffixes`, `picker_label` (seletor) |
 | `core/errors.py` | erros tipados do core | `InputError` (entrada recusada), `WorkbookReadError` (leitura) |
-| `core/pdf.py` | texto de PDF página a página (pypdfium2, sem OCR) | `iter_pdf_pages`, `pdf_page_count`, `PdfPage`, `PdfReadError` |
+| `core/pdf.py` | texto de PDF página a página (pypdfium2, sem OCR) | `iter_pdf_pages`, `pdf_page_count`, `clean_text`, `PdfPage`, `PdfReadError` |
+| `core/ocr.py` | OCR de PDF escaneado e imagem página a página (tesserocr, `por` em `ocr_data/`) | `iter_ocr_pages`, `tessdata_dir`, `OcrPage`, `OcrError` |
 | `core/paths.py` | caminhos e nomes seguros | `unique_path`, `free_name`, `default_output_dir`, `safe_file_part` |
 | `core/save.py` | grava só depois da escolha | `SaveItem`, `save_chosen`, `save_to_output`, `save_item`, `split_item`, `ROW_LIMIT` |
 | `core/text.py` | limpeza de texto | `remove_emojis` |
