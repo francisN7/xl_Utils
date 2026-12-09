@@ -184,12 +184,13 @@ app — plugin é código confiável, sem sandbox.
 `drive_auth.py` e `accounts.py` cuidam do OAuth e das contas;
 `drive_web_pick.py` faz o Picker JavaScript (página efêmera em `127.0.0.1` com o
 token da conta) e `drive_pick.py`, o Picker de desktop usado sem API key;
-`DriveSession._pick` escolhe entre os dois; `drive.py` é o cliente REST (leitura,
+`DriveService.pick` (`drive_service.py`) escolhe entre os dois; `drive.py` é o cliente REST (leitura,
 `files.create` multipart, nomes livres e `webViewLink`); `drive_cache.py` grava
 a cópia local e o manifesto de origem; `drive_store.py` guarda as pastas
 autorizadas por conta; `profiles.py` guarda o apelido e a foto (PNG 256 px)
-de cada conta. `ui/drive.py` é o estado compartilhado e o
-`DriveSession.save_to_drive` roda fora da UI thread. `ToolLayout` decide entre
+de cada conta. `drive_service.py` tem a regra de I/O (abrir, pasta, gravar);
+`ui/drive.py` é o estado compartilhado e o `DriveSession.save_to_drive` chama o
+serviço fora da UI thread. `ToolLayout` decide entre
 “Salvar em output/” e “Salvar no Drive” e mostra o diálogo de concessão.
 
 **Observe:** nada de token em log ou mensagem; a pasta só é concedida uma vez e
@@ -221,6 +222,7 @@ nada é sobrescrito.
 | `test_drive_web_pick.py` | config do Picker JS, página, nonce, Host, cancelar, timeout e token fora de log |
 | `test_drive_session.py` | login, contas, leitura e cópia no cache |
 | `test_drive_write.py` | gravação, sufixo `_001`, pasta e diálogo de concessão |
+| `test_layers.py` | contrato de camadas por `ast`: imports proibidos e ciclos |
 | `test_plugin_loader.py` | import sob demanda, pacote sintético e erros isolados |
 | `test_plugin_page.py` | tipos de opção, defaults, validação e permissões |
 | `test_plugins_ui.py` | lista, instalar/remover, execução e falha de import |
@@ -264,7 +266,7 @@ nada é sobrescrito.
 | mudar a leitura de texto/emojis | `core/tools/all_str.py` + `core/text.py` |
 | mudar nome de arquivo de saída | `controllers/cut.py` ou `core/paths.py` |
 | mudar a tela de salvar | `ui/components/result_actions.py` + `ui/components/tool_save.py` + `core/save.py` |
-| mudar a gravação no Drive | `shared/drive.py` + `drive_web_pick.py` + `drive_store.py` + `ui/drive.py` + `ui/components/tool_drive_save.py` |
+| mudar a gravação no Drive | `shared/drive.py` + `drive_service.py` + `drive_web_pick.py` + `drive_store.py` + `ui/drive.py` + `ui/components/tool_drive_save.py` |
 | mudar a regra do merge | `core/tools/merge.py` |
 | mudar a regra do recorte | `core/tools/cut.py` + `controllers/cut.py` + `ui/pages/cut.py` |
 | mudar o aviso de formato | `core/mime.py` + `ui/components/tool_inputs.py` |
@@ -274,7 +276,7 @@ nada é sobrescrito.
 | mudar o Sobre ou a versão no rodapé | `shared/about.py` + `ui/components/about_dialog.py` + `ui/components/sidebar.py` |
 | mudar tema ou preferência salva | `ui/theme.py` + `shared/settings.py` + `ui/components/sidebar.py` |
 | mudar o Início ou a navegação | `ui/pages/home.py` + `ui/pages/registry.py` + `app.py` |
-| mudar o login ou as contas do Drive | `shared/drive_auth.py` + `shared/accounts.py` + `ui/drive.py` + teste em `test_drive_flow.py` |
+| mudar o login ou as contas do Drive | `shared/drive_auth.py` + `shared/accounts.py` + `shared/drive_service.py` + `ui/drive.py` + teste em `test_drive_flow.py` |
 | mudar o limite de linhas por arquivo | `core/save.py` (`ROW_LIMIT`, `split_item`) + teste em `test_save_split.py` |
 | mudar o CLI de plugins | `plugin_cli.py` + teste em `test_plugin_cli.py` |
 | acrescentar um módulo | o módulo + uma linha em `architecture.md` → **Mapa dos módulos** (o check cobra) |

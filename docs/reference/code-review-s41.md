@@ -109,8 +109,8 @@ arquivo. ✔ = conferido por mim no código.
 | D11 | `ui/components/tool_layout.py:686-739`, `:998-1064` | o bloco “log do estado + `set_log` + diagnóstico” repetido 5 vezes; a limpeza de estado, 2 | `_record(...)`; `ToolState.start_run()`/`fail()` | L | S41d feito |
 | E1-15 | `ui/pages/cut.py:93-97`, `:424-470` | o Recortar guarda controles Flet em `state.options` e lê `.value` na thread; a validação “> 0” fica na página (o Mesclar guarda dados) | gravar valores no estado; validar no controller | L | S41d feito |
 | E1-17 | `ui/pages/plugin_tool.py:256-276` | a regra de saída do plugin (nome, pasta, `Path.cwd()/output` sem entrada) está na UI | levar para `controllers/plugins.execute_plugin` | L | S41d feito |
-| E2-8 | `ui/drive.py` | não importa Flet e concentra regra de I/O do Drive (tipos, cache, divisão, 403/404): é serviço, não UI; `__init__` com 11 argumentos | mover para `shared/` e agrupar as dependências | L | S41j |
-| B22 | `plugin_cli.py:30` | a CLI importa `ui.icons` e com ele o Flet em todo subcomando | importar só dentro do `check` ou levar a resolução do ícone para fora da UI | L | S41j |
+| E2-8 | `ui/drive.py` | não importa Flet e concentra regra de I/O do Drive (tipos, cache, divisão, 403/404): é serviço, não UI; `__init__` com 11 argumentos | mover para `shared/` e agrupar as dependências | L | S41j feito |
+| B22 | `plugin_cli.py:30` | a CLI importa `ui.icons` e com ele o Flet em todo subcomando | importar só dentro do `check` ou levar a resolução do ícone para fora da UI | L | S41j feito |
 
 ### Estrutura (arquivos acima de 500 linhas)
 

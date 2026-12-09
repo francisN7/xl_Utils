@@ -37,3 +37,15 @@ entrada e apresenta saída.
 - **Camadas clássicas** (`models/`, `services/`, `views/`): mais cerimônia e
   menos direta que core/controllers/ui.
 - **Manter scripts monolíticos:** impossibilita teste e perpetua a duplicação.
+
+## Adendo S41j — contrato de camadas por teste
+
+As camadas passam a ser verificadas por `tests/test_layers.py`, com `ast` puro
+(sem `import-linter`: nada de dependência nova nem risco de compatibilidade com
+o Python do projeto). Regras: `core` não importa `shared`, `controllers`, `ui`
+nem Flet; `controllers` e `shared` não importam `ui` nem Flet (`shared` também
+não importa `controllers`); sem ciclos de import em tempo de execução. Contam
+todos os imports, inclusive os de dentro de função e de `TYPE_CHECKING`. Ficam
+numa lista fechada só os ciclos de tipo `tool_*` → `tool_layout` (S41e); par
+novo falha. A regra de I/O do Drive foi para `shared/drive_service.py` e a CLI
+de plugins deixou de importar o Flet fora do `check`.
