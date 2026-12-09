@@ -539,7 +539,7 @@ def test_drive_mode_shows_the_drive_button_instead_of_output(
     layout, _ = _layout(tmp_path, _FakeDrive())
     monkeypatch.setattr(drive_cache, "is_cached", lambda path: True)
 
-    layout._files_changed([xlsx_file])
+    layout.inputs._files_changed([xlsx_file])
 
     assert layout.result._save_drive_button.visible is True
     assert layout.result._save_output_button.visible is False

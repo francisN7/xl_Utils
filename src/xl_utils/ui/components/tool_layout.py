@@ -3,19 +3,15 @@
 import asyncio
 import contextlib
 import traceback
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Protocol
 
 import flet as ft
 
 from xl_utils.core.errors import InputError, WorkbookReadError
-from xl_utils.core.io import list_sheets
 from xl_utils.core.mime import (
-    PDF_ACCEPTED,
-    SUPPORTED_SUFFIXES,
     FormatCheck,
-    check_format,
 )
 from xl_utils.core.save import SaveError, SaveItem, save_chosen, save_to_output
 from xl_utils.shared import drive_auth, drive_cache
@@ -30,15 +26,18 @@ from xl_utils.shared.progress import (
     ProgressReporter,
 )
 from xl_utils.ui import theme
-from xl_utils.ui.components.file_input import FileInput
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.components.sheet_selector import (
-    LOADING_TEXT,
     SheetSelector,
-    loading_text,
 )
 from xl_utils.ui.components.tool_busy import ToolBusy
+from xl_utils.ui.components.tool_inputs import (
+    LOADING_DETAIL,
+    Hint,
+    InputController,
+    ReadyCheck,
+)
 from xl_utils.ui.drive import (
     DriveSaved,
     DriveSession,
@@ -52,15 +51,7 @@ RunHandler = Callable[
     None,
 ]
 
-ReadyCheck = Callable[[ToolState, Mapping[str, Path | None]], bool]
-
-Hint = Callable[[ToolState, Mapping[str, Path | None]], str | None]
-
-IDLE_EMPTY = "Selecione um arquivo para começar."
-IDLE_READY = "Pronto para executar."
-IDLE_FORMAT = "Formato não identificado: troque o arquivo."
 NO_RESULT = "A ferramenta terminou sem resultado"
-LOADING_DETAIL = "Aguarde a lista de abas terminar de carregar."
 
 SAVED_CHOSEN = "no destino escolhido"
 SAVED_OUTPUT = "em output/"
@@ -98,37 +89,21 @@ class ToolLayout:
         accepts_pdf: bool = False,
     ) -> None:
         self.state = ToolState()
-        # Só o Extrair CNJs lê PDF; nas outras o PDF fica "não identificado".
-        self._accepted = PDF_ACCEPTED if accepts_pdf else SUPPORTED_SUFFIXES
         self._title = title
         self._run_handler = run_handler
-        self._ready_check = ready
-        self._hint = hint
         self._drive = drive
-        self._default_all_sheets = default_all_sheets
-        # Plugin que lê só a primeira aba: seleção fixa e chips ocultos.
-        self._first_sheet_only = first_sheet_only
-        self._input_labels = tuple(inputs or ())
-        self._input_files: dict[str, Path | None] = {
-            label: None for label in self._input_labels
-        }
-        self._file_inputs: dict[str, FileInput] = {}
-        if self._input_labels:
-            for label in self._input_labels:
-                self._file_inputs[label] = FileInput(
-                    lambda files, name=label: self._labeled_changed(name, files),
-                    multiple=False,
-                    drive=drive,
-                    accepts_pdf=accepts_pdf,
-                )
-            self.file_input = next(iter(self._file_inputs.values()))
-        else:
-            self.file_input = FileInput(
-                self._files_changed,
-                multiple=multiple_files,
-                drive=drive,
-                accepts_pdf=accepts_pdf,
-            )
+        self.inputs = InputController(
+            self,
+            multiple_files=multiple_files,
+            default_all_sheets=default_all_sheets,
+            first_sheet_only=first_sheet_only,
+            inputs=inputs,
+            ready=ready,
+            hint=hint,
+            drive=drive,
+            accepts_pdf=accepts_pdf,
+        )
+        self.file_input = self.inputs.file_input
         self.result = ResultPanel(
             on_save=self._save_clicked,
             on_save_output=self._save_output_clicked,
@@ -136,34 +111,25 @@ class ToolLayout:
         )
         if drive is not None:
             drive.subscribe(self._drive_changed)
-        self._formats: dict[Path, FormatCheck] = {}
-        self._sheet_loading = False
-        self._sheet_progress = (0, 0)
         self.busy = ToolBusy(self)
         self._token: CancelToken | None = None
         self._save_picker = ft.FilePicker()
         self._save_picker_attached = False
         self.sheet_selector = SheetSelector(
             self.state,
-            on_change=self._selection_changed,
-            labels=self._slot_labels,
+            on_change=self.inputs._selection_changed,
+            labels=self.inputs.slot_labels,
         )
 
-        initial_summary = (
-            " · ".join(f"{label}: —" for label in self._input_labels)
-            if self._input_labels
-            else "Nenhum arquivo selecionado."
-        )
         self._summary = ft.Text(
-            initial_summary,
+            "",
             size=theme.FONT_SM,
             color=theme.MUTED,
             expand=True,
             max_lines=1,
             overflow=ft.TextOverflow.ELLIPSIS,
         )
-        if self._hint is not None:
-            self._update_summary()
+        self.inputs.update_summary()
 
         self._run_button = ft.FilledButton(
             "Executar",
@@ -220,7 +186,7 @@ class ToolLayout:
             )
         )
 
-        if self._input_labels:
+        if self.inputs.labels:
             entrada_controls: list[ft.Control] = [
                 ft.Column(
                     controls=[
@@ -230,15 +196,15 @@ class ToolLayout:
                             weight=ft.FontWeight.BOLD,
                             color=theme.CHIP_TEXT,
                         ),
-                        self._file_inputs[label].control,
+                        self.inputs.labeled_control(label).control,
                     ],
                     spacing=6,
                 )
-                for label in self._input_labels
+                for label in self.inputs.labels
             ]
         else:
             entrada_controls = [self.file_input.control]
-        if not self._first_sheet_only:
+        if not self.inputs.first_sheet_only:
             entrada_controls += [
                 ft.Divider(height=1, color=theme.BORDER),
                 self.sheet_selector.control,
@@ -326,198 +292,13 @@ class ToolLayout:
             expand=True,
         )
 
-    def _files_changed(self, files: list[Path]) -> None:
-        self.state.select_files(files)
-        self._inputs_changed()
-
-    def _labeled_changed(self, label: str, files: list[Path]) -> None:
-        """Guarda a planilha de uma entrada rotulada e atualiza o botão."""
-        self._input_files[label] = files[-1] if files else None
-        selected = [path for path in self._input_files.values() if path is not None]
-        self.state.select_files(selected)
-        self.state.inputs = {
-            name: path for name, path in self._input_files.items() if path is not None
-        }
-        self._inputs_changed()
-
-    def _inputs_changed(self) -> None:
-        """Rotina única depois de trocar arquivo, simples ou rotulado."""
-        self._check_formats()
-        self.sheet_selector.set_failures([])
-        self.sheet_selector.refresh()
-        self._update_summary()
-        self._run_button.disabled = not self._ready()
-        self.result.set_idle(self._idle_message())
-        self._refresh_options()
-        self._update_drive_mode()
-        self._refresh()
-        self._start_sheet_load()
-
-    def _slot_labels(self) -> dict[Path, str]:
-        """Rótulo de cada arquivo de entrada nomeada, para os grupos de chips."""
-        labels: dict[Path, str] = {}
-        for label, path in self._input_files.items():
-            if path is not None:
-                labels[path] = f"{labels[path]} + {label}" if path in labels else label
-        return labels
-
-    def _ready(self) -> bool:
-        """Diz se as entradas exigidas pelo fluxo atual estão prontas."""
-        if not self._input_labels:
-            return bool(self.state.files)
-        if self._ready_check is not None:
-            return self._ready_check(self.state, self._input_files)
-        return all(
-            self._input_files.get(label) is not None for label in self._input_labels
-        )
-
-    def _idle_message(self) -> str:
-        """Texto do painel parado: o próximo passo, conforme as entradas."""
-        if any(not check.identified for check in self._formats.values()):
-            return IDLE_FORMAT
-        return IDLE_READY if self._ready() else IDLE_EMPTY
-
-    def _update_summary(self) -> None:
-        if self._hint is not None:
-            text = self._hint(self.state, self._input_files)
-            if text:
-                self._summary.value = text
-                return
-        if self._input_labels:
-            parts = [
-                f"{label}: {path.name}" if path is not None else f"{label}: —"
-                for label, path in self._input_files.items()
-            ]
-            self._summary.value = " · ".join(parts)
-        elif self.state.files:
-            self._summary.value = (
-                f"{len(self.state.files)} arquivo(s), "
-                f"{self.state.selected_count} aba(s)."
-            )
-        else:
-            self._summary.value = "Nenhum arquivo selecionado."
-
-    def _file_input_controls(self) -> list[FileInput]:
-        return (
-            list(self._file_inputs.values()) if self._file_inputs else [self.file_input]
-        )
-
-    def _check_formats(self) -> list[FormatCheck]:
-        """Detecta o formato real de cada arquivo e o mostra na entrada."""
-        checks = [check_format(path, self._accepted) for path in self.state.files]
-        self._formats = {check.path: check for check in checks}
-        for control in self._file_input_controls():
-            control.set_formats(checks)
-        return checks
-
-    def _start_sheet_load(self) -> None:
-        if not self.state.files:
-            self._sheet_loading = False
-            self.sheet_selector.set_loading(False)
-            return
-        self._sheet_loading = True
-        self._sheet_progress = (0, 0)
-        self.sheet_selector.set_loading(True)
-        self._run_button.disabled = True
-        try:
-            page = self.control.page
-        except RuntimeError:
-            page = None
-        if page is None:
-            names, failures = self._read_sheet_names(list(self.state.files))
-            self._apply_sheet_names(names, failures)
-            return
-        # Leva o Executar desabilitado ao cliente já: sem isso o botão segue
-        # habilitado na tela até o fim da leitura e o clique cai no aviso.
-        self._refresh()
-        page.run_task(self._load_sheet_names)
-
-    async def _load_sheet_names(self) -> None:
-        """Lê as abas um arquivo por vez, mostrando o andamento.
-
-        O progresso é atualizado aqui, no loop da página, entre um arquivo e
-        outro: a thread só lê. Se os arquivos mudarem no meio, a leitura nova
-        é dona do aviso e esta sai sem tocar em nada.
-        """
-        files = list(self.state.files)
-        names: dict[Path, list[str]] = {}
-        failures: list[str] = []
-        for index, path in enumerate(files, start=1):
-            if list(self.state.files) != files:
-                return
-            self._show_sheet_progress(index, len(files))
-            found, failed = await asyncio.to_thread(self._read_sheet_names, [path])
-            names.update(found)
-            failures.extend(failed)
-        if list(self.state.files) != files:
-            return
-        self._apply_sheet_names(names, failures)
-
-    def _show_sheet_progress(self, current: int, total: int) -> None:
-        self._sheet_progress = (current, total)
-        self.sheet_selector.set_progress(current, total)
-        if self._showing_loading_notice():
-            self.result.set_info(self._loading_status(), LOADING_DETAIL)
-
-    def _loading_status(self) -> str:
-        return loading_text(*self._sheet_progress)
-
-    def _showing_loading_notice(self) -> bool:
-        """Diz se o painel mostra o aviso "Lendo as abas" de um clique precoce."""
-        return self.result.kind == "info" and str(self.result.status).startswith(
-            LOADING_TEXT.removesuffix("...")
-        )
-
-    def _read_sheet_names(
-        self,
-        files: list[Path],
-    ) -> tuple[dict[Path, list[str]], list[str]]:
-        names: dict[Path, list[str]] = {}
-        failures: list[str] = []
-        for path in files:
-            try:
-                names[path] = list_sheets(path, self._accepted)
-            except Exception as error:  # noqa: BLE001 - erro exibido no seletor
-                failures.append(f"{path.name}: {error}")
-        return names, failures
-
-    def _apply_sheet_names(
-        self,
-        names: dict[Path, list[str]],
-        failures: list[str],
-    ) -> None:
-        self.state.set_sheet_names(
-            names,
-            all_sheets=self._default_all_sheets,
-            first_only=self._first_sheet_only,
-        )
-        self.sheet_selector.set_failures(failures)
-        self._sheet_loading = False
-        self._sheet_progress = (0, 0)
-        self.sheet_selector.set_loading(False)
-        self._run_button.disabled = not self._ready()
-        if self._showing_loading_notice():
-            self.result.set_idle(self._idle_message())
-        self._selection_changed(self.state.selected_sheets)
-
-    def _selection_changed(self, selection: dict[Path, set[str]]) -> None:
-        if not self.state.files:
-            return
-        self._update_summary()
-        self._refresh_options()
-        self._refresh()
-
-    def _refresh_options(self) -> None:
-        if self._options_refresh is not None:
-            self._options_refresh()
-
     def _run(self, _event=None) -> None:
         if self.busy.reason:
             return
-        if self._sheet_loading:
-            self.result.set_info(self._loading_status(), LOADING_DETAIL)
+        if self.inputs.sheet_loading:
+            self.result.set_info(self.inputs.loading_status(), LOADING_DETAIL)
             return
-        checks = self._check_formats()
+        checks = self.inputs.check_formats()
         blocked = [check for check in checks if not check.identified]
         if blocked:
             self._block_formats(blocked)
@@ -532,7 +313,7 @@ class ToolLayout:
 
     def _start_run(self, checks: list[FormatCheck]) -> None:
         """Começa a execução, seja logo após o formato, seja após confirmar."""
-        self._update_summary()
+        self.inputs.update_summary()
         self._begin(checks)
         page = self._page()
         if page is None or not hasattr(page, "run_task"):
@@ -674,7 +455,7 @@ class ToolLayout:
     def _finish(self) -> None:
         """Devolve o controle à janela depois da execução."""
         self.state.running = False
-        self._update_summary()
+        self.inputs.update_summary()
         self.busy.set("")
 
     def _block_formats(self, failures: list[FormatCheck]) -> None:
@@ -1068,9 +849,11 @@ class ToolLayout:
 
     def refresh(self) -> None:
         """Reavalia o resumo e o botão depois de mudar uma opção."""
-        self._update_summary()
+        self.inputs.update_summary()
         self._run_button.disabled = (
-            bool(self.busy.reason) or self._sheet_loading or not self._ready()
+            bool(self.busy.reason)
+            or self.inputs.sheet_loading
+            or not self.inputs.ready()
         )
         self._refresh()
 

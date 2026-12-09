@@ -251,7 +251,7 @@ def test_tool_layout_hands_the_session_to_every_labeled_input() -> None:
         drive=drive,  # type: ignore[arg-type]
     )
 
-    assert all(input_._drive is drive for input_ in layout._file_inputs.values())
+    assert all(input_._drive is drive for input_ in layout.inputs._file_inputs.values())
 
 
 class _WaitingSession(_FakeSession):

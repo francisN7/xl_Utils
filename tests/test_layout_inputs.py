@@ -11,7 +11,8 @@ import pytest
 from xl_utils.core.errors import InputError, WorkbookReadError
 from xl_utils.core.tools.cut import split_frame_by_parts
 from xl_utils.core.tools.sheets import filter_sheets
-from xl_utils.ui.components.tool_layout import IDLE_READY, ToolLayout
+from xl_utils.ui.components.tool_inputs import IDLE_READY
+from xl_utils.ui.components.tool_layout import ToolLayout
 
 
 class _Page:
@@ -94,9 +95,9 @@ def test_labeled_change_clears_old_sheet_failures(tmp_path: Path) -> None:
     agenda = _book(tmp_path / "agenda.xlsx", "S1")
     layout = ToolLayout("Rotuladas", "Teste", inputs=("AGENDA", "PROCESSOS"))
     layout.sheet_selector.set_failures(["velho.xlsx: quebrado"])
-    layout._start_sheet_load = lambda: None  # type: ignore[method-assign]
+    layout.inputs._start_sheet_load = lambda: None  # type: ignore[method-assign]
 
-    layout._labeled_changed("AGENDA", [agenda])
+    layout.inputs._labeled_changed("AGENDA", [agenda])
 
     assert layout.sheet_selector._failures == []
 
@@ -104,9 +105,9 @@ def test_labeled_change_clears_old_sheet_failures(tmp_path: Path) -> None:
 def test_files_change_uses_the_hint(xlsx_file: Path) -> None:
     """D6: a troca de arquivo simples respeita o ``hint`` da ferramenta."""
     layout = ToolLayout("Dica", "Teste", hint=lambda _state, _files: "Dica própria")
-    layout._start_sheet_load = lambda: None  # type: ignore[method-assign]
+    layout.inputs._start_sheet_load = lambda: None  # type: ignore[method-assign]
 
-    layout._files_changed([xlsx_file])
+    layout.inputs._files_changed([xlsx_file])
 
     assert layout._summary.value == "Dica própria"
 
@@ -117,9 +118,9 @@ def test_choosing_b_keeps_the_sheets_marked_in_a(tmp_path: Path) -> None:
     processos = _book(tmp_path / "processos.xlsx", "P1", "P2")
     layout = ToolLayout("Rotuladas", "Teste", inputs=("AGENDA", "PROCESSOS"))
 
-    layout._labeled_changed("AGENDA", [agenda])
+    layout.inputs._labeled_changed("AGENDA", [agenda])
     layout.state.selected_sheets[agenda] = {"S2"}
-    layout._labeled_changed("PROCESSOS", [processos])
+    layout.inputs._labeled_changed("PROCESSOS", [processos])
 
     assert layout.state.selected_sheets[agenda] == {"S2"}
     assert layout.state.selected_sheets[processos] == {"P1"}

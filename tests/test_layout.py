@@ -106,12 +106,12 @@ def test_labeled_inputs_require_all_entries(
     processos.write_bytes(xlsx_file.read_bytes())
 
     layout = ToolLayout("Entradas nomeadas", "Teste", inputs=("AGENDA", "PROCESSOS"))
-    layout._file_inputs["AGENDA"].set_files([agenda])
+    layout.inputs._file_inputs["AGENDA"].set_files([agenda])
 
     assert layout._run_button.disabled
     assert layout.state.inputs == {"AGENDA": agenda}
 
-    layout._file_inputs["PROCESSOS"].set_files([processos])
+    layout.inputs._file_inputs["PROCESSOS"].set_files([processos])
 
     assert not layout._run_button.disabled
     assert layout.state.inputs == {"AGENDA": agenda, "PROCESSOS": processos}
@@ -127,7 +127,7 @@ def test_labeled_inputs_require_all_entries(
         inputs=("AGENDA",),
         first_sheet_only=True,
     )
-    hidden._file_inputs["AGENDA"].set_files([agenda])
+    hidden.inputs._file_inputs["AGENDA"].set_files([agenda])
     assert "Abas" not in _texts(hidden.control)
 
 
@@ -155,12 +155,12 @@ def test_custom_ready_and_hint_drive_the_button(
         ready=ready,
         hint=hint,
     )
-    layout._file_inputs["AGENDA"].set_files([agenda])
+    layout.inputs._file_inputs["AGENDA"].set_files([agenda])
 
     assert layout._run_button.disabled
     assert layout._summary.value == "AGENDA: falta PROCESSOS"
 
-    layout._file_inputs["PROCESSOS"].set_files([processos])
+    layout.inputs._file_inputs["PROCESSOS"].set_files([processos])
 
     assert not layout._run_button.disabled
     assert layout._summary.value == "AGENDA: agenda.xlsx · PROCESSOS: processos.xlsx"
@@ -258,11 +258,11 @@ class _TaskPage:
 def test_idle_text_follows_the_attached_files(xlsx_file: Path) -> None:
     layout = ToolLayout("Idle", "Teste")
 
-    layout._files_changed([xlsx_file])
+    layout.inputs._files_changed([xlsx_file])
     assert layout.result.kind == "idle"
     assert layout.result.status == "Pronto para executar."
 
-    layout._files_changed([])
+    layout.inputs._files_changed([])
     assert layout.result.status == "Selecione um arquivo para começar."
 
 
@@ -276,10 +276,10 @@ def test_idle_text_waits_for_every_labeled_input(
     processos.write_bytes(xlsx_file.read_bytes())
     layout = ToolLayout("Rotuladas", "Teste", inputs=("AGENDA", "PROCESSOS"))
 
-    layout._labeled_changed("AGENDA", [agenda])
+    layout.inputs._labeled_changed("AGENDA", [agenda])
     assert layout.result.status == "Selecione um arquivo para começar."
 
-    layout._labeled_changed("PROCESSOS", [processos])
+    layout.inputs._labeled_changed("PROCESSOS", [processos])
     assert layout.result.status == "Pronto para executar."
 
 
@@ -324,14 +324,14 @@ def test_save_dialog_names_the_chosen_destination(
 def test_loading_notice_clears_when_the_sheets_arrive(xlsx_file: Path) -> None:
     layout = ToolLayout("Aviso", "Teste")
     layout.state.select_files([xlsx_file])
-    layout._sheet_loading = True
+    layout.inputs.sheet_loading = True
 
     layout._run()
     assert layout.result.kind == "info"
     assert layout.result.status == "Lendo as abas..."
 
-    names, failures = layout._read_sheet_names([xlsx_file])
-    layout._apply_sheet_names(names, failures)
+    names, failures = layout.inputs._read_sheet_names([xlsx_file])
+    layout.inputs._apply_sheet_names(names, failures)
 
     assert layout.result.kind == "idle"
     assert layout.result.status == "Pronto para executar."
@@ -345,12 +345,12 @@ def test_loading_notice_clears_to_the_missing_input_text(
     agenda = tmp_path / "agenda.xlsx"
     agenda.write_bytes(xlsx_file.read_bytes())
     layout = ToolLayout("Rotuladas", "Teste", inputs=("AGENDA", "PROCESSOS"))
-    layout._input_files["AGENDA"] = agenda
+    layout.inputs._input_files["AGENDA"] = agenda
     layout.state.select_files([agenda])
-    layout._sheet_loading = True
+    layout.inputs.sheet_loading = True
 
     layout._run()
-    layout._apply_sheet_names(*layout._read_sheet_names([agenda]))
+    layout.inputs._apply_sheet_names(*layout.inputs._read_sheet_names([agenda]))
 
     assert layout.result.kind == "idle"
     assert layout.result.status == "Selecione um arquivo para começar."
@@ -361,7 +361,7 @@ def test_sheet_load_keeps_a_status_that_is_not_the_notice(xlsx_file: Path) -> No
     layout.state.select_files([xlsx_file])
     layout.result.set_error("Falhou", "detalhe")
 
-    layout._apply_sheet_names(*layout._read_sheet_names([xlsx_file]))
+    layout.inputs._apply_sheet_names(*layout.inputs._read_sheet_names([xlsx_file]))
 
     assert layout.result.kind == "error"
     assert layout.result.status == "Falhou"
@@ -384,7 +384,7 @@ def test_sheet_load_shows_progress_per_file(
     files = _copies(xlsx_file, tmp_path, 3)
     layout = ToolLayout("Progresso", "Teste")
     layout.state.select_files(files)
-    layout._sheet_loading = True
+    layout.inputs.sheet_loading = True
     layout.sheet_selector.set_loading(True)
     layout._run()
     seen: list[tuple[str, str]] = []
@@ -394,10 +394,10 @@ def test_sheet_load_shows_progress_per_file(
         return function(*args)
 
     monkeypatch.setattr(asyncio, "to_thread", to_thread)
-    asyncio.run(layout._load_sheet_names())
+    asyncio.run(layout.inputs._load_sheet_names())
 
     assert seen == [(f"Lendo as abas ({index} de 3)...",) * 2 for index in range(1, 4)]
-    assert not layout._sheet_loading
+    assert not layout.inputs.sheet_loading
     assert layout.result.kind == "idle"
     assert layout.result.status == "Pronto para executar."
     assert layout.sheet_selector._loading_text.value == "Lendo as abas..."
@@ -412,7 +412,7 @@ def test_stale_sheet_load_leaves_the_new_notice_alone(
     files = _copies(xlsx_file, tmp_path, 3)
     layout = ToolLayout("Obsoleta", "Teste")
     layout.state.select_files(files)
-    layout._sheet_loading = True
+    layout.inputs.sheet_loading = True
     layout._run()
     calls = 0
 
@@ -422,15 +422,15 @@ def test_stale_sheet_load_leaves_the_new_notice_alone(
         if calls == 2:
             # Usuário troca os arquivos: começa uma leitura nova.
             layout.state.select_files(files[:1])
-            layout._sheet_loading = True
+            layout.inputs.sheet_loading = True
             layout.sheet_selector.set_loading(True)
         return function(*args)
 
     monkeypatch.setattr(asyncio, "to_thread", to_thread)
-    asyncio.run(layout._load_sheet_names())
+    asyncio.run(layout.inputs._load_sheet_names())
 
     assert calls == 2
-    assert layout._sheet_loading
+    assert layout.inputs.sheet_loading
     assert layout.sheet_selector._loading
     assert layout.result.kind == "info"
     assert layout.result.status.startswith("Lendo as abas")
@@ -449,7 +449,7 @@ def test_sheet_load_pushes_the_disabled_button_at_once(
     layout._refresh = lambda: pushed.append(layout._run_button.disabled)  # type: ignore[method-assign]
     layout.state.select_files([xlsx_file])
 
-    layout._start_sheet_load()
+    layout.inputs._start_sheet_load()
 
     assert page.tasks
     assert pushed and pushed[-1] is True

@@ -559,7 +559,7 @@ def test_named_inputs_show_the_sheet_chips(tmp_path: Path) -> None:
     layout = _slots_page(tmp_path, flag=False)
     path = _two_sheets(tmp_path)
 
-    layout._labeled_changed("AGENDA", [path])
+    layout.inputs._labeled_changed("AGENDA", [path])
 
     assert _contains(layout.control, layout.sheet_selector.control)
     assert layout.state.selected_sheets == {path: {"Primeira", "Segunda"}}
@@ -579,7 +579,7 @@ def test_first_sheet_only_hides_the_chips_and_reads_one_sheet(
     layout = _slots_page(tmp_path, flag=True)
     path = _two_sheets(tmp_path)
 
-    layout._labeled_changed("AGENDA", [path])
+    layout.inputs._labeled_changed("AGENDA", [path])
 
     assert not _contains(layout.control, layout.sheet_selector.control)
     assert layout.state.selected_sheets == {path: {"Primeira"}}

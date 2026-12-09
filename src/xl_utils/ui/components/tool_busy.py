@@ -35,10 +35,12 @@ class ToolBusy:
         busy = bool(reason)
         cancellable = reason in ("run", "pick")
         host._run_button.visible = not cancellable
-        host._run_button.disabled = busy or host._sheet_loading or not host._ready()
+        host._run_button.disabled = (
+            busy or host.inputs.sheet_loading or not host.inputs.ready()
+        )
         host._cancel_button.visible = cancellable
         host._cancel_button.disabled = not cancellable
-        for control in host._file_input_controls():
+        for control in host.inputs.file_input_controls():
             control.set_busy(busy)
         host.sheet_selector.set_busy(busy)
         host._refresh()
@@ -66,7 +68,7 @@ class ToolBusy:
             tool=host._title,
             files=host.state.files,
             sheets=host.state.selected_sheets,
-            formats=host._formats,
+            formats=host.inputs.formats,
             options=host.state.diagnostic_options(),
             message=host.state.message,
             error=error,
