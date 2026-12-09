@@ -133,6 +133,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/components/sheet_selector.py` | chips de abas, “Todas”/“Limpar” |
 | `ui/components/result_panel.py` | `ResultPanel`: estado (`PanelKind`, `_apply_state`) e composição de status, salvar, log e prévia |
 | `ui/components/result_status.py` | `StatusHeader`: ícone, status, detalhe e barra de progresso |
+| `ui/components/result_actions.py` | `SaveActions`: Salvar, `output/` ou Drive, caminho gravado, Abrir pasta e Abrir no Drive |
 | `ui/components/result_log.py` | `LogSection`: últimas linhas do log, Copiar log e Copiar diagnóstico |
 | `ui/components/preview_table.py` | prévia somente leitura |
 | `ui/components/sidebar.py` | barra lateral, rodapé e troca de tema |

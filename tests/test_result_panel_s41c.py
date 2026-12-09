@@ -122,10 +122,10 @@ def test_running_and_info_hide_the_previous_output(tmp_path: Path) -> None:
     panel.set_success(tmp_path / "saida.xlsx", {}, "Salvo com sucesso")
 
     panel.set_running("Executando...")
-    assert not panel._path.visible
-    assert not panel._open_button.visible
+    assert not panel.actions.path.visible
+    assert not panel.actions._open_button.visible
 
     panel.set_success(tmp_path / "saida.xlsx", {}, "Salvo com sucesso")
     panel.set_info("Lendo as abas...")
-    assert not panel._path.visible
-    assert not panel._open_button.visible
+    assert not panel.actions.path.visible
+    assert not panel.actions._open_button.visible

@@ -10,10 +10,10 @@ import pandas as pd
 
 from xl_utils.shared.log import LogEvent, RunLog
 from xl_utils.shared.progress import ProgressEvent
-from xl_utils.shared.system import open_folder, open_url
 from xl_utils.ui import theme
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.preview_table import Dispatcher, PreviewTable
+from xl_utils.ui.components.result_actions import SaveActions
 from xl_utils.ui.components.result_log import LogSection
 from xl_utils.ui.components.result_status import StatusHeader
 
@@ -43,11 +43,6 @@ class ResultPanel:
         on_save_output: Callable[[], None] | None = None,
         on_save_drive: Callable[[], None] | None = None,
     ) -> None:
-        self._on_save = on_save
-        self._on_save_output = on_save_output
-        self._on_save_drive = on_save_drive
-        self._output: Path | None = None
-        self._drive_link = ""
         self._kind: PanelKind = "idle"
         self._ready_text = ("Pronto para salvar", "")
         self._dispatch: Dispatcher | None = None
@@ -58,73 +53,18 @@ class ResultPanel:
         )
 
         self.header = StatusHeader()
-        self._path = ft.Text(
-            "",
-            size=theme.FONT_XS,
-            font_family="Consolas",
-            color=theme.CYAN,
-            selectable=True,
-            visible=False,
-        )
-        self._open_button = ft.OutlinedButton(
-            "Abrir pasta",
-            icon=ft.Icons.FOLDER_OPEN,
-            on_click=self._open_folder,
-            visible=False,
-        )
-        self._save_button = ft.FilledButton(
-            "Salvar",
-            icon=ft.Icons.SAVE,
-            on_click=self._save,
-        )
-        self._save_output_button = ft.OutlinedButton(
-            "Salvar em output/",
-            icon=ft.Icons.FOLDER,
-            on_click=self._save_output,
-        )
-        self._save_drive_button = ft.OutlinedButton(
-            "Salvar no Drive",
-            icon=ft.Icons.CLOUD_UPLOAD,
-            on_click=self._save_drive,
-            visible=False,
-        )
-        self._drive_link_button = ft.OutlinedButton(
-            "Abrir no Drive",
-            icon=ft.Icons.OPEN_IN_NEW,
-            on_click=self._open_drive_link,
-            visible=False,
-        )
-        self._save_row = ft.Column(
-            controls=[
-                ft.Row(
-                    controls=[
-                        self._save_button,
-                        self._save_drive_button,
-                        self._save_output_button,
-                    ],
-                    spacing=8,
-                    wrap=True,
-                ),
-                ft.Text(
-                    "Nada é gravado até você escolher o destino.",
-                    size=theme.FONT_XS,
-                    color=theme.MUTED,
-                ),
-            ],
-            spacing=4,
-            visible=False,
+        self.actions = SaveActions(
+            on_save=on_save,
+            on_save_output=on_save_output,
+            on_save_drive=on_save_drive,
         )
         self.control = ft.Column(
             controls=[
                 self.header.status_row,
                 self.header.progress,
-                self._path,
-                self._save_row,
-                ft.Row(
-                    controls=[self._open_button, self._drive_link_button],
-                    alignment=ft.MainAxisAlignment.START,
-                    spacing=8,
-                ),
+                self.actions.path,
+                self.actions.save_row,
+                self.actions.links_row,
                 self.log.control,
                 ft.Divider(height=1, color=theme.BORDER),
                 self.preview.control,
@@ -200,13 +140,7 @@ class ResultPanel:
         """
         self._kind = kind
         self.header.show(icon, color, message, detail)
-        self._output = None
-        self._path.value = ""
-        self._path.visible = False
-        self._open_button.visible = False
-        self._drive_link = ""
-        self._drive_link_button.visible = False
-        self._save_row.visible = save
+        self.actions.clear(save=save)
         if not keep_progress:
             self.header.hide_progress()
         if not isinstance(frames, _Keep):
@@ -279,10 +213,7 @@ class ResultPanel:
         do Drive fica visível, mas desabilitado, em vez de voltar ao atalho de
         ``output/``. ``hint`` vira o tooltip (conta de destino ou o motivo).
         """
-        self._save_drive_button.visible = enabled
-        self._save_drive_button.disabled = enabled and not available
-        self._save_drive_button.tooltip = hint
-        self._save_output_button.visible = not enabled
+        self.actions.set_drive_mode(enabled, available, hint)
         self._refresh()
 
     def set_saving(self, message: str = "Salvando...") -> None:
@@ -304,10 +235,7 @@ class ResultPanel:
             detail,
             frames=frames,
         )
-        self._output = Path(output_path)
-        self._path.value = str(self._output)
-        self._path.visible = True
-        self._open_button.visible = True
+        self.actions.show_local(Path(output_path))
         self._refresh()
 
     def set_drive_success(
@@ -341,10 +269,7 @@ class ResultPanel:
             " · ".join(parts),
             frames=frames,
         )
-        self._path.value = path
-        self._path.visible = True
-        self._drive_link = link
-        self._drive_link_button.visible = bool(link)
+        self.actions.show_drive(path, link)
         self._refresh()
 
     def set_save_error(self, message: str, detail: str = "") -> None:
@@ -409,25 +334,6 @@ class ResultPanel:
     def append_log(self, line: str) -> None:
         self.log.append(line)
         self._refresh()
-
-    def _save(self, _event=None) -> None:
-        if self._on_save is not None:
-            self._on_save()
-
-    def _save_output(self, _event=None) -> None:
-        if self._on_save_output is not None:
-            self._on_save_output()
-
-    def _save_drive(self, _event=None) -> None:
-        if self._on_save_drive is not None:
-            self._on_save_drive()
-
-    def _open_folder(self, _event=None) -> None:
-        if self._output is not None:
-            open_folder(self._output)
-
-    def _open_drive_link(self, _event=None) -> None:
-        open_url(self._drive_link)
 
     def _page(self) -> ft.Page | None:
         try:

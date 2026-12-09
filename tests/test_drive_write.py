@@ -469,9 +469,9 @@ def test_drive_mode_without_account_keeps_the_button_disabled() -> None:
 
     panel.set_drive_mode(True, False)
 
-    assert panel._save_drive_button.visible is True
-    assert panel._save_drive_button.disabled is True
-    assert panel._save_output_button.visible is False
+    assert panel.actions._save_drive_button.visible is True
+    assert panel.actions._save_drive_button.disabled is True
+    assert panel.actions._save_output_button.visible is False
 
 
 def test_drive_mode_names_the_origin_account_in_the_tooltip(
@@ -483,7 +483,7 @@ def test_drive_mode_names_the_origin_account_in_the_tooltip(
 
     layout.drive_flow._update_drive_mode()
 
-    button = layout.result._save_drive_button
+    button = layout.result.actions._save_drive_button
     assert button.disabled is False
     assert button.tooltip == "Grava no Drive de ana@example.com"
 
@@ -501,8 +501,8 @@ def test_save_is_blocked_when_the_origin_account_left(
     layout.drive_flow._save_drive_clicked()
 
     message = "Entre de novo com ana@example.com para salvar no Drive."
-    assert layout.result._save_drive_button.disabled is True
-    assert layout.result._save_drive_button.tooltip == message
+    assert layout.result.actions._save_drive_button.disabled is True
+    assert layout.result.actions._save_drive_button.tooltip == message
     assert page.tasks == []
     assert layout.result.status == "Não foi possível salvar"
     assert layout.result.detail == message
@@ -539,8 +539,8 @@ def test_drive_mode_shows_the_drive_button_instead_of_output(
 
     layout.inputs._files_changed([xlsx_file])
 
-    assert layout.result._save_drive_button.visible is True
-    assert layout.result._save_output_button.visible is False
+    assert layout.result.actions._save_drive_button.visible is True
+    assert layout.result.actions._save_output_button.visible is False
 
 
 def test_drive_save_shows_success_and_link(
@@ -556,7 +556,7 @@ def test_drive_save_shows_success_and_link(
 
     assert layout.result.kind == "success"
     assert layout.result.status == "Salvo no Drive"
-    assert layout.result._drive_link_button.visible is True
+    assert layout.result.actions._drive_link_button.visible is True
 
 
 def test_missing_grant_opens_the_folder_dialog(

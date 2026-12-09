@@ -136,7 +136,7 @@ def test_bar_cancel_returns_to_ready_without_saving(xlsx_file: Path) -> None:
     assert drive.uploads == []
     assert layout.result.kind == "ready"
     assert layout.result.status == "Pronto para salvar"
-    assert layout.result._save_row.visible
+    assert layout.result.actions.save_row.visible
 
 
 def test_busy_drive_warns_instead_of_saving_to_root(xlsx_file: Path) -> None:
