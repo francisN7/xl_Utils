@@ -122,7 +122,9 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/pages/batch.py` | auxiliares das ferramentas de lote |
 | `ui/pages/plugins.py` | área Plugins: lista, instala, remove e guarda a página de cada plugin |
 | `ui/pages/plugin_tool.py` | página declarativa montada do manifesto |
-| `ui/components/tool_layout.py` | `ToolLayout`, `OptionsPanel` e `OverlayHost`: o ciclo de uma ferramenta |
+| `ui/components/tool_layout.py` | `ToolLayout` e `OptionsPanel`: monta a tela de uma ferramenta e compõe os controladores |
+| `ui/components/tool_busy.py` | `ToolBusy`: estado ocupado único (`run`/`save`/`pick`), log e diagnóstico |
+| `ui/components/overlay_host.py` | `OverlayHost`: área que cobre a página (opções e prévia em tela cheia) |
 | `ui/components/file_input.py` | dropzone, lista de arquivos e botão do Drive |
 | `ui/components/sheet_selector.py` | chips de abas, “Todas”/“Limpar” |
 | `ui/components/result_panel.py` | status, salvar, log e prévia |

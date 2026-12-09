@@ -2,15 +2,12 @@
 
 import contextlib
 from collections.abc import Callable
-from typing import TYPE_CHECKING
 
 import flet as ft
 import pandas as pd
 
 from xl_utils.ui import theme
-
-if TYPE_CHECKING:
-    from xl_utils.ui.components.tool_layout import OverlayHost
+from xl_utils.ui.components.overlay_host import OverlayHost
 
 # Linhas mostradas na prévia (normal e expandida); o arquivo gravado tem todas.
 MAX_ROWS = 15

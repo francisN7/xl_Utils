@@ -22,7 +22,7 @@ from xl_utils.shared import drive_auth, drive_cache
 from xl_utils.shared.accounts import Account
 from xl_utils.shared.drive import FolderPermissionError
 from xl_utils.shared.drive_store import FolderGrant
-from xl_utils.shared.log import RunLog, build_diagnostics
+from xl_utils.shared.log import RunLog
 from xl_utils.shared.progress import (
     CancelToken,
     NullReporter,
@@ -31,12 +31,14 @@ from xl_utils.shared.progress import (
 )
 from xl_utils.ui import theme
 from xl_utils.ui.components.file_input import FileInput
+from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.components.sheet_selector import (
     LOADING_TEXT,
     SheetSelector,
     loading_text,
 )
+from xl_utils.ui.components.tool_busy import ToolBusy
 from xl_utils.ui.drive import (
     DriveSaved,
     DriveSession,
@@ -62,42 +64,6 @@ LOADING_DETAIL = "Aguarde a lista de abas terminar de carregar."
 
 SAVED_CHOSEN = "no destino escolhido"
 SAVED_OUTPUT = "em output/"
-
-
-class OverlayHost:
-    """Área que cobre o conteúdo da página e hospeda um painel temporário."""
-
-    def __init__(self) -> None:
-        self._slot = ft.Container(expand=True)
-        self.control = ft.Container(
-            content=self._slot,
-            visible=False,
-            bgcolor=theme.BACKGROUND,
-            expand=True,
-            on_click=lambda _event: None,
-        )
-
-    def mount(self, content: ft.Control) -> None:
-        """Deixa o painel na árvore para acompanhar a troca de tema."""
-        self._slot.content = content
-
-    def show(self) -> None:
-        """Exibe o painel sobre o restante da página."""
-        self.control.visible = True
-        self._refresh()
-
-    def hide(self) -> None:
-        """Devolve a página ao estado normal."""
-        self.control.visible = False
-        self._refresh()
-
-    def refresh(self) -> None:
-        """Reenvia o painel ao cliente (o conteúdo mudou com ele visível)."""
-        self._refresh()
-
-    def _refresh(self) -> None:
-        with contextlib.suppress(RuntimeError):
-            self.control.update()
 
 
 class OptionsPanel(Protocol):
@@ -173,7 +139,7 @@ class ToolLayout:
         self._formats: dict[Path, FormatCheck] = {}
         self._sheet_loading = False
         self._sheet_progress = (0, 0)
-        self._busy = ""
+        self.busy = ToolBusy(self)
         self._token: CancelToken | None = None
         self._save_picker = ft.FilePicker()
         self._save_picker_attached = False
@@ -545,12 +511,8 @@ class ToolLayout:
         if self._options_refresh is not None:
             self._options_refresh()
 
-    @property
-    def _running(self) -> bool:
-        return self._busy == "run"
-
     def _run(self, _event=None) -> None:
-        if self._busy:
+        if self.busy.reason:
             return
         if self._sheet_loading:
             self.result.set_info(self._loading_status(), LOADING_DETAIL)
@@ -592,10 +554,10 @@ class ToolLayout:
             else:
                 log.info(f"{check.path.name}: lido como {check.effective}")
         log.info(f"Lendo {len(self.state.files)} arquivo(s)...")
-        self._record(log, diagnostics=False)
+        self.busy.record(log, diagnostics=False)
         self.result.set_running(f"Executando {len(self.state.files)} arquivo(s)...")
         self.result.start_progress(len(self.state.files))
-        self._set_busy("run")
+        self.busy.set("run")
 
     def _cancel_clicked(self, _event=None) -> None:
         """Pede a parada cooperativa; o item em curso termina antes.
@@ -603,10 +565,10 @@ class ToolLayout:
         Na escolha de pasta, o mesmo botão desiste da pasta (ADR 0018): o
         resultado volta a “pronto para salvar”, sem gravar na raiz.
         """
-        if self._busy == "pick" and self._drive is not None:
+        if self.busy.reason == "pick" and self._drive is not None:
             self._drive.cancel_pick()
             return
-        if self._busy != "run" or self._token is None:
+        if self.busy.reason != "run" or self._token is None:
             return
         self._token.cancel()
         self._cancel_button.disabled = True
@@ -703,7 +665,7 @@ class ToolLayout:
                 log.warning(self.result.status)
         finally:
             self.state.log = log
-            self.result.set_diagnostics(self._diagnostics(failure))
+            self.result.set_diagnostics(self.busy.diagnostics(failure))
 
     def _show_final_log(self) -> None:
         if self.state.log is not None:
@@ -713,25 +675,7 @@ class ToolLayout:
         """Devolve o controle à janela depois da execução."""
         self.state.running = False
         self._update_summary()
-        self._set_busy("")
-
-    def _set_busy(self, reason: str) -> None:
-        """Estado ocupado único: ``run``, ``save``, ``pick`` ou ``""`` (livre).
-
-        Ocupado bloqueia Executar, a troca de arquivo e de abas. Executar e
-        escolher pasta trocam Executar por Cancelar; gravar não se cancela.
-        """
-        self._busy = reason
-        busy = bool(reason)
-        cancellable = reason in ("run", "pick")
-        self._run_button.visible = not cancellable
-        self._run_button.disabled = busy or self._sheet_loading or not self._ready()
-        self._cancel_button.visible = cancellable
-        self._cancel_button.disabled = not cancellable
-        for control in self._file_input_controls():
-            control.set_busy(busy)
-        self.sheet_selector.set_busy(busy)
-        self._refresh()
+        self.busy.set("")
 
     def _block_formats(self, failures: list[FormatCheck]) -> None:
         """Para a execução antes da leitura se nenhum formato for identificado."""
@@ -739,23 +683,7 @@ class ToolLayout:
         log = RunLog().error(f"Formato não identificado: {detail}")
         self.state.fail(detail)
         self.result.set_error("Não foi possível identificar o formato", detail)
-        self._record(log)
-
-    def _record(
-        self,
-        log: RunLog,
-        *,
-        error: BaseException | None = None,
-        diagnostics: bool = True,
-    ) -> None:
-        """Guarda o log no estado, mostra no painel e refaz o diagnóstico.
-
-        Só no loop: o log final da thread entra por ``_show_final_log``.
-        """
-        self.state.log = log
-        self.result.set_log(log)
-        if diagnostics:
-            self.result.set_diagnostics(self._diagnostics(error))
+        self.busy.record(log)
 
     def _fail(
         self,
@@ -786,13 +714,13 @@ class ToolLayout:
         page.run_task(self._pick_and_save, items)
 
     async def _pick_and_save(self, items: list[SaveItem]) -> None:
-        if self._busy:
+        if self.busy.reason:
             return
-        self._set_busy("save")
+        self.busy.set("save")
         try:
             await self._pick_and_write(items)
         finally:
-            self._set_busy("")
+            self.busy.set("")
 
     async def _pick_and_write(self, items: list[SaveItem]) -> None:
         try:
@@ -947,10 +875,10 @@ class ToolLayout:
         items: list[SaveItem],
     ) -> None:
         """Abre o seletor de pasta e tenta gravar de novo com a concessão."""
-        if self._drive is None or self._busy:
+        if self._drive is None or self.busy.reason:
             return
         self.result.set_saving("Escolha a pasta no navegador que abriu...")
-        self._set_busy("pick")
+        self.busy.set("pick")
         try:
             grant = await self._drive.authorize_folder(account)
         except FolderPickAborted:
@@ -963,7 +891,7 @@ class ToolLayout:
             self._save_failed(SaveError(f"Falha ao autorizar a pasta: {error}"))
             return
         finally:
-            self._set_busy("")
+            self.busy.set("")
         if grant is None:
             await self._drive_upload(
                 account,
@@ -980,7 +908,7 @@ class ToolLayout:
         log = self.state.log or RunLog()
         log.warning("Escolha da pasta no Drive cancelada; nada foi gravado.")
         self.result.back_to_ready()
-        self._record(log, diagnostics=False)
+        self.busy.record(log, diagnostics=False)
         self._refresh()
 
     async def _drive_upload(
@@ -992,10 +920,10 @@ class ToolLayout:
         note: str = "",
     ) -> None:
         """Grava os itens no Drive, fora da UI thread."""
-        if self._drive is None or self._busy:
+        if self._drive is None or self.busy.reason:
             return
         self.result.set_saving("Salvando no Drive...")
-        self._set_busy("save")
+        self.busy.set("save")
         try:
             saved = await self._drive.save_to_drive(account, items, folder)
         except FolderPermissionError as error:
@@ -1025,7 +953,7 @@ class ToolLayout:
             self._save_failed(SaveError(f"Falha ao salvar no Drive: {error}"))
             return
         finally:
-            self._set_busy("")
+            self.busy.set("")
         self._drive_saved(saved, account, note)
 
     def _drive_partial(self, error: PartialDriveSave) -> None:
@@ -1064,7 +992,7 @@ class ToolLayout:
             account.email,
             note,
         )
-        self._record(log)
+        self.busy.record(log)
         self._refresh()
 
     async def _write(
@@ -1073,11 +1001,11 @@ class ToolLayout:
         place: str,
     ) -> None:
         """Grava fora da UI thread; ``place`` diz onde, para o detalhe do painel."""
-        nested = self._busy == "save"
-        if self._busy and not nested:
+        nested = self.busy.reason == "save"
+        if self.busy.reason and not nested:
             return
         self.result.set_saving()
-        self._set_busy("save")
+        self.busy.set("save")
         try:
             paths = await asyncio.to_thread(work)
         except SaveError as error:
@@ -1088,7 +1016,7 @@ class ToolLayout:
             return
         finally:
             if not nested:
-                self._set_busy("")
+                self.busy.set("")
         if paths:
             self._saved(paths, place)
 
@@ -1107,7 +1035,7 @@ class ToolLayout:
             "Salvo com sucesso",
             detail,
         )
-        self._record(log)
+        self.busy.record(log)
         self._refresh()
 
     def _save_failed(self, error: BaseException) -> None:
@@ -1120,7 +1048,7 @@ class ToolLayout:
         log = self.state.log or RunLog()
         log.error(f"{type(error).__name__}: {error}")
         self.result.set_save_error("Não foi possível salvar", str(error))
-        self._record(log, error=error)
+        self.busy.record(log, error=error)
         self._refresh()
 
     def _attach_save_picker(self) -> ft.Page | None:
@@ -1138,23 +1066,11 @@ class ToolLayout:
         except RuntimeError:
             return None
 
-    def _diagnostics(self, error: BaseException | None) -> str:
-        return build_diagnostics(
-            tool=self._title,
-            files=self.state.files,
-            sheets=self.state.selected_sheets,
-            formats=self._formats,
-            options=self.state.diagnostic_options(),
-            message=self.state.message,
-            error=error,
-            traceback_text=self.state.error_detail,
-        )
-
     def refresh(self) -> None:
         """Reavalia o resumo e o botão depois de mudar uma opção."""
         self._update_summary()
         self._run_button.disabled = (
-            bool(self._busy) or self._sheet_loading or not self._ready()
+            bool(self.busy.reason) or self._sheet_loading or not self._ready()
         )
         self._refresh()
 

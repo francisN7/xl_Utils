@@ -12,10 +12,10 @@ from xl_utils.shared.log import LogEvent, RunLog
 from xl_utils.shared.progress import ProgressEvent
 from xl_utils.shared.system import open_folder, open_url
 from xl_utils.ui import theme
+from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.preview_table import PreviewTable
 
 if TYPE_CHECKING:
-    from xl_utils.ui.components.tool_layout import OverlayHost
     from xl_utils.ui.drive import DriveSaved
 
 _LOG_MAX_HEIGHT = 160

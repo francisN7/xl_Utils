@@ -4,6 +4,7 @@ import flet as ft
 import pandas as pd
 
 from xl_utils.ui import theme
+from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.preview_table import (
     CELL_MAX_CHARS,
     CELL_MAX_WIDTH,
@@ -11,7 +12,7 @@ from xl_utils.ui.components.preview_table import (
     PreviewTable,
     _cell,
 )
-from xl_utils.ui.components.tool_layout import OverlayHost, ToolLayout
+from xl_utils.ui.components.tool_layout import ToolLayout
 from xl_utils.ui.pages.merge import MergeOptions
 
 LONG = "Descrição muito longa de um processo fictício " * 4

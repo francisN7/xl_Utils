@@ -86,7 +86,7 @@ def test_handler_without_result_does_not_stay_running(xlsx_file: Path) -> None:
     _run(layout)
 
     assert layout.result.kind == "error"
-    assert not layout._running
+    assert not layout.busy.running
 
 
 def test_labeled_change_clears_old_sheet_failures(tmp_path: Path) -> None:

@@ -18,8 +18,8 @@ from xl_utils.controllers.cut import (
 from xl_utils.core.tools.sort import SORT_KIND_LABELS, SortKey, SortKind
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 from xl_utils.ui import theme
+from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.result_panel import ResultPanel
-from xl_utils.ui.components.tool_layout import OverlayHost
 from xl_utils.ui.pages.batch import (
     append_outcomes,
     pending_files,

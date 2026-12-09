@@ -92,7 +92,7 @@ def test_run_handler_leaves_the_ui_thread(xlsx_file: Path, monkeypatch) -> None:
     assert all(thread is threading.main_thread() for thread in update_threads)
     assert layout.result.status == "Concluído"
     assert not layout.state.running
-    assert not layout._running
+    assert not layout.busy.running
     assert "1 de 1 arquivo(s) concluído(s)" in " ".join(_texts(layout.result.control))
 
 
