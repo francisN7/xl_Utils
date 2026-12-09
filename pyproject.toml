@@ -22,6 +22,7 @@ dependencies = [
     "pypdfium2>=5.15.2",
     "python-calamine>=0.9.1",
     "requests>=2.32",
+    "tesserocr>=2.13.0",
     "xlsxwriter>=3.3.1",
 ]
 
