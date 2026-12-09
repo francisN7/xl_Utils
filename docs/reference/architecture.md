@@ -143,6 +143,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/components/result_status.py` | `StatusHeader`: ícone, status, detalhe e barra de progresso |
 | `ui/components/result_actions.py` | `SaveActions`: Salvar, `output/` ou Drive, caminho gravado, Abrir pasta e Abrir no Drive |
 | `ui/components/result_log.py` | `LogSection`: últimas linhas do log, Copiar log e Copiar diagnóstico |
+| `ui/components/plugin_cards.py` | cartões, lista vazia e diálogos de instalar e remover da área Plugins (construtores puros, sem `update()`) |
 | `ui/components/preview_table.py` | prévia somente leitura |
 | `ui/components/sidebar.py` | barra lateral, rodapé e troca de tema |
 | `ui/components/top_menu.py` | painel de perfis do Drive |

@@ -7,9 +7,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import os
-import subprocess
-import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -23,7 +20,6 @@ from xl_utils.core.plugins.package import (
     inspect_package,
     verify_sidecar,
 )
-from xl_utils.core.plugins.page import describe_permissions
 from xl_utils.shared.plugins.install import (
     InstalledPlugin,
     ScanResult,
@@ -33,9 +29,10 @@ from xl_utils.shared.plugins.install import (
     uninstall_plugin,
 )
 from xl_utils.shared.plugins.loader import PluginLoader
+from xl_utils.shared.system import open_folder
 from xl_utils.ui import theme
+from xl_utils.ui.components import plugin_cards
 from xl_utils.ui.drive import DriveSession
-from xl_utils.ui.icons import plugin_icon
 from xl_utils.ui.pages.plugin_tool import build_plugin_page
 
 ARCHIVE_EXTENSIONS = ["xz", "txz"]
@@ -190,7 +187,8 @@ class PluginsPage:
                                 ),
                                 ft.Text(
                                     "Ferramentas locais instaladas em "
-                                    f"{plugins_root()}. Instalar é confiar no "
+                                    f"{self._root or plugins_root()}. "
+                                    "Instalar é confiar no "
                                     "código: as permissões são avisos, não sandbox.",
                                     size=theme.FONT_SM,
                                     color=theme.MUTED,
@@ -202,7 +200,9 @@ class PluginsPage:
                         ft.OutlinedButton(
                             "Abrir pasta",
                             icon=ft.Icons.FOLDER_OPEN,
-                            on_click=lambda _event: self._open_folder(plugins_root()),
+                            on_click=lambda _event: self._open_folder(
+                                self._root or plugins_root()
+                            ),
                         ),
                         self._install_button,
                     ],
@@ -232,138 +232,21 @@ class PluginsPage:
             for item in self._scan.invalid
         )
         if not cards:
-            cards.append(
-                ft.Text(
-                    "Nenhum plugin instalado ainda. Use “Instalar plugin” "
-                    "com um pacote .tar.xz e o sidecar .sha256.",
-                    size=theme.FONT_SM,
-                    color=theme.MUTED,
-                )
-            )
+            cards.append(plugin_cards.empty_list())
         self._list.controls = cards
         self._refresh()
 
     def _plugin_card(self, plugin: InstalledPlugin) -> ft.Control:
-        manifest = plugin.manifest
-        permissions = (
-            ", ".join(describe_permissions(manifest.permissions))
-            if manifest
-            else "manifesto indisponível"
-        )
-        description = manifest.description if manifest else ""
-        api = f"API {plugin.api_label}"
-        return _card(
-            ft.Column(
-                controls=[
-                    ft.Row(
-                        controls=[
-                            ft.Icon(
-                                plugin_icon(manifest.ui.icon if manifest else ""),
-                                color=theme.PURPLE,
-                                size=20,
-                            ),
-                            ft.Column(
-                                controls=[
-                                    ft.Text(
-                                        plugin.name,
-                                        size=theme.FONT_MD,
-                                        weight=ft.FontWeight.BOLD,
-                                    ),
-                                    ft.Text(
-                                        f"{plugin.id} · v{plugin.version} · {api}",
-                                        size=theme.FONT_XS,
-                                        color=theme.MUTED,
-                                    ),
-                                ],
-                                spacing=1,
-                                expand=True,
-                            ),
-                            ft.FilledButton(
-                                "Abrir",
-                                icon=ft.Icons.PLAY_ARROW,
-                                on_click=lambda _event, item=plugin: self.open_plugin(
-                                    item.id
-                                ),
-                            ),
-                            ft.OutlinedButton(
-                                "Pasta",
-                                icon=ft.Icons.FOLDER_OPEN,
-                                on_click=lambda _event, item=plugin: self._open_folder(
-                                    item.path
-                                ),
-                            ),
-                            ft.IconButton(
-                                icon=ft.Icons.DELETE_OUTLINE,
-                                icon_size=18,
-                                tooltip="Remover plugin",
-                                on_click=lambda _event, item=plugin: (
-                                    self._remove_clicked(item)
-                                ),
-                            ),
-                        ],
-                        spacing=10,
-                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                    ),
-                    ft.Text(description, size=theme.FONT_SM, color=theme.SUBTLE_TEXT),
-                    ft.Text(permissions, size=theme.FONT_XS, color=theme.ORANGE),
-                    ft.Text(
-                        str(plugin.path),
-                        size=theme.FONT_XS,
-                        color=theme.MUTED,
-                        max_lines=1,
-                        overflow=ft.TextOverflow.ELLIPSIS,
-                        tooltip=str(plugin.path),
-                    ),
-                ],
-                spacing=8,
-            ),
-            border=theme.BORDER,
+        return plugin_cards.plugin_card(
+            plugin,
+            on_open=lambda item: self.open_plugin(item.id),
+            on_folder=self._open_folder,
+            on_remove=self._remove_clicked,
         )
 
     def _invalid_card(self, path: Path, code: str, message: str) -> ft.Control:
-        return _card(
-            ft.Column(
-                controls=[
-                    ft.Row(
-                        controls=[
-                            ft.Icon(ft.Icons.ERROR_OUTLINE, color=theme.RED, size=20),
-                            ft.Column(
-                                controls=[
-                                    ft.Text(
-                                        path.name,
-                                        size=theme.FONT_MD,
-                                        weight=ft.FontWeight.BOLD,
-                                    ),
-                                    ft.Text(
-                                        f"{code} · {message}",
-                                        size=theme.FONT_XS,
-                                        color=theme.RED,
-                                    ),
-                                ],
-                                spacing=1,
-                                expand=True,
-                            ),
-                            ft.OutlinedButton(
-                                "Pasta",
-                                icon=ft.Icons.FOLDER_OPEN,
-                                on_click=lambda _event, item=path: self._open_folder(
-                                    item
-                                ),
-                            ),
-                        ],
-                        spacing=10,
-                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                    ),
-                    ft.Text(
-                        "Corrija ou remova esta pasta manualmente; ela não "
-                        "aparece como ferramenta.",
-                        size=theme.FONT_XS,
-                        color=theme.MUTED,
-                    ),
-                ],
-                spacing=8,
-            ),
-            border=theme.ERROR_BG,
+        return plugin_cards.invalid_card(
+            path, code, message, on_folder=self._open_folder
         )
 
     # --- UI: instalar -----------------------------------------------------
@@ -402,10 +285,8 @@ class PluginsPage:
         page = self._page()
         if page is None:
             return
-        manifest = info.manifest
-        permissions = ", ".join(describe_permissions(manifest.permissions))
 
-        def confirm(_event=None) -> None:
+        def confirm() -> None:
             # Marca ocupado já no clique: o segundo clique não dispara outra.
             if self._busy:
                 return
@@ -414,44 +295,8 @@ class PluginsPage:
             page.run_task(self._install_async, archive)
 
         page.show_dialog(
-            ft.AlertDialog(
-                modal=True,
-                title=ft.Text("Instalar plugin?"),
-                content=ft.Column(
-                    controls=[
-                        ft.Text(
-                            f"{manifest.name} {manifest.version}",
-                            weight=ft.FontWeight.BOLD,
-                        ),
-                        ft.Text(
-                            f"{manifest.id} · API {manifest.api_label}",
-                            size=theme.FONT_XS,
-                            color=theme.MUTED,
-                        ),
-                        ft.Text(manifest.description, size=theme.FONT_SM),
-                        ft.Text(
-                            f"Permissões declaradas: {permissions}.",
-                            size=theme.FONT_SM,
-                            color=theme.ORANGE,
-                        ),
-                        ft.Text(
-                            "O plugin roda no mesmo processo, com os direitos "
-                            "do seu usuário. Instale só o que você confia.",
-                            size=theme.FONT_XS,
-                            color=theme.MUTED,
-                        ),
-                    ],
-                    spacing=8,
-                    tight=True,
-                ),
-                actions=[
-                    ft.TextButton(
-                        "Cancelar",
-                        on_click=lambda _event: page.pop_dialog(),
-                    ),
-                    ft.FilledButton("Instalar", on_click=confirm),
-                ],
-                actions_alignment=ft.MainAxisAlignment.END,
+            plugin_cards.install_dialog(
+                info, on_confirm=confirm, on_cancel=page.pop_dialog
             )
         )
 
@@ -477,7 +322,7 @@ class PluginsPage:
         if page is None or self._busy:
             return
 
-        def confirm(_event=None) -> None:
+        def confirm() -> None:
             if self._busy:
                 return
             self._set_busy(True, "Removendo...")
@@ -485,21 +330,8 @@ class PluginsPage:
             page.run_task(self._remove_async, plugin)
 
         page.show_dialog(
-            ft.AlertDialog(
-                modal=True,
-                title=ft.Text("Remover plugin?"),
-                content=ft.Text(
-                    f"{plugin.name} será removido, junto com a pasta data/ "
-                    "dele. Essa ação não pode ser desfeita.",
-                ),
-                actions=[
-                    ft.TextButton(
-                        "Cancelar",
-                        on_click=lambda _event: page.pop_dialog(),
-                    ),
-                    ft.FilledButton("Remover", on_click=confirm),
-                ],
-                actions_alignment=ft.MainAxisAlignment.END,
+            plugin_cards.remove_dialog(
+                plugin, on_confirm=confirm, on_cancel=page.pop_dialog
             )
         )
 
@@ -536,13 +368,7 @@ class PluginsPage:
 
     def _open_folder(self, path: Path) -> None:
         try:
-            if sys.platform == "win32":
-                startfile: Callable[[str], None] | None = getattr(os, "startfile", None)
-                if startfile is None:
-                    raise OSError("Abrir pasta não é suportado aqui.")
-                startfile(str(path))
-            else:
-                subprocess.Popen(["xdg-open", str(path)])  # noqa: S603
+            open_folder(path)
         except OSError as error:
             self._fail("Não foi possível abrir a pasta", str(error))
 
@@ -569,17 +395,6 @@ class PluginsPage:
     def _refresh(self) -> None:
         with contextlib.suppress(RuntimeError):
             self.control.update()
-
-
-def _card(content: ft.Control, *, border: str) -> ft.Container:
-    return ft.Container(
-        content=content,
-        bgcolor=theme.SURFACE,
-        border=ft.Border.all(1, border),
-        border_radius=12,
-        padding=16,
-        clip_behavior=ft.ClipBehavior.HARD_EDGE,
-    )
 
 
 def build(drive: DriveSession | None = None) -> ft.Control:

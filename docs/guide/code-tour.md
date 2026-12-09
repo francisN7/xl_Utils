@@ -50,6 +50,7 @@ shared/plugins/loader.py        importa lib/ na primeira execução
 shared/plugins/reader.py        request.reader: lê pelo pipeline all_str
 controllers/plugins.py          monta o request e valida o resultado
 ui/pages/plugins.py             área: lista, instala e remove
+ui/components/plugin_cards.py   cartões e diálogos da área Plugins
 ui/pages/plugin_tool.py         página declarativa montada do manifesto
 ```
 

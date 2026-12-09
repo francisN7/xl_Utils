@@ -113,6 +113,7 @@ remover. Abrir a ferramenta também não lê planilha; a leitura começa no cliq
 | `sheet_selector` | Chips por aba, “Todas”/“Limpar” e contador “N de M”. |
 | `OptionsPanel` (em `tool_layout`) | Controles específicos; aparece só quando há opção editável e guarda o valor no `ToolState`. |
 | `result_panel` | Status, caminho de saída, abrir pasta, log e prévia; compõe `result_status` (ícone, status e progresso), `result_actions` (salvar, caminho, abrir pasta ou Drive) e `result_log` (log, copiar log e diagnóstico). |
+| `plugin_cards` | Cartões de plugin válido e inválido, lista vazia e diálogos de instalar e remover; só constroem controles, quem monta (`PluginsPage`) passa os callbacks e chama `update()`. |
 | `preview_table` | Primeiras linhas do resultado, somente leitura. |
 | `tool_layout` | Cabeçalho, cartões, barra de ação e a área de tela cheia (`overlay_host`); aceita entradas rotuladas no lugar da lista única. O comportamento fica nos controladores `tool_inputs`, `tool_run`, `tool_save` e `tool_drive_save`, com o estado ocupado em `tool_busy`. |
 | `account_label` | Nome de exibição, e-mail curto e avatar (foto ou iniciais) de uma conta. |
