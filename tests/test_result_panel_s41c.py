@@ -7,7 +7,7 @@ import threading
 from pathlib import Path
 
 from xl_utils.ui import theme
-from xl_utils.ui.components import result_panel as panel_module
+from xl_utils.ui.components import result_log as log_module
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.components.tool_layout import ToolLayout
 
@@ -50,19 +50,19 @@ def test_final_log_is_applied_on_the_loop(xlsx_file: Path, monkeypatch) -> None:
 
     assert threads
     assert all(thread is threading.main_thread() for thread in threads)
-    assert layout.result._log.value.count("Etapa única") == 1
+    assert layout.result.log._log.value.count("Etapa única") == 1
 
 
 def test_long_log_shows_only_the_last_lines_and_copies_all() -> None:
     """E2-4: a tela mostra as últimas N linhas; copiar leva todas."""
     panel = ResultPanel()
-    total = panel_module.LOG_VISIBLE_LINES * 3
+    total = log_module.LOG_VISIBLE_LINES * 3
 
     for index in range(total):
         panel.append_log(f"linha {index}")
 
-    shown = panel._log.value.splitlines()
-    assert len(shown) <= panel_module.LOG_VISIBLE_LINES + 1
+    shown = panel.log._log.value.splitlines()
+    assert len(shown) <= log_module.LOG_VISIBLE_LINES + 1
     assert shown[-1] == f"linha {total - 1}"
     assert panel.log_text.splitlines() == [f"linha {i}" for i in range(total)]
 
@@ -88,7 +88,7 @@ class _Page:
 
 def _panel_with(clipboard: _Clipboard) -> ResultPanel:
     panel = ResultPanel()
-    panel._clipboard = clipboard  # type: ignore[assignment]
+    panel.log._clipboard = clipboard  # type: ignore[assignment]
     panel._page = lambda: _Page()  # type: ignore[method-assign]
     panel.set_log(["[INFO] uma linha"])
     return panel
@@ -99,21 +99,21 @@ def test_copy_log_uses_the_flet_clipboard_and_says_so() -> None:
     clipboard = _Clipboard()
     panel = _panel_with(clipboard)
 
-    panel._copy_log()
+    panel.log.copy_log()
 
     assert clipboard.value == "[INFO] uma linha"
-    assert panel._copy_note.visible
-    assert "copiado" in panel._copy_note.value.lower()
+    assert panel.log._copy_note.visible
+    assert "copiado" in panel.log._copy_note.value.lower()
 
 
 def test_copy_failure_is_reported() -> None:
     """E2-5: falha ao copiar não some em silêncio."""
     panel = _panel_with(_Clipboard(fail=True))
 
-    panel._copy_log()
+    panel.log.copy_log()
 
-    assert panel._copy_note.visible
-    assert "não foi possível" in panel._copy_note.value.lower()
+    assert panel.log._copy_note.visible
+    assert "não foi possível" in panel.log._copy_note.value.lower()
 
 
 def test_running_and_info_hide_the_previous_output(tmp_path: Path) -> None:

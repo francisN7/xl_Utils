@@ -14,14 +14,10 @@ from xl_utils.shared.system import open_folder, open_url
 from xl_utils.ui import theme
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.preview_table import Dispatcher, PreviewTable
+from xl_utils.ui.components.result_log import LogSection
 
 if TYPE_CHECKING:
     from xl_utils.ui.drive import DriveSaved
-
-_LOG_MAX_HEIGHT = 160
-# A tela mostra só as últimas linhas; “Copiar log” leva todas (lote longo).
-LOG_VISIBLE_LINES = 200
-COPY_FAILED = "Não foi possível copiar."
 
 # “Salvando” usa ``running`` e falha de gravação usa ``ready``: quem lê o
 # estado (fim da execução, aviso de abas) trata os dois como os originais.
@@ -52,12 +48,13 @@ class ResultPanel:
         self._output: Path | None = None
         self._drive_link = ""
         self._kind: PanelKind = "idle"
-        self._log_lines: list[str] = []
-        self._clipboard: ft.Clipboard | None = None
         self._ready_text = ("Pronto para salvar", "")
-        self._diagnostics = ""
         self._dispatch: Dispatcher | None = None
         self.preview = PreviewTable()
+        self.log = LogSection(
+            page=lambda: self._page(),
+            refresh=lambda: self._refresh(),
+        )
 
         self._icon = ft.Icon(ft.Icons.INFO_OUTLINE, color=theme.MUTED, size=18)
         self._status = ft.Text(
@@ -135,75 +132,6 @@ class ResultPanel:
             spacing=4,
             visible=False,
         )
-        self._copy_button = ft.IconButton(
-            icon=ft.Icons.CONTENT_COPY,
-            icon_size=16,
-            tooltip="Copiar log",
-            on_click=self._copy_log,
-        )
-        self._copy_diagnostics_button = ft.TextButton(
-            "Copiar diagnóstico",
-            icon=ft.Icons.BUG_REPORT,
-            tooltip="Copiar versões, arquivos, opções e traceback",
-            on_click=self._copy_diagnostics,
-            style=ft.ButtonStyle(
-                padding=ft.Padding.symmetric(horizontal=6, vertical=0),
-                text_style=ft.TextStyle(size=theme.FONT_XS),
-            ),
-        )
-        self._copy_note = ft.Text(
-            "",
-            size=theme.FONT_XS,
-            color=theme.MUTED,
-            visible=False,
-        )
-        self._log = ft.Text(
-            "",
-            size=theme.FONT_XS,
-            font_family="Consolas",
-            color=theme.SUBTLE_TEXT,
-            selectable=True,
-        )
-        self._log_box = ft.Container(
-            content=ft.Column(
-                controls=[self._log],
-                scroll=ft.ScrollMode.HIDDEN,
-                expand=True,
-            ),
-            height=0,
-            bgcolor=theme.BACKGROUND_DEEP,
-            border=ft.Border.all(1, theme.BORDER),
-            border_radius=8,
-            padding=10,
-        )
-        self._log_section = ft.Column(
-            controls=[
-                ft.Row(
-                    controls=[
-                        ft.Text(
-                            "Log",
-                            size=theme.FONT_SM,
-                            weight=ft.FontWeight.BOLD,
-                            color=theme.MUTED,
-                        ),
-                        ft.Row(
-                            controls=[
-                                self._copy_note,
-                                self._copy_diagnostics_button,
-                                self._copy_button,
-                            ],
-                            spacing=0,
-                            tight=True,
-                        ),
-                    ],
-                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                ),
-                self._log_box,
-            ],
-            spacing=4,
-            visible=False,
-        )
-
         self.control = ft.Column(
             controls=[
                 ft.Row(
@@ -228,7 +156,7 @@ class ResultPanel:
                     alignment=ft.MainAxisAlignment.START,
                     spacing=8,
                 ),
-                self._log_section,
+                self.log.control,
                 ft.Divider(height=1, color=theme.BORDER),
                 self.preview.control,
             ],
@@ -254,7 +182,7 @@ class ResultPanel:
     @property
     def diagnostics(self) -> str:
         """Devolve o texto guardado para “Copiar diagnóstico”."""
-        return self._diagnostics
+        return self.log.diagnostics
 
     def set_dispatcher(self, dispatch: Dispatcher | None) -> None:
         """Agenda as atualizações no loop da página, fora da thread de trabalho."""
@@ -276,13 +204,13 @@ class ResultPanel:
     def apply_progress(self, event: ProgressEvent) -> None:
         """Atualiza barra, texto e log sempre no loop da página."""
         if event.kind == "log":
-            self._append_log_line(event.text)
+            self.log.append(event.text)
             self._update_now()
             return
         if event.kind == "stage":
             self._progress_text.value = event.text
             self._progress_text.visible = self._kind == "running"
-            self._append_log_line(LogEvent("info", event.text).to_line())
+            self.log.append(LogEvent("info", event.text).to_line())
             self._update_now()
             return
         visible = self._kind == "running"
@@ -339,7 +267,7 @@ class ResultPanel:
         self._apply_state(
             "idle", ft.Icons.INFO_OUTLINE, theme.MUTED, message, frames=None
         )
-        self._diagnostics = ""
+        self.log.set_diagnostics("")
         self.set_log([])
         self._refresh()
 
@@ -519,44 +447,19 @@ class ResultPanel:
     @property
     def log_text(self) -> str:
         """Devolve o log inteiro, inclusive as linhas fora da tela."""
-        return "\n".join(self._log_lines)
+        return self.log.text
 
     def set_log(self, log: RunLog | Sequence[str]) -> None:
-        if isinstance(log, RunLog):
-            text = log.to_text()
-        else:
-            text = "\n".join(str(line) for line in log)
-        self._log_lines = text.splitlines() if text else []
-        self._copy_note.visible = False
-        self._render_log()
+        self.log.set_lines(log)
         self._refresh()
 
     def set_diagnostics(self, text: str) -> None:
         """Guarda o texto usado por “Copiar diagnóstico”."""
-        self._diagnostics = text
+        self.log.set_diagnostics(text)
 
     def append_log(self, line: str) -> None:
-        self._append_log_line(line)
+        self.log.append(line)
         self._refresh()
-
-    def _append_log_line(self, line: str) -> None:
-        self._log_lines.extend(part for part in str(line).splitlines() if part)
-        self._render_log()
-
-    def _render_log(self) -> None:
-        """Mostra as últimas linhas: o custo por linha nova não cresce com o lote."""
-        lines = self._log_lines
-        hidden = len(lines) - LOG_VISIBLE_LINES
-        shown = lines[-LOG_VISIBLE_LINES:] if hidden > 0 else lines
-        if hidden > 0:
-            shown = [f"… {hidden} linha(s) anteriores em “Copiar log”.", *shown]
-        self._log.value = "\n".join(shown)
-        self._log_section.visible = bool(lines)
-        self._resize_log(len(shown))
-
-    def _resize_log(self, lines: int) -> None:
-        """Limita a altura do log para a prévia manter uma área útil."""
-        self._log_box.height = min(28 + 18 * lines, _LOG_MAX_HEIGHT) if lines else 0
 
     def _save(self, _event=None) -> None:
         if self._on_save is not None:
@@ -576,39 +479,6 @@ class ResultPanel:
 
     def _open_drive_link(self, _event=None) -> None:
         open_url(self._drive_link)
-
-    def _copy_log(self, _event=None) -> None:
-        if self._log_lines:
-            self._copy(self.log_text, "Log copiado.")
-
-    def _copy_diagnostics(self, _event=None) -> None:
-        if self._diagnostics:
-            self._copy(self._diagnostics, "Diagnóstico copiado.")
-
-    def _copy(self, text: str, done: str) -> None:
-        """Copia pelo clipboard do Flet (vale no desktop e no ``--web``)."""
-        page = self._page()
-        if page is None:
-            self._copy_result(COPY_FAILED)
-            return
-        page.run_task(self._copy_async, page, text, done)
-
-    async def _copy_async(self, page: ft.Page, text: str, done: str) -> None:
-        try:
-            if self._clipboard is None:
-                self._clipboard = ft.Clipboard()
-                page.services.append(self._clipboard)
-            await self._clipboard.set(text)
-        except Exception:  # noqa: BLE001 - o aviso diz que não copiou
-            self._copy_result(COPY_FAILED)
-            return
-        self._copy_result(done)
-
-    def _copy_result(self, message: str) -> None:
-        self._copy_note.value = message
-        self._copy_note.color = theme.RED if message == COPY_FAILED else theme.GREEN
-        self._copy_note.visible = True
-        self._refresh()
 
     def _page(self) -> ft.Page | None:
         try:
