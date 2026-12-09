@@ -40,6 +40,11 @@ core/plugins/                   manifesto e pacote .tar.xz, sem Flet
   manifest_model.py             dataclasses e limites do manifesto
   manifest_fields.py            leitores de campo do TOML
   manifest_options.py           [[options]], uma função por tipo
+  package.py                    fachada do pacote .tar.xz
+  sidecar.py                    SHA-256 e sidecar
+  package_rules.py              limites e regras de entrada
+  archive.py                    inspeção e extração em streaming
+  build.py                      empacotamento
 shared/plugins/install.py       instala, descobre e remove plugins
 shared/plugins/loader.py        importa lib/ na primeira execução
 shared/plugins/reader.py        request.reader: lê pelo pipeline all_str

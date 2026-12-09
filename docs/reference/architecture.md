@@ -73,7 +73,11 @@ a UI é a única camada que conhece o Flet.
 | `core/plugins/manifest_model.py` | modelo tipado e limites de tamanho do manifesto | `PluginManifest`, `OptionSpec`, `MAX_*` |
 | `core/plugins/manifest_fields.py` | leitores de campo (tabela, texto, chave, booleano) | `read_table`, `required_text`, `read_key` |
 | `core/plugins/manifest_options.py` | `[[options]]`, uma função por tipo | `parse_options` |
-| `core/plugins/package.py` | pacote `.tar.xz` | `inspect_package`, `extract_package`, `build_package`, `verify_sidecar` |
+| `core/plugins/package.py` | fachada do pacote `.tar.xz`: só reexporta a superfície pública | `inspect_package`, `extract_package`, `build_package`, `verify_sidecar` |
+| `core/plugins/sidecar.py` | SHA-256 e sidecar `.sha256` | `sha256_file`, `write_sidecar`, `verify_sidecar` |
+| `core/plugins/package_rules.py` | limites, nomes seguros e conteúdo proibido das entradas | `PackageLimits`, `validate_name`, `check_content` |
+| `core/plugins/archive.py` | leitura do `.tar.xz` em streaming: inspeção e extração | `PackageInfo`, `inspect_package`, `extract_package` |
+| `core/plugins/build.py` | empacota a pasta de origem com sidecar | `build_package` |
 | `core/plugins/page.py` | página declarativa | `PageSpec`, `validate`, `coerce`, `describe_permissions` |
 | `core/plugins/errors.py` | erros do contrato | `PluginError`, `ManifestError`, `PackageError`, `InstallError` |
 | `core/plugins/naming.py` | nomes reservados do Windows (pacote e id) | `WINDOWS_RESERVED`, `is_windows_reserved` |

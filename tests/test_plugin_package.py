@@ -16,7 +16,7 @@ from plugin_helpers import (
     write_sidecar,
 )
 
-from xl_utils.core.plugins import package as package_module
+from xl_utils.core.plugins import build as build_module
 from xl_utils.core.plugins.errors import ManifestError, PackageError
 from xl_utils.core.plugins.package import (
     PackageLimits,
@@ -354,7 +354,7 @@ def test_build_package_leaves_no_archive_without_sidecar(
     def fail(*_args: object, **_kwargs: object) -> Path:
         raise PermissionError("sem permissão")
 
-    monkeypatch.setattr(package_module, "write_sidecar", fail)
+    monkeypatch.setattr(build_module, "write_sidecar", fail)
     with pytest.raises(PackageError) as error:
         build_package(source, output)
     assert error.value.code == "output_unwritable"
