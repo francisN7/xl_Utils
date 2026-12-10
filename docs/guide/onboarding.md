@@ -9,8 +9,8 @@ você saber que pode seguir.
 
 ## 1. O que é
 
-Leia o [`README.md`](../../README.md) até **Ferramentas**: quatro utilitários
-de planilha (texto, CNJ, recorte e mesclagem) num app desktop em Flet, com
+Leia o [`README.md`](../../README.md) até **Ferramentas**: cinco utilitários
+de planilha (PDF para XLSX, CNJ, mesclagem, recorte e texto) num app desktop em Flet, com
 plugins locais e Google Drive opcional.
 
 **Pronto quando** você souber dizer o que cada ferramenta faz e que toda

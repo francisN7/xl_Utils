@@ -53,10 +53,11 @@ destino.
 
 | Ferramenta | O que faz | Estado |
 |---|---|---|
-| Tratamento de Texto | Converte tudo para texto, remove emojis e repara metadados | pronta |
+| Converter PDF para XLSX | Transforma PDF, foto ou documento escaneado em planilha editável | pronta |
 | Extrair CNJs | Encontra e padroniza numerações CNJ em uma ou mais planilhas | pronta |
-| Recortar Planilha | Divide planilhas em arquivos por quantidade de linhas | pronta |
 | Mesclar Planilhas | Concatena as abas selecionadas com a origem de cada linha | pronta |
+| Recortar Planilha | Divide planilhas em arquivos por quantidade de linhas | pronta |
+| Tratamento de Texto | Converte tudo para texto, remove emojis e repara metadados | pronta |
 
 > **Plugins:** ferramentas de fluxo específico, que não servem a qualquer
 > usuário, ficam fora do app e entram como plugins locais pela área **Plugins**

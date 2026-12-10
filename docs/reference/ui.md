@@ -20,8 +20,8 @@ faixa à direita (criados com `theme.menu_band`) passam a usar a largura toda
 
 A sidebar é um `Column` próprio, não
 um `NavigationRail`: assim ícones, rótulos e o item ativo ficam alinhados de
-forma consistente. Ela tem o logo, o item **Início** e as quatro ferramentas
-nativas. O rodapé tem, nesta ordem, **Plugins** (com o mesmo realce de
+forma consistente. Ela tem o logo, o item **Início** e as ferramentas
+nativas, em ordem alfabética. O rodapé tem, nesta ordem, **Plugins** (com o mesmo realce de
 selecionado), o botão de tema e a versão do app (`xl_Utils 0.4.0`, com a
 bolinha verde), que abre o **Sobre**. Os itens são identificados
 pelo `id` da página (`registry.TOOLS` e `registry.FOOTER_PAGES`), não pela
@@ -107,7 +107,7 @@ remover. Abrir a ferramenta também não lê planilha; a leitura começa no cliq
 
 | Componente | Responsabilidade |
 |---|---|
-| `sidebar` | Logo, Início, as quatro ferramentas nativas e Plugins no rodapé, com item ativo destacado. |
+| `sidebar` | Logo, Início, as ferramentas nativas e Plugins no rodapé, com item ativo destacado. |
 | `top_menu` | Painel de perfil no canto superior direito: conta selecionada, outras contas, adicionar e sair. |
 | `file_input` | Dropzone clicável + seletor nativo, lista de arquivos, remover e resetar. |
 | `sheet_selector` | Chips por aba, “Todas”/“Limpar” e contador “N de M”. |
@@ -230,7 +230,7 @@ entre o nome e o atalho, em até quatro linhas (`DESCRIPTION_MAX_LINES`), com
 limites são fixos porque o Flutter só põe `…` com `max_lines`; em 200 px eles
 cabem juntos sem linha cortada ao meio. A caixa da descrição e o cartão recortam o conteúdo, então o atalho
 permanece dentro da área mesmo com nome longo ou largura estreita. Novas ferramentas entram da esquerda para a direita; a próxima
-linha também começa à esquerda. As quatro nativas cabem numa linha no desktop.
+linha também começa à esquerda. A ordem das nativas é alfabética (ADR 0040); no desktop, a quinta fica na segunda linha.
 
 O título e o subtítulo reservam à direita a faixa do menu do topo
 (`theme.TOP_MENU_RESERVE`), como os cabeçalhos das ferramentas e da área
@@ -300,6 +300,9 @@ A prévia fica **sempre visível** no painel de resultado. Depois de executar, o
 painel entra em **“Pronto para salvar”**: a prévia aparece, mas nenhum arquivo
 é criado.
 
+- No **Converter PDF para XLSX**, o resultado mostra quatro números em
+  destaque (linhas, páginas, por OCR e sem conteúdo; sempre os quatro, somados
+  no lote) enquanto dá para salvar (`result_stats.py`, ADR 0040).
 - **Salvar** abre o seletor nativo: `save_file` para uma saída, com o nome
   sugerido editável, ou `get_directory_path` para várias saídas. Com uma
   saída, o caminho escolhido é gravado como está, substituindo o arquivo (o

@@ -1,8 +1,7 @@
 # AGENTS.md — xl_Utils
 
-Aplicativo desktop em Flet que reúne quatro utilitários de planilha:
-tratamento de texto (inclui remoção de emojis), extração de CNJ, recorte e
-mesclagem; ferramentas específicas entram como plugins (`xl_U-Plugins`).
+Aplicativo desktop em Flet que reúne cinco utilitários de planilha:
+texto (remove emojis), extração de CNJ, recorte, mesclagem e PDF/imagem → XLSX; ferramentas específicas entram como plugins (`xl_U-Plugins`).
 
 **Stack:** Python 3.15 · uv · Flet 1.x · pandas 3.x · pytest · ruff
 

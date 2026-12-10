@@ -4,19 +4,19 @@
 
 ## Sessão
 
-- **Última concluída:** S42c2 — `core/tools/pdf_xlsx.py` (documento inteiro: texto ou OCR por página, emenda, aba `TEXTO`)
-- **Próxima:** S42d — ferramenta na UI (`docs/sessions/S42d-pdf-xlsx-ui.md`); depois S42e (build), S42f (teste completo) e S43
+- **Última concluída:** S42d — Converter PDF para XLSX na UI (design aprovado em galeria, ADR 0040)
+- **Próxima:** S42e — build e instalador (`docs/sessions/S42e-ocr-build.md`); depois S42f (teste completo) e S43
 - **Ciclo:** 0012 — Backlog inteiro (do mais simples ao mais difícil) e release 0.5.0 na S43 (0011 em `docs/roadmap/0011-plugins-no-inicio-e-correcoes.md`)
-- **Retorno:** `51cd99d` — S42c1: encerramento (último antes da S42c2)
-- **Decisões:** ADRs 0015–0039 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a).
+- **Retorno:** `ca27310` — S42c2: encerramento (último antes da S42d)
+- **Decisões:** ADRs 0015–0040 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a).
 
 ## Pronto
 
-- S41 relatório `docs/reference/code-review-s41.md` (S41a–S41g antes da S42); S41a: 5 altos corrigidos com teste (CSV, xlsx literal, data nativa, falso CNJ, Plugins no loop). S41b: 14 médios de core/serviços. S41c: 21 médios da UI em 5 lotes (8 suspeitas confirmadas). S41d: 10 duplicações com fonte única em 4 lotes; relatório marca “feito” na coluna Sessão. S41e: `tool_layout` dividido em 4 lotes (D-div feito). S41h: `result_panel` dividido em 4 lotes (E2-17 feito). S41f: contrato de plugins dividido em 3 lotes (B25, B26, E1-div feitos). S41g: paleta tipada (T1, parte da UI: pyright sem erro de tema). S41i: 70 erros de pyright a zero em `src/`; CI e `verificador` rodam `uv run pyright`. S41j: E2-8 e B22 feitos; camadas verificadas por teste. S41k: T3 feito, 24 `noqa` sem uso fora e `ARG` zerado. S42a: `core/ocr.py` (`iter_ocr_pages`, `OcrPage`, `OcrError`), `clean_text` público, `IMAGE_SUFFIXES`/`OCR_ACCEPTED`; D1 tesserocr e D2 tessdata_best (~8 MB) fechadas. S42b: `accepts_pdf` virou `accepted: frozenset[str]`; `mimes_for` (Drive) e aba `IMAGEM`; ferramenta é “Converter PDF para XLSX” (tabela, não texto corrido), dividida em S42c1/S42c2 (core), S42d (UI), S42e (build); spike: grade com recuo para posição, 98% na captura do dono. S42c1: `core/table/{words,layout,image,page}.py` (`table_from_image`, `table_from_words`, `PageTable`); numpy direto; print do dono 11×14 e 98% a `scale=4`; célula multilinha de imagem sai junta por espaço. S42c2: `iter_page_tables`, `PdfTableCollector`, `pdf_to_tables`; escaneado 98,7%.
+- S41 relatório `docs/reference/code-review-s41.md` (S41a–S41g antes da S42); S41a: 5 altos corrigidos com teste (CSV, xlsx literal, data nativa, falso CNJ, Plugins no loop). S41b: 14 médios de core/serviços. S41c: 21 médios da UI em 5 lotes (8 suspeitas confirmadas). S41d: 10 duplicações com fonte única em 4 lotes; relatório marca “feito” na coluna Sessão. S41e: `tool_layout` dividido em 4 lotes (D-div feito). S41h: `result_panel` dividido em 4 lotes (E2-17 feito). S41f: contrato de plugins dividido em 3 lotes (B25, B26, E1-div feitos). S41g: paleta tipada (T1, parte da UI: pyright sem erro de tema). S41i: 70 erros de pyright a zero em `src/`; CI e `verificador` rodam `uv run pyright`. S41j: E2-8 e B22 feitos; camadas verificadas por teste. S41k: T3 feito, 24 `noqa` sem uso fora e `ARG` zerado. S42a: `core/ocr.py` (`iter_ocr_pages`, `OcrPage`, `OcrError`), `clean_text` público, `IMAGE_SUFFIXES`/`OCR_ACCEPTED`; D1 tesserocr e D2 tessdata_best (~8 MB) fechadas. S42b: `accepts_pdf` virou `accepted: frozenset[str]`; `mimes_for` (Drive) e aba `IMAGEM`; ferramenta é “Converter PDF para XLSX” (tabela, não texto corrido), dividida em S42c1/S42c2 (core), S42d (UI), S42e (build); spike: grade com recuo para posição, 98% na captura do dono. S42c1: `core/table/{words,layout,image,page}.py` (`table_from_image`, `table_from_words`, `PageTable`); numpy direto; print do dono 11×14 e 98% a `scale=4`; célula multilinha de imagem sai junta por espaço. S42c2: `iter_page_tables`, `PdfTableCollector`, `pdf_to_tables`; escaneado 98,7%. S42d: `controllers/pdf_xlsx.py`, `ui/pages/pdf_xlsx.py`, `result_stats.py`; `iter_page_tables(path, suffix)`; ferramentas em ordem alfabética.
 
 ## Próximo passo
 
-Abrir a S42d (controller com progresso e cancelar, página, registro, aviso do CNJ; spec em rascunho, planejar na abertura). Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
+Abrir a S42e (`flet pack`, instalador, AppImage com `tesserocr` e `ocr_data/`, ADR do motor, `ajuda.html`). Dono: reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills; testar o Converter PDF para XLSX no desktop com arquivo real. Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR) e conferir o `flet pack` do Windows com o pypdfium2. Dono: conferir a S30 no desktop (Linux e Windows) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
 
 ## Arquivos-chave
 
@@ -26,6 +26,7 @@ Abrir a S42d (controller com progresso e cancelar, página, registro, aviso do C
 
 ## Armadilhas
 
+- Tela nova ou mudança visual: galeria e aprovação do dono antes do código (regras de design 1.2; a spec tem a linha **Design:**). S42d: `prefixed_frames` usa o nome inteiro quando o nome base repete; OCR que falha no meio de uma página (`RuntimeError`) ainda cai em “Falha inesperada”.
 - `PopupMenuItem` sem submenu; `SubmenuButton` sem `close()`: diálogo via `MenuItemButton` (`--web`: ~1 s).
 - Cabeçalhos (ferramentas, Plugins, Início, plugin ilegível, tela cheia da prévia) reservam a faixa do menu só via `theme.menu_band(...)` (some abaixo de 600 px; estado de módulo, zerado no `conftest`); nome/apelido no topo ≤16; `account_for` sem a conta de origem dá `None`; fakes de sessão têm `profile_for`.
 - `drive.file` só vê o que o app criou ou o Picker concedeu (até em pasta concedida); `drive_picker.json` vazio = Picker de desktop; testes isolam `LOCALAPPDATA`; Picker JS com token ruim: 403.
@@ -56,5 +57,4 @@ Abrir a S42d (controller com progresso e cancelar, página, registro, aviso do C
   `flet-cli`); `.ps1` com BOM, senão o PowerShell 5.1 lê como ANSI.
 
 ## Como rodar
-
 `uv run xl-utils` (`--web`) · `uv run ruff check src tests` · `uv run ruff format --check src tests` · `uv run pyright` · `uv run pytest` · `uv run python scripts/check_docs.py` · `uv run xl-utils-plugin --help` · `powershell -ExecutionPolicy Bypass -File scripts/build_windows.ps1` · `bash scripts/build_linux.sh`

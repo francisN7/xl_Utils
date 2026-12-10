@@ -8,6 +8,9 @@ decisões nos ADRs.
 
 ### Changed
 
+- As ferramentas aparecem em **ordem alfabética** no Início e na sidebar.
+- O aviso do **Extrair CNJs** para PDF escaneado indica o **Converter PDF
+  para XLSX**.
 - Em janela com menos de 900 px de largura (sobretudo no navegador), a
   **sidebar** vira um trilho só de ícones (72 px), com o nome de cada item ao
   passar o mouse; o conteúdo ganha a largura liberada. Tema e Sobre seguem no
@@ -34,6 +37,10 @@ decisões nos ADRs.
 
 ### Added
 
+- **Converter PDF para XLSX:** transforma PDF (com texto, escaneado ou misto)
+  ou imagem em planilha, com a tabela na aba `TABELA` e o que ficou fora dela na
+  aba `TEXTO`. Mostra o progresso por página, permite cancelar e resume linhas,
+  páginas, páginas lidas por OCR e sem conteúdo.
 - O **Extrair CNJs** aceita **PDF** com texto selecionável (do computador ou
   do Drive). A lista ganha a coluna **PÁGINAS**, com onde cada número aparece;
   número com um bloco partido entre duas linhas também é achado. Número com um

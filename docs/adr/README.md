@@ -44,6 +44,7 @@ consequências; ele não muda depois de aceito (adendos entram no próprio ADR).
 | [0037](0037-janela-estreita.md) | Janela estreita: trilho de ícones e faixa do menu do topo | Aceita |
 | [0038](0038-ordenar-antes-de-recortar.md) | Ordenar antes de recortar: por aba, com chave derivada | Aceita |
 | [0039](0039-cnj-aceita-pdf.md) | Extrair CNJs aceita PDF: pypdfium2, páginas e REVISAR | Aceita |
+| [0040](0040-design-converter-pdf-xlsx.md) | Design do Converter PDF para XLSX e ferramentas em ordem alfabética | Aceita |
 
 ## Como ler
 

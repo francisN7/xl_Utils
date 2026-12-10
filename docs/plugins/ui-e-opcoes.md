@@ -2,7 +2,7 @@
 
 O plugin não desenha a tela. O manifesto declara **quais arquivos** e **quais
 opções** a ferramenta aceita, e o host monta a página com o mesmo `ToolLayout`
-das quatro ferramentas nativas. Isso mantém tema, espaçamento, prévia, log e
+das ferramentas nativas. Isso mantém tema, espaçamento, prévia, log e
 salvamento consistentes, e evita acoplar o plugin à versão do Flet.
 
 ## O que o host monta

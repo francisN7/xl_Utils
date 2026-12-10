@@ -38,7 +38,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S42b | Converter PDF para XLSX, fragmento 2: entrada de imagem (seletor, Drive, aba IMAGEM) e spike da reconstrução de tabela (grade e posição). | Lote 1: `accepted` no lugar de `accepts_pdf`, MIMEs de imagem, aba IMAGEM. Spike: grade com recuo para posição, 98% das células na captura do dono e 99–100% nas fictícias ([`reference/spike-s42b-tabela.md`](../reference/spike-s42b-tabela.md)); lint, formato, pyright, docs e testes verdes; commits `S42b:`. | [x] |
 | S42c1 | Converter PDF para XLSX, fragmento 3: `core/table/` (uma página vira tabela: palavras, grade/posição, deskew). | `core/table/{words,layout,image,page}.py`: grade com recuo para posição, deskew, linhas apagadas antes do OCR, continuação de célula sem borda; numpy direto. Print do dono: 11×14, 98% (`scale=4`); fixtures desenhadas nos testes 100%; lint, formato, pyright, docs e testes verdes; commits `S42c1:`. | [x] |
 | S42c2 | Converter PDF para XLSX, fragmento 3b: `core/tools/pdf_xlsx.py` (documento inteiro: D4, emenda, aba TEXTO). | PDF textual, escaneado, misto ou imagem viram uma tabela emendada e a aba `TEXTO`; página já reta não é mais girada pelo OCR. | Testes com PDFs fictícios; print do dono 11×14 e 98%; escaneado 98,7%. | [x] |
-| S42d | Converter PDF para XLSX, fragmento 4: controller, página, registro, aviso do CNJ e docs. | — | [ ] |
+| S42d | Converter PDF para XLSX na UI, com progresso, cancelar e números em destaque; ferramentas em ordem alfabética (ADR 0040). | `verificador` verde; `verificador-visual` no `--web` com PDF misto, imagem e arquivo vazio. | [x] |
 | S42e | OCR, fragmento 5: `flet pack`, instalador, AppImage, ADR e `ajuda.html`. | — | [ ] |
 | S42f | Converter PDF para XLSX, fragmento 6: teste completo da ferramenta (todos os casos da S42b–S42e, UI e executável). | — | [ ] |
 | S43 | Lançamento da 0.5.0 | — | [ ] |
@@ -201,6 +201,9 @@ e conferência da S30 no desktop. O ciclo 0012 fecha com a release.
 
 | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|
+| Início a 1024 px com a sidebar aberta: títulos dos cartões quebram no meio da palavra (“Convert/er PDF”, “Tratame/nto”; visto pelo `verificador-visual` na S42d) | médio | baixo | — |
+| Ferramenta que lê PDF/imagem: depois de remover o arquivo, a área de escolha diz “selecionar as planilhas”, e o seletor “Abas” aparece só com a pseudo-aba (visto na S42d) | baixo | baixo | — |
+| Início e sidebar com uma divisão própria para os plugins, separados abaixo das ferramentas nativas (pedido do dono na galeria da S42d; é mudança visual, pede galeria) | médio | médio | S42d |
 | Layout de página em janela < 600 px: colunas das ferramentas (Entrada/Opções × Resultado) empilhadas e cabeçalho de Plugins com os botões abaixo do título (visto na S38, `--web` a 375 px: texto quebra letra a letra) | baixo | médio | S38 |
 | Cabeçalho de Plugins a 800 px: o texto de apoio fica numa coluna de ~130 px e quebra em 9 linhas (visto na S41f; entra junto do item de janela < 600 px acima) | baixo | baixo | — |
 | Instalar plugin repetido mostra o código cru: “Não foi possível instalar: plugin_duplicate: Já existe…” (`ui/pages/plugins.py`, `_install_async`/`_fail`; visto na S41f) | baixo | baixo | — |

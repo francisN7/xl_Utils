@@ -24,7 +24,7 @@ flowchart LR
         drive_ui["drive.py (DriveSession)"]
     end
     subgraph CTRL["controllers/"]
-        tools_ctrl["all_str · cnj · cut · merge"]
+        tools_ctrl["all_str · cnj · cut · merge · pdf_xlsx"]
         plugins_ctrl["plugins.py"]
     end
     subgraph CORE["core/ — regra pura, sem Flet"]
@@ -137,6 +137,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/pages/cnj.py` | página do Extrair CNJs |
 | `ui/pages/cut.py` | página do Recortar Planilha e suas opções |
 | `ui/pages/merge.py` | página do Mesclar Planilhas e o quadro de colunas |
+| `ui/pages/pdf_xlsx.py` | página do Converter PDF para XLSX |
 | `ui/pages/batch.py` | auxiliares das ferramentas de lote |
 | `ui/pages/plugins.py` | área Plugins: lista, instala, remove e guarda a página de cada plugin |
 | `ui/pages/plugin_tool.py` | página declarativa montada do manifesto |
@@ -151,6 +152,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/components/sheet_selector.py` | chips de abas, “Todas”/“Limpar” |
 | `ui/components/result_panel.py` | `ResultPanel`: estado (`PanelKind`, `_apply_state`) e composição de status, salvar, log e prévia |
 | `ui/components/result_status.py` | `StatusHeader`: ícone, status, detalhe e barra de progresso |
+| `ui/components/result_stats.py` | `StatsRow`: números em destaque do resultado pronto |
 | `ui/components/result_actions.py` | `SaveActions`: Salvar, `output/` ou Drive, caminho gravado, Abrir pasta e Abrir no Drive |
 | `ui/components/result_log.py` | `LogSection`: últimas linhas do log, Copiar log e Copiar diagnóstico |
 | `ui/components/plugin_cards.py` | cartões, lista vazia e diálogos de instalar e remover da área Plugins (construtores puros, sem `update()`) |
@@ -378,6 +380,18 @@ os chips de abas e “Executar” ficam desabilitados até `_finish`. Ver ADR 00
 | Extrair CNJs | `core/tools/cnj.py` | pronta |
 | Recortar planilha | `core/tools/cut.py` | pronta |
 | Mesclar planilhas | `core/tools/merge.py` | pronta |
+| Converter PDF para XLSX | `core/tools/pdf_xlsx.py` | pronta (build na S42e) |
+
+## Converter PDF para XLSX
+
+`core/tools/pdf_xlsx.py` lê uma página por vez (`iter_page_tables`): PDF com
+texto é lido direto; página escaneada e imagem passam pelo OCR de
+`core/table/`. `PdfTableCollector` emenda as tabelas e junta o resto na aba
+`TEXTO`. `controllers/pdf_xlsx.run_pdf_xlsx` decide PDF ou imagem pelo conteúdo
+do arquivo, informa “página i de N”, para entre páginas quando cancelam (nada é
+salvo), traduz erro de leitura em `InputError` e devolve as abas `TABELA` e
+`TEXTO` só quando têm linhas, no arquivo `<nome> tabela.xlsx`. Esta ferramenta
+não passa pelo pipeline do `all_str`.
 
 ## Extração de CNJ
 
@@ -390,8 +404,9 @@ travessões. `normalize_cnj` devolve sempre o formato pontuado;
 atalhos. `controllers/cnj.py` prepara `SaveItem` com `<nome> lista cnj.xlsx` na
 coluna `PROCESSOS` e registra encontrados, duplicados e únicos no log.
 
-**PDF (S40, ADR 0039).** Só o Extrair CNJs aceita `.pdf`: a página passa
-`accepts_pdf=True` ao `ToolLayout`, que usa `PDF_ACCEPTED` no `check_format`,
+**PDF (S40, ADR 0039).** Entre as ferramentas de planilha, só o Extrair CNJs
+aceita `.pdf`: a página passa `accepted=PDF_ACCEPTED` ao `ToolLayout`, que o
+usa no `check_format`,
 `.pdf` no seletor nativo e `PDF_MIME` no Drive; `core/io.list_sheets(path,
 accepted)` dá ao PDF a pseudo-aba `PDF` (`PDF_SHEET`). `controllers/cnj.run_cnj` desvia para `_run_pdf` quando
 `resolve_suffix(source, PDF_ACCEPTED)` é `.pdf`: `core/pdf.iter_pdf_pages`

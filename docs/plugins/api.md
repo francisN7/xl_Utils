@@ -37,7 +37,7 @@ planilha. Com `first_sheet_only` (API 2.1), `sheets` traz só a primeira aba.
 ## Ler planilhas: `request.reader`
 
 Leia planilhas sempre pelo `reader`, não com `pd.read_excel`. Ele usa o mesmo
-pipeline das quatro ferramentas nativas: tudo como texto (zeros à esquerda e
+pipeline das ferramentas de planilha: tudo como texto (zeros à esquerda e
 quebras de linha preservados), sem emojis, com reparo de arquivo e tipo real
 detectado. Lê `.xlsx`, `.xlsm`, `.xls`, `.csv` e `.html`, inclusive a cópia
 local de uma planilha aberta do Drive, que chega como `Path` igual à do
@@ -80,7 +80,7 @@ livro = request.reader.read(path, all_sheets=True)   # todas as abas
 e a gravação como faz nas ferramentas nativas.
 
 Recomendação: devolva células como texto, preservando quebras de linha, para
-ficar igual ao pipeline das quatro ferramentas. A prévia aceita outros tipos,
+ficar igual ao pipeline das ferramentas de planilha. A prévia aceita outros tipos,
 mas texto é o mais previsível.
 
 ## Log, progresso e cancelamento
