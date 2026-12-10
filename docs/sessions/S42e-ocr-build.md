@@ -52,7 +52,7 @@ Lote 1 — Linux (1 → 2 → 3):
    tabela, print só da janela · direto (credenciais do Google no ambiente, senão o build para)
 
 Lote 2 — Windows (independente do lote 1, exceto o padrão das checagens):
-4. [ ] `build_windows.ps1`: `$ocrData` ao lado de `$configs` (`:80`), `--add-data
+4. [x] `build_windows.ps1`: `$ocrData` ao lado de `$configs` (`:80`), `--add-data
    "$ocrData;xl_utils/ocr_data"` (`:108`); depois de `:148`, `throw` se faltar
    `xl_utils/ocr_data/por.traineddata`, `tesserocr*.pyd`, `tesserocr.libs/tesseract55*.dll` ou o
    `pdfium.dll` (fecha a pendência da ADR 0039). Manter UTF-8 **com BOM** · verificar: leitura

@@ -78,6 +78,11 @@ if ($content.Contains('open(exe_path, "ab", encoding="utf-8")')) {
 
 Write-Host "== Empacotando com flet pack (onedir) =="
 $configs = Join-Path $venv "Lib/site-packages/xl_utils/configs"
+# Modelo do OCR: o PyInstaller não leva dado de pacote sozinho.
+$ocrData = Join-Path $venv "Lib/site-packages/xl_utils/ocr_data"
+if (-not (Test-Path (Join-Path $ocrData "por.traineddata"))) {
+    throw "ocr_data/ não está no wheel ($ocrData)."
+}
 # Os ícones da sidebar e da janela são lidos de assets/ ao lado do bundle
 # (sys._MEIPASS/assets); o --icon só vale para o .exe.
 $assets = Join-Path $root "assets"
@@ -106,6 +111,7 @@ try {
         --distpath $app `
         --icon "assets/icon.ico" `
         --add-data "$configs;xl_utils/configs" `
+        --add-data "$ocrData;xl_utils/ocr_data" `
         --add-data "$assets;assets" `
         --add-data "$license;." `
         --add-data "$licenseException;." `
@@ -146,6 +152,22 @@ if (-not $bundledIcon) {
     throw "assets/icon.png não foi embutido no bundle do app."
 }
 Write-Host "Ícone da sidebar: $($bundledIcon.FullName)"
+
+# OCR e PDF: binário ou modelo fora do bundle só apareceria ao converter.
+$bundleFiles = Get-ChildItem (Join-Path $app "xl_Utils") -Recurse -File |
+    ForEach-Object { $_.FullName.Replace('\', '/') }
+$required = [ordered]@{
+    "modelo do OCR"     = "*/xl_utils/ocr_data/por.traineddata"
+    "módulo tesserocr"  = "*/tesserocr*.pyd"
+    "DLL do Tesseract"  = "*/tesserocr.libs/tesseract55*.dll"
+    "pdfium.dll"        = "*/pdfium.dll"
+}
+foreach ($item in $required.GetEnumerator()) {
+    if (-not ($bundleFiles -like $item.Value)) {
+        throw "Fora do bundle do app: $($item.Key) ($($item.Value))."
+    }
+}
+Write-Host "OCR: ok"
 
 if ($SkipInstaller) {
     Write-Host "Build pronto: $exe"
