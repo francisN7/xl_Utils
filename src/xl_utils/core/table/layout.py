@@ -54,6 +54,8 @@ class PageTable:
     top: float = 0.0
     bottom: float = 0.0
     mode: Mode = "grade"
+    # Altura mediana das palavras, em pixels da imagem recebida.
+    word_height: float = 0.0
 
 
 def cluster_lines(words: list[Word]) -> list[list[Word]]:
@@ -116,6 +118,11 @@ def _outside(words: list[Word]) -> list[OutsideLine]:
         )
         for line in cluster_lines(words)
     ]
+
+
+def text_only(words: list[Word]) -> PageTable:
+    """Página sem tabela: todo o texto fica fora, para não se perder."""
+    return PageTable([], _outside(words))
 
 
 def implicit_bounds(

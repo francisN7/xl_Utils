@@ -53,7 +53,7 @@ def iter_ocr_pages(path: Path, *, dpi: int = DEFAULT_DPI) -> Iterator[OcrPage]:
     if path.suffix.lower() == PDF_SUFFIX:
         images = _pdf_images(path, dpi)
     else:
-        images = _image_frames(path)
+        images = image_frames(path)
     try:
         with _engine() as api:
             for number, image in enumerate(images, start=1):
@@ -96,7 +96,8 @@ def _pdf_images(path: Path, dpi: int) -> Generator[Image.Image]:
         document.close()
 
 
-def _image_frames(path: Path) -> Generator[Image.Image]:
+def image_frames(path: Path) -> Generator[Image.Image]:
+    """Quadros da imagem em tons de cinza (TIFF multipágina dá vários)."""
     try:
         source = Image.open(path)
     except (UnidentifiedImageError, OSError) as error:

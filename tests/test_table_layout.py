@@ -6,6 +6,7 @@ from xl_utils.core.table.layout import (
     implicit_bounds,
     join_cell,
     position_table,
+    text_only,
 )
 from xl_utils.core.table.words import Word
 
@@ -123,3 +124,10 @@ def test_posicao_acha_colunas_junta_continuacao_e_isola_titulo() -> None:
 
 def test_posicao_com_uma_linha_devolve_none() -> None:
     assert position_table([_w("a", 0, 5), _w("b", 100, 5)]) is None
+
+
+def test_pagina_sem_tabela_guarda_o_texto_fora() -> None:
+    table = text_only([_w("Aviso", 10, 5), _w("geral", 50, 5), _w("fim", 10, 60)])
+    assert table.rows == []
+    assert [line.text for line in table.outside] == ["Aviso geral", "fim"]
+    assert (table.top, table.bottom) == (0.0, 0.0)

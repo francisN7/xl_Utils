@@ -31,6 +31,7 @@ def test_com_borda_usa_a_grade(api: PyTessBaseAPI) -> None:
     assert table is not None
     assert table.mode == "grade"
     assert table.rows == ROWS
+    assert 10 < table.word_height < 30  # fonte 22, na escala da imagem
 
 
 def test_sem_borda_recua_para_a_posicao(api: PyTessBaseAPI) -> None:
