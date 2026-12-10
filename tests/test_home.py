@@ -42,10 +42,11 @@ def _cards(control: ft.Control) -> list[ft.Container]:
     return found
 
 
-def test_home_has_four_native_tools_and_plugins_only_in_footer() -> None:
-    assert [tool.id for tool in TOOLS] == ["all_str", "cnj", "cut", "merge"]
+def test_home_has_five_native_tools_and_plugins_only_in_footer() -> None:
+    assert [tool.id for tool in TOOLS] == ["pdf_xlsx", "cnj", "merge", "cut", "all_str"]
+    assert [tool.label for tool in TOOLS] == sorted(tool.label for tool in TOOLS)
     assert [page.id for page in FOOTER_PAGES] == ["plugins"]
-    assert len(_cards(build_home(lambda _tool_id: None))) == 4
+    assert len(_cards(build_home(lambda _tool_id: None))) == 5
 
 
 def _card_parts(card: ft.Container) -> tuple[ft.Text, ft.Container, ft.Text]:

@@ -60,7 +60,7 @@ def run(
         result.set_info(
             state.message,
             f"{names}: nenhuma página tem texto para ler (PDF escaneado ou "
-            "só imagem). A leitura por OCR ainda não existe.",
+            "só imagem). Use Converter PDF para XLSX para ler por OCR.",
         )
         state.save_items.clear()
         state.result = None

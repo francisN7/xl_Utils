@@ -15,6 +15,7 @@ from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.preview_table import Dispatcher, PreviewTable
 from xl_utils.ui.components.result_actions import SaveActions
 from xl_utils.ui.components.result_log import LogSection
+from xl_utils.ui.components.result_stats import Stat, StatsRow
 from xl_utils.ui.components.result_status import StatusHeader
 
 if TYPE_CHECKING:
@@ -45,6 +46,7 @@ class ResultPanel:
     ) -> None:
         self._kind: PanelKind = "idle"
         self._ready_text = ("Pronto para salvar", "")
+        self._ready_stats: Sequence[Stat] = ()
         self._dispatch: Dispatcher | None = None
         self.preview = PreviewTable()
         self.log = LogSection(
@@ -53,6 +55,7 @@ class ResultPanel:
         )
 
         self.header = StatusHeader()
+        self.stats = StatsRow()
         self.actions = SaveActions(
             on_save=on_save,
             on_save_output=on_save_output,
@@ -62,6 +65,7 @@ class ResultPanel:
             controls=[
                 self.header.status_row,
                 self.header.progress,
+                self.stats.control,
                 self.actions.path,
                 self.actions.save_row,
                 self.actions.links_row,
@@ -130,6 +134,7 @@ class ResultPanel:
         save: bool = False,
         frames: Frames | _Keep = KEEP,
         keep_progress: bool = False,
+        stats: Sequence[Stat] = (),
     ) -> None:
         """Caminho único dos ``set_*``: troca o estado e limpa a execução anterior.
 
@@ -141,6 +146,7 @@ class ResultPanel:
         self._kind = kind
         self.header.show(icon, color, message, detail)
         self.actions.clear(save=save)
+        self.stats.show(stats)
         if not keep_progress:
             self.header.hide_progress()
         if not isinstance(frames, _Keep):
@@ -180,9 +186,15 @@ class ResultPanel:
         frames: dict[str, pd.DataFrame],
         message: str,
         detail: str = "",
+        *,
+        stats: Sequence[Stat] = (),
     ) -> None:
-        """Mostra a prévia e as ações de salvar, antes de existir arquivo."""
+        """Mostra a prévia e as ações de salvar, antes de existir arquivo.
+
+        ``stats`` são números em destaque, mostrados só enquanto dá para salvar.
+        """
         self._ready_text = (message, detail)
+        self._ready_stats = stats
         self._show_ready(frames)
         self._refresh()
 
@@ -201,6 +213,7 @@ class ResultPanel:
             detail,
             save=True,
             frames=frames,
+            stats=self._ready_stats,
         )
 
     def set_drive_mode(
@@ -285,6 +298,7 @@ class ResultPanel:
             message,
             detail,
             save=True,
+            stats=self._ready_stats,
         )
         self._refresh()
 

@@ -100,7 +100,7 @@ def test_run_cnj_pdf_marks_a_scanned_pdf(tmp_path: Path) -> None:
     assert not outcome.cancelled
 
 
-def test_only_the_cnj_tool_accepts_pdf(processos_pdf: Path) -> None:
+def test_only_tools_that_declare_pdf_accept_it(processos_pdf: Path) -> None:
     cnj = _cnj_layout()
     other = ToolLayout("Outra", "Teste", multiple_files=True)
 
@@ -114,7 +114,8 @@ def test_only_the_cnj_tool_accepts_pdf(processos_pdf: Path) -> None:
         "pdf",
     ]
     assert other.file_input._extensions == ["xlsx", "xlsm", "xls", "csv", "html", "htm"]
-    assert [tool.id for tool in TOOLS if "PDF" in tool.description] == ["cnj"]
+    with_pdf = [tool.id for tool in TOOLS if "PDF" in tool.description]
+    assert with_pdf == ["pdf_xlsx", "cnj"]
 
     other.file_input.set_files([processos_pdf])
     other.runner._run()
@@ -152,6 +153,7 @@ def test_cnj_page_warns_when_pdf_has_no_text(tmp_path: Path) -> None:
     assert layout.result.kind == "info"
     assert layout.result.status == "PDF sem texto selecionável"
     assert "escaneado.pdf" in str(layout.result.detail)
+    assert "Converter PDF para XLSX" in str(layout.result.detail)
     assert not layout.state.save_items
 
 

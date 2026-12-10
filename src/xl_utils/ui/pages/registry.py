@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import flet as ft
 
-from xl_utils.core.mime import PDF_ACCEPTED, SUPPORTED_SUFFIXES
+from xl_utils.core.mime import OCR_ACCEPTED, PDF_ACCEPTED, SUPPORTED_SUFFIXES
 from xl_utils.ui.components.tool_layout import (
     OptionsFactory,
     RunHandler,
@@ -18,6 +18,7 @@ from xl_utils.ui.pages.cut import options as cut_options
 from xl_utils.ui.pages.cut import run as run_cut
 from xl_utils.ui.pages.merge import options as merge_options
 from xl_utils.ui.pages.merge import run as run_merge
+from xl_utils.ui.pages.pdf_xlsx import run as run_pdf_xlsx
 from xl_utils.ui.pages.plugins import build as build_plugins
 
 
@@ -69,15 +70,16 @@ def _tool(
 
 TOOLS: tuple[ToolPage, ...] = (
     _tool(
-        "all_str",
-        "Tratamento de Texto",
-        ft.Icons.TEXT_FIELDS,
-        "Converte tudo para texto, remove emojis e repara metadados.",
-        note="Remove emojis, preserva quebras de linha e repara metadados "
-        "automaticamente.",
+        "pdf_xlsx",
+        "Converter PDF para XLSX",
+        ft.Icons.DOCUMENT_SCANNER,
+        "Transforma PDF, foto ou documento escaneado em planilha editável.",
+        note="PDF com texto, escaneado ou misto e imagens. Páginas emendadas sem "
+        "repetir o cabeçalho; o resto vai para a aba TEXTO.",
         multiple_files=True,
         default_all_sheets=True,
-        run_handler=run_all_str,
+        run_handler=run_pdf_xlsx,
+        accepted=OCR_ACCEPTED,
     ),
     _tool(
         "cnj",
@@ -92,6 +94,15 @@ TOOLS: tuple[ToolPage, ...] = (
         accepted=PDF_ACCEPTED,
     ),
     _tool(
+        "merge",
+        "Mesclar Planilhas",
+        ft.Icons.MERGE_TYPE,
+        "Concatena as abas selecionadas em uma planilha, com a origem de cada linha.",
+        merge_options,
+        multiple_files=True,
+        run_handler=run_merge,
+    ),
+    _tool(
         "cut",
         "Recortar Planilha",
         ft.Icons.CONTENT_CUT,
@@ -102,16 +113,18 @@ TOOLS: tuple[ToolPage, ...] = (
         run_handler=run_cut,
     ),
     _tool(
-        "merge",
-        "Mesclar Planilhas",
-        ft.Icons.MERGE_TYPE,
-        "Concatena as abas selecionadas em uma planilha, com a origem de cada linha.",
-        merge_options,
+        "all_str",
+        "Tratamento de Texto",
+        ft.Icons.TEXT_FIELDS,
+        "Converte tudo para texto, remove emojis e repara metadados.",
+        note="Remove emojis, preserva quebras de linha e repara metadados "
+        "automaticamente.",
         multiple_files=True,
-        run_handler=run_merge,
+        default_all_sheets=True,
+        run_handler=run_all_str,
     ),
 )
-"""Ferramentas nativas: viram cartões no Início e itens da lista principal."""
+"""Ferramentas nativas, em ordem alfabética: cartões do Início e lista principal."""
 
 PLUGINS = ToolPage(
     id="plugins",

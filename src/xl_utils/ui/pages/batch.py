@@ -1,5 +1,6 @@
 """Auxiliares para ferramentas que processam vários arquivos numa execução."""
 
+from collections import Counter
 from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -133,8 +134,15 @@ def prefixed_frames[T: Outcome](
     """Identifica a prévia pelo arquivo quando vários rodam juntos."""
     if len(outcomes) == 1:
         return frames_of(outcomes[0])
+    # ``scan.pdf`` e ``scan.jpg``: com o nome base repetido, vale o nome inteiro,
+    # senão uma aba apaga a outra.
+    stems = Counter(outcome.source.stem for outcome in outcomes)
     return {
-        f"{outcome.source.stem} · {name}": frame
+        f"{_file_label(outcome.source, stems)} · {name}": frame
         for outcome in outcomes
         for name, frame in frames_of(outcome).items()
     }
+
+
+def _file_label(source: Path, stems: Counter[str]) -> str:
+    return source.name if stems[source.stem] > 1 else source.stem
