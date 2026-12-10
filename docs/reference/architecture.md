@@ -103,6 +103,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `controllers/all_str.py` | pipeline de texto → `AllStrOutcome` |
 | `controllers/cnj.py` | extração de CNJ → `CnjOutcome` |
 | `controllers/cut.py` | recorte → `CutOutcome` (um `SaveItem` por bloco) |
+| `controllers/pdf_xlsx.py` | PDF ou imagem → `PdfXlsxOutcome` (abas `TABELA`/`TEXTO`), com progresso por página e cancelar |
 | `controllers/merge.py` | mesclagem → `MergeOutcome`; `inspect_columns` lê só cabeçalhos |
 | `controllers/loading.py` | prelúdio único: `load_selected` lê, filtra abas e registra Arquivo → lendo → carregada → Tipo detectado |
 | `controllers/plugins.py` | monta o `PluginRequest`, chama `run`, valida o `PluginResult` e define a saída padrão (`save_items_for`) |

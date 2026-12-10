@@ -122,7 +122,7 @@ def _run_pdf(
         "PROCESSOS": pd.DataFrame(
             {
                 "PROCESSOS": cnjs,
-                "PÁGINAS": [_pages_text(pages) for _, pages in collector.cnjs],
+                "PÁGINAS": [pages_text(pages) for _, pages in collector.cnjs],
             }
         )
     }
@@ -147,7 +147,7 @@ def _run_pdf(
     if collector.empty_pages:
         log.warning(
             f"Páginas sem texto selecionável: {len(collector.empty_pages)} "
-            f"({_pages_text(collector.empty_pages, limit=PAGES_SHOWN)})"
+            f"({pages_text(collector.empty_pages, limit=PAGES_SHOWN)})"
         )
     without_text = bool(read) and not collector.has_text
     if without_text:
@@ -179,7 +179,7 @@ def _run_pdf(
     )
 
 
-def _pages_text(pages: Sequence[int], *, limit: int | None = None) -> str:
+def pages_text(pages: Sequence[int], *, limit: int | None = None) -> str:
     """``[3, 17]`` → ``"3, 17"``; com ``limit``, abrevia o resto com "…"."""
     shown = pages if limit is None else pages[:limit]
     text = ", ".join(str(number) for number in shown)

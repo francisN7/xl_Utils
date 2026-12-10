@@ -14,6 +14,7 @@ from xl_utils.core.tools.pdf_xlsx import (
     PageResult,
     PdfTableCollector,
     iter_page_tables,
+    page_count,
     pdf_to_tables,
 )
 
@@ -210,3 +211,24 @@ def test_documento_sem_tabela_devolve_vazio_e_conta_paginas_em_branco() -> None:
     assert collector.table_frame().empty
     assert collector.text_frame().empty
     assert collector.empty_pages == [1]
+
+
+def test_suffix_vence_a_extensao_do_nome(tmp_path: Path) -> None:
+    path = write_pdf_raw(tmp_path / "t.png", [PdfPageSpec(table_stream(ROWS))])
+    assert page_count(path, ".pdf") == 1
+    (page,) = iter_page_tables(path, ".pdf")
+    assert page.source == "texto"
+
+
+def test_conta_os_quadros_do_tiff(tmp_path: Path) -> None:
+    path = tmp_path / "d.tiff"
+    frame = Image.new("L", (40, 40), "white")
+    frame.save(path, save_all=True, append_images=[frame.copy()])
+    assert page_count(path) == 2
+
+
+def test_contar_imagem_ilegivel_da_erro_de_ocr(tmp_path: Path) -> None:
+    path = tmp_path / "ruim.png"
+    path.write_bytes(b"nada")
+    with pytest.raises(OcrError):
+        page_count(path)

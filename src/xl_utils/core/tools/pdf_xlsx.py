@@ -24,7 +24,7 @@ from tesserocr import PyTessBaseAPI
 
 from xl_utils.core.mime import PDF_SUFFIX
 from xl_utils.core.ocr import OcrError, image_frames
-from xl_utils.core.pdf import clean_text
+from xl_utils.core.pdf import clean_text, pdf_page_count
 from xl_utils.core.table.layout import OutsideLine, PageTable
 from xl_utils.core.table.page import DEFAULT_SCALE, table_from_image, table_from_words
 from xl_utils.core.table.words import open_word_engine, pdf_words
@@ -78,16 +78,39 @@ class _Engine:
             self._api = None
 
 
-def iter_page_tables(path: Path) -> Generator[PageResult]:
-    """Lê as páginas na ordem, uma em memória por vez (dá para cancelar entre elas)."""
+def iter_page_tables(path: Path, suffix: str | None = None) -> Generator[PageResult]:
+    """Lê as páginas na ordem, uma em memória por vez (dá para cancelar entre elas).
+
+    ``suffix`` é o tipo real do arquivo; sem ele, vale a extensão do nome.
+    """
     engine = _Engine()
     try:
-        if path.suffix.lower() == PDF_SUFFIX:
+        if _is_pdf(path, suffix):
             yield from _pdf_pages(path, engine)
         else:
             yield from _image_pages(path, engine)
     finally:
         engine.close()
+
+
+def page_count(path: Path, suffix: str | None = None) -> int:
+    """Conta as páginas sem ler nenhuma (em imagem, os quadros).
+
+    Erros: ``PdfReadError`` no PDF e ``OcrError`` na imagem que não abre.
+    """
+    if _is_pdf(path, suffix):
+        return pdf_page_count(path)
+    try:
+        with Image.open(path) as image:
+            return getattr(image, "n_frames", 1)
+    except (OSError, Image.DecompressionBombError) as error:
+        raise OcrError(
+            f"Não foi possível abrir a imagem {path.name}: {error}."
+        ) from error
+
+
+def _is_pdf(path: Path, suffix: str | None) -> bool:
+    return (suffix or path.suffix).lower() == PDF_SUFFIX
 
 
 def _image_pages(path: Path, engine: _Engine) -> Iterator[PageResult]:
@@ -112,11 +135,17 @@ def _pdf_pages(path: Path, engine: _Engine) -> Iterator[PageResult]:
         ) from error
     try:
         for index in range(len(document)):
-            page = document[index]
             try:
-                result = _pdf_page(index + 1, page, engine)
-            finally:
-                page.close()
+                page = document[index]
+                try:
+                    result = _pdf_page(index + 1, page, engine)
+                finally:
+                    page.close()
+            except pdfium.PdfiumError as error:
+                raise OcrError(
+                    f"Não foi possível ler a página {index + 1} de {path.name}: "
+                    f"{error}. Confira se o arquivo não está corrompido."
+                ) from error
             yield result
     finally:
         document.close()

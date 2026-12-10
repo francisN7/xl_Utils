@@ -100,7 +100,7 @@ def image_frames(path: Path) -> Generator[Image.Image]:
     """Quadros da imagem em tons de cinza (TIFF multipágina dá vários)."""
     try:
         source = Image.open(path)
-    except (UnidentifiedImageError, OSError) as error:
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
         raise OcrError(
             f"Não foi possível abrir a imagem {path.name}: {error}."
         ) from error
