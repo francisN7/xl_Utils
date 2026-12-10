@@ -44,21 +44,21 @@ Lote 2 (`src/xl_utils/core/tools/pdf_xlsx.py`, novo; depende do lote 1):
    texto + logotipo 40×40 pt → `texto`; PNG e TIFF de 2 quadros → 2 `PageResult` · direto
 Fim do lote 2: `verificador` e commit.
 Lote 3 (emenda e aba `TEXTO`, mesmo arquivo; depende do lote 2):
-9. [ ] `PdfTableCollector` (molde: `PdfCnjCollector`, `cnj.py:236`): `add(result)`; contadores
+9. [x] `PdfTableCollector` (molde: `PdfCnjCollector`, `cnj.py:236`): `add(result)`; contadores
    `total_pages`, `ocr_pages`, `empty_pages` (sem palavras). Emenda: cabeçalho = 1ª linha da 1ª
    página com `rows`; em página ≥ 2 só a **1ª linha** sai se igual ao cabeçalho (chave: espaço
    colapsado + `casefold`, vazios à direita ignorados); dado igual no meio fica · direto
-10. [ ] `table_frame()`: largura = máximo de colunas, linhas curtas completadas com `""` à direita;
+10. [x] `table_frame()`: largura = máximo de colunas, linhas curtas completadas com `""` à direita;
    colunas = cabeçalho (vazio → `COLUNA N`, repetido → `NOME (2)`); `clean_text` (`core/pdf.py:77`)
    em cada célula; tudo `str` · direto
-11. [ ] `text_frame()`: `TEXTO`, `PÁGINA` (str), `TIPO PRESUMIDO`; `classify` do spike: regex de
+11. [x] `text_frame()`: `TEXTO`, `PÁGINA` (str), `TIPO PRESUMIDO`; `classify` do spike: regex de
    numeração → `numeração de página`; `cy < top` → `título`; `cy > 0.92·height` → `rodapé`; senão
    `nota` (página sem tabela: `top=0`, logo nunca título) · direto
-12. [ ] `pdf_to_tables(path) -> tuple[DataFrame, DataFrame]` (a S42d usa o iterador: progresso) · direto
-13. [ ] Testes: PDF textual 2 páginas com e sem borda (título, nota, rodapé, "Página 1 de 2") →
+12. [x] `pdf_to_tables(path) -> tuple[DataFrame, DataFrame]` (a S42d usa o iterador: progresso) · direto
+13. [x] Testes: PDF textual 2 páginas com e sem borda (título, nota, rodapé, "Página 1 de 2") →
    tabela igual ao gabarito, cabeçalho uma vez, 4 tipos na `TEXTO`; misto (pág. 1 texto, pág. 2
    imagem com o mesmo cabeçalho) → mesma tabela; coluna a mais na pág. 2 → completada · direto
-14. [ ] `docs/reference/architecture.md:77`: linha de `core/tools/pdf_xlsx.py` (`iter_page_tables`,
+14. [x] `docs/reference/architecture.md:77`: linha de `core/tools/pdf_xlsx.py` (`iter_page_tables`,
    `PageResult`, `PdfTableCollector`, `pdf_to_tables`); a linha de `layout.py` (`:66`) ganha `text_only` · verificar:
    `uv run python scripts/check_docs.py` · direto
 Fim do lote 3: `verificador` (inclui pyright) e commit; depois protocolo de fechamento.

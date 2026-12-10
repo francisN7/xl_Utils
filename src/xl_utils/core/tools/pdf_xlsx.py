@@ -1,17 +1,22 @@
 """Converter PDF para XLSX: o documento inteiro, página a página.
 
 Entrada: caminho de PDF (textual, escaneado ou misto) ou imagem (TIFF
-multipágina inclusive). Saída: ``PageResult`` por página, com a tabela dela.
+multipágina inclusive). ``iter_page_tables`` dá uma página por vez e o
+``PdfTableCollector`` junta tudo em duas tabelas de ``str``: a reconstruída
+(páginas emendadas, sem o cabeçalho repetido) e a ``TEXTO``, com o que sobrou
+fora dela. ``pdf_to_tables`` faz as duas coisas de uma vez.
 Página com camada de texto é lida direto; sem texto, ou com uma imagem
 grande e nenhuma tabela no texto, passa pelo OCR.
 Erros: ``OcrError`` quando o arquivo não abre ou o motor não inicia.
 """
 
-from collections.abc import Iterator
-from dataclasses import dataclass
+import re
+from collections.abc import Generator, Iterator
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
+import pandas as pd
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_raw
 from PIL import Image
@@ -19,7 +24,8 @@ from tesserocr import PyTessBaseAPI
 
 from xl_utils.core.mime import PDF_SUFFIX
 from xl_utils.core.ocr import OcrError, image_frames
-from xl_utils.core.table.layout import PageTable
+from xl_utils.core.pdf import clean_text
+from xl_utils.core.table.layout import OutsideLine, PageTable
 from xl_utils.core.table.page import DEFAULT_SCALE, table_from_image, table_from_words
 from xl_utils.core.table.words import open_word_engine, pdf_words
 
@@ -32,6 +38,11 @@ IMAGE_AREA = 0.25
 # Medido: ampliar 4× só ajuda até ~10,5 px; de 12,5 px para cima empata ou piora.
 SMALL_WORD_PX = 12.0
 SMALL_SCALE = 4.0
+
+# Linha fora da tabela abaixo desta fração da altura é rodapé.
+FOOTER_FROM = 0.92
+_PAGE_NUMBER = re.compile(r"(p[aá]g(ina)?\.?\s*)?\d+(\s*(de|/)\s*\d+)?", re.I)
+TEXT_COLUMNS = ["TEXTO", "PÁGINA", "TIPO PRESUMIDO"]
 
 Source = Literal["texto", "ocr"]
 
@@ -67,7 +78,7 @@ class _Engine:
             self._api = None
 
 
-def iter_page_tables(path: Path) -> Iterator[PageResult]:
+def iter_page_tables(path: Path) -> Generator[PageResult]:
     """Lê as páginas na ordem, uma em memória por vez (dá para cancelar entre elas)."""
     engine = _Engine()
     try:
@@ -145,3 +156,89 @@ def _ocr_page(number: int, image: Image.Image, engine: _Engine) -> PageResult:
     if table is not None and table.word_height < SMALL_WORD_PX:
         table = table_from_image(image, engine.get(), scale=SMALL_SCALE) or table
     return PageResult(number, table, image.height, "ocr")
+
+
+def _row_key(row: list[str]) -> list[str]:
+    """Linha para comparar cabeçalhos: sem caixa, espaços extras e vazios no fim."""
+    key = [" ".join(cell.split()).casefold() for cell in row]
+    while key and not key[-1]:
+        key.pop()
+    return key
+
+
+def _column_names(header: list[str]) -> list[str]:
+    """Nomes únicos: vazio vira ``COLUNA N``; repetido ganha ``(2)``, ``(3)``…"""
+    names: list[str] = []
+    for position, cell in enumerate(header, start=1):
+        base = clean_text(cell).strip() or f"COLUNA {position}"
+        name, copy = base, 1
+        while name in names:
+            copy += 1
+            name = f"{base} ({copy})"
+        names.append(name)
+    return names
+
+
+def _presumed_type(line: OutsideLine, top: float, height: float) -> str:
+    if _PAGE_NUMBER.fullmatch(line.text.strip()):
+        return "numeração de página"
+    if line.cy < top:
+        return "título"
+    return "rodapé" if line.cy > FOOTER_FROM * height else "nota"
+
+
+@dataclass(slots=True)
+class PdfTableCollector:
+    """Junta as páginas de um documento, na ordem em que chegam.
+
+    O controller alimenta uma página por vez (com progresso e cancelamento
+    entre elas). O cabeçalho é a primeira linha da primeira tabela; nas
+    páginas seguintes ele só sai quando volta como primeira linha.
+    """
+
+    total_pages: int = 0
+    ocr_pages: int = 0
+    empty_pages: list[int] = field(default_factory=list)
+    _rows: list[list[str]] = field(default_factory=list)
+    _text: list[tuple[str, str, str]] = field(default_factory=list)
+
+    def add(self, result: PageResult) -> None:
+        """Registra uma página lida."""
+        self.total_pages += 1
+        if result.source == "ocr":
+            self.ocr_pages += 1
+        table = result.table
+        if table is None:
+            self.empty_pages.append(result.number)
+            return
+        for line in table.outside:
+            kind = _presumed_type(line, table.top, result.height)
+            self._text.append((clean_text(line.text), str(result.number), kind))
+        # Grade desenhada sem nada escrito não é tabela.
+        if not any(any(row) for row in table.rows):
+            return
+        rows = table.rows
+        if self._rows and _row_key(rows[0]) == _row_key(self._rows[0]):
+            rows = rows[1:]
+        self._rows.extend(rows)
+
+    def table_frame(self) -> pd.DataFrame:
+        """A tabela emendada; linhas curtas são completadas com ``""``."""
+        if not self._rows:
+            return pd.DataFrame()
+        width = max(len(row) for row in self._rows)
+        header, *body = [row + [""] * (width - len(row)) for row in self._rows]
+        data = [[clean_text(cell) for cell in row] for row in body]
+        return pd.DataFrame(data, columns=_column_names(header), dtype=str)
+
+    def text_frame(self) -> pd.DataFrame:
+        """O texto fora das tabelas, com a página e o tipo presumido."""
+        return pd.DataFrame(self._text, columns=TEXT_COLUMNS, dtype=str)
+
+
+def pdf_to_tables(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Atalho puro: o documento inteiro em (tabela, texto fora dela)."""
+    collector = PdfTableCollector()
+    for result in iter_page_tables(path):
+        collector.add(result)
+    return collector.table_frame(), collector.text_frame()

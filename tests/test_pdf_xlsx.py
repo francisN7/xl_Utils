@@ -8,8 +8,14 @@ from PIL import Image
 from table_helpers import ROWS, draw_table
 
 from xl_utils.core.ocr import OcrError
+from xl_utils.core.table.layout import PageTable
 from xl_utils.core.tools import pdf_xlsx
-from xl_utils.core.tools.pdf_xlsx import iter_page_tables
+from xl_utils.core.tools.pdf_xlsx import (
+    PageResult,
+    PdfTableCollector,
+    iter_page_tables,
+    pdf_to_tables,
+)
 
 
 def _picture(image: Image.Image, width: float = 515) -> PdfImageSpec:
@@ -82,6 +88,34 @@ def test_tiff_de_dois_quadros_sao_duas_paginas(tmp_path: Path) -> None:
     assert all(page.table is not None and page.table.rows == ROWS for page in pages)
 
 
+def test_parar_no_meio_fecha_o_motor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ended: list[bool] = []
+    real = pdf_xlsx.open_word_engine
+
+    class Spy:
+        def __init__(self) -> None:
+            self.api = real()
+
+        def __getattr__(self, name: str) -> object:
+            return getattr(self.api, name)
+
+        def End(self) -> None:
+            ended.append(True)
+            self.api.End()
+
+    monkeypatch.setattr(pdf_xlsx, "open_word_engine", Spy)
+    path = tmp_path / "t.tiff"
+    first = draw_table(ROWS, borders=True)
+    first.save(path, save_all=True, append_images=[first.copy()])
+    pages = iter_page_tables(path)
+    next(pages)
+    assert ended == []
+    pages.close()
+    assert ended == [True]
+
+
 def test_pagina_em_branco_nao_tem_tabela(tmp_path: Path) -> None:
     path = tmp_path / "branco.png"
     Image.new("L", (600, 800), 255).save(path)
@@ -94,3 +128,85 @@ def test_pdf_corrompido_vira_erro_de_ocr(tmp_path: Path) -> None:
     path.write_bytes(b"isto nao e um pdf")
     with pytest.raises(OcrError, match=r"x\.pdf"):
         list(iter_page_tables(path))
+
+
+HEAD = ["Nome", "Cidade", "Valor", "Data", "Fase", "UF"]
+BODY = [
+    ["Ana Souza", "Santos", "1500", "01/02/2026", "Inicial", "SP"],
+    ["Bruno Lima", "Campinas", "320", "03/04/2026", "Recurso", "SP"],
+    ["Carla Dias", "Niteroi", "87", "05/06/2026", "Final", "RJ"],
+    ["Davi Rocha", "Contagem", "940", "07/08/2026", "Inicial", "MG"],
+]
+
+
+def _report_page(rows: list[list[str]], number: int, borders: bool) -> PdfPageSpec:
+    return PdfPageSpec(
+        table_stream(
+            [HEAD, *rows],
+            title="Relatorio",
+            note="Nota: valores em reais.",
+            footer="Documento ficticio",
+            page_label=f"Página {number} de 2",
+            borders=borders,
+        )
+    )
+
+
+@pytest.mark.parametrize("borders", [True, False])
+def test_duas_paginas_viram_uma_tabela_e_a_aba_texto(
+    tmp_path: Path, borders: bool
+) -> None:
+    pages = [_report_page(BODY[:2], 1, borders), _report_page(BODY[2:], 2, borders)]
+    table, text = pdf_to_tables(write_pdf_raw(tmp_path / "r.pdf", pages))
+    assert list(table.columns) == HEAD
+    assert table.values.tolist() == BODY
+    assert list(text.columns) == ["TEXTO", "PÁGINA", "TIPO PRESUMIDO"]
+    first = text[text["PÁGINA"] == "1"]
+    assert dict(zip(first["TEXTO"], first["TIPO PRESUMIDO"], strict=True)) == {
+        "Relatorio": "título",
+        "Nota: valores em reais.": "nota",
+        "Documento ficticio": "rodapé",
+        "Página 1 de 2": "numeração de página",
+    }
+    assert set(text["PÁGINA"]) == {"1", "2"}
+
+
+def test_pdf_misto_emenda_a_pagina_escaneada(tmp_path: Path) -> None:
+    scan = draw_table([ROWS[0], ROWS[3]], borders=True)
+    pages = [
+        PdfPageSpec(table_stream(ROWS[:3])),
+        PdfPageSpec(image=_picture(scan)),
+    ]
+    collector = PdfTableCollector()
+    for result in iter_page_tables(write_pdf_raw(tmp_path / "m.pdf", pages)):
+        collector.add(result)
+    table = collector.table_frame()
+    assert [list(table.columns), *table.values.tolist()] == ROWS
+    assert (collector.total_pages, collector.ocr_pages) == (2, 1)
+
+
+def _page(number: int, rows: list[list[str]]) -> PageResult:
+    return PageResult(number, PageTable(rows), 800, "texto")
+
+
+def test_coluna_a_mais_e_completada_e_dado_igual_ao_cabecalho_fica() -> None:
+    collector = PdfTableCollector()
+    collector.add(_page(1, [["A", "B"], ["1", "2"]]))
+    collector.add(_page(2, [["a ", "b", ""], ["3", "4", "5"], ["A", "B", ""]]))
+    table = collector.table_frame()
+    assert list(table.columns) == ["A", "B", "COLUNA 3"]
+    assert table.values.tolist() == [["1", "2", ""], ["3", "4", "5"], ["A", "B", ""]]
+
+
+def test_cabecalho_vazio_ou_repetido_ganha_nome() -> None:
+    collector = PdfTableCollector()
+    collector.add(_page(1, [["Valor", "", "Valor"], ["1", "2", "3"]]))
+    assert list(collector.table_frame().columns) == ["Valor", "COLUNA 2", "Valor (2)"]
+
+
+def test_documento_sem_tabela_devolve_vazio_e_conta_paginas_em_branco() -> None:
+    collector = PdfTableCollector()
+    collector.add(PageResult(1, None, 800, "ocr"))
+    assert collector.table_frame().empty
+    assert collector.text_frame().empty
+    assert collector.empty_pages == [1]

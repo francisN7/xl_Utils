@@ -72,7 +72,7 @@ verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
 | `core/tools/all_str.py` | pipeline de leitura | `prepare_workbook` |
 | `core/tools/sheets.py` | seleção de abas | `filter_sheets`, `default_selection` |
 | `core/tools/cnj.py` | regra do CNJ | `extract_cnjs`, `extract_cnjs_wrapped`, `extract_near_cnjs`, `normalize_cnj`, `summarize_cnjs`, `PdfCnjCollector` |
-| `core/tools/pdf_xlsx.py` | PDF ou imagem inteiros viram tabela, página a página (texto direto; OCR quando precisa) | `iter_page_tables`, `PageResult` |
+| `core/tools/pdf_xlsx.py` | PDF ou imagem inteiros viram tabela, página a página (texto direto; OCR quando precisa), emendada e com o texto de fora | `iter_page_tables`, `PageResult`, `PdfTableCollector`, `pdf_to_tables` |
 | `core/tools/cut.py` | regra do recorte | `split_frame`, `split_workbook` |
 | `core/tools/sort.py` | ordenação antes do recorte | `SortKey`, `SortKind`, `sort_frame` |
 | `core/tools/merge.py` | regra do merge | `ColumnRef`, `ColumnGroup`, `merge_sheets`, `move_column`, `reconcile_groups` |

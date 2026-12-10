@@ -61,8 +61,8 @@ def test_multilinha_sem_borda_fica_numa_celula_so(api: PyTessBaseAPI) -> None:
 
 def test_inclinada_so_passa_com_deskew(api: PyTessBaseAPI) -> None:
     tilted = draw_table(ROWS, borders=True, tilt=1.5)
-    ys, _ = grid_lines(tilted)
-    assert len(ys) != len(ROWS) + 1  # a grade inclinada não é detectada
+    ys, xs = grid_lines(tilted)
+    assert len(ys) < 2 or len(xs) < 2  # sem grade, a página é endireitada
     _, angle = deskew(tilted)
     assert 1.0 <= abs(angle) <= 2.0
     assert _rows(tilted, api) == ROWS
