@@ -36,10 +36,8 @@ Saídas:
 - `artifacts/installer/xl_Utils-<versão>-setup.exe` — instalador;
 - `artifacts/installer/SHA256SUMS.txt` — checksum para publicar.
 
-O build aplica um patch idempotente no `flet-cli` 1.1.2 (bug do overlay ao
-gravar a versão do `flet.exe`) e copia `python3t.dll` de `abi3t-compat/` para
-`_internal/`; sem esse shim o app empacotado falha no import do google-auth.
-Remover o patch quando o Flet corrigir.
+O build copia `python3t.dll` de `abi3t-compat/` para `_internal/`; sem esse
+shim o app empacotado falha no import do google-auth.
 
 ## Build no CI
 
