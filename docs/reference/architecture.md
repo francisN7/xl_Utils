@@ -61,9 +61,9 @@ verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
 | `core/mime.py` | decide o formato pelo conteúdo | `detect_suffix`, `resolve_suffix`, `check_format`, `FormatCheck`, `PDF_ACCEPTED`, `IMAGE_SUFFIXES`, `OCR_ACCEPTED`, `picker_suffixes`, `picker_label` (seletor) |
 | `core/errors.py` | erros tipados do core | `InputError` (entrada recusada), `WorkbookReadError` (leitura) |
 | `core/pdf.py` | texto de PDF página a página (pypdfium2, sem OCR) | `iter_pdf_pages`, `pdf_page_count`, `clean_text`, `PdfPage`, `PdfReadError` |
-| `core/ocr.py` | OCR de PDF escaneado e imagem página a página (tesserocr, `por` em `ocr_data/`) | `iter_ocr_pages`, `tessdata_dir`, `OcrPage`, `OcrError` |
+| `core/ocr.py` | OCR de PDF escaneado e imagem página a página (tesserocr, `por` em `ocr_data/`) | `iter_ocr_pages`, `tessdata_dir`, `image_frames`, `OcrPage`, `OcrError` |
 | `core/table/words.py` | palavras com caixa, do PDF textual e do OCR (um motor por arquivo) | `Word`, `pdf_words`, `ocr_words`, `open_word_engine` |
-| `core/table/layout.py` | tabela de uma página a partir de palavras: grade, posição, junção de célula | `PageTable`, `OutsideLine`, `grid_table`, `position_table`, `implicit_bounds`, `join_cell`, `drop_excel_band` |
+| `core/table/layout.py` | tabela de uma página a partir de palavras: grade, posição, junção de célula | `PageTable`, `OutsideLine`, `grid_table`, `position_table`, `implicit_bounds`, `join_cell`, `drop_excel_band`, `text_only` |
 | `core/table/image.py` | pixels da página: endireitar, achar as linhas da grade e apagá-las (único com numpy de imagem) | `deskew`, `grid_lines`, `erase_lines` |
 | `core/table/page.py` | uma página vira tabela: imagem com OCR ou PDF com texto; grade com recuo para posição | `table_from_image`, `table_from_words` |
 | `core/paths.py` | caminhos e nomes seguros | `unique_path`, `free_name`, `default_output_dir`, `safe_file_part` |
@@ -72,6 +72,7 @@ verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
 | `core/tools/all_str.py` | pipeline de leitura | `prepare_workbook` |
 | `core/tools/sheets.py` | seleção de abas | `filter_sheets`, `default_selection` |
 | `core/tools/cnj.py` | regra do CNJ | `extract_cnjs`, `extract_cnjs_wrapped`, `extract_near_cnjs`, `normalize_cnj`, `summarize_cnjs`, `PdfCnjCollector` |
+| `core/tools/pdf_xlsx.py` | PDF ou imagem inteiros viram tabela, página a página (texto direto; OCR quando precisa) | `iter_page_tables`, `PageResult` |
 | `core/tools/cut.py` | regra do recorte | `split_frame`, `split_workbook` |
 | `core/tools/sort.py` | ordenação antes do recorte | `SortKey`, `SortKind`, `sort_frame` |
 | `core/tools/merge.py` | regra do merge | `ColumnRef`, `ColumnGroup`, `merge_sheets`, `move_column`, `reconcile_groups` |

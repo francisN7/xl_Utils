@@ -116,7 +116,10 @@ def ocr_words(api: PyTessBaseAPI, image: Image.Image, scale: float = 1.0) -> lis
     if iterator is None:
         return words
     while True:
-        text = iterator.GetUTF8Text(RIL.WORD)
+        try:
+            text = iterator.GetUTF8Text(RIL.WORD)
+        except RuntimeError:  # página sem nada legível: o iterador vem vazio
+            text = ""
         box = iterator.BoundingBox(RIL.WORD)
         if text and text.strip() and box:
             left, top, right, bottom = box

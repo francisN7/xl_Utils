@@ -27,19 +27,19 @@ Lote 1 (base em `core/table/`, `core/ocr.py` e helpers; tarefas 1–3 independen
    `get_objects(filter=[FPDF_PAGEOBJ_IMAGE])` acha 1 imagem · direto
 Fim do lote 1: `verificador` e commit `S42c2: lote 1 (...)`.
 Lote 2 (`src/xl_utils/core/tools/pdf_xlsx.py`, novo; depende do lote 1):
-5. [ ] `PageResult(number, table: PageTable | None, height: float, source: "texto"|"ocr")` e
+5. [x] `PageResult(number, table: PageTable | None, height: float, source: "texto"|"ocr")` e
    `iter_page_tables(path) -> Iterator[PageResult]`: PDF por `pdfium.PdfDocument` (erro → `OcrError`
    com a mensagem de `ocr.py:80`); imagem/TIFF por `image_frames`. Motor aberto **só no 1º OCR**
    (preguiçoso), fechado no `finally`; uma página em memória por vez · direto
-6. [ ] D4 por página: `pdf_words(page, TEXT_SCALE=150/72)` + render na mesma escala →
+6. [x] D4 por página: `pdf_words(page, TEXT_SCALE=150/72)` + render na mesma escala →
    `table_from_words`. Vai para OCR (render `OCR_DPI=200`) se não há palavras, **ou** se há imagem
    com área ≥ `IMAGE_AREA=0.25` da página (`PdfImage.get_bounds`) e `table_from_words` deu `rows`
    vazio. Logotipo pequeno nunca dispara OCR · direto
-7. [ ] Escala do OCR: 1ª passada `DEFAULT_SCALE` (2); se `word_height < SMALL_WORD_PX=12`, refaz
+7. [x] Escala do OCR: 1ª passada `DEFAULT_SCALE` (2); se `word_height < SMALL_WORD_PX=12`, refaz
    com `scale=4` · verificar: script fora do Git (scratchpad) mede `print_excel.png` contra
    `gabarito/print_excel.json` (11×14, ≥ 97%) e o tempo · direto · ⚠ conselheiro (limiar e custo
    da 2ª passada)
-8. [ ] Testes `tests/test_pdf_xlsx.py` (D4): PDF textual → `source="texto"` sem abrir motor
+8. [x] Testes `tests/test_pdf_xlsx.py` (D4): PDF textual → `source="texto"` sem abrir motor
    (monkeypatch em `pdf_xlsx.open_word_engine`, o nome importado, que falha); página só com imagem de `draw_table` → `ocr`;
    texto + logotipo 40×40 pt → `texto`; PNG e TIFF de 2 quadros → 2 `PageResult` · direto
 Fim do lote 2: `verificador` e commit.

@@ -41,12 +41,18 @@ def table_from_image(
 ) -> PageTable | None:
     """Tabela de uma imagem: endireita, apaga a grade, lê palavras e monta.
 
+    Grade achada na imagem como veio dispensa o giro: em página com pouco
+    texto o ``deskew`` pode girar 0,25° o que já está reto e sumir com ela.
+
     Com linhas desenhadas usa a grade; sem elas, recua para a posição; sem
     tabela, devolve só o texto (``rows`` vazio).
     ``scale`` amplia a imagem só para o OCR (fonte pequena pede mais).
     """
-    straight, _ = deskew(image)
+    straight = image
     ys, xs = grid_lines(straight)
+    if len(ys) < 2 or len(xs) < 2:
+        straight, _ = deskew(image)
+        ys, xs = grid_lines(straight)
     clean = erase_lines(straight, ys, xs)
     return _build(straight, ocr_words(api, clean, scale))
 
