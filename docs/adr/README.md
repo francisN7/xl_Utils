@@ -45,6 +45,7 @@ consequências; ele não muda depois de aceito (adendos entram no próprio ADR).
 | [0038](0038-ordenar-antes-de-recortar.md) | Ordenar antes de recortar: por aba, com chave derivada | Aceita |
 | [0039](0039-cnj-aceita-pdf.md) | Extrair CNJs aceita PDF: pypdfium2, páginas e REVISAR | Aceita |
 | [0040](0040-design-converter-pdf-xlsx.md) | Design do Converter PDF para XLSX e ferramentas em ordem alfabética | Aceita |
+| [0041](0041-motor-de-ocr.md) | Motor de OCR: tesserocr e tessdata_best no pacote | Aceita |
 
 ## Como ler
 

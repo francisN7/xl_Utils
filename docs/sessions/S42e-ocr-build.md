@@ -63,16 +63,16 @@ Lote 2 — Windows (independente do lote 1, exceto o padrão das checagens):
    Se o CI acusar falta do `tesserocr.libs`, `--collect-binaries tesserocr`
 
 Lote 3 — docs (6–8 independentes entre si):
-6. [ ] ADR 0041 “Motor de OCR: tesserocr e tessdata_best no pacote” (D1/D2 da S42a, descartados,
+6. [x] ADR 0041 “Motor de OCR: tesserocr e tessdata_best no pacote” (D1/D2 da S42a, descartados,
    `ocr_data` via `--add-data`, `tesserocr.libs`, tamanho medido na 3) + linha em
    `docs/adr/README.md:47` · direto
-7. [ ] `release-linux.md` (lista de checagens `:28`, Validação `:84`) e `release-windows.md`
+7. [x] `release-linux.md` (lista de checagens `:28`, Validação `:84`) e `release-windows.md`
    (Validação `:60`): checagens novas e passo “converter um PDF escaneado” · direto
-8. [ ] ⚠ dono: seção `#pdf-xlsx` em `docs/ajuda.html` (card como o `#mesclar`, `:299`; chip em
+8. [x] ⚠ dono: seção `#pdf-xlsx` em `docs/ajuda.html` (card como o `#mesclar`, `:299`; chip em
    `:184`) com Entrada (PDF texto/escaneado/misto, PNG/JPEG/TIFF), O que faz, Saída (aba da
    tabela + `TEXTO` com `PÁGINA` e `TIPO PRESUMIDO`), limites, “desde a versão 0.5”. Executor
    redige; texto e posição esperam o dono · verificar: abrir no navegador · direto
-9. [ ] `uv run python scripts/check_docs.py` no fim do lote · direto
+9. [x] `uv run python scripts/check_docs.py` no fim do lote · direto
 
 ## Riscos
 
@@ -85,5 +85,5 @@ Lote 3 — docs (6–8 independentes entre si):
 
 - [x] `build_linux.sh` falha se faltar `ocr_data`, `tesserocr` ou `libtesseract` no bundle.
 - [x] AppImage no Ubuntu 24.04 limpo converte PDF escaneado e imagem (85,7 → 97,6 MiB).
-- [ ] `build_windows.ps1` com as mesmas checagens; OCR no Windows registrado como não testado.
-- [ ] ADR 0041, guias de release e `ajuda.html` (texto aprovado) atualizados; docs verdes.
+- [x] `build_windows.ps1` com as mesmas checagens; OCR no Windows registrado como não testado.
+- [x] ADR 0041, guias de release e `ajuda.html` (texto aprovado) atualizados; docs verdes.

@@ -32,6 +32,8 @@ sair) e empacota com `flet pack` em modo onedir. Antes de montar o AppDir, confe
 bundle:
 
 - `_lzma`, que no Python do uv é built-in;
+- o OCR e o PDF (ADR 0041): `ocr_data/por.traineddata`, `tesserocr`,
+  `libpdfium` e a `libtesseract`, que precisa resolver dentro do bundle;
 - `assets/icon.png`;
 - o cliente Flet embutido;
 - as credenciais embutidas (`embed_credentials.py check`, sem imprimir valor);
@@ -102,6 +104,14 @@ apt-get update && apt-get install -y --no-install-recommends \
   libgtk-3-0t64 libepoxy0 libsecret-1-0 libgl1 libegl1 libgles2 libgl1-mesa-dri
 cp /w/*.AppImage /tmp/a && /tmp/a --appimage-extract-and-run
 ```
+
+   O seletor de arquivos usa o portal do desktop, que o contêiner não tem.
+   Para escolher um arquivo, instale também `dbus xdg-desktop-portal
+   xdg-desktop-portal-gtk` e rode o AppImage com `dbus-run-session --`.
+
+5. No mesmo contêiner, converter um PDF escaneado com uma tabela fictícia no
+   Converter PDF para XLSX e conferir o `.xlsx`. É a prova do OCR: a máquina de
+   build pode ter o Tesseract instalado.
 
 ## Limites conhecidos
 

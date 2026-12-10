@@ -183,10 +183,11 @@
 
       <nav class="chips" aria-label="Seções da ajuda">
         <a href="#comum">Antes de começar</a>
-        <a href="#tratamento">Tratamento</a>
+        <a href="#pdf-xlsx">PDF para XLSX</a>
         <a href="#cnj">Extrair CNJs</a>
-        <a href="#recortar">Recortar</a>
         <a href="#mesclar">Mesclar</a>
+        <a href="#recortar">Recortar</a>
+        <a href="#tratamento">Tratamento</a>
         <a href="#plugins">Plugins</a>
       </nav>
 
@@ -196,6 +197,7 @@
         <h3>Entrada</h3>
         <ul>
           <li>Planilhas <code>.xlsx</code>, <code>.xlsm</code>, <code>.xls</code>, <code>.csv</code>, <code>.html</code> e <code>.htm</code>, do computador ou do Google Drive (botão ao lado da área de seleção).</li>
+          <li>A exceção é o <a href="#pdf-xlsx">Converter PDF para XLSX</a>, que recebe PDF e imagem.</li>
           <li>O app olha o conteúdo, não só a extensão: um <code>.xls</code> que na verdade é <code>.xlsx</code> é lido do jeito certo, e o aviso mostra os dois tipos. Formato que não dá para identificar é recusado antes de ler.</li>
           <li>Depois de escolher o arquivo, marque as abas. Cada ferramenta já vem com um padrão: todas as abas, menos no Mesclar, que começa pela primeira de cada arquivo.</li>
           <li>CSV exportado pelo Excel em português (separado por <code>;</code>) é reconhecido sozinho.</li>
@@ -225,21 +227,31 @@
         </ul>
       </section>
 
-      <section class="card" id="tratamento">
-        <h2>Tratamento de Texto</h2>
-        <p class="lead">Converte todas as células para texto, remove emojis e tenta recuperar planilhas que não abrem do jeito normal.</p>
+      <section class="card" id="pdf-xlsx">
+        <h2>Converter PDF para XLSX</h2>
+        <p class="lead">Transforma PDF, foto ou documento escaneado em planilha editável. Desde a versão 0.5.</p>
         <h3>Entrada</h3>
         <ul>
-          <li>Um ou mais arquivos; por padrão, todas as abas de cada um.</li>
+          <li><b>PDF</b> com texto, escaneado ou misto, e imagens <code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.tif</code>, <code>.tiff</code> e <code>.bmp</code>.</li>
+          <li>Um ou mais arquivos, do computador ou do Google Drive.</li>
         </ul>
         <h3>O que faz</h3>
         <ul>
-          <li>Aplica o tratamento de texto descrito em <a href="#comum">Antes de começar</a> e mais nada: é a ferramenta para “limpar” uma planilha.</li>
-          <li>Se a leitura normal falhar, tenta uma vez um leitor mais tolerante, de acordo com o formato real. Se também falhar, avisa e não mexe no arquivo.</li>
+          <li>Lê página a página e reconstrói a tabela. Página que é só imagem passa por OCR (reconhecimento de texto, em português), no seu computador.</li>
+          <li>As páginas são emendadas numa tabela só, sem repetir o cabeçalho.</li>
+          <li>O resultado mostra quantas linhas saíram, quantas páginas foram lidas, quantas por OCR e quantas não tinham conteúdo. Arquivos grandes podem ser cancelados; aí nada é salvo.</li>
         </ul>
         <h3>Saída</h3>
         <ul>
-          <li>Um arquivo por planilha de entrada, com o mesmo nome e as abas escolhidas: <code>clientes.csv</code> vira <code>clientes.xlsx</code>.</li>
+          <li>Um arquivo <code>&lt;nome&gt; tabela.xlsx</code> por entrada.</li>
+          <li>A aba <code>TABELA</code> traz a tabela. O que está fora dela vai para a aba <code>TEXTO</code>, com as colunas <code>PÁGINA</code> e <code>TIPO PRESUMIDO</code> (título, nota, rodapé ou numeração de página).</li>
+        </ul>
+        <h3>Limites</h3>
+        <ul>
+          <li>Confira o resultado antes de usar: o OCR erra, principalmente em imagem torta, borrada ou com letra muito pequena.</li>
+          <li>Texto escrito à mão não é o alvo da ferramenta.</li>
+          <li>Em imagem, uma célula com várias linhas sai numa linha só.</li>
+          <li>Tabela sem bordas é montada pela posição das palavras e pode juntar ou separar colunas errado.</li>
         </ul>
       </section>
 
@@ -249,7 +261,7 @@
         <h3>Entrada</h3>
         <ul>
           <li>Um ou mais arquivos; por padrão, todas as abas de cada um.</li>
-          <li><b>PDF</b> também é aceito, desde que tenha texto selecionável (dá para selecionar e copiar o texto num leitor de PDF). PDF escaneado, que é só imagem, ainda não é lido: o resultado avisa em vez de dizer que não há CNJ. O PDF aparece com um chip só, <code>PDF</code>, e é lido página a página; arquivos grandes mostram a página em andamento e podem ser cancelados.</li>
+          <li><b>PDF</b> também é aceito, desde que tenha texto selecionável (dá para selecionar e copiar o texto num leitor de PDF). PDF escaneado, que é só imagem, ainda não é lido: o resultado avisa em vez de dizer que não há CNJ. Para ler o conteúdo dele, use o <a href="#pdf-xlsx">Converter PDF para XLSX</a>. O PDF aparece com um chip só, <code>PDF</code>, e é lido página a página; arquivos grandes mostram a página em andamento e podem ser cancelados.</li>
         </ul>
         <h3>O que conta como CNJ</h3>
         <ul>
@@ -264,6 +276,30 @@
           <li>Arquivo <code>&lt;nome&gt; lista cnj.xlsx</code>, com os números na coluna <code>PROCESSOS</code>, sempre no formato <code>0000000-00.0000.0.00.0000</code>.</li>
           <li>Repetidos aparecem uma vez só. O registro da execução conta quantos foram encontrados, quantos se repetiam e quantos sobraram.</li>
           <li>Com PDF, a coluna <code>PÁGINAS</code> diz onde cada número aparece (ex.: <code>3, 17</code>). Os quase CNJ ficam na aba <code>REVISAR</code>, com o valor como veio e a página. O resumo conta as páginas sem texto e os quase CNJ.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="mesclar">
+        <h2>Mesclar Planilhas</h2>
+        <p class="lead">Junta abas de vários arquivos numa planilha só, uma embaixo da outra, e marca de onde veio cada linha.</p>
+        <h3>Entrada</h3>
+        <ul>
+          <li>Dois ou mais arquivos, ou abas suficientes para somar pelo menos duas com dados. Por padrão, entra a primeira aba de cada arquivo.</li>
+        </ul>
+        <h3>Alinhamento de colunas</h3>
+        <ul>
+          <li>Cada coluna do quadro vira uma coluna da saída. Colunas com o mesmo nome já começam juntas.</li>
+          <li>Arraste os chips para juntar colunas de nomes diferentes (ex.: <code>CPF</code> e <code>Documento</code>) ou para separá-las. O primeiro chip da coluna dá o nome do cabeçalho.</li>
+          <li>Uma aba entra com no máximo uma coluna em cada coluna da saída.</li>
+          <li>Marcar ou desmarcar abas mantém o que você já arrumou: colunas novas entram junto das de mesmo nome. Trocar os arquivos recomeça o quadro.</li>
+          <li>Dá para criar uma coluna vazia à esquerda ou à direita e abrir o quadro em tela cheia.</li>
+        </ul>
+        <h3>Saída</h3>
+        <ul>
+          <li>Arquivo <code>Merge.xlsx</code>, na pasta da primeira planilha quando salvo em <code>output/</code>.</li>
+          <li>Duas colunas novas no começo: <code>ORIGEM</code> (<code>arquivo - aba</code>) e <code>LINHA_ORIGEM</code>, que numera as linhas do resultado com zeros à esquerda (<code>01</code>…<code>12</code>), para ordenar certo.</li>
+          <li>Se a planilha já tiver uma coluna com um desses nomes, a sua vira <code>ORIGEM_original</code> ou <code>LINHA_ORIGEM_original</code>.</li>
+          <li>Abas sem linhas ficam de fora. Onde uma aba não tem a coluna, a célula fica vazia. Cabeçalhos repetidos ganham <code>_2</code>.</li>
         </ul>
       </section>
 
@@ -296,27 +332,21 @@
         </ul>
       </section>
 
-      <section class="card" id="mesclar">
-        <h2>Mesclar Planilhas</h2>
-        <p class="lead">Junta abas de vários arquivos numa planilha só, uma embaixo da outra, e marca de onde veio cada linha.</p>
+      <section class="card" id="tratamento">
+        <h2>Tratamento de Texto</h2>
+        <p class="lead">Converte todas as células para texto, remove emojis e tenta recuperar planilhas que não abrem do jeito normal.</p>
         <h3>Entrada</h3>
         <ul>
-          <li>Dois ou mais arquivos, ou abas suficientes para somar pelo menos duas com dados. Por padrão, entra a primeira aba de cada arquivo.</li>
+          <li>Um ou mais arquivos; por padrão, todas as abas de cada um.</li>
         </ul>
-        <h3>Alinhamento de colunas</h3>
+        <h3>O que faz</h3>
         <ul>
-          <li>Cada coluna do quadro vira uma coluna da saída. Colunas com o mesmo nome já começam juntas.</li>
-          <li>Arraste os chips para juntar colunas de nomes diferentes (ex.: <code>CPF</code> e <code>Documento</code>) ou para separá-las. O primeiro chip da coluna dá o nome do cabeçalho.</li>
-          <li>Uma aba entra com no máximo uma coluna em cada coluna da saída.</li>
-          <li>Marcar ou desmarcar abas mantém o que você já arrumou: colunas novas entram junto das de mesmo nome. Trocar os arquivos recomeça o quadro.</li>
-          <li>Dá para criar uma coluna vazia à esquerda ou à direita e abrir o quadro em tela cheia.</li>
+          <li>Aplica o tratamento de texto descrito em <a href="#comum">Antes de começar</a> e mais nada: é a ferramenta para “limpar” uma planilha.</li>
+          <li>Se a leitura normal falhar, tenta uma vez um leitor mais tolerante, de acordo com o formato real. Se também falhar, avisa e não mexe no arquivo.</li>
         </ul>
         <h3>Saída</h3>
         <ul>
-          <li>Arquivo <code>Merge.xlsx</code>, na pasta da primeira planilha quando salvo em <code>output/</code>.</li>
-          <li>Duas colunas novas no começo: <code>ORIGEM</code> (<code>arquivo - aba</code>) e <code>LINHA_ORIGEM</code>, que numera as linhas do resultado com zeros à esquerda (<code>01</code>…<code>12</code>), para ordenar certo.</li>
-          <li>Se a planilha já tiver uma coluna com um desses nomes, a sua vira <code>ORIGEM_original</code> ou <code>LINHA_ORIGEM_original</code>.</li>
-          <li>Abas sem linhas ficam de fora. Onde uma aba não tem a coluna, a célula fica vazia. Cabeçalhos repetidos ganham <code>_2</code>.</li>
+          <li>Um arquivo por planilha de entrada, com o mesmo nome e as abas escolhidas: <code>clientes.csv</code> vira <code>clientes.xlsx</code>.</li>
         </ul>
       </section>
 

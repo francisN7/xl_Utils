@@ -27,7 +27,9 @@ O script limpa `artifacts/`, gera o wheel, cria `artifacts/venv`, instala o whee
 e o PyInstaller (nas versões do `uv.lock`), embute as credenciais do Google
 na cópia de `artifacts/venv` (`scripts/embed_credentials.py embed`), empacota
 com `flet pack` (onedir, entrada em `scripts/pack_entry.py`), devolve os
-modelos vazios ao venv, confere o bundle (`check`) e compila o Inno Setup.
+modelos vazios ao venv, confere o bundle (`check`, além do OCR e do PDF:
+`ocr_data/por.traineddata`, `tesserocr`, a DLL do Tesseract e `pdfium.dll`,
+ADR 0041) e compila o Inno Setup.
 Saídas:
 
 - `artifacts/app/xl_Utils/xl_Utils.exe` — executável empacotado;
@@ -57,6 +59,9 @@ Flet (`~/.flet/client`) fiquem vivos por 10 s, sem `Traceback`. O artefato
 dias no run. O workflow não publica release: a publicação segue abaixo, com o
 arquivo baixado do run. O CI não substitui a validação no Windows Sandbox.
 
+Hoje não há ambiente Windows para o teste manual: o instalador sai só do CI, e
+a conversão por OCR no Windows nunca foi testada.
+
 ## Validação (Windows Sandbox)
 
 O Windows Sandbox é uma máquina limpa, sem Python nem `uv`. Habilitar uma vez:
@@ -73,7 +78,8 @@ Roteiro em `C:\Windows\System32\WindowsSandbox.exe`:
    (`artifacts/share`, que o build não apaga).
 2. Conferir o checksum: `Get-FileHash .\xl_Utils-<versão>-setup.exe -Algorithm SHA256`.
 3. Instalar, escolher o atalho opcional e abrir pelo menu Iniciar.
-4. Rodar uma ferramenta com planilha fictícia e abrir o menu de perfis.
+4. Rodar uma ferramenta com planilha fictícia, converter um PDF escaneado no
+   Converter PDF para XLSX e abrir o menu de perfis.
 5. Desinstalar em Configurações → Aplicativos; confirmar o aviso.
 6. Conferir que `%LOCALAPPDATA%\xl_utils`, `%USERPROFILE%\.flet` e os atalhos
    sumiram. O `.flet` é o cache do cliente Flet, extraído na primeira execução;
