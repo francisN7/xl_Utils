@@ -70,6 +70,9 @@ echo "Flet $flet_version (uv.lock)"
 echo "== Empacotando com flet pack (onedir) =="
 configs="$("$venv/bin/python" -c 'import pathlib, xl_utils; print(pathlib.Path(xl_utils.__file__).parent / "configs")')"
 [ -d "$configs" ] || die "configs/ não está no wheel ($configs)."
+# Modelo do OCR: o PyInstaller não leva dado de pacote sozinho.
+ocr_data="$(dirname "$configs")/ocr_data"
+[ -f "$ocr_data/por.traineddata" ] || die "ocr_data/ não está no wheel ($ocr_data)."
 # Credenciais do Google só na cópia do build, nunca no repositório (S25): sem
 # elas o build não segue. O trap devolve os modelos vazios ao venv ao sair, com
 # ou sem erro; o bundle e o AppImage levam a cópia preenchida.
@@ -87,6 +90,7 @@ trap '"${embed[@]}" restore --target "$configs" >/dev/null 2>&1 || true' EXIT
     --distpath "$app" \
     --icon "assets/icon.png" \
     --add-data "$configs:xl_utils/configs" \
+    --add-data "$ocr_data:xl_utils/ocr_data" \
     --add-data "$root/assets:assets" \
     --add-data "$root/LICENSE:." \
     --add-data "$root/LICENSE-EXCEPTION:." \
@@ -123,6 +127,21 @@ find "$bundle" -path '*keyring-*.dist-info/entry_points.txt' | grep -q . \
 client="$(find "$bundle" -path '*flet_desktop/app/flet-linux-*.tar.gz' | head -n 1)"
 [ -n "$client" ] || die "cliente Flet não foi embutido em flet_desktop/app."
 echo "Cliente Flet: $(basename "$client")"
+find "$bundle" -path '*/xl_utils/ocr_data/por.traineddata' | grep -q . \
+    || die "modelo do OCR (ocr_data/por.traineddata) não foi embutido no bundle."
+find "$bundle" -name 'libpdfium*' | grep -q . || die "libpdfium não foi embutida no bundle."
+tesserocr="$(find "$bundle" -name 'tesserocr*.so' | head -n 1)"
+[ -n "$tesserocr" ] || die "módulo tesserocr não foi embutido no bundle."
+find "$bundle" -name 'libtesseract*' | grep -q . || die "libtesseract não foi embutida no bundle."
+# A máquina de build pode ter o Tesseract do sistema: a biblioteca precisa
+# resolver dentro do bundle, senão o AppImage quebra na máquina do usuário.
+deps="$(env -u LD_LIBRARY_PATH ldd "$tesserocr")"
+if grep -q 'not found' <<<"$deps"; then die "dependência do tesserocr não resolvida: $deps"; fi
+libtesseract="$(awk '/libtesseract/ {print $3; exit}' <<<"$deps")"
+case "$(realpath -m "${libtesseract:-/}")" in
+    "$(realpath "$bundle")"/*) echo "OCR: ok" ;;
+    *) die "libtesseract resolvida fora do bundle: ${libtesseract:-nenhuma}" ;;
+esac
 "$venv/bin/python" - "$exe" <<'PY'
 import sys
 from PyInstaller.archive.readers import CArchiveReader
