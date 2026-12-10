@@ -39,7 +39,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S42c1 | Converter PDF para XLSX, fragmento 3: `core/table/` (uma página vira tabela: palavras, grade/posição, deskew). | `core/table/{words,layout,image,page}.py`: grade com recuo para posição, deskew, linhas apagadas antes do OCR, continuação de célula sem borda; numpy direto. Print do dono: 11×14, 98% (`scale=4`); fixtures desenhadas nos testes 100%; lint, formato, pyright, docs e testes verdes; commits `S42c1:`. | [x] |
 | S42c2 | Converter PDF para XLSX, fragmento 3b: `core/tools/pdf_xlsx.py` (documento inteiro: D4, emenda, aba TEXTO). | PDF textual, escaneado, misto ou imagem viram uma tabela emendada e a aba `TEXTO`; página já reta não é mais girada pelo OCR. | Testes com PDFs fictícios; print do dono 11×14 e 98%; escaneado 98,7%. | [x] |
 | S42d | Converter PDF para XLSX na UI, com progresso, cancelar e números em destaque; ferramentas em ordem alfabética (ADR 0040). | `verificador` verde; `verificador-visual` no `--web` com PDF misto, imagem e arquivo vazio. | [x] |
-| S42e | OCR, fragmento 5: `flet pack`, instalador, AppImage, ADR e `ajuda.html`. | — | [ ] |
+| S42e | OCR no AppImage e no build do Windows, com checagem do bundle; ADR 0041 e ajuda da ferramenta. | AppImage no Ubuntu 24.04 limpo converteu PDF escaneado e imagem; OCR no Windows não testado. | [x] |
 | S42f | Converter PDF para XLSX, fragmento 6: teste completo da ferramenta (todos os casos da S42b–S42e, UI e executável). | — | [ ] |
 | S43 | Lançamento da 0.5.0 | — | [ ] |
 
