@@ -16,7 +16,7 @@
 
 ## Próximo passo
 
-Abrir a S42f. Dono: após o push, rodar o workflow Release (primeira execução do `build_windows.ps1` com OCR). Dono: reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills; testar o Converter PDF para XLSX no desktop com arquivo real. Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR). Dono: conferir a S30 no desktop (Linux) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; Environment `release` + `release.yml` e login no artefato limpo.
+Abrir a S42f. Release no CI verde nos dois (2026-12-10, run 48610367686), com os segredos no Environment `release`. Dono: reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills; testar o Converter PDF para XLSX no desktop com arquivo real. Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR). Dono: conferir a S30 no desktop (Linux) com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono, após o push: `ajuda.html`, home e privacidade no Pages e o link do Sobre; login no artefato limpo.
 
 ## Arquivos-chave
 
