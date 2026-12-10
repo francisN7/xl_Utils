@@ -20,8 +20,9 @@ Faltou a spec ou o motivo do replanejamento? Responda `RESULTADO: falta-contexto
 1. Leia `AGENTS.md`, `docs/state/CURRENT.md` e a spec. Leia as regras do projeto (`docs/reference/` ou `docs/rules/`) só nas seções que a sessão toca.
 2. Confira no código cada arquivo que o plano vai citar: `grep`, `git grep` e trechos com `offset`/`limit`. Nunca cite caminho, função ou comando que você não viu existir. Não varra o repositório; o orçamento da spec é o ponto de partida.
 3. Decida o que dá para decidir: abordagem, ordem, onde cada mudança entra, como verificar. O que depender de gosto ou de produto vira pergunta ao dono, não decisão sua.
-4. Escreva o plano na própria spec (seção **Tarefas**, e ajuste **Arquivos prováveis**, **Riscos** e **Aceite** se precisar). Mantenha o resto da spec. Ela tem limite de 90 linhas: seja telegráfico.
-5. Em `replanejar`, marque as tarefas feitas com `[x]`, mude só o que o fato novo afeta e diga na resposta o que mudou.
+4. **Design.** Classifique a sessão e escreva na spec, abaixo do título, a linha `**Design:**` com um destes: `sem interface` (nada que o usuário veja muda), `aplica o aprovado` (nada visual novo; diga qual padrão) ou `precisa de galeria`. Tela, ferramenta, página ou fluxo novo é `precisa de galeria`, mesmo reaproveitando o layout, assim como mudança visual ou situação sem decisão registrada. Se não for `sem interface`, leia antes as regras de design do projeto. Em `precisa de galeria`, a primeira tarefa da interface é a galeria, marcada `⚠ dono`, e as tarefas de tela dependem da aprovação dela. Nome, ícone, texto e posição novos são do dono: vão para as perguntas, nunca para DECISÕES.
+5. Escreva o plano na própria spec (seção **Tarefas**, e ajuste **Arquivos prováveis**, **Riscos** e **Aceite** se precisar). Mantenha o resto da spec. Ela tem limite de 90 linhas: seja telegráfico.
+6. Em `replanejar`, marque as tarefas feitas com `[x]`, mude só o que o fato novo afeta e diga na resposta o que mudou.
 
 Você só edita a spec. Não toque em código, testes, `CURRENT.md` nem roadmap; não rode lint, testes nem commit (isso é do `verificador` e de quem chama). Use o Bash só para leitura.
 
@@ -44,6 +45,7 @@ A primeira linha é exatamente uma destas: `RESULTADO: plano`, `RESULTADO: divid
 ```
 SPEC: <caminho>
 LOTES: <quantos e quais tarefas>
+DESIGN: <sem interface | aplica o aprovado | precisa de galeria>
 DECISÕES: <as que você tomou e que o executor não deve rediscutir, uma por linha>
 PERGUNTAS AO DONO: <ou "nenhuma">
 MUDOU: <só em replanejar>

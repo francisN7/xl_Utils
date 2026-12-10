@@ -1,5 +1,7 @@
 # SNN — Título da sessão
 
+**Design:** sem interface | aplica o aprovado | precisa de galeria (tela, ferramenta ou fluxo novo, mesmo reaproveitando layout, ou mudança visual: o código da tela espera a aprovação do dono)
+
 ## Objetivo
 
 Uma frase clara do resultado observável.

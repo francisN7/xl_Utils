@@ -12,8 +12,8 @@ atualização dessas regras fica só no original.
 | Arquivo | Versão | Quando ler |
 |---|---|---|
 | [`manifesto-de-codigo.md`](manifesto-de-codigo.md) | 1.0 (30/11/2026) | antes de escrever ou mudar código: os princípios |
-| [`clean-code-rules.md`](clean-code-rules.md) | 2.0 (30/11/2026) | antes de escrever ou mudar código: as regras práticas |
-| [`regras-de-design.md`](regras-de-design.md) | 1.0 (30/11/2026) | antes de propor ou mudar o visual, a UI ou animações |
+| [`clean-code-rules.md`](clean-code-rules.md) | 2.1 (09/12/2026) | antes de escrever ou mudar código: as regras práticas |
+| [`regras-de-design.md`](regras-de-design.md) | 1.2 (10/12/2026) | antes de propor ou mudar o visual, a UI ou animações |
 
 ## Prioridade
 

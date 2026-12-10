@@ -1,13 +1,14 @@
 # Regras de Design
 
-**Versão:** 1.1 · **Atualizado em:** 04/12/2026
+**Versão:** 1.2 · **Atualizado em:** 10/12/2026
 
 Regras para pessoas e IAs criarem telas bonitas, modernas, fáceis de usar e acessíveis, em qualquer projeto. Valem para interface, experiência de uso, cores, letras, ícones, documentos visuais e animações. Leia este arquivo **antes de propor ou mudar o design**.
 
 ## Como usar
 - **Se houver conflito, siga esta ordem:** decisão explícita do responsável pelo projeto → regras e decisões do projeto → este arquivo. Se um pedido prejudicar a acessibilidade, a segurança ou a privacidade, avise e peça confirmação
 - **A IA nunca decide o design sozinha.** Ela pesquisa, cria opções, explica vantagens e problemas e pergunta. O responsável escolhe
-- Siga o visual já aprovado. Aplicá-lo sem mudar nada não exige outra galeria. Telas ou fluxos novos, mudanças visuais e situações ainda não definidas exigem
+- Siga o visual já aprovado. Aplicá-lo sem mudar nada não exige outra galeria. Telas ou fluxos novos, mudanças visuais e situações ainda não definidas exigem galeria e a aprovação do responsável **antes do código da interface**
+- **Uma tela nova continua nova quando reaproveita um layout aprovado:** o nome, o ícone, os textos, a posição e os estados dela ainda são escolhas do responsável. A galeria pode ser pequena. Aprovar um plano de código não aprova o design
 - Números são pontos de partida, exceto os mínimos de acessibilidade. Se usar outro valor, explique o motivo
 
 ## Galeria de escolhas
