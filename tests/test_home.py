@@ -87,6 +87,12 @@ def test_home_cards_wrap_title_and_use_the_space_for_description() -> None:
         _assert_card_without_title_cut(card)
 
 
+def test_home_uses_four_columns_only_on_wide_windows() -> None:
+    for card in _cards(build_home(lambda _tool_id: None)):
+        # Sem "xl", de 992 a 1399 px vale o "lg": 3 cartões por linha.
+        assert card.col == {"sm": 12, "md": 6, "lg": 4, "xxl": 3}
+
+
 LONG_NAME = "Vínculo entre agenda, processos, financeiro e clientes do escritório"
 LONG_DESCRIPTION = (
     "Cruza a agenda com os processos, o financeiro e os clientes, aponta "

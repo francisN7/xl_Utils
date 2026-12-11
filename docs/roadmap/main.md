@@ -201,7 +201,9 @@ e conferência da S30 no desktop. O ciclo 0012 fecha com a release.
 
 | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|
-| Início a 1024 px com a sidebar aberta: títulos dos cartões quebram no meio da palavra (“Convert/er PDF”, “Tratame/nto”; visto pelo `verificador-visual` na S42d) | médio | baixo | — |
+| Início rolado: o botão “Entrar com Google” fica sem fundo por cima dos cartões e o texto embaralha (visto na S42f, 800 a 1024 px, dois temas) | médio | baixo | — |
+| Converter PDF para XLSX com imagem corrompida: o aviso traz trecho em inglês (“cannot identify image file”) e o caminho completo (visto na S42f) | baixo | baixo | — |
+| Seletor de arquivos do Converter PDF para XLSX no desktop tem o título “Selecione a planilha” (visto na S42f, AppImage) | baixo | baixo | — |
 | Ferramenta que lê PDF/imagem: depois de remover o arquivo, a área de escolha diz “selecionar as planilhas”, e o seletor “Abas” aparece só com a pseudo-aba (visto na S42d) | baixo | baixo | — |
 | Início e sidebar com uma divisão própria para os plugins, separados abaixo das ferramentas nativas (pedido do dono na galeria da S42d; é mudança visual, pede galeria) | médio | médio | S42d |
 | Layout de página em janela < 600 px: colunas das ferramentas (Entrada/Opções × Resultado) empilhadas e cabeçalho de Plugins com os botões abaixo do título (visto na S38, `--web` a 375 px: texto quebra letra a letra) | baixo | médio | S38 |

@@ -14,6 +14,10 @@ CARD_HEIGHT = 200
 # linha cortada ao meio (medido no --web, S31). Mudar um pede medir de novo.
 TITLE_MAX_LINES = 2
 DESCRIPTION_MAX_LINES = 4
+# Cartões por linha, de 12 colunas: 1 no celular, 2 a partir de 768 px, 3 a
+# partir de 992 px e 4 só de 1400 px em diante. Com 4 abaixo disso o título
+# saía cortado (S42f).
+CARD_COLUMNS = {"sm": 12, "md": 6, "lg": 4, "xxl": 3}
 HOME_TITLE = "O que você precisa fazer hoje?"
 
 
@@ -85,7 +89,7 @@ def tool_card(
         height=CARD_HEIGHT,
         clip_behavior=ft.ClipBehavior.HARD_EDGE,
         ink=True,
-        col={"sm": 12, "md": 6, "lg": 3},
+        col=CARD_COLUMNS,  # pyright: ignore[reportArgumentType]  # dict de str é aceito
     )
 
 

@@ -9,6 +9,8 @@ decisões nos ADRs.
 ### Changed
 
 - As ferramentas aparecem em **ordem alfabética** no Início e na sidebar.
+- O **Início** mostra 3 cartões por linha (4 só em janela a partir de
+  1400 px), e os nomes das ferramentas não saem mais cortados.
 - O aviso do **Extrair CNJs** para PDF escaneado indica o **Converter PDF
   para XLSX**.
 - Em janela com menos de 900 px de largura (sobretudo no navegador), a

@@ -36,7 +36,10 @@ com “x”. O ícone da janela (`page.window.icon`) é `assets/icon.ico` no Win
 dev e `sys._MEIPASS/assets` no exe (o build leva `assets/` com `--add-data`).
 O conteúdo abre em uma das duas formas:
 
-- **Início:** hub com cartões das ferramentas nativas.
+- **Início:** hub com cartões das ferramentas nativas e dos plugins: 2 por
+  linha a partir de 768 px, 3 a partir de 992 px e 4 só de 1400 px em diante
+  (`home.CARD_COLUMNS`; escolha do dono na galeria da S42f, contra “ícone em
+  cima” e “lista em 2 colunas”, para o título não sair cortado).
 - **Ferramenta:** cabeçalho + duas colunas (entrada/opções e resultado) + barra
   de ação fixa, separada do corpo por 16 px. As duas colunas rolam na vertical
   sem barra visível; os cartões recortam o conteúdo e nunca invadem a barra de
