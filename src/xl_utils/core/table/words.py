@@ -104,14 +104,20 @@ def open_word_engine() -> PyTessBaseAPI:
 
 
 def ocr_words(api: PyTessBaseAPI, image: Image.Image, scale: float = 1.0) -> list[Word]:
-    """Palavras do OCR; as caixas voltam para a escala da imagem recebida."""
+    """Palavras do OCR; as caixas voltam para a escala da imagem recebida.
+
+    Erros: ``OcrError`` quando o motor falha ao ler a imagem.
+    """
     gray = image.convert("L")
     if scale != 1.0:
         size = (round(gray.width * scale), round(gray.height * scale))
         gray = gray.resize(size, Image.Resampling.LANCZOS)
-    api.SetImage(gray)
-    api.Recognize()
-    iterator = api.GetIterator()
+    try:
+        api.SetImage(gray)
+        api.Recognize()
+        iterator = api.GetIterator()
+    except RuntimeError as error:
+        raise OcrError(f"O motor não conseguiu ler a imagem: {error}.") from error
     words: list[Word] = []
     if iterator is None:
         return words

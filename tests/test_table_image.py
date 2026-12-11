@@ -80,3 +80,22 @@ def test_pdf_textual_da_palavras_em_ordem_de_cima_para_baixo(tmp_path: Path) -> 
     assert [w.text for w in words] == ["Alfa", "Beta", "Gama"]
     assert words[0].cy < words[2].cy
     assert words[0].x1 < words[1].x0
+
+
+def test_coluna_vazia_com_borda_e_preservada(api: PyTessBaseAPI) -> None:
+    rows = [[row[0], "", row[2], ""] for row in ROWS]
+    rows[0] = ["Nome", "Obs", "Valor", "Extra"]
+    assert _rows(draw_table(rows, borders=True), api) == rows
+
+
+@pytest.mark.parametrize("paper", [236, 200])
+def test_papel_acinzentado_nao_vira_grade(api: PyTessBaseAPI, paper: int) -> None:
+    image = draw_table(ROWS, borders=True).convert("L")
+    image = image.point(lambda value: value * paper // 255)
+    assert _rows(image, api) == ROWS
+
+
+def test_papel_acinzentado_inclinado_e_endireitado(api: PyTessBaseAPI) -> None:
+    image = draw_table(ROWS, borders=True, tilt=1.0).convert("L")
+    image = image.point(lambda value: value * 220 // 255)
+    assert _rows(image, api) == ROWS

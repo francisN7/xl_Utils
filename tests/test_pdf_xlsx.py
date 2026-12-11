@@ -232,3 +232,55 @@ def test_contar_imagem_ilegivel_da_erro_de_ocr(tmp_path: Path) -> None:
     path.write_bytes(b"nada")
     with pytest.raises(OcrError):
         page_count(path)
+
+
+def test_falha_do_motor_no_meio_da_pagina_vira_erro_de_ocr(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Broken:
+        def SetImage(self, _image: object) -> None:
+            raise RuntimeError("motor quebrou")
+
+        def End(self) -> None:
+            pass
+
+    monkeypatch.setattr(pdf_xlsx, "open_word_engine", Broken)
+    path = tmp_path / "t.png"
+    draw_table(ROWS, borders=True).save(path)
+    with pytest.raises(OcrError, match="página 1"):
+        list(iter_page_tables(path))
+
+
+def test_jpeg_com_ruido_mantem_a_tabela(tmp_path: Path) -> None:
+    clean = draw_table(ROWS, borders=True).convert("L")
+    noise = Image.effect_noise(clean.size, 24)
+    path = tmp_path / "ruido.jpg"
+    Image.blend(clean, noise, 0.15).save(path, quality=35)
+    (page,) = iter_page_tables(path)
+    assert page.table is not None
+    assert page.table.rows == ROWS
+
+
+def test_fonte_pequena_mantem_a_tabela(tmp_path: Path) -> None:
+    path = tmp_path / "pequena.png"
+    draw_table(ROWS, borders=True, size=12).save(path)
+    (page,) = iter_page_tables(path)
+    assert page.table is not None
+    assert page.table.rows == ROWS
+
+
+def test_falha_so_na_releitura_ampliada_mantem_a_primeira(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = PageTable(ROWS, word_height=1)
+
+    def read(_image: object, _api: object, *, scale: float) -> PageTable:
+        if scale == pdf_xlsx.SMALL_SCALE:
+            raise OcrError("falhou")
+        return first
+
+    monkeypatch.setattr(pdf_xlsx, "table_from_image", read)
+    path = tmp_path / "t.png"
+    draw_table(ROWS, borders=True).save(path)
+    (page,) = iter_page_tables(path)
+    assert page.table is first

@@ -10,6 +10,7 @@ grande e nenhuma tabela no texto, passa pelo OCR.
 Erros: ``OcrError`` quando o arquivo não abre ou o motor não inicia.
 """
 
+import contextlib
 import re
 from collections.abc import Generator, Iterator
 from dataclasses import dataclass, field
@@ -181,9 +182,15 @@ def _has_large_image(page: pdfium.PdfPage) -> bool:
 
 
 def _ocr_page(number: int, image: Image.Image, engine: _Engine) -> PageResult:
-    table = table_from_image(image, engine.get(), scale=DEFAULT_SCALE)
+    api = engine.get()
+    try:
+        table = table_from_image(image, api, scale=DEFAULT_SCALE)
+    except OcrError as error:
+        raise OcrError(f"O OCR falhou na página {number}. {error}") from error
     if table is not None and table.word_height < SMALL_WORD_PX:
-        table = table_from_image(image, engine.get(), scale=SMALL_SCALE) or table
+        # A releitura ampliada é melhoria: se falhar, vale a primeira.
+        with contextlib.suppress(OcrError):
+            table = table_from_image(image, api, scale=SMALL_SCALE) or table
     return PageResult(number, table, image.height, "ocr")
 
 

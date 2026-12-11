@@ -13,6 +13,10 @@ DESKEW_STEP = 0.25
 DESKEW_MIN = 0.2
 _DESKEW_SIDE = 800  # lado maior da miniatura usada na busca
 _INK = 235  # abaixo disto o pixel conta como tinta no deskew
+# Papel acinzentado (escaneado, foto): abaixo de _WHITE_PAPER o limiar desce
+# até ficar _PAPER_MARGIN abaixo do fundo; em papel branco ele não muda.
+_WHITE_PAPER = 245
+_PAPER_MARGIN = 15
 # Linha de grade: pixel escuro (< 240); horizontal cobre 70% da largura,
 # vertical 75% da faixa entre a primeira e a última horizontal.
 DARK = 240
@@ -33,11 +37,12 @@ def deskew(
     factor = _DESKEW_SIDE / max(small.size)
     small = small.resize((round(small.width * factor), round(small.height * factor)))
     best, best_angle = -1.0, 0.0
+    limit = _ink_limit(np.asarray(small), _INK)
     for angle in np.arange(-span, span + 1e-9, step):
         rotated = small.rotate(
             float(angle), fillcolor=255, resample=Image.Resampling.BILINEAR
         )
-        mask = np.asarray(rotated) < _INK
+        mask = np.asarray(rotated) < limit
         score = float(np.square(mask.sum(axis=1)).sum())
         if score > best:
             best, best_angle = score, float(angle)
@@ -48,6 +53,12 @@ def deskew(
         best_angle, expand=False, fillcolor=fill, resample=Image.Resampling.BICUBIC
     )
     return rotated, best_angle
+
+
+def _ink_limit(pixels: np.ndarray, limit: int) -> float:
+    """Valor abaixo do qual o pixel é tinta; o papel é a mediana da página."""
+    paper = float(np.median(pixels))
+    return limit if paper >= _WHITE_PAPER else min(limit, paper - _PAPER_MARGIN)
 
 
 def _runs(flags: np.ndarray, merge_gap: int) -> list[float]:
@@ -81,7 +92,8 @@ def _runs(flags: np.ndarray, merge_gap: int) -> list[float]:
 
 def grid_lines(image: Image.Image) -> tuple[list[float], list[float]]:
     """Posições y das horizontais e x das verticais; vazias sem grade."""
-    mask = np.asarray(image.convert("L")) < DARK
+    gray = np.asarray(image.convert("L"))
+    mask = gray < _ink_limit(gray, DARK)
     width = mask.shape[1]
     ys = _runs(mask.sum(axis=1) >= HORIZONTAL_COVER * width, MERGE_GAP)
     if len(ys) < 2:

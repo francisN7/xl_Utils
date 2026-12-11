@@ -4,11 +4,13 @@ from pathlib import Path
 
 import pypdfium2 as pdfium
 import pytest
+from openpyxl import load_workbook
 from pdf_helpers import PdfPageSpec, table_stream, write_pdf_raw
-from table_helpers import ROWS
+from table_helpers import ROWS, draw_table
 
 from xl_utils.controllers.pdf_xlsx import run_pdf_xlsx
 from xl_utils.core.errors import InputError
+from xl_utils.core.save import save_chosen
 from xl_utils.core.tools import pdf_xlsx
 from xl_utils.shared.progress import CancelToken, NullReporter
 
@@ -82,3 +84,34 @@ def test_pagina_vazia_nao_gera_aba(tmp_path: Path) -> None:
     outcome = run_pdf_xlsx(path)
     assert outcome.sheets == {}
     assert outcome.empty_pages == [1]
+
+
+def test_falha_do_ocr_vira_erro_de_entrada(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Broken:
+        def SetImage(self, _image: object) -> None:
+            raise RuntimeError("motor quebrou")
+
+        def End(self) -> None:
+            pass
+
+    monkeypatch.setattr(pdf_xlsx, "open_word_engine", Broken)
+    path = tmp_path / "t.png"
+    draw_table(ROWS, borders=True).save(path)
+    with pytest.raises(InputError, match="O OCR falhou na página 1"):
+        run_pdf_xlsx(path)
+
+
+@pytest.mark.parametrize("name", ["doc.pdf", "doc.png"])
+def test_salvo_mantem_texto_e_nao_toca_no_original(tmp_path: Path, name: str) -> None:
+    rows = [["Codigo", "Data"], ["007", "01/02/2026"], ["010", "03/04/2026"]]
+    source = write_pdf_raw(tmp_path / name, [PdfPageSpec(table_stream(rows))])
+    before = source.read_bytes()
+    outcome = run_pdf_xlsx(source)
+    (saved,) = save_chosen([outcome.item], tmp_path / "saida.xlsx") or []
+    assert saved.suffix == ".xlsx"
+    sheet = load_workbook(saved)["TABELA"]
+    assert [[cell.value for cell in row] for row in sheet.iter_rows()] == rows
+    assert source.read_bytes() == before
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted([name, "saida.xlsx"])
