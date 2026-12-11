@@ -16,7 +16,7 @@
 
 ## Próximo passo
 
-Dono: escolher o tema do ciclo 0013 (itens em **Sem ordem definida** de `docs/roadmap/main.md`). Dono: reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills; Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR). Dono: abrir o AppImage 0.5.0 da release e, nele, conferir a S30 com arquivo real, trocando o nome no “Salvar”. Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono: conferir no Pages `ajuda.html`, home, privacidade e o link do Sobre; login no artefato limpo.
+Dono: escolher o tema do ciclo 0013 (itens em **Sem ordem definida** de `docs/roadmap/main.md`). Dono: reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills; Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR). Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono: conferir no Pages `ajuda.html`, home, privacidade e o link do Sobre; login no artefato limpo.
 
 ## Arquivos-chave
 
