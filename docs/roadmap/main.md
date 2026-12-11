@@ -201,6 +201,7 @@ e conferência da S30 no desktop. O ciclo 0012 fecha com a release.
 
 | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|
+| Converter PDF para XLSX: tabela **sem grade** com célula muito longa não vira tabela, vai tudo para a aba `TEXTO`. O dono não quer depender de grade; antes de corrigir, avaliar se é possível ou limitação real ([detalhes](#tabela-sem-grade-com-célula-longa)) | alto | alto | S42f |
 | Início rolado: o botão “Entrar com Google” fica sem fundo por cima dos cartões e o texto embaralha (visto na S42f, 800 a 1024 px, dois temas) | médio | baixo | — |
 | Converter PDF para XLSX com imagem corrompida: o aviso traz trecho em inglês (“cannot identify image file”) e o caminho completo (visto na S42f) | baixo | baixo | — |
 | Seletor de arquivos do Converter PDF para XLSX no desktop tem o título “Selecione a planilha” (visto na S42f, AppImage) | baixo | baixo | — |
@@ -214,6 +215,21 @@ e conferência da S30 no desktop. O ciclo 0012 fecha com a release.
 | App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`) | alto | baixo | — |
 | Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) | baixo | baixo | — |
 | Alinhar detalhes visuais finos. Exemplo visto pelo dono (2026-12-07): o círculo de hover do botão de configurações (engrenagem do menu do topo, `ui/components/top_menu.py`) não fica centrado no ícone. Na sessão, varrer os outros botões de ícone atrás do mesmo tipo de desalinhamento | baixo | baixo | — |
+
+#### Tabela sem grade com célula longa
+
+Visto na S42f com um PDF de texto selecionável exportado do Excel (cópias fora do
+Git em `artifacts/spike_s42f/reais/`; a versão com grade tem os mesmos dados e
+serve de gabarito: 19 linhas, 9 colunas). Primeiro avaliar a viabilidade.
+
+- A busca por colunas (`core/table/layout.position_table`) conta a cobertura em
+  todas as linhas de texto: as dezenas de linhas da célula longa fazem as demais
+  colunas parecerem vazias, e não sai tabela.
+- A camada de texto traz o resto cortado da célula, invisível na página, por
+  cima das linhas de baixo. Parte está fora do recorte (`FPDFPageObj_GetClipPath`
+  acusa); parte parece coberta por fundo branco (hipótese, não conferida).
+- A célula é alinhada embaixo (o texto fica acima da sua linha; a continuação de
+  hoje junta com a de cima) e as datas mudam de alinhamento no meio da tabela.
 
 ## Manutenção
 
