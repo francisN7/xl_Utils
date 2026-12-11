@@ -34,3 +34,17 @@ duas vezes “CONTRARIO” (acento perdido a 9 px). Limites: as fixtures são si
 é o único documento real. **Não cobertos:** PDF misto (página com texto e imagem), tabela sem borda
 com célula multilinha ou colunas vazias, tabelas mescladas, rotação de 90°, e `ESCANEADO.pdf` do spike
 S28 (é só um quadrado azul, sem tabela).
+
+## Medição S42f (produto)
+
+2026-12-11, `pdf_to_tables` contra o gabarito do spike, já com o limiar de tinta que
+acompanha a cor do papel (antes, fundo cinza-claro virava “grade” e a página voltava vazia).
+
+| arquivo | células certas | s/página |
+|---|---|---|
+| PDF textual, com e sem bordas (2 p.) | 100% | ≤ 0,3 |
+| PDF escaneado | 98,7% | 1,0 |
+| PNG com bordas, sem bordas, multilinha, inclinada; JPEG com ruído | 100% | 0,5–0,6 |
+| print do Excel do dono (11×14) | 98,1% | 3,6 |
+
+PDF de 60 páginas sem tabela: 1,8 s, tudo na aba `TEXTO`.
