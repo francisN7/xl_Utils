@@ -6,6 +6,8 @@ decisões nos ADRs.
 
 ## Não lançado
 
+## v0.5.0 — 2026-12-11
+
 ### Changed
 
 - As ferramentas aparecem em **ordem alfabética** no Início e na sidebar.

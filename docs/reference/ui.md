@@ -22,7 +22,7 @@ A sidebar é um `Column` próprio, não
 um `NavigationRail`: assim ícones, rótulos e o item ativo ficam alinhados de
 forma consistente. Ela tem o logo, o item **Início** e as ferramentas
 nativas, em ordem alfabética. O rodapé tem, nesta ordem, **Plugins** (com o mesmo realce de
-selecionado), o botão de tema e a versão do app (`xl_Utils 0.4.0`, com a
+selecionado), o botão de tema e a versão do app (`xl_Utils 0.5.0`, com a
 bolinha verde), que abre o **Sobre**. Os itens são identificados
 pelo `id` da página (`registry.TOOLS` e `registry.FOOTER_PAGES`), não pela
 posição. No
