@@ -27,6 +27,7 @@ Status: `[ ]` pendente · `[~]` em andamento · `[x]` concluída.
 | [`0009-investigacoes-de-ui.md`](0009-investigacoes-de-ui.md) | fechado | Investigações de UI | 2026-11-25 |
 | [`0010-drive-e-ajuda-no-app.md`](0010-drive-e-ajuda-no-app.md) | fechado | Drive e ajuda no app | 2026-12-04 |
 | [`0011-plugins-no-inicio-e-correcoes.md`](0011-plugins-no-inicio-e-correcoes.md) | fechado | Plugins no Início e correções | 2026-12-07 |
+| [`0012-backlog-e-release-0-5-0.md`](0012-backlog-e-release-0-5-0.md) | fechado | Backlog inteiro e release 0.5.0 | 2026-12-11 |
 
 ## Convenção de nomes
 

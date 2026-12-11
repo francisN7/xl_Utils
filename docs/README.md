@@ -49,7 +49,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S43-release-0.5.0.md`](sessions/S43-release-0.5.0.md) |
+| ler a spec da próxima sessão | nenhuma até o dono definir o ciclo 0013 ([`roadmap/main.md`](roadmap/main.md)) |
 | ver a medição da reconstrução de tabela (spike S42b) | [`reference/spike-s42b-tabela.md`](reference/spike-s42b-tabela.md) |
 
 ## Por seção (atalho)
