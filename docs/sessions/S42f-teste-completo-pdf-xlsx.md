@@ -57,6 +57,8 @@ com borda e do `.xlsx` salvo (texto intacto, original intocado).
 - Lotes 1, 2 e 4 prontos; roteiro `--web` (tarefa 8) passou nos 5 passos. AppImage no Ubuntu 24.04
   limpo (Xvfb) converteu PDF escaneado, TIFF 2 p. e JPEG. Windows: **sem teste manual**.
 - Achado e corrigido: fundo cinza-claro virava “grade” e a página voltava vazia.
+- Achado do dono (PDF real, só imagem) e corrigido: coluna de fora sem a vertical, mais larga que
+  a média, ia para a aba `TEXTO` (`image.line_span`).
 - Tarefa 9, aguarda o dono: Drive com imagem e PDF no desktop. É o que falta para encerrar.
 - Tarefa 11: achados fora do escopo já estão no backlog.
 

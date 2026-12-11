@@ -126,11 +126,18 @@ def text_only(words: list[Word]) -> PageTable:
 
 
 def implicit_bounds(
-    lines: list[float], words: list[Word], axis: Literal["x", "y"], size: float
+    lines: list[float],
+    words: list[Word],
+    axis: Literal["x", "y"],
+    size: float,
+    span: tuple[float, float] | None = None,
 ) -> list[float]:
-    """Acrescenta a borda da imagem quando há célula cortada fora das linhas.
+    """Acrescenta o limite que falta quando há célula fora das linhas.
 
-    Só vale se a folga até a borda cabe numa célula média.
+    ``span`` é onde as linhas do outro eixo começam e terminam: palavra além
+    da última linha, mas ainda dentro dele, é uma coluna sem a borda de fora,
+    de qualquer largura. Sem isso, vale a borda da imagem, e só se a folga até
+    ela cabe numa célula média.
     """
     if len(lines) < 2:
         return list(lines)
@@ -140,9 +147,14 @@ def implicit_bounds(
         return w.cx if axis == "x" else w.cy
 
     out = list(lines)
-    if any(center(w) < out[0] for w in words) and out[0] <= avg:
+    start, end = span if span is not None else (out[0], out[-1])
+    if any(start <= center(w) < out[0] for w in words):
+        out.insert(0, start)
+    elif any(center(w) < out[0] for w in words) and out[0] <= avg:
         out.insert(0, 0.0)
-    if any(center(w) > out[-1] for w in words) and size - out[-1] <= avg:
+    if any(out[-1] < center(w) <= end for w in words):
+        out.append(end + 1)
+    elif any(center(w) > out[-1] for w in words) and size - out[-1] <= avg:
         out.append(float(size))
     return out
 

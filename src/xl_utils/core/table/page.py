@@ -5,7 +5,7 @@ from statistics import median
 from PIL import Image
 from tesserocr import PyTessBaseAPI
 
-from xl_utils.core.table.image import deskew, erase_lines, grid_lines
+from xl_utils.core.table.image import deskew, erase_lines, grid_lines, line_span
 from xl_utils.core.table.layout import (
     PageTable,
     grid_table,
@@ -22,8 +22,9 @@ def _with_grid(image: Image.Image, words: list[Word]) -> PageTable | None:
     ys, xs = grid_lines(image)
     if len(ys) < 2 or len(xs) < 2:
         return None
+    span = line_span(image, ys, xs)
     ys = implicit_bounds(ys, words, "y", image.height)
-    xs = implicit_bounds(xs, words, "x", image.width)
+    xs = implicit_bounds(xs, words, "x", image.width, span)
     return grid_table(ys, xs, words)
 
 
@@ -53,7 +54,7 @@ def table_from_image(
     if len(ys) < 2 or len(xs) < 2:
         straight, _ = deskew(image)
         ys, xs = grid_lines(straight)
-    clean = erase_lines(straight, ys, xs)
+    clean = erase_lines(straight, ys, xs, line_span(straight, ys, xs))
     return _build(straight, ocr_words(api, clean, scale))
 
 

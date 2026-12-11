@@ -6,10 +6,11 @@ from pathlib import Path
 import pypdfium2 as pdfium
 import pytest
 from pdf_helpers import write_pdf
-from table_helpers import ROWS, draw_table
+from PIL import Image, ImageDraw
+from table_helpers import COL_WIDTH, MARGIN, ROWS, draw_table
 from tesserocr import PyTessBaseAPI
 
-from xl_utils.core.table.image import deskew, grid_lines
+from xl_utils.core.table.image import deskew, grid_lines, line_span
 from xl_utils.core.table.page import table_from_image
 from xl_utils.core.table.words import open_word_engine, pdf_words
 
@@ -99,3 +100,41 @@ def test_papel_acinzentado_inclinado_e_endireitado(api: PyTessBaseAPI) -> None:
     image = draw_table(ROWS, borders=True, tilt=1.0).convert("L")
     image = image.point(lambda value: value * 220 // 255)
     assert _rows(image, api) == ROWS
+
+
+@pytest.mark.parametrize("side", ["direita", "esquerda"])
+def test_coluna_larga_sem_a_borda_de_fora_continua_na_tabela(
+    api: PyTessBaseAPI, side: str
+) -> None:
+    # As horizontais vão até o fim, mas falta a vertical que fecha a coluna.
+    image = draw_table(ROWS, borders=True)
+    x = MARGIN + COL_WIDTH * len(ROWS[0]) if side == "direita" else MARGIN
+    draw = ImageDraw.Draw(image)
+    ys, _ = grid_lines(image)
+    for upper, lower in zip(ys, ys[1:], strict=False):
+        draw.rectangle([x - 3, upper + 3, x + 3, lower - 3], fill="white")
+    assert _rows(image, api) == ROWS
+
+
+def test_borda_do_scanner_longe_da_tabela_nao_alarga_a_tabela() -> None:
+    table = draw_table(ROWS, borders=True)
+    page = Image.new("RGB", (table.width + 800, table.height), "white")
+    page.paste(table, (400, 0))
+    ImageDraw.Draw(page).rectangle([0, 0, 6, page.height], fill="black")
+    ys, xs = grid_lines(table)
+    shifted = [x + 400 for x in xs]
+    assert line_span(page, ys, shifted) == (shifted[0], shifted[-1])
+
+
+@pytest.mark.parametrize(("extra", "opens"), [(10, False), (200, True)])
+def test_so_sobra_larga_das_horizontais_vira_coluna(extra: int, opens: bool) -> None:
+    table = draw_table(ROWS, borders=True)
+    ys, xs = grid_lines(table)
+    page = Image.new("RGB", (table.width + extra, table.height), "white")
+    page.paste(table)
+    draw = ImageDraw.Draw(page)
+    for y in ys:
+        draw.line([(xs[-1], y), (xs[-1] + extra, y)], fill="black", width=2)
+    span = line_span(page, ys, xs)
+    assert span is not None
+    assert (span[1] > xs[-1]) is opens
