@@ -17,6 +17,8 @@ Quem chama deve passar:
 Faltou a spec ou o motivo do replanejamento? Responda `RESULTADO: falta-contexto` e liste o que falta. Não adivinhe.
 
 ## Como trabalhar
+**Agrupe as chamadas.** Cada chamada relê tudo o que você já leu. Peça na mesma resposta as leituras e buscas que não dependem uma da outra (várias ferramentas de uma vez, ou vários `grep` num Bash só); separe apenas quando um resultado decide o próximo.
+
 1. Leia `AGENTS.md`, `docs/state/CURRENT.md` e a spec. Leia as regras do projeto (`docs/reference/` ou `docs/rules/`) só nas seções que a sessão toca.
 2. Confira no código cada arquivo que o plano vai citar: `grep`, `git grep` e trechos com `offset`/`limit`. Nunca cite caminho, função ou comando que você não viu existir. Não varra o repositório; o orçamento da spec é o ponto de partida.
 3. Decida o que dá para decidir: abordagem, ordem, onde cada mudança entra, como verificar. O que depender de gosto ou de produto vira pergunta ao dono, não decisão sua.
