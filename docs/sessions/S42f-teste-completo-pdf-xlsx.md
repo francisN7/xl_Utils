@@ -25,13 +25,6 @@ sessões S42c–S42e, com arquivos reais e fictícios, pela UI e pelo executáve
 - Regressão: CNJ e demais ferramentas iguais; lint, formato, pyright, testes e docs verdes.
 - Empacotado: AppImage roda o OCR. Windows fica sem teste (o dono não tem mais ambiente).
 
-## Achados da S42e
-
-- No Início, o título do cartão aparece cortado: “Converter PDF para …”.
-- `RuntimeError` do OCR no meio da página ainda cai em “Falha inesperada”.
-- `artifacts/spike_s28/ficticias/ESCANEADO.pdf` tem páginas em branco: não serve de prova (usar
-  `artifacts/spike_s42b/fixtures/pdf_escaneado.pdf`).
-
 ## Tarefas
 
 Já cobertos por teste (só conferir, não duplicar): PDF textual, misto, PNG, TIFF 2 quadros, 2 páginas
@@ -40,38 +33,37 @@ com cabeçalho repetido e aba `TEXTO` (`test_pdf_xlsx.py`); bordas, sem bordas, 
 errada (`test_pdf_xlsx_controller.py`); vários arquivos (`test_pdf_xlsx_page.py:101,113`); MIMEs do
 Drive (`test_file_input_drive.py:304`).
 
-**Lote 1 — correção e testes que faltam** (1 independente de 2–4)
-1. [ ] `RuntimeError` do tesserocr em `_ocr_page` vira `OcrError` com o nº da página (o controller já o
-   converte em `InputError`) — `src/xl_utils/core/tools/pdf_xlsx.py:183` · verificar: teste com motor
-   falso que levanta `RuntimeError` em `test_pdf_xlsx.py` e “Confira a seleção” em `test_pdf_xlsx_controller.py` · direto
-2. [ ] Teste JPEG com ruído (`draw_table` salvo `.jpg` qualidade baixa) e fonte pequena (`size=` ≤ 12) —
-   `tests/test_pdf_xlsx.py` · verificar: tabela igual às linhas desenhadas · direto
-3. [ ] Teste colunas vazias com borda (sem borda é limite conhecido: registrar, não corrigir) —
-   `tests/test_table_image.py` · verificar: forma e células vazias preservadas · direto
-4. [ ] Teste ponta a ponta `run_pdf_xlsx` → `save_chosen` → `openpyxl`: `01/02/2026` e `007` saem como
-   texto, arquivo `.xlsx`, original com o mesmo nome e bytes (inclusive com extensão errada) —
-   `tests/test_pdf_xlsx_controller.py` · verificar: `uv run pytest tests/test_pdf_xlsx*.py` · direto
+**Lote 1 — correção e testes que faltam** (feito, commit `S42f: lote 1`)
+1–4. [x] Falha do OCR vira erro de entrada; testes de JPEG com ruído, fonte pequena, colunas vazias
+com borda e do `.xlsx` salvo (texto intacto, original intocado).
 
-**Lote 2 — medição com o produto** (independente do 3)
-5. [ ] Script fora do Git `artifacts/spike_s42f/medir.py`: `pdf_to_tables` (código do produto, não o do
-   spike) em cada fixture de `artifacts/spike_s42b/fixtures/` e em `print_excel.png` contra
-   `gabarito/*.json`; % de células e tempo; mais `PROCESSOS.pdf` (60 p., só tempo) · verificar: print
-   11×14 e ≥ 90%; fixtures ≥ 99% · direto
-6. [ ] Registrar a tabela de resultados numa seção “Medição S42f (produto)” — `docs/reference/spike-s42b-tabela.md`
-   (após `## Resultado`) · verificar: `uv run python scripts/check_docs.py` · direto
+**Lote 2 — medição com o produto** (feito, commit `S42f: lote 2`)
+5–6. [x] Resultados em `docs/reference/spike-s42b-tabela.md`, “Medição S42f (produto)”.
 
 **Lote 3 — UI** (depois do lote 1)
-7. [ ] Reproduzir o título cortado no `--web` em 3 larguras e no desktop; corrigir em `tool_card` sem mudar
+7. [~] Reproduzir o título cortado no `--web` em 3 larguras e no desktop; corrigir em `tool_card` sem mudar
    nome, fonte nem `CARD_HEIGHT` — `src/xl_utils/ui/pages/home.py:38-48` · verificar: título em 2 linhas
    nos dois temas · verificador-visual. Só der para resolver mudando o visual: parar e perguntar (`⚠ dono`)
-8. [ ] Roteiro no `--web`: PDF misto, PNG, TIFF, JPEG; progresso por página; cancelar sem salvar;
+8. [x] Roteiro no `--web`: PDF misto, PNG, TIFF, JPEG; progresso por página; cancelar sem salvar;
    2 arquivos; erro do lote 1 mostra “Confira a seleção” · verificar: prints e `.xlsx` abertos · verificador-visual
 9. [ ] Drive com imagem e PDF no desktop (login real) · `⚠ dono`
 
 **Lote 4 — empacotado** (depois dos lotes 1 e 3)
-10. [ ] `bash scripts/build_linux.sh` e passos 4–5 de `docs/guide/release-linux.md` com
+10. [x] `bash scripts/build_linux.sh` e passos 4–5 de `docs/guide/release-linux.md` com
     `pdf_escaneado.pdf`, um TIFF e um JPEG · verificar: `.xlsx` certo no Ubuntu limpo · direto
 11. [ ] Registrar Windows “sem teste manual” na entrega; achados fora do escopo vão ao backlog · direto
+
+## Andamento (2026-12-11)
+
+- Lotes 1, 2 e 4 prontos; roteiro `--web` (tarefa 8) passou nos 5 passos. AppImage no Ubuntu 24.04
+  limpo (Xvfb) converteu PDF escaneado, TIFF 2 p. e JPEG. Windows: **sem teste manual**.
+- Achado e corrigido: fundo cinza-claro virava “grade” e a página voltava vazia.
+- Tarefa 7, aguarda o dono: título cortado de 992 a ~1150 px e na janela padrão do desktop
+  (1200 px, AppImage); cartão de ~170–215 px em 4 colunas. Corrigir é mudança visual (galeria).
+- Tarefa 9, aguarda o dono: Drive com imagem e PDF no desktop.
+- Tarefa 11, falta lançar no backlog: “Entrar com Google” sobre os cartões ao rolar o Início;
+  erro de imagem corrompida com trecho em inglês e caminho completo; seletor intitulado
+  “Selecione a planilha” nesta ferramenta.
 
 ## Riscos
 
