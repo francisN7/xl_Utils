@@ -12,8 +12,15 @@ import flet as ft
 
 from xl_utils.core.plugins.review import ALL_ROWS, ReviewState, RowFilter
 from xl_utils.core.plugins.screens import Column, ReviewAnswer, ReviewScreen
-from xl_utils.core.text import cell_text
 from xl_utils.ui import theme
+from xl_utils.ui.components.plugin_cells import (
+    LONG_TEXT,
+    minimum,
+    number,
+    read_only,
+    row_box,
+    row_color,
+)
 
 MAX_WIDTH = 1200
 # Área de tabela abaixo da qual cada linha vira um bloco.
@@ -22,12 +29,6 @@ SEARCH_DELAY_S = 0.3
 _SELECT_WIDTH = 40
 _NUMBER_WIDTH = 56
 _GAP = 8
-# Largura mínima por tipo de coluna; sobrando espaço, cresce nesta proporção.
-_EDIT_WIDTH = 160
-_READ_WIDTH = 120
-_CHOICE_WIDTH = 160
-_BOOL_WIDTH = 80
-_LONG_TEXT = 30
 
 
 class PluginReview:
@@ -265,17 +266,17 @@ class PluginReview:
         for row_filter, button in self.chips.items():
             active = row_filter == self.state.filter
             label = self._labels[row_filter]
-            button.content = f"{label} ({_number(self.state.count(row_filter))})"
+            button.content = f"{label} ({number(self.state.count(row_filter))})"
             button.icon = ft.Icons.CHECK if active else None
             button.style = ft.ButtonStyle(
                 bgcolor=theme.palette.SELECTED_BG if active else None,
                 color=theme.palette.TEXT,
             )
         visible, selected = len(self.state.visible), len(self.state.selected)
-        self.total.value = f"{_number(visible)} no filtro"
+        self.total.value = f"{number(visible)} no filtro"
         self.batch_bar.visible = bool(selected)
-        self.batch_count.value = f"{_number(selected)} selecionada(s) ·"
-        self.filtered_button.content = f"Selecionar as {_number(visible)} do filtro"
+        self.batch_count.value = f"{number(selected)} selecionada(s) ·"
+        self.filtered_button.content = f"Selecionar as {number(visible)} do filtro"
         self.filtered_button.visible = selected < visible
         self.pager.visible = bool(visible)
         self.page_text.value = (
@@ -285,7 +286,7 @@ class PluginReview:
         self.following.disabled = self.state.page >= self.state.page_count - 1
 
     def _minimum_width(self) -> int:
-        widths = [_minimum(column) for column in self._screen.columns]
+        widths = [minimum(column) for column in self._screen.columns]
         widths.append(_NUMBER_WIDTH)
         if self.state.action_column is not None:
             widths.append(_SELECT_WIDTH)
@@ -361,7 +362,7 @@ class PluginReview:
     def _paint_selection(self, row: int) -> None:
         """Marca a linha sem refazer a tabela."""
         if line := self.lines.get(row):
-            line.bgcolor = _row_color(row in self.state.selected)
+            line.bgcolor = row_color(row in self.state.selected)
         if self.page_check is not None:
             self.page_check.value = self._page_selected()
 
@@ -374,7 +375,7 @@ class PluginReview:
                 color=theme.palette.MUTED,
                 max_lines=1,
                 overflow=ft.TextOverflow.ELLIPSIS,
-                tooltip=text if len(text) > _LONG_TEXT // 2 else None,
+                tooltip=text if len(text) > LONG_TEXT // 2 else None,
             )
 
         cells: list[ft.Control] = []
@@ -383,20 +384,20 @@ class PluginReview:
         cells.append(ft.Container(title("Linha"), width=_NUMBER_WIDTH))
         cells += [
             ft.Container(
-                title(f"{c.label} ✎" if c.editable else c.label), expand=_minimum(c)
+                title(f"{c.label} ✎" if c.editable else c.label), expand=minimum(c)
             )
             for c in self._screen.columns
         ]
-        return _row_box(ft.Row(controls=cells, spacing=_GAP), selected=False)
+        return row_box(ft.Row(controls=cells, spacing=_GAP), selected=False)
 
     def _line(self, row: int) -> ft.Control:
         cells: list[ft.Control] = []
         if self.state.action_column is not None:
             cells.append(ft.Container(self._check(row), width=_SELECT_WIDTH))
-        number = ft.Text(str(row + 1), size=theme.FONT_XS, color=theme.palette.MUTED)
-        cells.append(ft.Container(number, width=_NUMBER_WIDTH))
+        position = ft.Text(str(row + 1), size=theme.FONT_XS, color=theme.palette.MUTED)
+        cells.append(ft.Container(position, width=_NUMBER_WIDTH))
         cells += [
-            ft.Container(self._cell(row, column), expand=_minimum(column))
+            ft.Container(self._cell(row, column), expand=minimum(column))
             for column in self._screen.columns
         ]
         line = ft.Row(controls=cells, spacing=_GAP)
@@ -423,7 +424,7 @@ class PluginReview:
         return self._selectable_box(row, ft.Column(controls=lines, spacing=4))
 
     def _selectable_box(self, row: int, content: ft.Control) -> ft.Container:
-        box = _row_box(content, selected=row in self.state.selected)
+        box = row_box(content, selected=row in self.state.selected)
         self.lines[row] = box
         return box
 
@@ -439,7 +440,7 @@ class PluginReview:
     def _cell(self, row: int, column: Column, *, wrap: bool = False) -> ft.Control:
         value = self.state.value(row, column.key)
         if not column.editable:
-            return _read_only(value, column, wrap=wrap)
+            return read_only(value, column, wrap=wrap)
         name = f"{column.label}, linha {row + 1}"
         if column.kind == "bool":
             control: ft.Control = ft.Checkbox(
@@ -482,44 +483,6 @@ class PluginReview:
     def _choose(self, row: int, column: Column, value: object) -> None:
         """Lista e caixa não têm texto em digitação: já atualiza as contagens."""
         self._act(lambda: self.state.set_value(row, column.key, value), rows=False)
-
-
-def _read_only(value: object, column: Column, *, wrap: bool) -> ft.Control:
-    text = cell_text(value)
-    if column.kind == "bool" and text:
-        text = "Sim" if value else "Não"
-    return ft.Text(
-        text or "—",
-        size=theme.FONT_SM,
-        max_lines=None if wrap else 1,
-        overflow=ft.TextOverflow.CLIP if wrap else ft.TextOverflow.ELLIPSIS,
-        tooltip=text if not wrap and len(text) > _LONG_TEXT // 2 else None,
-    )
-
-
-def _row_box(content: ft.Control, *, selected: bool) -> ft.Container:
-    return ft.Container(
-        content=content,
-        padding=ft.Padding.symmetric(vertical=4, horizontal=4),
-        border=ft.Border.only(bottom=ft.BorderSide(1, theme.palette.BORDER)),
-        bgcolor=_row_color(selected),
-    )
-
-
-def _row_color(selected: bool) -> str | None:
-    return theme.palette.SELECTED_BG if selected else None
-
-
-def _minimum(column: Column) -> int:
-    if column.kind == "bool":
-        return _BOOL_WIDTH
-    if column.kind == "choice":
-        return _CHOICE_WIDTH
-    return _EDIT_WIDTH if column.editable else _READ_WIDTH
-
-
-def _number(value: int) -> str:
-    return f"{value:,}".replace(",", ".")
 
 
 __all__ = ["BLOCK_WIDTH", "MAX_WIDTH", "PluginReview"]
