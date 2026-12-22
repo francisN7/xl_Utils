@@ -25,61 +25,18 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 ## Backlog
 
 Valor, custo e pré-requisito são estimativa do agente; o dono ajusta se
-discordar. Ordem dos ciclos aprovada pelo dono em 2026-12-22.
+discordar.
 
-### Ciclo 0013 — API e contrato de plugins (ativo)
+### Do ciclo, em ordem
 
-| Item | Valor | Custo | Pré-requisito |
-|---|---|---|---|
-| Telas extras para plugins: a API deixa o plugin perguntar ao usuário no meio da execução (formulário, revisão em tabela e confirmação de grupos) e atualizar sem perder `data/` ([detalhes](#telas-extras-para-plugins)) (pedido do dono, 2026-12-22; o Deduplicar clientes do xl_U-Plugins depende disto) | alto | alto | — |
-| Sessão conjunta xl_Utils + xl_U-Plugins para alinhar o contrato de plugins e deixar as docs dos dois repositórios em conformidade com o código ([detalhes](#contrato-de-plugins-sessão-conjunta)) (pedido do dono, 2026-12-15, visto na S06 do xl_U-Plugins) | alto | médio | — |
-| Página Plugins mostra a versão atual da API de plugins e um link para a orientação de como criar plugins (pedido do dono, 2026-12-11; é mudança visual, pede galeria) | médio | baixo | — |
-| Instalar plugin repetido mostra o código cru: “Não foi possível instalar: plugin_duplicate: Já existe…” (`ui/pages/plugins.py`, `_install_async`/`_fail`; visto na S41f) | baixo | baixo | — |
+O que falta para o objetivo do ciclo 0013.
 
-### Ciclo 0014 — Erros de tela e mensagens
-
-| Item | Valor | Custo | Pré-requisito |
-|---|---|---|---|
-| App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`) | alto | baixo | — |
-| Ícone do status do painel de resultado nunca muda (fica o “i” cinza): `StatusHeader.show` grava em `Icon.name`, mas no Flet 1.x o campo é `icon` (visto pelo pyright na S41h, `ui/components/result_status.py`); corrigir com teste que veja o ícone trocar | médio | baixo | — |
-| Início rolado: o botão “Entrar com Google” fica sem fundo por cima dos cartões e o texto embaralha (visto na S42f, 800 a 1024 px, dois temas) | médio | baixo | — |
-| Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) | baixo | baixo | — |
-| Converter PDF para XLSX com imagem corrompida: o aviso traz trecho em inglês (“cannot identify image file”) e o caminho completo (visto na S42f) | baixo | baixo | — |
-| Seletor de arquivos do Converter PDF para XLSX no desktop tem o título “Selecione a planilha” (visto na S42f, AppImage) | baixo | baixo | — |
-| Ferramenta que lê PDF/imagem: depois de remover o arquivo, a área de escolha diz “selecionar as planilhas”, e o seletor “Abas” aparece só com a pseudo-aba (visto na S42d) | baixo | baixo | — |
-
-### Ciclo 0014 — Acabamento visual e janela estreita
-
-| Item | Valor | Custo | Pré-requisito |
-|---|---|---|---|
-| Alinhar detalhes visuais finos. Exemplo visto pelo dono (2026-12-07): o círculo de hover do botão de configurações (engrenagem do menu do topo, `ui/components/top_menu.py`) não fica centrado no ícone. Na sessão, varrer os outros botões de ícone atrás do mesmo tipo de desalinhamento | baixo | baixo | — |
-| Contraste fraco do texto secundário (id · versão, caminho, ajuda do cabeçalho) no tema Dracula nos cartões de Plugins; medido só a olho (visto na S41f) | baixo | baixo | — |
-| Layout de página em janela < 600 px: colunas das ferramentas (Entrada/Opções × Resultado) empilhadas e cabeçalho de Plugins com os botões abaixo do título (visto na S38, `--web` a 375 px: texto quebra letra a letra) | baixo | médio | S38 |
-| Cabeçalho de Plugins a 800 px: o texto de apoio fica numa coluna de ~130 px e quebra em 9 linhas (visto na S41f; entra junto do item de janela < 600 px acima) | baixo | baixo | — |
-
-### Ciclo 0015 — Cara nova (pede galeria)
-
-| Item | Valor | Custo | Pré-requisito |
-|---|---|---|---|
-| Páginas de retorno no navegador (login, “ok” e as demais) com a mesma identidade visual do app (pedido do dono, 2026-12-11; é mudança visual, pede galeria) | médio | baixo | — |
-| Início: título (“O que você precisa fazer hoje?”) e descrição abaixo dele sorteados a cada abertura do app, com muitas opções, cerca de 25 de cada (pedido do dono, 2026-12-11; o dono aprova as frases e a galeria confere se as longas cabem) | baixo | baixo | — |
-| Início e barra lateral com uma divisão própria para os plugins, separados abaixo das ferramentas nativas (pedido do dono na galeria da S42d, reafirmado na S45b, quando a barra passa a listar plugins; é mudança visual, pede galeria) | médio | médio | S42d |
-| Menu do topo (“Entrar com Google”) fica sobre os cartões ao rolar a página Plugins a 1280×640 (visto na S45b, `--web`; não conferido se é anterior) | médio | baixo | — |
-
-### Ciclo 0016 — Saúde do código
-
-| Item | Valor | Custo | Pré-requisito |
-|---|---|---|---|
-| Teste de desempenho das ferramentas nativas: medir, ver o que pode rodar melhor e mais rápido e separar o que é erro nosso do que é limite do Python (pedido do dono, 2026-12-11) | alto | médio | — |
-| Arquivos e docs com mais de 500 linhas: listar e ver caso a caso se dá para resumir (docs), refatorar ou dividir melhor as responsabilidades, só se não aumentar a complexidade, porque o objetivo é facilitar a manutenção. Contar também linhas longas demais: juntar texto em linhas enormes para baixar a contagem é trapaça (pedido do dono, 2026-12-11) | médio | médio | — |
-| Conferir se há quebra das regras de código, arquitetura e design (`docs/rules/`), como imports cíclicos e excesso de abstração (pedido do dono, 2026-12-11) | médio | médio | — |
-
-### Estacionado (sem ciclo)
-
-| Item | Valor | Custo | Pré-requisito |
-|---|---|---|---|
-| Converter PDF para XLSX: tabela **sem grade** com célula muito longa não vira tabela, vai tudo para a aba `TEXTO`. Caso de teste proposital: na vida real planilhas costumam ter grade, então pode nem ser necessário. Ver depois se dá para resolver ou se é limitação real ([detalhes](#tabela-sem-grade-com-célula-longa)) | baixo | alto | — |
-| Revisão de plugin a 500 px com linhas marcadas: a faixa de lote e os filtros deixam pouca altura para a tabela. Tentar corrigir, por exemplo rolando o passo inteiro no modo de blocos, sem perder o foco da busca (`ui/components/plugin_review.py`, `plugin_step.py`; visto na S45c, `--web`) | baixo | baixo | S45c |
+| # | Item | Valor | Custo | Pré-requisito |
+|---|---|---|---|---|
+| 1 | Telas extras para plugins: a API deixa o plugin perguntar ao usuário no meio da execução (formulário, revisão em tabela e confirmação de grupos) e atualizar sem perder `data/` ([detalhes](#telas-extras-para-plugins)) (pedido do dono, 2026-12-22; o Deduplicar clientes do xl_U-Plugins depende disto) → S44–S46 | alto | alto | — |
+| 2 | Sessão conjunta xl_Utils + xl_U-Plugins para alinhar o contrato de plugins e deixar as docs dos dois repositórios em conformidade com o código ([detalhes](#contrato-de-plugins-sessão-conjunta)) (pedido do dono, 2026-12-15, visto na S06 do xl_U-Plugins) → S47 | alto | médio | — |
+| 3 | Página Plugins mostra a versão atual da API de plugins e um link para a orientação de como criar plugins (pedido do dono, 2026-12-11; é mudança visual, pede galeria) → S48 | médio | baixo | — |
+| 4 | Instalar plugin repetido mostra o código cru: “Não foi possível instalar: plugin_duplicate: Já existe…” (`ui/pages/plugins.py`, `_install_async`/`_fail`; visto na S41f) → S48 | baixo | baixo | — |
 
 #### Contrato de plugins: sessão conjunta
 
@@ -158,6 +115,34 @@ Onde provavelmente mexe: `shared/plugins/api.py`, `controllers/plugins.py`,
 Aceite sugerido: um plugin de exemplo abre as três telas com 5 mil linhas
 fictícias, recebe as respostas, cancela em cada uma sem travar o app e, depois
 de atualizado, ainda lê o que gravou em `data/`.
+
+### Sem ordem definida
+
+O rótulo no começo do item é o ciclo previsto; a ordem dos ciclos foi aprovada
+pelo dono em 2026-12-22.
+
+| Item | Valor | Custo | Pré-requisito |
+|---|---|---|---|
+| **[0014, erros de tela]** App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`) | alto | baixo | — |
+| **[0014, erros de tela]** Ícone do status do painel de resultado nunca muda (fica o “i” cinza): `StatusHeader.show` grava em `Icon.name`, mas no Flet 1.x o campo é `icon` (visto pelo pyright na S41h, `ui/components/result_status.py`); corrigir com teste que veja o ícone trocar | médio | baixo | — |
+| **[0014, erros de tela]** Início rolado: o botão “Entrar com Google” fica sem fundo por cima dos cartões e o texto embaralha (visto na S42f, 800 a 1024 px, dois temas) | médio | baixo | — |
+| **[0014, erros de tela]** Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) | baixo | baixo | — |
+| **[0014, erros de tela]** Converter PDF para XLSX com imagem corrompida: o aviso traz trecho em inglês (“cannot identify image file”) e o caminho completo (visto na S42f) | baixo | baixo | — |
+| **[0014, erros de tela]** Seletor de arquivos do Converter PDF para XLSX no desktop tem o título “Selecione a planilha” (visto na S42f, AppImage) | baixo | baixo | — |
+| **[0014, erros de tela]** Ferramenta que lê PDF/imagem: depois de remover o arquivo, a área de escolha diz “selecionar as planilhas”, e o seletor “Abas” aparece só com a pseudo-aba (visto na S42d) | baixo | baixo | — |
+| **[0014, acabamento]** Alinhar detalhes visuais finos. Exemplo visto pelo dono (2026-12-07): o círculo de hover do botão de configurações (engrenagem do menu do topo, `ui/components/top_menu.py`) não fica centrado no ícone. Na sessão, varrer os outros botões de ícone atrás do mesmo tipo de desalinhamento | baixo | baixo | — |
+| **[0014, acabamento]** Contraste fraco do texto secundário (id · versão, caminho, ajuda do cabeçalho) no tema Dracula nos cartões de Plugins; medido só a olho (visto na S41f) | baixo | baixo | — |
+| **[0014, acabamento]** Layout de página em janela < 600 px: colunas das ferramentas (Entrada/Opções × Resultado) empilhadas e cabeçalho de Plugins com os botões abaixo do título (visto na S38, `--web` a 375 px: texto quebra letra a letra) | baixo | médio | S38 |
+| **[0014, acabamento]** Cabeçalho de Plugins a 800 px: o texto de apoio fica numa coluna de ~130 px e quebra em 9 linhas (visto na S41f; entra junto do item de janela < 600 px acima) | baixo | baixo | — |
+| **[0015, cara nova: pede galeria]** Páginas de retorno no navegador (login, “ok” e as demais) com a mesma identidade visual do app (pedido do dono, 2026-12-11; é mudança visual, pede galeria) | médio | baixo | — |
+| **[0015, cara nova: pede galeria]** Início: título (“O que você precisa fazer hoje?”) e descrição abaixo dele sorteados a cada abertura do app, com muitas opções, cerca de 25 de cada (pedido do dono, 2026-12-11; o dono aprova as frases e a galeria confere se as longas cabem) | baixo | baixo | — |
+| **[0015, cara nova: pede galeria]** Início e barra lateral com uma divisão própria para os plugins, separados abaixo das ferramentas nativas (pedido do dono na galeria da S42d, reafirmado na S45b, quando a barra passa a listar plugins; é mudança visual, pede galeria) | médio | médio | S42d |
+| **[0015, cara nova: pede galeria]** Menu do topo (“Entrar com Google”) fica sobre os cartões ao rolar a página Plugins a 1280×640 (visto na S45b, `--web`; não conferido se é anterior) | médio | baixo | — |
+| **[0016, saúde do código]** Teste de desempenho das ferramentas nativas: medir, ver o que pode rodar melhor e mais rápido e separar o que é erro nosso do que é limite do Python (pedido do dono, 2026-12-11) | alto | médio | — |
+| **[0016, saúde do código]** Arquivos e docs com mais de 500 linhas: listar e ver caso a caso se dá para resumir (docs), refatorar ou dividir melhor as responsabilidades, só se não aumentar a complexidade, porque o objetivo é facilitar a manutenção. Contar também linhas longas demais: juntar texto em linhas enormes para baixar a contagem é trapaça (pedido do dono, 2026-12-11) | médio | médio | — |
+| **[0016, saúde do código]** Conferir se há quebra das regras de código, arquitetura e design (`docs/rules/`), como imports cíclicos e excesso de abstração (pedido do dono, 2026-12-11) | médio | médio | — |
+| **[estacionado]** Converter PDF para XLSX: tabela **sem grade** com célula muito longa não vira tabela, vai tudo para a aba `TEXTO`. Caso de teste proposital: na vida real planilhas costumam ter grade, então pode nem ser necessário. Ver depois se dá para resolver ou se é limitação real ([detalhes](#tabela-sem-grade-com-célula-longa)) | baixo | alto | — |
+| Revisão de plugin a 500 px com linhas marcadas: a faixa de lote e os filtros deixam pouca altura para a tabela. Tentar corrigir, por exemplo rolando o passo inteiro no modo de blocos, sem perder o foco da busca (`ui/components/plugin_review.py`, `plugin_step.py`; visto na S45c, `--web`) | baixo | baixo | S45c |
 
 #### Tabela sem grade com célula longa
 
