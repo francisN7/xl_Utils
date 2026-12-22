@@ -7,14 +7,17 @@ valor de tela ou mensagem de erro do plugin vai para log ou diagnóstico.
 import contextlib
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Any
 
 import flet as ft
 
 from xl_utils.core.plugins.errors import PluginError
 from xl_utils.core.plugins.screens import (
+    Answer,
     CustomAnswer,
     CustomScreen,
     FormScreen,
+    ReviewScreen,
     Screen,
 )
 from xl_utils.shared.plugins.ui_bridge import PendingAsk
@@ -26,6 +29,8 @@ from xl_utils.ui.components.plugin_free_area import (
     BOX_PADDING,
     FreeArea,
 )
+from xl_utils.ui.components.plugin_review import MAX_WIDTH as REVIEW_WIDTH
+from xl_utils.ui.components.plugin_review import PluginReview
 from xl_utils.ui.components.plugin_step import (
     MAX_WIDTH,
     PADDING,
@@ -65,6 +70,7 @@ class PluginQuestions:
         self.step: PluginStep | None = None
         self.form: PluginForm | None = None
         self.area: FreeArea | None = None
+        self.review: PluginReview | None = None
         self.on_waiting: Callable[[bool], None] | None = None
 
     @property
@@ -102,7 +108,7 @@ class PluginQuestions:
     async def _open(self, screen: Screen, pending: PendingAsk) -> None:
         if pending.done:
             return
-        if not isinstance(screen, FormScreen | CustomScreen):
+        if not isinstance(screen, FormScreen | CustomScreen | ReviewScreen):
             pending.fail(
                 PluginError(
                     "ui_unavailable",
@@ -132,7 +138,23 @@ class PluginQuestions:
             self.current_page()
         if visible and self.asking and self.step is None:
             self._mount()
+        elif visible:
+            self.resize()
         self._notify()
+
+    def resize(self, width: float | None = None) -> None:
+        """A janela mudou: a revisão à vista troca tabela e blocos se precisar."""
+        if self.review is None or not self._visible:
+            return
+        failure = ""
+        try:
+            changed = self.review.resize(self._table_width(width))
+        except Exception as error:  # só o tipo: a mensagem pode ter célula
+            changed, failure = False, type(error).__name__
+        if failure:
+            self._fail(failure)
+        elif changed:
+            self._render()
 
     def dismiss(self) -> None:
         """Tira a tela e solta as referências (execução acabou ou abortada)."""
@@ -160,19 +182,26 @@ class PluginQuestions:
         if self.on_waiting is not None:
             self.on_waiting(self.asking and not self._visible)
 
-    def _width(self) -> float:
+    def _column_width(self, limit: int, width: float | None = None) -> float:
+        """Largura do passo, sem o preenchimento, limitada a ``limit``."""
         page = self.current_page()
-        total = getattr(page, "width", None) or MAX_WIDTH + theme.SIDEBAR_WIDTH
+        total = width or getattr(page, "width", None) or limit + theme.SIDEBAR_WIDTH
         compact = theme.is_compact_width(total)
         bar = theme.SIDEBAR_COMPACT_WIDTH if compact else theme.SIDEBAR_WIDTH
-        column = min(float(MAX_WIDTH), total - bar)
-        return max(0.0, column - 2 * (PADDING + BOX_MARGIN + BOX_PADDING + 1))
+        return max(0.0, min(float(limit), total - bar) - 2 * PADDING)
+
+    def _width(self) -> float:
+        inner = self._column_width(MAX_WIDTH) - 2 * (BOX_MARGIN + BOX_PADDING + 1)
+        return max(0.0, inner)
+
+    def _table_width(self, width: float | None = None) -> float:
+        return self._column_width(REVIEW_WIDTH, width)
 
     def _mount(self) -> None:
         screen = self._screen
         if screen is None or not self.asking:
             return
-        self.form = self.area = None
+        self.form = self.area = self.review = None
         failure = ""
         try:
             if isinstance(screen, FormScreen):
@@ -181,6 +210,16 @@ class PluginQuestions:
             elif isinstance(screen, CustomScreen):
                 self.area = FreeArea(screen, self._name, self._width)
                 body = self.area.control
+            elif isinstance(screen, ReviewScreen):
+                self.review = PluginReview(
+                    screen,
+                    width=self._table_width(),
+                    refresh=self._render,
+                    alive=lambda: self.asking and self.step is not None,
+                    on_error=self._fail,
+                    on_page=self._scroll_top,
+                )
+                body = self.review.body
             else:
                 return
         except Exception as error:  # só o tipo: a mensagem pode ter célula
@@ -195,11 +234,35 @@ class PluginQuestions:
             body=body,
             on_cancel=self._cancel_clicked,
             on_continue=self._continue_clicked,
+            **self._step_options(),
         )
         if self.form is not None:
             self.step.set_missing(self.form.missing)
         self._overlay.mount(self.step.control)
         self._render()
+
+    def _step_options(self) -> dict[str, Any]:
+        if self.review is None:
+            return {}
+        return {
+            "max_width": REVIEW_WIDTH,
+            "cancel_label": "Cancelar execução",
+            "band": self.review.band,
+            "pager": self.review.pager,
+        }
+
+    def _scroll_top(self) -> None:
+        """Página, filtro ou busca novos começam do alto."""
+        page, step = self.current_page(), self.step
+        if page is None or step is None:
+            return
+
+        async def scroll() -> None:
+            with contextlib.suppress(Exception):  # tela já fechada
+                await step.scroller.scroll_to(offset=0)
+
+        with contextlib.suppress(Exception):  # loop encerrando
+            page.run_task(scroll)
 
     def _render(self) -> None:
         """Envia a tela ao cliente; o Flet só valida os controles do plugin aqui."""
@@ -214,7 +277,7 @@ class PluginQuestions:
     def _unmount(self) -> None:
         if self.step is None:
             return
-        self.step = self.form = self.area = None
+        self.step = self.form = self.area = self.review = None
         # Solta o controle do plugin e as células.
         self._overlay.mount(ft.Container())
         self._overlay.hide()
@@ -243,6 +306,8 @@ class PluginQuestions:
                 answer = self.form.answer()
             elif self.area is not None:
                 answer = CustomAnswer(self.area.view.read())
+            elif self.review is not None:
+                answer = self.review.answer()
         except ValueError as error:
             refused = str(error) or "Confira o que foi preenchido."
         except Exception as error:  # só o tipo: a mensagem pode ter célula
@@ -253,18 +318,46 @@ class PluginQuestions:
             step.set_error(refused)
             self._render()
         elif answer is not None:
-            try:
-                pending.answer(answer)
-            except PluginError:
-                step.set_error("Resposta não aceita. Confira os campos.")
-                self._render()
-                return
-            self.dismiss()
+            self._confirm_pending(answer)
+
+    def _confirm_pending(self, answer: Answer) -> None:
+        """Revisão com pendências pede confirmação antes de responder."""
+        count = self.review.pending_count if self.review is not None else 0
+        if not count:
+            self._send(answer)
+            return
+        one = count == 1
+        self.confirm(
+            "Ainda há 1 linha pendente"
+            if one
+            else f"Ainda há {count:,} linhas pendentes".replace(",", "."),
+            "Ela segue como está para o plugin."
+            if one
+            else "Elas seguem como estão para o plugin.",
+            stay="Voltar à tela",
+            leave="Continuar assim mesmo",
+            on_leave=lambda: self._send(answer),
+        )
+
+    def _send(self, answer: Answer) -> None:
+        pending, step = self._pending, self.step
+        if pending is None or pending.done or step is None:
+            return
+        try:
+            pending.answer(answer)
+        except PluginError:
+            step.set_error("Resposta não aceita. Confira os campos.")
+            self._render()
+            return
+        self.dismiss()
 
     def _cancel_clicked(self, _event: object = None) -> None:
         if not self.asking:
             return
-        if self.form is not None and not self.form.edited:
+        untouched = (self.form is not None and not self.form.edited) or (
+            self.review is not None and not self.review.edited
+        )
+        if untouched:
             self.cancel()
             return
         self.confirm(

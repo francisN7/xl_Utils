@@ -13,7 +13,12 @@ from loop_page import LoopPage, loop_page, on_loop, wait_for
 
 from xl_utils.core.plugins.custom_screen import CustomScreen, CustomView
 from xl_utils.core.plugins.errors import PluginError
-from xl_utils.core.plugins.screens import Column, FormField, FormScreen, ReviewScreen
+from xl_utils.core.plugins.screens import (
+    Column,
+    FormField,
+    FormScreen,
+    GroupsScreen,
+)
 from xl_utils.shared.plugins.ui_bridge import AskCancelled, UiBridge
 from xl_utils.shared.progress import CancelToken
 from xl_utils.ui.components.overlay_host import OverlayHost
@@ -187,8 +192,8 @@ def test_waits_for_the_page_to_be_visible(page: LoopPage) -> None:
     ask.join()
 
 
-def test_review_screen_is_unavailable(page: LoopPage) -> None:
-    screen = ReviewScreen("R", (Column("a", "A"),), ({"a": "x"},))
+def test_groups_screen_is_unavailable(page: LoopPage) -> None:
+    screen = GroupsScreen("G", (Column("a", "A"),), ())
     ask = Ask(page, screen)
     ask.join()
 

@@ -47,8 +47,13 @@ class PluginStep:
         body: ft.Control,
         on_cancel: Click,
         on_continue: Click,
+        max_width: int = MAX_WIDTH,
+        cancel_label: str = "Cancelar",
+        band: ft.Control | None = None,
+        pager: ft.Control | None = None,
     ) -> None:
-        self.cancel_button = ft.OutlinedButton("Cancelar", on_click=on_cancel)
+        """``band`` fica acima da rolagem e ``pager`` abaixo dela."""
+        self.cancel_button = ft.OutlinedButton(cancel_label, on_click=on_cancel)
         self.continue_button = ft.FilledButton("Continuar", on_click=on_continue)
         self.missing = ft.Text(
             "", size=theme.FONT_SM, color=theme.palette.MUTED, expand=True
@@ -74,6 +79,12 @@ class PluginStep:
             header.append(
                 ft.Text(message, size=theme.FONT_SM, color=theme.palette.SUBTLE_TEXT)
             )
+        self.scroller = ft.Column(
+            controls=[body],
+            scroll=ft.ScrollMode.AUTO,
+            expand=True,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+        )
         column = ft.Column(
             controls=[
                 theme.menu_band(
@@ -82,12 +93,9 @@ class PluginStep:
                         padding=ft.Padding.only(right=theme.TOP_MENU_RESERVE),
                     )
                 ),
-                ft.Column(
-                    controls=[body],
-                    scroll=ft.ScrollMode.AUTO,
-                    expand=True,
-                    horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-                ),
+                *([band] if band is not None else []),
+                self.scroller,
+                *([pager] if pager is not None else []),
                 self.error_box,
                 ft.Divider(height=1, color=theme.palette.BORDER),
                 ft.Row(
@@ -101,7 +109,7 @@ class PluginStep:
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
         )
         self.control = ft.Container(
-            content=ft.Container(content=column, max_width=MAX_WIDTH, padding=PADDING),
+            content=ft.Container(content=column, max_width=max_width, padding=PADDING),
             alignment=ft.Alignment.TOP_CENTER,
             expand=True,
         )

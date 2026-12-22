@@ -120,3 +120,25 @@ pintado. Script em `artifacts/spike_s45/`, fora do Git.
 - Galeria em `artifacts/galeria_s45b/` (fora do Git). Recusadas: ordem única
   com as nativas, rolar só os plugins, atalho “Mais N”, nome em duas linhas,
   iniciais no trilho, destacar também “Plugins”, “Voltar” à página anterior.
+
+## Adendo (S45c, dono, 2026-12-22): revisão em tabela
+
+- **Filtros:** um botão por opção da coluna de ação (a da pendência primeiro),
+  “Em branco” (algum texto editável vazio), “Editadas” e “Todas”, com contagem
+  da tabela inteira; quebram em linhas; “{n} no filtro” ao lado.
+- **Lote:** faixa só com linha marcada: “{n} selecionada(s) · {coluna}:”, lista
+  suspensa e “Aplicar”; “Selecionar as {n} do filtro” e “Limpar seleção”.
+- **Busca:** dica “Buscar na tabela”; espera 300 ms.
+- **Continuar com pendências:** confirmação “Ainda há {n} linhas pendentes” /
+  “Elas seguem como estão para o plugin.” / “Voltar à tela” · “Continuar assim
+  mesmo”.
+- **Colunas:** “Linha” (posição de 1 em diante) antes dos dados; editável com ✎.
+- **Medidas:** passo de até 1200 px; trilha mostrada; vira bloco com menos de
+  600 px de área de tabela; antes disso, rolagem lateral se faltar largura.
+- **Vazio:** ícone, frase e “Limpar busca e filtro” (“Nenhuma linha com essa
+  busca e esse filtro.”); sem linhas, “O plugin não trouxe nenhuma linha para
+  revisar.”, sem busca, filtros nem botão.
+- Galeria em `artifacts/galeria_s45c/` (fora do Git). Recusadas: só o filtro da
+  pendência; lista suspensa de filtros; um botão de lote por opção; “Vazios” e
+  “Sem {coluna}”; aviso no rodapé, “Continuar” livre ou travado; sem a coluna
+  “Linha”; 720 px ou largura toda; sem trilha; bloco em 700 ou 900 px.
