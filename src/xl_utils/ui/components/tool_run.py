@@ -34,7 +34,7 @@ class RunFailure(Exception):
     """Falha com título e texto prontos para o usuário; oferece executar de novo."""
 
     def __init__(self, title: str, detail: str) -> None:
-        super().__init__(f"{title}: {detail}")
+        super().__init__(f"{title} {detail}")
         self.title = title
         self.detail = detail
 
