@@ -12,6 +12,9 @@ decisões nos ADRs.
 - Um plugin pode **perguntar no meio da execução**, com um formulário ou uma
   tela própria. Sair dessa tela pede confirmação, e um ponto amarelo na barra
   avisa que há pergunta esperando.
+- Um plugin pode pedir a **revisão de uma tabela** antes de gravar: busca,
+  filtros com contagem, edição na própria linha e mudança de várias linhas de
+  uma vez, em páginas de 50.
 
 ## v0.5.0 — 2026-12-11
 

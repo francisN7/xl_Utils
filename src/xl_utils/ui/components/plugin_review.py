@@ -23,8 +23,8 @@ _SELECT_WIDTH = 40
 _NUMBER_WIDTH = 56
 _GAP = 8
 # Largura mínima por tipo de coluna; sobrando espaço, cresce nesta proporção.
-_EDIT_WIDTH = 180
-_READ_WIDTH = 140
+_EDIT_WIDTH = 160
+_READ_WIDTH = 120
 _CHOICE_WIDTH = 160
 _BOOL_WIDTH = 80
 _LONG_TEXT = 30
@@ -129,6 +129,9 @@ class PluginReview:
     def go_to(self, page: int) -> None:
         self._act(lambda: self.state.go_to(page), top=True)
 
+    def _pick_batch(self, value: str | None) -> None:
+        self.batch_choice.value = value
+
     def apply_batch(self) -> None:
         choice = self.batch_choice.value
         if choice:
@@ -223,6 +226,9 @@ class PluginReview:
             dense=True,
             text_size=theme.FONT_SM,
             width=200,
+            # Sem evento, o cliente pode demorar a mandar a escolha e “Aplicar”
+            # gravaria a anterior.
+            on_select=lambda e: self._pick_batch(e.control.value),
         )
         self.filtered_button = ft.TextButton(
             "", on_click=lambda _e: self.select_filtered()
@@ -308,7 +314,7 @@ class PluginReview:
             if self._layout == "scroll":
                 table.width = self._minimum_width()
                 self.body.controls = [
-                    ft.Row(controls=[table], scroll=ft.ScrollMode.AUTO)
+                    ft.Row(controls=[table], scroll=ft.ScrollMode.ALWAYS)
                 ]
             else:
                 self.body.controls = [table]

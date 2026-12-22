@@ -126,8 +126,8 @@ o que já produziu e uma mensagem curta; não chame `sys.exit`.
 ## Perguntar ao usuário: `request.ui`
 
 Exige `api_version = "2.3"`. `request.ui.ask(tela)` espera e devolve a
-resposta; chame quantas vezes precisar. O app desenha o formulário e a área
-livre a partir da versão seguinte à 0.5.0 (declare `min_app_version`); revisão e
+resposta; chame quantas vezes precisar. O app desenha o formulário, a revisão e
+a área livre a partir da versão seguinte à 0.5.0 (declare `min_app_version`);
 grupos ainda falham com `ui_unavailable`. No formulário, texto vazio é resposta
 válida; número vazio e escolha sem marca travam o “Continuar”.
 
@@ -146,7 +146,7 @@ título, “Cancelar” e “Continuar”.
 | Tela | Resposta |
 |---|---|
 | `FormScreen(title, fields, message)` | `FormAnswer.values[key]` |
-| `ReviewScreen(title, columns, rows, message)` | `ReviewAnswer.rows` |
+| `ReviewScreen(title, columns, rows, message, pending)` | `ReviewAnswer.rows` |
 | `GroupsScreen(title, columns, groups, message)` | `GroupsAnswer.decisions` |
 
 - `FormField(key, label, kind, choices, multiple, default, help)`: `kind` é
@@ -156,6 +156,11 @@ título, “Cancelar” e “Continuar”.
 - `Column(key, label, kind, editable, choices)`: `kind` é `text`, `bool` ou
   `choice`. Cada linha tem exatamente as chaves das colunas. A resposta traz
   todas as linhas, na ordem original; só colunas `editable` mudam.
+- `ReviewScreen.pending=(coluna, valor)`, opcional, marca as linhas que pedem
+  atenção: a coluna é um `choice` editável e o valor está nas `choices`. A tela
+  abre filtrada nelas e “Continuar” confirma se ainda houver alguma. A mudança
+  em várias linhas age nessa coluna (sem `pending`, no primeiro `choice`
+  editável).
 - `Group(rows, merge)`: ao menos 2 linhas; `merge` é a sugestão. Cada
   `GroupDecision(merge, rows)` traz as posições (a partir de 0) das linhas que
   continuam no grupo; mesclar exige ao menos 2.

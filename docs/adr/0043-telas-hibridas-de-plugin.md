@@ -142,3 +142,8 @@ pintado. Script em `artifacts/spike_s45/`, fora do Git.
   pendência; lista suspensa de filtros; um botão de lote por opção; “Vazios” e
   “Sem {coluna}”; aviso no rodapé, “Continuar” livre ou travado; sem a coluna
   “Linha”; 720 px ou largura toda; sem trilha; bloco em 700 ou 900 px.
+
+**Conferência no app (`--web`, 5 mil linhas fictícias):** abrir a revisão até
+~2 s, filtro e página até ~1 s, busca até ~2 s. Tempos aproximados, lidos por
+capturas com o painel do navegador oculto. Em janela de 500 px com a faixa de
+lote, sobra pouca altura para as linhas (pendência).
