@@ -32,11 +32,6 @@ from xl_utils.ui.components.plugin_step import (
     PluginStep,
     context_line,
 )
-from xl_utils.ui.components.sidebar import (
-    COMPACT_WIDTH,
-    WIDE_WIDTH,
-    is_compact_width,
-)
 
 
 class ScreenFailed(PluginError):
@@ -61,6 +56,7 @@ class PluginQuestions:
         self._name = name
         self._overlay = overlay
         self._page = page
+        self._known: ft.Page | None = None
         self._files = files
         self._visible = True
         self._screen: Screen | None = None
@@ -76,9 +72,17 @@ class PluginQuestions:
         """Há pergunta sem resposta, na tela ou esperando a página."""
         return self._pending is not None and not self._pending.done
 
+    def current_page(self) -> ft.Page | None:
+        """A página da janela, lembrada: fora da vista o controle não a alcança."""
+        found = self._page()
+        if found is not None:
+            self._known = found
+        return self._known
+
     def start_run(self) -> None:
-        """Zera o contexto da execução anterior."""
+        """Zera o contexto da execução anterior e guarda a página."""
         self.rows = None
+        self.current_page()
 
     def set_rows(self, rows: int) -> None:
         """Total de linhas lidas, para o contexto do passo."""
@@ -86,7 +90,7 @@ class PluginQuestions:
 
     def present(self, screen: Screen, pending: PendingAsk) -> None:
         """Chamada na thread do ``run``: agenda a tela no loop da página."""
-        page = self._page()
+        page = self.current_page()
         if page is None:
             pending.close()
             return
@@ -116,6 +120,8 @@ class PluginQuestions:
     def set_visible(self, visible: bool) -> None:
         """O app avisa se a página está à vista; a tela só monta à vista."""
         self._visible = visible
+        if visible:
+            self.current_page()
         if visible and self.asking and self.step is None:
             self._mount()
         self._notify()
@@ -130,7 +136,7 @@ class PluginQuestions:
         """``dismiss`` pedido pela thread do ``run``."""
         if self._screen is None and self.step is None:
             return
-        page = self._page()
+        page = self.current_page()
         if page is None:
             return
 
@@ -147,9 +153,10 @@ class PluginQuestions:
             self.on_waiting(self.asking and not self._visible)
 
     def _width(self) -> float:
-        page = self._page()
-        total = getattr(page, "width", None) or MAX_WIDTH + WIDE_WIDTH
-        bar = COMPACT_WIDTH if is_compact_width(total) else WIDE_WIDTH
+        page = self.current_page()
+        total = getattr(page, "width", None) or MAX_WIDTH + theme.SIDEBAR_WIDTH
+        compact = theme.is_compact_width(total)
+        bar = theme.SIDEBAR_COMPACT_WIDTH if compact else theme.SIDEBAR_WIDTH
         column = min(float(MAX_WIDTH), total - bar)
         return max(0.0, column - 2 * (PADDING + BOX_MARGIN + BOX_PADDING + 1))
 
@@ -269,7 +276,7 @@ class PluginQuestions:
         on_stay: Callable[[], None] | None = None,
     ) -> None:
         """Diálogo sobre a janela; sem página, vale como “sair”."""
-        page = self._page()
+        page = self.current_page()
         if page is None:
             on_leave()
             return

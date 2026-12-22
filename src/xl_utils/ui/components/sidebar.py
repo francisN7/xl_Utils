@@ -13,15 +13,10 @@ from xl_utils.ui.pages.registry import ToolPage
 
 LOGO_SIZE = 36
 HOME_ID = "home"
-WIDE_WIDTH = 260
-COMPACT_WIDTH = 72
-# Abaixo desta largura de página a sidebar vira trilho de ícones (S38).
-COMPACT_BREAKPOINT = 900
-
-
-def is_compact_width(width: float | None) -> bool:
-    """Diz se a página é estreita o bastante para o trilho de ícones."""
-    return width is not None and width < COMPACT_BREAKPOINT
+WIDE_WIDTH = theme.SIDEBAR_WIDTH
+COMPACT_WIDTH = theme.SIDEBAR_COMPACT_WIDTH
+COMPACT_BREAKPOINT = theme.SIDEBAR_COMPACT_BREAKPOINT
+is_compact_width = theme.is_compact_width
 
 
 def logo_mark() -> ft.Control:

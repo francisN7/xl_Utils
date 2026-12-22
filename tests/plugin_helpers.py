@@ -146,3 +146,28 @@ def installed_plugin(
         target.write_text(source, encoding="utf-8")
     valid = scan_installed(root=root).valid
     return next(item for item in valid if item.id == plugin_id)
+
+
+ASKING_MANIFEST = """\
+[plugin]
+id = "autor.pergunta"
+name = "Pergunta"
+version = "1.0.0"
+api_version = "2.3"
+entrypoint = "main:run"
+description = "Plugin que pergunta no meio da execução."
+"""
+
+ASKING_MAIN = """\
+import pandas as pd
+
+from xl_utils.shared.plugins.api import FormField, FormScreen, PluginResult
+
+
+def run(request):
+    book = request.reader.read(request.files[0])
+    screen = FormScreen("Qual?", (FormField("nome", "Nome"),))
+    name = request.ui.ask(screen).values["nome"]
+    rows = sum(len(frame) for frame in book.values())
+    return PluginResult(frames={"r": pd.DataFrame({"nome": [name], "n": [rows]})})
+"""

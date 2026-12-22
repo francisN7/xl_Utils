@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import threading
-import time
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from pathlib import Path
 
 import flet as ft
 import pytest
+from loop_page import LoopPage, loop_page, on_loop, wait_for
 
 from xl_utils.core.plugins.custom_screen import CustomScreen, CustomView
 from xl_utils.core.plugins.screens import Column, FormField, FormScreen, ReviewScreen
@@ -24,52 +23,16 @@ from xl_utils.ui.components.plugin_step import context_line, missing_text
 SECRET = "CELULA-SENTINELA"
 
 
-class FakePage:
-    width = 1200.0
-
-    def __init__(self, loop: asyncio.AbstractEventLoop) -> None:
-        self.loop = loop
-        self.dialogs: list[ft.AlertDialog] = []
-
-    def run_task(self, handler: Callable, *args: object) -> None:
-        asyncio.run_coroutine_threadsafe(handler(*args), self.loop)
-
-    def show_dialog(self, dialog: ft.AlertDialog) -> None:
-        self.dialogs.append(dialog)
-
-    def pop_dialog(self) -> None:
-        self.dialogs.pop()
-
-
 @pytest.fixture
-def page() -> Iterator[FakePage]:
-    loop = asyncio.new_event_loop()
-    thread = threading.Thread(target=loop.run_forever, daemon=True)
-    thread.start()
-    yield FakePage(loop)
-    loop.call_soon_threadsafe(loop.stop)
-    thread.join(2)
-    loop.close()
-
-
-def on_loop(page: FakePage, action: Callable[[], object]) -> None:
-    async def run() -> None:
-        action()
-
-    asyncio.run_coroutine_threadsafe(run(), page.loop).result(2)
-
-
-def wait_for(ready: Callable[[], object]) -> None:
-    limit = time.monotonic() + 2
-    while not ready():
-        assert time.monotonic() < limit, "a tela não chegou"
-        time.sleep(0.005)
+def page() -> Iterator[LoopPage]:
+    with loop_page() as fake:
+        yield fake
 
 
 class Ask:
     """``ask`` numa thread, como no ``run`` do plugin."""
 
-    def __init__(self, page: FakePage, screen: object, *, visible: bool = True) -> None:
+    def __init__(self, page: LoopPage, screen: object, *, visible: bool = True) -> None:
         self.token = CancelToken()
         self.questions = PluginQuestions(
             name="Teste",
@@ -101,7 +64,7 @@ def form_screen() -> FormScreen:
     return FormScreen("Pergunta", (FormField("n", "Número", "int"),), "Aviso")
 
 
-def test_answer_returns_to_the_run_and_closes(page: FakePage) -> None:
+def test_answer_returns_to_the_run_and_closes(page: LoopPage) -> None:
     ask = Ask(page, form_screen())
     wait_for(lambda: ask.questions.step)
     step, form = ask.questions.step, ask.questions.form
@@ -120,7 +83,7 @@ def test_answer_returns_to_the_run_and_closes(page: FakePage) -> None:
     assert not ask.token.cancelled
 
 
-def test_cancel_untouched_form_closes_without_dialog(page: FakePage) -> None:
+def test_cancel_untouched_form_closes_without_dialog(page: LoopPage) -> None:
     ask = Ask(page, form_screen())
     wait_for(lambda: ask.questions.step)
 
@@ -132,7 +95,7 @@ def test_cancel_untouched_form_closes_without_dialog(page: FakePage) -> None:
     assert not page.dialogs
 
 
-def test_cancel_edited_form_confirms_first(page: FakePage) -> None:
+def test_cancel_edited_form_confirms_first(page: LoopPage) -> None:
     ask = Ask(page, form_screen())
     wait_for(lambda: ask.questions.form)
     form = ask.questions.form
@@ -150,7 +113,7 @@ def test_cancel_edited_form_confirms_first(page: FakePage) -> None:
 
 @pytest.mark.parametrize("stage", ["build", "read"])
 def test_plugin_failure_keeps_only_the_type(
-    page: FakePage, stage: str, caplog: pytest.LogCaptureFixture
+    page: LoopPage, stage: str, caplog: pytest.LogCaptureFixture
 ) -> None:
     def boom() -> object:
         raise KeyError(SECRET)
@@ -174,7 +137,7 @@ def test_plugin_failure_keeps_only_the_type(
     assert not ask.token.cancelled
 
 
-def test_value_error_from_read_keeps_the_screen(page: FakePage) -> None:
+def test_value_error_from_read_keeps_the_screen(page: LoopPage) -> None:
     def read() -> object:
         raise ValueError("Falta a data.")
 
@@ -191,7 +154,7 @@ def test_value_error_from_read_keeps_the_screen(page: FakePage) -> None:
     ask.join()
 
 
-def test_abort_wakes_the_run_before_and_after_opening(page: FakePage) -> None:
+def test_abort_wakes_the_run_before_and_after_opening(page: LoopPage) -> None:
     opened = Ask(page, form_screen())
     wait_for(lambda: opened.questions.step)
     opened.token.cancel()
@@ -207,7 +170,7 @@ def test_abort_wakes_the_run_before_and_after_opening(page: FakePage) -> None:
     assert opened.questions.step is None
 
 
-def test_waits_for_the_page_to_be_visible(page: FakePage) -> None:
+def test_waits_for_the_page_to_be_visible(page: LoopPage) -> None:
     ask = Ask(page, form_screen(), visible=False)
     seen: list[bool] = []
     ask.questions.on_waiting = seen.append
@@ -223,7 +186,7 @@ def test_waits_for_the_page_to_be_visible(page: FakePage) -> None:
     ask.join()
 
 
-def test_review_screen_is_unavailable(page: FakePage) -> None:
+def test_review_screen_is_unavailable(page: LoopPage) -> None:
     screen = ReviewScreen("R", (Column("a", "A"),), ({"a": "x"},))
     ask = Ask(page, screen)
     ask.join()

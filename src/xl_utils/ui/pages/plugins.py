@@ -33,7 +33,7 @@ from xl_utils.shared.system import open_folder
 from xl_utils.ui import theme
 from xl_utils.ui.components import plugin_cards
 from xl_utils.ui.drive import DriveSession
-from xl_utils.ui.pages.plugin_tool import build_plugin_page
+from xl_utils.ui.pages.plugin_tool import abort_tool_page, build_plugin_page
 
 ARCHIVE_EXTENSIONS = ["xz", "txz"]
 
@@ -93,6 +93,10 @@ class PluginsPage:
         """Páginas montadas, para a troca de tema."""
         return tuple(self._tool_pages.values())
 
+    def open_page(self, plugin_id: str) -> ft.Control | None:
+        """Página já montada do plugin; não monta outra."""
+        return self._tool_pages.get(plugin_id)
+
     def read(self) -> ScanResult:
         """Relê a pasta de plugins, atualiza a lista e avisa o app."""
         self._scan = scan_installed(root=self._root)
@@ -136,7 +140,7 @@ class PluginsPage:
         loop isso dessincroniza o Flet (cartão duplicado, ``IndexError``).
         """
         self._loader.forget(plugin_id)
-        self._tool_pages.pop(plugin_id, None)
+        abort_tool_page(self._tool_pages.pop(plugin_id, None))
         self.read()
 
     def tool_page(self, plugin_id: str) -> ft.Control | None:

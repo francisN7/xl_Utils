@@ -2,7 +2,7 @@
 
 import argparse
 import contextlib
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 import flet as ft
 
@@ -17,6 +17,7 @@ from xl_utils.ui.components.top_menu import TopMenu
 from xl_utils.ui.drive import DriveSession
 from xl_utils.ui.pages import FOOTER_PAGES, PAGES, TOOLS
 from xl_utils.ui.pages.home import HomePage
+from xl_utils.ui.pages.plugin_tool import abort_tool_page, questions_of
 from xl_utils.ui.pages.plugins import PluginsPage
 from xl_utils.ui.theme import build_theme
 
@@ -50,6 +51,37 @@ def main(page: ft.Page) -> None:
     current = HOME_ID
     plugin_origin = HOME_ID
 
+    def set_visible(view: ft.Control | None) -> None:
+        """Só a página de plugin à vista monta a pergunta."""
+        for item in plugins.tool_views():
+            questions = questions_of(item)
+            if questions is not None:
+                questions.set_visible(item is view)
+
+    def leave(then: Callable[[], None]) -> None:
+        """Sai da página; com pergunta aberta, confirma e cancela antes."""
+        view = None
+        if current.startswith("plugin:"):
+            view = plugins.open_page(current.removeprefix("plugin:"))
+        questions = questions_of(view)
+        if questions is None or not questions.asking:
+            then()
+            return
+
+        def cancel_and_go() -> None:
+            questions.cancel()
+            then()
+
+        questions.confirm(
+            "Sair desta tela cancela a execução",
+            "O plugin está esperando sua resposta. Nenhum arquivo será gravado.",
+            stay="Continuar aqui",
+            leave="Sair e cancelar",
+            on_leave=cancel_and_go,
+            # O clique na barra já tinha trocado o destaque: devolve.
+            on_stay=lambda: sidebar.select(current),
+        )
+
     def show(page_id: str) -> None:
         nonlocal current
         current = page_id
@@ -60,13 +92,21 @@ def main(page: ft.Page) -> None:
                 pages[page_id] = pages_by_id[page_id].build(drive)
             content.content = pages[page_id]
         content.update()
+        set_visible(None)
 
     def open_tool(tool_id: str) -> None:
-        sidebar.select(tool_id)
-        show(tool_id)
+        def go() -> None:
+            sidebar.select(tool_id)
+            show(tool_id)
+
+        leave(go)
 
     def handle_select(page_id: str) -> None:
-        show(page_id)
+        def go() -> None:
+            sidebar.select(page_id)
+            show(page_id)
+
+        leave(go)
 
     def open_plugin(plugin_id: str, origin: str) -> None:
         nonlocal current, plugin_origin
@@ -78,6 +118,7 @@ def main(page: ft.Page) -> None:
         sidebar.select("")
         content.content = view
         content.update()
+        set_visible(view)
 
     def plugin_back() -> None:
         open_tool(plugin_origin)
@@ -165,7 +206,15 @@ def main(page: ft.Page) -> None:
         expand=True,
         vertical_alignment=ft.CrossAxisAlignment.STRETCH,
     )
+
+    def abort_plugins(_event: object = None) -> None:
+        for view in plugins.tool_views():
+            abort_tool_page(view)
+
     page.on_resize = handle_resize
+    # Fechar a janela (desktop) ou a aba (web) não pode deixar thread presa.
+    page.on_close = abort_plugins
+    page.on_disconnect = abort_plugins
     place_menu(page.width)
     page.add(shell)
     show(HOME_ID)

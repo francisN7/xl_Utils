@@ -107,6 +107,11 @@ TOP_BAR_BREAKPOINT = 600
 TOP_BAR_HEIGHT = 56
 TOP_BAR_MENU_TOP = 10
 
+# Barra lateral: larga, trilho de ícones e a largura de página que os separa (S38).
+SIDEBAR_WIDTH = 260
+SIDEBAR_COMPACT_WIDTH = 72
+SIDEBAR_COMPACT_BREAKPOINT = 900
+
 _menu_band_reserved = True
 _menu_bands: list[weakref.ref[ft.Container]] = []
 
@@ -114,6 +119,11 @@ _menu_bands: list[weakref.ref[ft.Container]] = []
 def has_top_bar(width: float | None) -> bool:
     """Diz se a página é estreita o bastante para o menu do topo em faixa própria."""
     return width is not None and width < TOP_BAR_BREAKPOINT
+
+
+def is_compact_width(width: float | None) -> bool:
+    """Diz se a página é estreita o bastante para o trilho de ícones."""
+    return width is not None and width < SIDEBAR_COMPACT_BREAKPOINT
 
 
 def menu_band(container: ft.Container) -> ft.Container:

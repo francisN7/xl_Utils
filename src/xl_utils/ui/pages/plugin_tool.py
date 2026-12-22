@@ -22,8 +22,10 @@ from xl_utils.shared.plugins.loader import PluginLoader
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 from xl_utils.ui import theme
 from xl_utils.ui.components.option_fields import checkbox_row, labeled_field
+from xl_utils.ui.components.plugin_questions import PluginQuestions, ScreenFailed
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.components.tool_layout import ToolLayout
+from xl_utils.ui.components.tool_run import RunFailure
 from xl_utils.ui.drive import DriveSession
 from xl_utils.ui.state import ToolState
 
@@ -70,8 +72,15 @@ def build_plugin_page(
             result,
             progress,
             token,
+            questions,
         ),
         drive=drive,
+    )
+    questions = PluginQuestions(
+        name=plugin.name,
+        overlay=layout.question_overlay,
+        page=lambda: layout._page(),
+        files=lambda: _screen_files(layout.state),
     )
 
     parts: list[ft.Control] = []
@@ -88,8 +97,28 @@ def build_plugin_page(
         )
     parts.append(layout.control)
     page = ft.Column(controls=parts, spacing=0, expand=True)
-    page.data = {"layout": layout}
+    page.data = {"layout": layout, "questions": questions}
     return page
+
+
+def questions_of(view: ft.Control | None) -> PluginQuestions | None:
+    """As perguntas de uma página de plugin; página quebrada não tem."""
+    data = None if view is None else view.data
+    return data["questions"] if isinstance(data, dict) else None
+
+
+def abort_tool_page(view: ft.Control | None) -> None:
+    """Cancela a execução da página e tira a pergunta (app fechando, remoção)."""
+    data = None if view is None else view.data
+    if isinstance(data, dict):
+        data["layout"].runner.abort()
+        data["questions"].dismiss()
+
+
+def _screen_files(state: ToolState) -> list[Path]:
+    """Arquivos escolhidos na tela, sem repetir, para o contexto do passo."""
+    named = [path for path in state.inputs.values() if path is not None]
+    return list(dict.fromkeys([*state.files, *named]))
 
 
 def _options_panel(
@@ -160,24 +189,39 @@ def _run(
     result: ResultPanel,
     progress: ProgressReporter | NullReporter,
     token: CancelToken,
+    questions: PluginQuestions,
 ) -> None:
     options = _collect(spec, controls)
     inputs = {
         slots[label]: path for label, path in state.inputs.items() if label in slots
     }
     sheets = {path: tuple(names) for path, names in state.selected_sheets.items()}
-    outcome = execute_plugin(
-        plugin,
-        loader=loader,
-        files=tuple(state.files),
-        inputs=inputs,
-        sheets=sheets,
-        options=options,
-        log=state.log or RunLog(),
-        progress=progress,
-        token=token,
-        app_version=__version__,
-    )
+    questions.start_run()
+    # Sem página (testes sem tela) não há onde perguntar: ``ask`` falha na hora
+    # em vez de travar o próprio loop.
+    screens = hasattr(questions.current_page(), "run_task")
+    try:
+        outcome = execute_plugin(
+            plugin,
+            loader=loader,
+            files=tuple(state.files),
+            inputs=inputs,
+            sheets=sheets,
+            options=options,
+            log=state.log or RunLog(),
+            progress=progress,
+            token=token,
+            app_version=__version__,
+            present=questions.present if screens else None,
+            on_rows=questions.set_rows,
+        )
+    except ScreenFailed as error:
+        raise RunFailure(
+            f"A tela do plugin {plugin.name} falhou.",
+            f"A execução parou ({error.kind}). Nenhum arquivo foi gravado.",
+        ) from None
+    finally:
+        questions.dismiss_from_thread()
     _show(plugin, spec, state, result, outcome, token)
 
 
@@ -254,4 +298,4 @@ def _broken(plugin: InstalledPlugin, detail: str) -> ft.Control:
     )
 
 
-__all__ = ["build_plugin_page"]
+__all__ = ["abort_tool_page", "build_plugin_page", "questions_of"]

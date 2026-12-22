@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import dataclasses
 import sys
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 
 import flet as ft
 import pandas as pd
 import pytest
+from loop_page import loop_page, on_loop, wait_for
 from plugin_helpers import (
+    ASKING_MAIN,
+    ASKING_MANIFEST,
     VALID_MANIFEST,
     installed_plugin,
     valid_package,
@@ -21,6 +25,7 @@ from xl_utils.core.plugins.errors import InstallError
 from xl_utils.core.plugins.page import PageSpec
 from xl_utils.shared.plugins.install import scan_installed
 from xl_utils.shared.plugins.loader import MODULE_PREFIX, PluginLoader
+from xl_utils.shared.progress import NullReporter
 from xl_utils.ui import theme
 from xl_utils.ui.pages.plugin_tool import build_plugin_page
 from xl_utils.ui.pages.plugins import PluginsPage
@@ -615,3 +620,37 @@ def test_install_and_remove_touch_the_screen_only_on_the_loop(tmp_path: Path) ->
 
     assert page.scan.valid == ()
     assert threads == [loop_thread, loop_thread]
+
+
+def test_plugin_asks_on_screen_and_receives_the_answer(
+    tmp_path: Path,
+    xlsx_file: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    plugin = installed_plugin(
+        tmp_path,
+        plugin_id="autor.pergunta",
+        manifest=ASKING_MANIFEST,
+        files={"main.py": ASKING_MAIN},
+    )
+    page = build_plugin_page(plugin, loader=PluginLoader())
+    layout, questions = page.data["layout"], page.data["questions"]
+    layout.state.select_files([xlsx_file])
+    layout.state.set_sheet_names({xlsx_file: ["Dados"]}, all_sheets=True)
+
+    with loop_page() as fake:
+        monkeypatch.setattr(layout, "_page", lambda: fake)
+        layout.runner._begin([])
+        run = threading.Thread(
+            target=layout.runner._execute, args=(NullReporter(),), daemon=True
+        )
+        run.start()
+        wait_for(lambda: questions.step)
+        assert questions.rows
+        on_loop(fake, lambda: questions.form.set_value("nome", "Ana"))
+        on_loop(fake, questions._continue_clicked)
+        run.join(2)
+        assert not run.is_alive()
+
+    assert layout.result.kind == "ready"
+    assert layout.state.result["r"]["nome"].tolist() == ["Ana"]
