@@ -35,9 +35,9 @@ plano, lotes 2 e 3, resto do lote 1. `verificador` só no fim de cada lote. ADR 
 
 **Lote 3 — `S44: atualizar`** (9 → 10 → 11)
 
-9. [ ] Criar `shared/plugins/swap.py`: copiar `data/` para o staging, mover a versão antiga para `.staging/previous-<id>`, promover, apagar a antiga; falha ao promover devolve a antiga. `recover(base)`: `previous-*` sem destino volta; com destino é apagada. Lock único em troca e `recover` · `direto`
-10. [ ] `install_package(..., replace=False)` — `shared/plugins/install.py:95-167`. `recover` antes de `_cleanup_staging` (`:113`), senão a limpeza de 24 h apaga a única cópia, e no início de `scan_installed` (`:207`). Somar `data/` em `_ensure_space`; destino link/junction com `replace` dá `entry_unsafe`; manter `_promote` como ponto de falha dos testes; falha ao apagar a antiga não derruba a atualização. Não compara versões · verificar: `tests/test_plugin_install.py` (mantém `data/`, falha em `_promote`, queda entre as duas trocas, sem `replace` segue `plugin_duplicate`) · `direto`
-11. [ ] Docs: ADR 0042 (atualização), `pacote.md:22,116-124`, `swap.py` em `architecture.md:126` · verificar: `verificador`, commit · `direto`
+9. [x] Criar `shared/plugins/swap.py`: copiar `data/` para o staging, mover a versão antiga para `.staging/previous-<id>`, promover, apagar a antiga; falha ao promover devolve a antiga. `recover(base)`: `previous-*` sem destino volta; com destino é apagada. Lock único em troca e `recover` · `direto`
+10. [x] `install_package(..., replace=False)` — `shared/plugins/install.py:95-167`. `recover` antes de `_cleanup_staging` (`:113`), senão a limpeza de 24 h apaga a única cópia, e no início de `scan_installed` (`:207`). Somar `data/` em `_ensure_space`; destino link/junction com `replace` dá `entry_unsafe`; manter `_promote` como ponto de falha dos testes; falha ao apagar a antiga não derruba a atualização. Não compara versões · verificar: `tests/test_plugin_install.py` (mantém `data/`, falha em `_promote`, queda entre as duas trocas, sem `replace` segue `plugin_duplicate`) · `direto`
+11. [x] Docs: ADR 0042 (atualização), `pacote.md:22,116-124`, `swap.py` em `architecture.md:126` · verificar: `verificador`, commit · `direto`
 12. [ ] Protocolo de fim (`AGENTS.md`, item 3), spec da S45 com a ponte ligada à tela · `direto`
 
 ## Aceite

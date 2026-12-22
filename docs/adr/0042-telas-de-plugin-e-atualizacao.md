@@ -25,9 +25,17 @@ planilha. As opções do manifesto saem antes da leitura, e a
    num host sem tela, `ask` falha na hora com `ui_unavailable`.
 5. **Teste sem tela.** `ScriptedUI` entrega respostas em ordem, com a mesma
    validação.
+6. **Atualizar preserva `data/`.** Só com confirmação (`replace=True`). `data/`
+   é copiada, a versão antiga fica guardada até a nova estar no lugar e volta se
+   algo falhar. Versão igual ou mais antiga é permitida, com aviso na tela.
 
 ## Consequências
 
+- O app não deve atualizar um plugin em execução: o que ele gravar em `data/`
+  depois da cópia se perde. A tela da S45 garante isso e descarta o código em
+  cache (`PluginLoader.forget`).
+- A atualização precisa de espaço para duas cópias de `data/`. No Windows,
+  arquivo aberto na versão antiga impede a troca, e ela continua.
 - Plugins 2, 2.1 e 2.2 seguem iguais: `ui` é o último campo do request, com
   padrão.
 - Voltar à tela anterior não existe.

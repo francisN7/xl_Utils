@@ -117,11 +117,26 @@ descoberta lê `plugin.toml`.
 
 1. O pacote é copiado para `plugins/.staging/<id>-<uuid>/`.
 2. O hash da cópia é conferido; o tar é inspecionado e o manifesto é validado.
-3. Se o id já existe, a instalação é recusada sem tocar na pasta existente.
+3. Se o id já existe, a instalação é recusada sem tocar na pasta existente, a
+   não ser que o host peça a atualização (abaixo).
 4. O conteúdo é extraído no staging; `install.json` é gravado; a cópia do
    pacote é apagada.
 5. `os.replace(staging, plugins/<id>)` promove a pasta de uma vez. Falha em
    qualquer passo limpa o staging e deixa o estado anterior intacto.
+
+## Atualização
+
+`install_package(..., replace=True)`, só com confirmação do usuário, troca o
+mesmo id e preserva `data/`. O botão entra no app na S45.
+
+1. `data/` é copiada para o staging.
+2. A versão antiga vai para `plugins/.staging/previous/<id>` e a nova é
+   promovida; se falhar, a antiga volta.
+3. A antiga é apagada. Se o app cair entre as duas trocas, ela é devolvida na
+   próxima listagem ou instalação.
+
+As versões não são comparadas: reinstalar ou voltar versão é permitido, e o
+aviso cabe à tela.
 
 ## Desinstalação
 

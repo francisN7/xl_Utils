@@ -16,6 +16,7 @@ from plugin_helpers import MAIN_PY, VALID_MANIFEST, valid_package, write_sidecar
 from xl_utils.core.plugins.errors import InstallError, PackageError, PluginError
 from xl_utils.core.plugins.package import PackageLimits
 from xl_utils.shared.plugins import install as install_module
+from xl_utils.shared.plugins import swap as swap_module
 from xl_utils.shared.plugins.install import (
     install_package,
     list_installed,
@@ -300,3 +301,114 @@ def test_installed_files_keep_main_py(tmp_path: Path) -> None:
     root = tmp_path / "plugins"
     plugin = install_package(package, root=root)
     assert (plugin.path / "lib" / "main.py").read_text(encoding="utf-8") == MAIN_PY
+
+
+def update_setup(tmp_path: Path) -> tuple[Path, Path]:
+    """Instala a 1.0.0 com um dado aprendido e devolve a raiz e a 2.0.0."""
+    root = tmp_path / "plugins"
+    install_package(installable(tmp_path), root=root)
+    (root / "autor.teste" / "data" / "aprendido.txt").write_text("guardado")
+    newer = VALID_MANIFEST.replace('version = "1.0.0"', 'version = "2.0.0"')
+    return root, installable(tmp_path, manifest=newer)
+
+
+def assert_installed(root: Path, version: str) -> None:
+    [plugin] = scan_installed(root=root).valid
+    assert plugin.version == version
+    assert (plugin.data_dir / "aprendido.txt").read_text() == "guardado"
+    assert not (root / ".staging" / "previous").exists()
+
+
+def test_update_keeps_data(tmp_path: Path) -> None:
+    root, package = update_setup(tmp_path)
+
+    updated = install_package(package, root=root, replace=True)
+
+    assert updated.version == "2.0.0"
+    assert_installed(root, "2.0.0")
+
+
+def test_update_without_replace_is_refused(tmp_path: Path) -> None:
+    root, package = update_setup(tmp_path)
+    with pytest.raises(InstallError) as error:
+        install_package(package, root=root)
+    assert error.value.code == "plugin_duplicate"
+    assert_installed(root, "1.0.0")
+
+
+def test_failed_update_keeps_the_old_version(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, package = update_setup(tmp_path)
+
+    def fail(_staging: Path, _target: Path) -> None:
+        raise OSError("falha simulada")
+
+    monkeypatch.setattr(install_module, "_promote", fail)
+    with pytest.raises(InstallError) as error:
+        install_package(package, root=root, replace=True)
+
+    assert error.value.code == "install_failed"
+    assert_installed(root, "1.0.0")
+
+
+def test_interrupted_update_is_recovered_even_when_old(tmp_path: Path) -> None:
+    root, _package = update_setup(tmp_path)
+    previous = root / ".staging" / "previous"
+    previous.mkdir(parents=True)
+    (root / "autor.teste").rename(previous / "autor.teste")
+    stamp = time.time() - 90_000
+    os.utime(previous, (stamp, stamp))
+
+    assert_installed(root, "1.0.0")
+
+
+def test_leftover_previous_version_is_removed(tmp_path: Path) -> None:
+    root, _package = update_setup(tmp_path)
+    leftover = root / ".staging" / "previous" / "autor.teste"
+    leftover.mkdir(parents=True)
+
+    assert_installed(root, "1.0.0")
+
+
+def test_uninstall_drops_the_leftover_previous_version(tmp_path: Path) -> None:
+    root, _package = update_setup(tmp_path)
+    leftover = root / ".staging" / "previous" / "autor.teste"
+    shutil.copytree(root / "autor.teste", leftover)
+
+    uninstall_plugin("autor.teste", root=root)
+
+    assert scan_installed(root=root).valid == ()
+    assert not (root / "autor.teste").exists()
+
+
+def test_update_survives_a_failed_removal_of_the_old_version(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, package = update_setup(tmp_path)
+
+    def fail(_path: Path) -> None:
+        raise OSError("arquivo preso")
+
+    monkeypatch.setattr(swap_module, "remove_tree", fail)
+
+    updated = install_package(package, root=root, replace=True)
+
+    assert updated.version == "2.0.0"
+    assert (updated.data_dir / "aprendido.txt").read_text() == "guardado"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="symlink exige privilégio no Windows")
+def test_update_refuses_a_linked_target(tmp_path: Path) -> None:
+    root, package = update_setup(tmp_path)
+    real = tmp_path / "fora"
+    (root / "autor.teste").rename(real)
+    (root / "autor.teste").symlink_to(real, target_is_directory=True)
+
+    with pytest.raises(InstallError) as error:
+        install_package(package, root=root, replace=True)
+
+    assert error.value.code == "entry_unsafe"
+    assert (real / "data" / "aprendido.txt").read_text() == "guardado"

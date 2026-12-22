@@ -125,6 +125,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `shared/profiles.py` | apelido e foto locais de cada conta |
 | `shared/plugins/api.py` | API pública do plugin: `PluginRequest`, `PluginResult`, `ReadError` |
 | `shared/plugins/install.py` | instalar, descobrir e remover plugins |
+| `shared/plugins/swap.py` | atualiza o plugin preservando `data/` e recupera troca interrompida |
 | `shared/plugins/loader.py` | importa `lib/` no primeiro Executar |
 | `shared/plugins/ui_bridge.py` | canal `request.ui.ask` entre o `run` e a tela |
 | `shared/plugins/reader.py` | `WorkbookReader`: leitura dos plugins pelo pipeline nativo |

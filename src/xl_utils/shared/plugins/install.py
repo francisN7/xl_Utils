@@ -12,10 +12,8 @@ import importlib.metadata as metadata
 import json
 import os
 import shutil
-import stat
 import time
 import uuid
-from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -44,6 +42,14 @@ from xl_utils.core.plugins.package import (
     verify_sidecar,
 )
 from xl_utils.shared.appdata import app_dir
+from xl_utils.shared.plugins.swap import (
+    PREVIOUS_DIR,
+    data_size,
+    discard_previous,
+    recover,
+    remove_tree,
+    replace_installed,
+)
 
 STAGING_DIR = ".staging"
 STAGING_MAX_AGE = 24 * 60 * 60
@@ -99,8 +105,13 @@ def install_package(
     sidecar: Path | None = None,
     limits: PackageLimits = DEFAULT_LIMITS,
     app_version: str | None = None,
+    replace: bool = False,
 ) -> InstalledPlugin:
-    """Valida, extrai e promove um plugin para ``plugins/<id>/``."""
+    """Valida, extrai e promove um plugin para ``plugins/<id>/``.
+
+    Com ``replace`` (confirmado pelo usuário), troca o mesmo ``id`` já
+    instalado e preserva ``data/``; a versão não é comparada.
+    """
     archive = Path(archive)
     base = Path(root) if root is not None else plugins_root()
     try:
@@ -110,6 +121,8 @@ def install_package(
             "install_failed",
             f"Não foi possível criar a raiz de plugins: {error}",
         ) from error
+    # Antes da limpeza: recupera uma troca interrompida.
+    _recover(base)
     _cleanup_staging(base)
 
     if not archive.is_file():
@@ -126,10 +139,17 @@ def install_package(
     _check_dependencies(info.manifest)
 
     target = base / info.manifest.id
-    if os.path.lexists(target):
+    updating = os.path.lexists(target)
+    if updating and not replace:
         raise InstallError(
             "plugin_duplicate",
             f"Já existe um plugin instalado com id {info.manifest.id}.",
+        )
+    if updating and (
+        target.is_symlink() or _is_junction(target) or not target.is_dir()
+    ):
+        raise InstallError(
+            "entry_unsafe", f"Destino de atualização inválido: {target}."
         )
     _check_path_lengths(target, info, limits)
 
@@ -143,12 +163,16 @@ def install_package(
                 "digest_invalid",
                 "A cópia do pacote não tem o mesmo SHA-256.",
             )
-        _ensure_space(staging, info.total_size)
+        kept = data_size(target) if updating else 0
+        _ensure_space(staging, info.total_size + kept)
         extract_package(copied, staging, info, limits=limits)
         (staging / "data").mkdir()
         _write_record(staging, info, expected, archive.name)
         copied.unlink()
-        _promote(staging, target)
+        if updating:
+            replace_installed(staging, target, _previous_root(base), _promote)
+        else:
+            _promote(staging, target)
         _prune_staging(base)
     except FileExistsError as error:
         shutil.rmtree(staging, ignore_errors=True)
@@ -182,6 +206,13 @@ def uninstall_plugin(plugin_id: str, *, root: Path | None = None) -> None:
     validate_id(plugin_id, source="plugin")
     base = Path(root) if root is not None else plugins_root()
     target = base / plugin_id
+    try:
+        discard_previous(_previous_root(base), plugin_id)
+    except OSError as error:
+        raise InstallError(
+            "install_failed",
+            f"Falha ao remover {plugin_id}: {error}",
+        ) from error
     if target.is_symlink() or _is_junction(target):
         if target.is_symlink() and not target.is_dir():
             os.unlink(target)
@@ -196,7 +227,7 @@ def uninstall_plugin(plugin_id: str, *, root: Path | None = None) -> None:
             f"Destino de desinstalação inválido: {target}.",
         )
     try:
-        shutil.rmtree(target, onexc=_remove_readonly)
+        remove_tree(target)
     except OSError as error:
         raise InstallError(
             "install_failed",
@@ -215,6 +246,7 @@ def scan_installed(
     invalid: list[InvalidPlugin] = []
     if not base.is_dir():
         return ScanResult((), ())
+    _recover(base)
     version = app_version or __version__
     for path in sorted(base.iterdir(), key=lambda item: item.name.casefold()):
         if path.name == STAGING_DIR or not path.is_dir():
@@ -370,12 +402,22 @@ def _promote(staging: Path, target: Path) -> None:
     os.replace(staging, target)
 
 
+def _previous_root(base: Path) -> Path:
+    return base / STAGING_DIR / PREVIOUS_DIR
+
+
+def _recover(base: Path) -> None:
+    recover(base, _previous_root(base))
+
+
 def _cleanup_staging(base: Path) -> None:
     staging = base / STAGING_DIR
     if not staging.is_dir():
         return
     cutoff = time.time() - STAGING_MAX_AGE
     for path in staging.iterdir():
+        if path.name == PREVIOUS_DIR:
+            continue  # pode ser a única cópia; quem apaga é ``recover``
         try:
             if path.is_dir() and path.stat().st_mtime < cutoff:
                 shutil.rmtree(path, ignore_errors=True)
@@ -394,15 +436,3 @@ def _prune_staging(base: Path) -> None:
 def _is_junction(path: Path) -> bool:
     checker = getattr(path, "is_junction", None)
     return bool(checker()) if checker is not None else False
-
-
-def _remove_readonly(
-    function: Callable[..., object],
-    path: str,
-    error: BaseException,
-) -> None:
-    if isinstance(error, PermissionError):
-        os.chmod(path, stat.S_IWRITE)
-        function(path)
-        return
-    raise error
