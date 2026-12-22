@@ -2,7 +2,7 @@
 
 **Porte:** G (classificar de novo na abertura; o `planejador` pode dividir)
 
-**Design:** precisa de galeria (a galeria da S44 está em `artifacts/galeria_s44/index.html`, sem escolhas do dono: código de tela só depois da aprovação)
+**Design:** precisa de galeria (escolhas da S44 abaixo, ainda sem aprovação final; falta desenhar a área livre: código de tela só depois da aprovação)
 
 ## Objetivo
 
@@ -14,11 +14,31 @@ o usuário atualiza um plugin instalado.
 Confirmação de grupos e plugin de exemplo (S46), docs do xl_U-Plugins (S47),
 release (S48).
 
+## Decisão do dono (2026-12-22): telas híbridas
+
+O app oferece as telas prontas **e** uma área livre em que o plugin desenha em
+Flet, herdando tema e largura. Falta um ADR novo (revê o 0023 e complementa o
+0042) e replanejar estas tarefas.
+
+- Área livre: o host dá a moldura (título, cancelar, continuar), a paleta e a
+  largura; o canal, o cancelamento e o `close()` da S44 valem para ela. Cor do
+  plugin vem da paleta recebida, senão não acompanha a troca de tema.
+- Atenção: o plugin passa a depender da versão do Flet (`min_app_version`).
+
+## Escolhas na galeria da S44 (não é a aprovação final)
+
+| Tela | Direção | Textos |
+|---|---|---|
+| Formulário | C, passo dentro da página | “Continuar” e “Cancelar” |
+| Revisão | C, pendências primeiro | “Revisar nomes”, “Continuar” |
+| Grupos (S46) | B, um bloco por grupo | “Não é o mesmo” / “É o mesmo” |
+| Atualizar | A, comparação em tabela | “Atualizar”, “Reinstalar”, “Voltar para a X” |
+
 ## Tarefas
 
 Detalhadas pelo `planejador` na abertura. Começa pelas escolhas da galeria.
 
-1. Ler as escolhas do dono, fechar a galeria e registrar o design (ADR).
+1. ADR do modelo híbrido; galeria da área livre; aprovação final do conjunto.
 2. Ligar `present` da thread do `run` à tela (`controllers/plugins.py`,
    `ui/pages/plugin_tool.py`, `ui/components/tool_run.py`).
 3. Formulário e revisão com 5 mil linhas (medir no Flet antes).
