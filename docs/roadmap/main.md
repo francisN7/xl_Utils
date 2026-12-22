@@ -19,7 +19,8 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S45d | Atualizar plugin no app | — | [ ] |
 | S46 | Confirmação de grupos e plugin de exemplo com as três telas | — | [ ] |
 | S47 | Contrato e docs alinhados com o xl_U-Plugins, já com a 2.3 | — | [ ] |
-| S48 | Página Plugins (versão da API, link, plugin repetido) e release | — | [ ] |
+| S48 | Página Plugins (versão da API, link, plugin repetido) | — | [ ] |
+| S49 | Lançamento de nova versão (release do ciclo 0013; libera o andamento dos plugins novos) | — | [ ] |
 
 ## Backlog
 
