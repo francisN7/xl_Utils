@@ -3,6 +3,7 @@
 import pytest
 from plugin_helpers import VALID_MANIFEST
 
+from xl_utils.core.plugins.api_version import compare_versions
 from xl_utils.core.plugins.errors import ManifestError
 from xl_utils.core.plugins.manifest import (
     MAX_MANIFEST_BYTES,
@@ -353,3 +354,17 @@ def test_icon_with_bad_shape_fails(value: str) -> None:
     with pytest.raises(ManifestError) as error:
         parse_manifest(text)
     assert error.value.code == "manifest_invalid"
+
+
+@pytest.mark.parametrize(
+    ("installed", "incoming", "expected"),
+    [
+        ("1.9.0", "1.10.0", "newer"),
+        ("1.0.0", "1.0.0", "same"),
+        ("2.0.0", "1.9.9", "older"),
+    ],
+)
+def test_compare_versions_uses_numbers(
+    installed: str, incoming: str, expected: str
+) -> None:
+    assert compare_versions(installed, incoming) == expected

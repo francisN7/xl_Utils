@@ -6,7 +6,7 @@ Não importa a validação do manifesto: é a base da cadeia de módulos.
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, Literal
 
 from xl_utils.core.plugins.errors import ManifestError
 
@@ -62,3 +62,14 @@ def parse_semver(
         )
     major, minor, patch = (int(part) for part in match.groups())
     return major, minor, patch
+
+
+def compare_versions(
+    installed: str, incoming: str
+) -> Literal["newer", "same", "older"]:
+    """Diz como a versão do pacote se situa em relação à instalada."""
+    current = parse_semver(installed, field="version", source="instalada")
+    offered = parse_semver(incoming, field="version", source="pacote")
+    if offered == current:
+        return "same"
+    return "newer" if offered > current else "older"

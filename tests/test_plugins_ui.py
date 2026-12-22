@@ -28,6 +28,7 @@ from xl_utils.shared.plugins.install import scan_installed
 from xl_utils.shared.plugins.loader import MODULE_PREFIX, PluginLoader
 from xl_utils.shared.progress import NullReporter
 from xl_utils.ui import theme
+from xl_utils.ui.components import plugin_cards
 from xl_utils.ui.pages.plugin_tool import build_plugin_page
 from xl_utils.ui.pages.plugins import PluginsPage
 
@@ -667,3 +668,55 @@ def test_page_of_a_plugin_that_vanished_is_aborted_on_read(tmp_path: Path) -> No
     area.read()
 
     assert area.open_page(plugin.id) is None
+
+
+def _texts(control: object) -> list[str]:
+    found: list[str] = []
+    if isinstance(control, ft.Text):
+        found.append(str(control.value))
+    for child in getattr(control, "controls", None) or []:
+        found.extend(_texts(child))
+    content = getattr(control, "content", None)
+    if content is not None:
+        found.extend(_texts(content))
+    return found
+
+
+@pytest.mark.parametrize(
+    ("version", "title", "verb", "warning"),
+    [
+        ("2.0.0", "Atualizar Plugin de Teste?", "Atualizar", ""),
+        ("1.0.0", "Reinstalar Plugin de Teste?", "Reinstalar", "já está instalada"),
+        (
+            "0.9.0",
+            "Voltar para uma versão mais antiga?",
+            "Voltar para a 0.9.0",
+            "⚠ A versão 0.9.0 é mais antiga",
+        ),
+    ],
+)
+def test_update_dialog_three_cases(
+    tmp_path: Path, version: str, title: str, verb: str, warning: str
+) -> None:
+    installed = installed_plugin(tmp_path / "plugins")
+    package = valid_package(
+        tmp_path / "plugin.tar.xz",
+        manifest=VALID_MANIFEST.replace('"1.0.0"', f'"{version}"'),
+    )
+    write_sidecar(package)
+    info = PluginsPage(root=tmp_path / "plugins").prepare(package)
+
+    dialog = plugin_cards.update_dialog(
+        installed, info, width=400, on_confirm=lambda: None, on_cancel=lambda: None
+    )
+
+    texts = _texts(dialog.content)
+    assert _texts(dialog.title) == [title]
+    assert isinstance(dialog.actions[1], ft.FilledButton)
+    assert dialog.actions[1].content == verb
+    assert any("(data/) são mantidos" in text for text in texts)
+    assert version in texts
+    if warning:
+        assert any(warning in text for text in texts)
+    else:
+        assert not any("⚠" in text for text in texts)

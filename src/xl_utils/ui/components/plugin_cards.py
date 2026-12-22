@@ -11,6 +11,7 @@ from pathlib import Path
 
 import flet as ft
 
+from xl_utils.core.plugins.api_version import compare_versions
 from xl_utils.core.plugins.package import PackageInfo
 from xl_utils.core.plugins.page import describe_permissions
 from xl_utils.shared.plugins.install import InstalledPlugin
@@ -219,6 +220,103 @@ def install_dialog(
             ft.FilledButton("Instalar", on_click=lambda _event: on_confirm()),
         ],
         actions_alignment=ft.MainAxisAlignment.END,
+    )
+
+
+def update_dialog(
+    installed: InstalledPlugin,
+    info: PackageInfo,
+    *,
+    width: int,
+    on_confirm: Callable[[], None],
+    on_cancel: Callable[[], object],
+) -> ft.AlertDialog:
+    """Compara o plugin instalado com o pacote antes de trocar o código."""
+    old = installed.manifest
+    new = info.manifest
+    change = compare_versions(installed.version, new.version)
+    title, verb = {
+        "newer": (f"Atualizar {installed.name}?", "Atualizar"),
+        "same": (f"Reinstalar {installed.name}?", "Reinstalar"),
+        "older": (
+            "Voltar para uma versão mais antiga?",
+            f"Voltar para a {new.version}",
+        ),
+    }[change]
+    body: list[ft.Control] = []
+    if change == "same":
+        body.append(
+            ft.Text(
+                f"A versão {new.version} já está instalada. "
+                "O código será copiado de novo.",
+                size=theme.FONT_SM,
+            )
+        )
+    elif change == "older":
+        body.append(
+            ft.Text(
+                f"⚠ A versão {new.version} é mais antiga que a instalada "
+                f"({installed.version}). Ela pode não entender os dados "
+                "gravados pela mais nova.",
+                size=theme.FONT_SM,
+                color=theme.palette.RED,
+            )
+        )
+    body.extend(
+        [
+            _compare_row("", "Instalada", "Do pacote", bold=True),
+            _compare_row("Versão", installed.version, new.version),
+            _compare_row(
+                "Autor",
+                _authors(old.authors if old else ()),
+                _authors(new.authors),
+            ),
+            _compare_row("API", installed.api_label, new.api_label),
+            _compare_row(
+                "Acesso",
+                ", ".join(describe_permissions(old.permissions))
+                if old
+                else "manifesto indisponível",
+                ", ".join(describe_permissions(new.permissions)),
+            ),
+            ft.Text(
+                "Os dados que o plugin guardou (data/) são mantidos.",
+                size=theme.FONT_SM,
+            ),
+        ]
+    )
+    return ft.AlertDialog(
+        modal=True,
+        title=ft.Text(title),
+        content=ft.Container(
+            content=ft.Column(
+                controls=body, spacing=8, tight=True, scroll=ft.ScrollMode.AUTO
+            ),
+            width=width,
+        ),
+        actions=[
+            ft.TextButton("Cancelar", on_click=lambda _event: on_cancel()),
+            ft.FilledButton(verb, on_click=lambda _event: on_confirm()),
+        ],
+        actions_alignment=ft.MainAxisAlignment.END,
+    )
+
+
+def _authors(authors: tuple[str, ...]) -> str:
+    return ", ".join(authors) or "—"
+
+
+def _compare_row(label: str, old: str, new: str, *, bold: bool = False) -> ft.Control:
+    """Linha da comparação: textos que quebram, o que ``DataTable`` não faz."""
+    weight = ft.FontWeight.BOLD if bold else None
+    return ft.Row(
+        controls=[
+            ft.Text(label, size=theme.FONT_SM, weight=ft.FontWeight.BOLD, width=64),
+            ft.Text(old, size=theme.FONT_SM, weight=weight, expand=True),
+            ft.Text(new, size=theme.FONT_SM, weight=weight, expand=True),
+        ],
+        spacing=10,
+        vertical_alignment=ft.CrossAxisAlignment.START,
     )
 
 
