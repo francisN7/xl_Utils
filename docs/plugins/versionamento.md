@@ -40,7 +40,7 @@ adaptação. A minor vai entre aspas: `2.1` sem aspas é recusado.
 | `2` | contrato da API 2 (`request.reader`) |
 | `"2.1"` | `[ui] first_sheet_only` |
 | `"2.2"` | `[ui] icon` (ícone do cartão no Início) |
-| `"2.3"` | `request.ui`: telas no meio da execução (ADR 0042) |
+| `"2.3"` | `request.ui`: telas no meio da execução (ADRs 0042 e 0043) |
 
 A API 1 (sem `reader`) foi aposentada: o motivo aparece na área Plugins e no
 `check`.

@@ -1,6 +1,7 @@
-"""Telas que um plugin pede no meio do ``run`` e as respostas (ADR 0042).
+"""Telas que um plugin pede no meio do ``run`` e as respostas (ADRs 0042 e 0043).
 
-São só dados validados: quem desenha é o host. Os valores de célula nunca
+As telas prontas são só dados validados, que o host desenha; na área livre
+(``custom_screen``) o plugin desenha o miolo. Os valores de célula nunca
 entram em mensagem de erro nem em ``repr``.
 """
 
@@ -11,6 +12,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Literal
 
+from xl_utils.core.plugins.custom_screen import CustomAnswer, CustomScreen
 from xl_utils.core.plugins.errors import PluginError
 
 FieldKind = Literal["text", "int", "bool", "choice"]
@@ -183,8 +185,8 @@ class GroupsAnswer:
         object.__setattr__(self, "decisions", tuple(self.decisions))
 
 
-Screen = FormScreen | ReviewScreen | GroupsScreen
-Answer = FormAnswer | ReviewAnswer | GroupsAnswer
+Screen = FormScreen | ReviewScreen | GroupsScreen | CustomScreen
+Answer = FormAnswer | ReviewAnswer | GroupsAnswer | CustomAnswer
 
 
 def check_answer(screen: Screen, answer: object) -> None:
@@ -195,6 +197,8 @@ def check_answer(screen: Screen, answer: object) -> None:
         _check_review(screen, answer)
     elif isinstance(screen, GroupsScreen) and isinstance(answer, GroupsAnswer):
         _check_groups(screen, answer)
+    elif isinstance(screen, CustomScreen) and isinstance(answer, CustomAnswer):
+        return  # o conteúdo é do plugin: ``read`` já o validou
     else:
         raise _answer_error("o tipo da resposta não é o da tela")
 

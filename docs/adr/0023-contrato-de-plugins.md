@@ -3,6 +3,8 @@
 - **Status:** aceita; API 1 substituída pela [ADR 0028](0028-api-2-reader.md)
 - **Data:** 2026-11-11
 - **Sessão:** S13
+- **Revisão (S45a):** a [0043](0043-telas-hibridas-de-plugin.md) aceita Flet do
+  plugin na área livre de `request.ui`.
 
 ## Contexto
 

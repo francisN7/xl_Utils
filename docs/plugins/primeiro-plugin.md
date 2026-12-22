@@ -78,8 +78,8 @@ def run(request: PluginRequest) -> PluginResult:
 Leia planilhas sempre por `request.reader`: ele usa o pipeline das ferramentas
 nativas e aceita `.xlsx`, `.xls`, `.csv`, `.html` e arquivos abertos do Drive.
 
-Regras da função: um parâmetro posicional, nada de Flet, `print`, diálogo ou
-`sys.exit`. Devolva `PluginResult`; exceções viram erro na tela e no
+Regras da função: um parâmetro posicional, nada de Flet (fora a área livre de
+`request.ui`), `print`, diálogo ou `sys.exit`. Devolva `PluginResult`; exceções viram erro na tela e no
 diagnóstico. Veja [`api.md`](api.md).
 
 ## 4. Empacotar e instalar

@@ -5,10 +5,10 @@
 ## Sessão
 
 - **Última concluída:** S44 — canal plugin ↔ tela e atualização de plugin
-- **Próxima:** S45 — formulário, revisão e atualizar no app (`docs/sessions/S45-formulario-e-revisao.md`)
+- **Próxima:** S45a — telas híbridas: contrato, medição e design (`docs/sessions/S45a-telas-hibridas.md`)
 - **Ciclo:** 0013 — API e contrato de plugins (0012 em `docs/roadmap/0012-backlog-e-release-0-5-0.md`)
-- **Retorno:** `cb36860` — docs: planeja o ciclo 0013 (último antes da S44)
-- **Decisões:** ADRs 0015–0042 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a). **Em aberto:** escolhas da galeria S44 (dono).
+- **Retorno:** `9e602e4` — S44: registra telas híbridas e as escolhas da galeria na S45
+- **Decisões:** ADRs 0015–0042 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a). **Em aberto:** telas híbridas (falta ADR) e aprovação final da galeria, com a área livre (dono).
 
 ## Pronto
 
@@ -16,7 +16,7 @@
 
 ## Próximo passo
 
-Dono: escolher na galeria `artifacts/galeria_s44/index.html` (fora do Git); depois, executar a S45. Dono: reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills; Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR). Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono: conferir no Pages `ajuda.html`, home, privacidade e o link do Sobre; login no artefato limpo.
+Planejar e executar a S45; escolhas da galeria S44 registradas na spec, sem aprovação final. Dono: reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills; Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR). Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono: conferir no Pages `ajuda.html`, home, privacidade e o link do Sobre; login no artefato limpo.
 
 ## Arquivos-chave
 

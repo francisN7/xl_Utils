@@ -1,7 +1,7 @@
 """Canal entre o ``run`` do plugin e a tela do host (ADR 0042).
 
-``ask`` bloqueia a thread do ``run`` até o host responder, fechar a tela ou a
-execução ser cancelada. Não importa ``api.py`` (que importa este módulo).
+``ask`` bloqueia a thread do ``run`` até o host responder, falhar, fechar a tela
+ou a execução ser cancelada. Não importa ``api.py`` (que importa este módulo).
 """
 
 from __future__ import annotations
@@ -28,7 +28,10 @@ class PluginUI(Protocol):
 
 
 class PendingAsk:
-    """Pergunta aberta: o host chama ``answer`` ou ``close``, de qualquer thread."""
+    """Pergunta aberta: o host chama ``answer``, ``fail`` ou ``close``.
+
+    Vale de qualquer thread.
+    """
 
     def __init__(self, screen: Screen, token: CancelToken) -> None:
         self._screen = screen
@@ -36,6 +39,7 @@ class PendingAsk:
         self._lock = threading.Lock()
         self._done = threading.Event()
         self._answer: Answer | None = None
+        self._error: PluginError | None = None
         self._concluded = False
 
     @property
@@ -55,6 +59,14 @@ class PendingAsk:
         check_answer(self._screen, answer)
         self._settle(answer)
 
+    def fail(self, error: PluginError) -> None:
+        """A tela falhou: ``ask`` levanta ``error``, sem cancelar a execução.
+
+        Depois da primeira conclusão não tem efeito.
+        """
+        if self._conclude(None, error):
+            self._done.set()
+
     def close(self) -> None:
         """Tela fechada sem resposta: cancela a execução.
 
@@ -71,17 +83,22 @@ class PendingAsk:
         if self._conclude(answer):
             self._done.set()
 
-    def _conclude(self, answer: Answer | None) -> bool:
+    def _conclude(
+        self, answer: Answer | None, error: PluginError | None = None
+    ) -> bool:
         """Registra a primeira conclusão; diz se foi esta chamada."""
         with self._lock:
             if self._concluded:
                 return False
             self._concluded = True
             self._answer = answer
+            self._error = error
             return True
 
     def _wait(self) -> Answer:
         self._done.wait()
+        if self._error is not None:
+            raise self._error
         if self._answer is None:
             raise AskCancelled("Execução cancelada pelo usuário.")
         return self._answer

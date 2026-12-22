@@ -27,7 +27,7 @@ consequências; ele não muda depois de aceito (adendos entram no próprio ADR).
 | [0020](0020-arquivo-do-historico.md) | Histórico em texto, uma página por ciclo | Substituída pela 0022 |
 | [0021](0021-instalador-windows.md) | Instalador Windows com PyInstaller e Inno Setup (adendo S23b: build no CI) | Aceita |
 | [0022](0022-ciclos-no-roadmap.md) | Ciclos fechados no roadmap, sem pasta `history` | Aceita |
-| [0023](0023-contrato-de-plugins.md) | Contrato de plugins e pacote `.tar.xz` | Aceita; API 1 substituída pela 0028 |
+| [0023](0023-contrato-de-plugins.md) | Contrato de plugins e pacote `.tar.xz` | Aceita; API 1 substituída pela 0028; Flet revisto na 0043 |
 | [0024](0024-carregamento-sob-demanda.md) | Plugin importado só na primeira execução | Aceita |
 | [0025](0025-seletor-de-arquivos.md) | Seletor do Drive em Flet; local no nativo | Aceita; seletor do Drive substituído pela 0026 |
 | [0026](0026-drive-sem-consentimento.md) | Picker JS no navegador com o token do login | Aceita |
@@ -47,6 +47,7 @@ consequências; ele não muda depois de aceito (adendos entram no próprio ADR).
 | [0040](0040-design-converter-pdf-xlsx.md) | Design do Converter PDF para XLSX e ferramentas em ordem alfabética | Aceita |
 | [0041](0041-motor-de-ocr.md) | Motor de OCR: tesserocr e tessdata_best no pacote | Aceita |
 | [0042](0042-telas-de-plugin-e-atualizacao.md) | Telas declarativas de plugin (API 2.3) e atualização | Aceita |
+| [0043](0043-telas-hibridas-de-plugin.md) | Telas híbridas de plugin: prontas e área livre | Aceita |
 
 ## Como ler
 

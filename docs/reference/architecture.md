@@ -87,6 +87,7 @@ verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
 | `core/plugins/archive.py` | leitura do `.tar.xz` em streaming: inspeção e extração | `PackageInfo`, `inspect_package`, `extract_package` |
 | `core/plugins/build.py` | empacota a pasta de origem com sidecar | `build_package` |
 | `core/plugins/screens.py` | telas de plugin e respostas, com validação | `FormScreen`, `ReviewScreen`, `GroupsScreen`, `check_answer` |
+| `core/plugins/custom_screen.py` | área livre desenhada pelo plugin (ADR 0043) | `CustomScreen`, `CustomView`, `CustomAnswer`, `ScreenContext` |
 | `core/plugins/page.py` | página declarativa | `PageSpec`, `validate`, `coerce`, `describe_permissions` |
 | `core/plugins/errors.py` | erros do contrato | `PluginError`, `ManifestError`, `PackageError`, `InstallError` |
 | `core/plugins/naming.py` | nomes reservados do Windows (pacote e id) | `WINDOWS_RESERVED`, `is_windows_reserved` |

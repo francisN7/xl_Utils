@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 import threading
+from functools import partial
 
 import pytest
 
+from xl_utils.core.plugins.custom_screen import (
+    CustomAnswer,
+    CustomScreen,
+    CustomView,
+)
 from xl_utils.core.plugins.errors import PluginError
 from xl_utils.core.plugins.screens import FormAnswer, FormField, FormScreen
 from xl_utils.shared.plugins.ui_bridge import (
@@ -43,6 +49,8 @@ class Run:
                 self.results.append(self._bridge.ask(SCREEN))
         except AskCancelled as error:
             self.cancelled_on_wake = self.token.cancelled
+            self.results.append(error)
+        except PluginError as error:
             self.results.append(error)
 
     def shown(self) -> PendingAsk:
@@ -119,3 +127,52 @@ def test_scripted_ui_answers_in_order_cancels_and_runs_out() -> None:
         ui.ask(SCREEN)
     assert error.value.code == "answers_missing"
     assert len(ui.screens) == 3
+
+
+def test_fail_wakes_the_run_with_the_error_without_cancelling() -> None:
+    run = Run()
+    pending = run.shown()
+    error = PluginError("screen_failed", "A tela do plugin falhou.")
+    pending.fail(error)
+    pending.answer(FormAnswer({"a": "tarde"}))
+    run.join()
+    assert run.results == [error]
+    assert not run.token.cancelled
+
+
+def test_fail_after_the_answer_has_no_effect() -> None:
+    run = Run()
+    pending = run.shown()
+    answer = FormAnswer({"a": "1"})
+    pending.answer(answer)
+    pending.fail(PluginError("screen_failed", "tarde"))
+    run.join()
+    assert run.results == [answer]
+
+
+def test_scripted_custom_screen_keeps_the_value_out_of_repr() -> None:
+    screen = CustomScreen("Área", lambda _context: CustomView(None, lambda: None))
+    answer = CustomAnswer("valor de celula")
+    assert ScriptedUI([answer]).ask(screen) is answer
+    assert "celula" not in repr(answer)
+
+
+def test_scripted_custom_screen_rejects_another_answer_type() -> None:
+    screen = CustomScreen("Área", lambda _context: CustomView(None, lambda: None))
+    with pytest.raises(PluginError) as error:
+        ScriptedUI([FormAnswer({})]).ask(screen)
+    assert error.value.code == "answer_invalid"
+
+
+@pytest.mark.parametrize(("title", "build"), [(" ", print), ("Área", None)])
+def test_bad_custom_screen_fails(title: str, build: object) -> None:
+    with pytest.raises(PluginError) as error:
+        CustomScreen(title, build)  # pyright: ignore[reportArgumentType]  # inválido
+    assert error.value.code == "screen_invalid"
+
+
+def test_custom_screen_and_view_keep_cell_values_out_of_repr() -> None:
+    screen = CustomScreen("Área", partial(print, ["valor de celula"]))
+    view = CustomView(["valor de celula"], partial(str, "valor de celula"))
+    assert "celula" not in repr(screen)
+    assert "celula" not in repr(view)

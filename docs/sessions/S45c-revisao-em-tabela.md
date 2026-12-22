@@ -1,0 +1,37 @@
+# S45c — Revisão em tabela
+
+**Porte:** M (a confirmar na abertura)
+
+**Design:** aplica o aprovado (conjunto da S45a; sem aprovação, o código de tela não começa)
+
+## Objetivo
+
+No app, o plugin abre a revisão com 5 mil linhas, com busca, filtro e ação em lote, e recebe a resposta.
+
+## Fora de escopo
+
+Grupos (S46) e atualizar plugin (S45d).
+
+## Tarefas
+
+Detalhadas pelo `planejador` na abertura. Pontos de partida:
+
+1. Regra de pendência no contrato; proposta: `pending=(coluna choice editável, valor)`; filtros e lote saem das `choices`.
+2. Tela aprovada, com a forma de tabela que a medição da S45a sustentar.
+
+## Aceite
+
+- [ ] 5 mil linhas sem travar
+- [ ] nenhum valor de célula vai para o log
+
+## Orçamento de contexto (~1000 linhas, ponto de partida)
+
+ADRs 0042 e 0043, `core/plugins/screens.py`, `ui/components/preview_table.py`, medição em `artifacts/spike_s45/`.
+
+## Riscos
+
+Desempenho da tabela editável no Flet.
+
+## Próximo depois desta
+
+S45d — atualizar plugin no app.

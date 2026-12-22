@@ -3,7 +3,8 @@
 O plugin não desenha a tela. O manifesto declara **quais arquivos** e **quais
 opções** a ferramenta aceita, e o host monta a página com o mesmo `ToolLayout`
 das ferramentas nativas. Isso mantém tema, espaçamento, prévia, log e
-salvamento consistentes, e evita acoplar o plugin à versão do Flet.
+salvamento consistentes, e evita acoplar o plugin à versão do Flet. A exceção é
+a área livre de `request.ui` (ADR 0043, em [`api.md`](api.md)).
 
 ## O que o host monta
 
@@ -172,7 +173,7 @@ abas marcadas e `request.options` chega como
 
 ## O que não existe na API 2
 
-- Controles Flet personalizados.
+- Controles Flet personalizados na página (só na área livre de `request.ui`).
 - Opções condicionais, visibilidade dinâmica ou dependência entre campos.
 - Filtros de extensão por slot, arrastar e soltar ou múltiplos slots do mesmo
   tipo.
