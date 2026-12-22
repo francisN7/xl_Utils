@@ -49,7 +49,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S45d-atualizar-plugin.md`](sessions/S45d-atualizar-plugin.md) |
+| ler a spec da próxima sessão | [`sessions/S46-confirmacao-de-grupos.md`](sessions/S46-confirmacao-de-grupos.md) |
 | ver a medição da reconstrução de tabela (spike S42b) | [`reference/spike-s42b-tabela.md`](reference/spike-s42b-tabela.md) |
 
 ## Por seção (atalho)

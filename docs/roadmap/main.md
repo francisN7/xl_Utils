@@ -16,7 +16,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S45a | ADR 0043, contrato da área livre (`CustomScreen`) e design das telas de plugin aprovado | Testes do contrato, medição de 5 mil linhas no desktop e web, aprovação do dono na galeria | [x] |
 | S45b | Formulário e área livre no app; plugins na barra lateral com marca de pergunta esperando | Testes com thread e loop real, conferência no `--web` e fechamento no desktop; área livre e fechamento pelo X no executável conferidos pelo dono | [x] |
 | S45c | Revisão em tabela para plugins (busca, filtros, lote, 50 por página) e `pending` no contrato | Testes da regra e da tela; 5 mil linhas no `--web`; galeria aprovada pelo dono (ADR 0043) | [x] |
-| S45d | Atualizar plugin no app | — | [ ] |
+| S45d | Atualizar plugin no app pelo “Instalar plugin”, com comparação e bloqueio do plugin em uso | Testes da comparação, do diálogo e do fluxo; conferência no `--web` | [x] |
 | S46 | Confirmação de grupos e plugin de exemplo com as três telas | — | [ ] |
 | S47 | Contrato e docs alinhados com o xl_U-Plugins, já com a 2.3 | — | [ ] |
 | S48 | Página Plugins (versão da API, link, plugin repetido) | — | [ ] |
@@ -36,7 +36,7 @@ O que falta para o objetivo do ciclo 0013.
 | 1 | Telas extras para plugins: a API deixa o plugin perguntar ao usuário no meio da execução (formulário, revisão em tabela e confirmação de grupos) e atualizar sem perder `data/` ([detalhes](#telas-extras-para-plugins)) (pedido do dono, 2026-12-22; o Deduplicar clientes do xl_U-Plugins depende disto) → S44–S46 | alto | alto | — |
 | 2 | Sessão conjunta xl_Utils + xl_U-Plugins para alinhar o contrato de plugins e deixar as docs dos dois repositórios em conformidade com o código ([detalhes](#contrato-de-plugins-sessão-conjunta)) (pedido do dono, 2026-12-15, visto na S06 do xl_U-Plugins) → S47 | alto | médio | — |
 | 3 | Página Plugins mostra a versão atual da API de plugins e um link para a orientação de como criar plugins (pedido do dono, 2026-12-11; é mudança visual, pede galeria) → S48 | médio | baixo | — |
-| 4 | Instalar plugin repetido mostra o código cru: “Não foi possível instalar: plugin_duplicate: Já existe…” (`ui/pages/plugins.py`, `_install_async`/`_fail`; visto na S41f) → S48 | baixo | baixo | — |
+| 4 | Instalar plugin repetido mostra o código cru (desde a S45d, só quando o instalado está ilegível): “Não foi possível instalar: plugin_duplicate: Já existe…” (`ui/pages/plugins.py`, `_install_async`/`_fail`; visto na S41f) → S48 | baixo | baixo | — |
 
 #### Contrato de plugins: sessão conjunta
 
@@ -141,6 +141,10 @@ pelo dono em 2026-12-22.
 | **[0016, saúde do código]** Teste de desempenho das ferramentas nativas: medir, ver o que pode rodar melhor e mais rápido e separar o que é erro nosso do que é limite do Python (pedido do dono, 2026-12-11) | alto | médio | — |
 | **[0016, saúde do código]** Arquivos e docs com mais de 500 linhas: listar e ver caso a caso se dá para resumir (docs), refatorar ou dividir melhor as responsabilidades, só se não aumentar a complexidade, porque o objetivo é facilitar a manutenção. Contar também linhas longas demais: juntar texto em linhas enormes para baixar a contagem é trapaça (pedido do dono, 2026-12-11) | médio | médio | — |
 | **[0016, saúde do código]** Conferir se há quebra das regras de código, arquitetura e design (`docs/rules/`), como imports cíclicos e excesso de abstração (pedido do dono, 2026-12-11) | médio | médio | — |
+| **[0014, acabamento]** Atualizar um plugin instalado mas ilegível (ex.: feito para a API 1): hoje o pacote novo é recusado e é preciso apagar a pasta à mão; falta desenho do caso (dono, 2026-12-22, na S45d) | baixo | médio | galeria |
+| **[0014, erros de tela]** Página Plugins a 600×700 (`--web`): o cabeçalho quebra uma letra por linha e “Instalar plugin” e os cartões somem; a 1211 px a descrição já fica em coluna estreita (`ui/pages/plugins.py`, `_build_list`; visto na S45d) | médio | baixo | — |
+| **[0014, erros de tela]** Plugin executando: o selo do topo segue “Pronto” enquanto o resultado diz “Executando…” (visto na S45d) | baixo | baixo | — |
+| **[0014, acabamento]** Diálogo “Voltar para uma versão mais antiga?” não diz o nome do plugin (texto aprovado no ADR 0043; visto na S45d) | baixo | baixo | dono (texto) |
 | **[estacionado]** Converter PDF para XLSX: tabela **sem grade** com célula muito longa não vira tabela, vai tudo para a aba `TEXTO`. Caso de teste proposital: na vida real planilhas costumam ter grade, então pode nem ser necessário. Ver depois se dá para resolver ou se é limitação real ([detalhes](#tabela-sem-grade-com-célula-longa)) | baixo | alto | — |
 | Revisão de plugin a 500 px com linhas marcadas: a faixa de lote e os filtros deixam pouca altura para a tabela. Tentar corrigir, por exemplo rolando o passo inteiro no modo de blocos, sem perder o foco da busca (`ui/components/plugin_review.py`, `plugin_step.py`; visto na S45c, `--web`) | baixo | baixo | S45c |
 

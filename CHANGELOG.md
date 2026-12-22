@@ -15,6 +15,8 @@ decisões nos ADRs.
 - Um plugin pode pedir a **revisão de uma tabela** antes de gravar: busca,
   filtros com contagem, edição na própria linha e mudança de várias linhas de
   uma vez, em páginas de 50.
+- **Atualizar um plugin** sem perder os dados dele: instalar o pacote de um
+  plugin que já existe mostra a versão instalada ao lado da nova antes de trocar.
 
 ## v0.5.0 — 2026-12-11
 

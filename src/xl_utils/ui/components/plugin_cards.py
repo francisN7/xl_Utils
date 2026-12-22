@@ -288,10 +288,10 @@ def update_dialog(
     return ft.AlertDialog(
         modal=True,
         title=ft.Text(title),
+        # Rola o diálogo todo: ``scroll`` na coluna esticaria a caixa até o fim.
+        scrollable=True,
         content=ft.Container(
-            content=ft.Column(
-                controls=body, spacing=8, tight=True, scroll=ft.ScrollMode.AUTO
-            ),
+            content=ft.Column(controls=body, spacing=8, tight=True),
             width=width,
         ),
         actions=[

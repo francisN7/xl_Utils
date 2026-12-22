@@ -305,6 +305,8 @@ class PluginsPage:
             return
         finally:
             self._set_busy(False, "")
+        # Conferido: cancelar o diálogo não deixa o aviso de andamento na tela.
+        self._ok("")
         self._confirm(path, info)
 
     def _confirm(self, archive: Path, info: PackageInfo) -> None:

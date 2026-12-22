@@ -18,8 +18,9 @@ SemVer `MAJOR.MINOR.PATCH`, sem pré-release nem build nesta versão:
 - `MAJOR`: mudança que quebra quem depende do plugin.
 
 O host exibe a versão e o `install.json` a registra. Duas versões do mesmo `id`
-não convivem: instalar de novo é recusado; desinstale antes de trocar (a área
-“Plugins” faz instalar e remover).
+não convivem: instalar um pacote de `id` já instalado, na área “Plugins”, compara
+as duas e, com a confirmação do usuário, troca o código e mantém `data/`
+([atualização](pacote.md#atualização)).
 
 ## `api_version`
 

@@ -127,7 +127,10 @@ descoberta lê `plugin.toml`.
 ## Atualização
 
 `install_package(..., replace=True)`, só com confirmação do usuário, troca o
-mesmo id e preserva `data/`. O botão entra no app na S45.
+mesmo id e preserva `data/`. No app, “Instalar plugin” com um id já instalado
+abre a comparação “Instalada” × “Do pacote” (também para reinstalar ou voltar a
+uma versão antiga, com aviso). Plugin executando, salvando ou escolhendo arquivo
+não é atualizado; plugin ilegível continua recusado.
 
 1. `data/` é copiada para o staging.
 2. A versão antiga vai para `plugins/.staging/previous/<id>` e a nova é
