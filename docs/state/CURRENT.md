@@ -5,10 +5,10 @@
 ## Sessão
 
 - **Última concluída:** S43 — lançamento da 0.5.0
-- **Próxima:** nenhuma definida; sem spec até o dono escolher o tema do ciclo 0013
-- **Ciclo:** 0013 — tema a definir (0012 em `docs/roadmap/0012-backlog-e-release-0-5-0.md`)
+- **Próxima:** S44 — telas de plugin: galeria, canal e atualização (`docs/sessions/S44-telas-de-plugin-canal.md`)
+- **Ciclo:** 0013 — API e contrato de plugins (0012 em `docs/roadmap/0012-backlog-e-release-0-5-0.md`)
 - **Retorno:** `abe78ff` — S42f: encerramento (último antes da S43)
-- **Decisões:** ADRs 0015–0041 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a). **Em aberto:** tema do ciclo 0013.
+- **Decisões:** ADRs 0015–0041 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0038 S41a). **Em aberto:** nada.
 
 ## Pronto
 
@@ -16,7 +16,7 @@
 
 ## Próximo passo
 
-Dono: escolher o tema do ciclo 0013 (itens em **Sem ordem definida** de `docs/roadmap/main.md`). Dono: reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills; Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR). Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono: conferir no Pages `ajuda.html`, home, privacidade e o link do Sobre; login no artefato limpo.
+Executar a S44 (ciclos 0014–0016 já agrupados em `docs/roadmap/main.md`). Dono: reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills; Dono: conferir Copiar log/diagnóstico no desktop (clipboard do Flet; no `--web` do painel interno avisou “Não foi possível copiar.”). Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR). Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”; Vínculo e `_molde` com `"2.2"` + `first_sheet_only` e `icon`. Dono: conferir no Pages `ajuda.html`, home, privacidade e o link do Sobre; login no artefato limpo.
 
 ## Arquivos-chave
 
