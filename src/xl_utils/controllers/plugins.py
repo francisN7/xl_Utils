@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -79,11 +79,13 @@ def execute_plugin(
     token: CancelToken,
     app_version: str,
     present: Present | None = None,
+    on_rows: Callable[[int], None] | None = None,
 ) -> PluginOutcome:
     """Importa o plugin (uma vez) e chama ``run`` fora da UI thread.
 
     ``present`` desenha as telas pedidas por ``request.ui``; sem ele, ``ask``
-    falha. Cancelar uma tela encerra a execução sem resultado.
+    falha. Cancelar uma tela encerra a execução sem resultado. ``on_rows`` recebe
+    o total de linhas lidas dos arquivos da tela.
     """
     loaded = loader.load(plugin)
     selection = {path: tuple(names) for path, names in sheets.items()}
@@ -96,6 +98,7 @@ def execute_plugin(
             log=log,
             progress=progress,
             first_sheet_only=_first_sheet_only(plugin),
+            on_rows=on_rows,
         ),
         options=dict(options),
         log=log,

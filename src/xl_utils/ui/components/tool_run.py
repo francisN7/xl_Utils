@@ -30,6 +30,15 @@ RunHandler = Callable[
 NO_RESULT = "A ferramenta terminou sem resultado"
 
 
+class RunFailure(Exception):
+    """Falha com título e texto prontos para o usuário; oferece executar de novo."""
+
+    def __init__(self, title: str, detail: str) -> None:
+        super().__init__(f"{title}: {detail}")
+        self.title = title
+        self.detail = detail
+
+
 class RunController:
     """Executar e Cancelar: o handler roda fora da UI e o log final no loop."""
 
@@ -89,6 +98,11 @@ class RunController:
         )
         self._host.result.start_progress(len(self._host.state.files))
         self._host.busy.set("run")
+
+    def abort(self) -> None:
+        """Cancela a execução sem tocar na tela (app fechando, página descartada)."""
+        if self._token is not None:
+            self._token.cancel()
 
     def _cancel_clicked(self, _event=None) -> None:
         """Pede a parada cooperativa; o item em curso termina antes.
@@ -180,6 +194,12 @@ class RunController:
         except InputError as error:
             failure = error
             self._fail(error, "Confira a seleção")
+        except RunFailure as error:
+            failure = error
+            self._host.state.error = str(error)
+            self._host.state.error_detail = traceback.format_exc()
+            self._host.result.set_error(error.title, error.detail, retry=True)
+            log.error(str(error))
         except Exception as error:  # mostra qualquer falha na UI
             failure = error
             self._fail(error, "Falha inesperada", include_type=True)

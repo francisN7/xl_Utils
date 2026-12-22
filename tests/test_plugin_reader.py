@@ -201,3 +201,22 @@ def test_first_sheet_only_ignores_the_selection_and_all_sheets(
     assert list(reader.read(path)) == ["C"]
     assert list(reader.read(path, all_sheets=True)) == ["C"]
     assert list(reader.read(extra)) == ["Um", "Dois"]
+
+
+def test_counts_rows_of_screen_files_once(xlsx_file: Path) -> None:
+    totals: list[int] = []
+    book = prepare_workbook(xlsx_file)
+    first = next(iter(book))
+    reader = WorkbookReader(
+        {xlsx_file: (first,)},
+        log=RunLog(),
+        progress=NullReporter(),
+        on_rows=totals.append,
+    )
+
+    reader.read(xlsx_file)
+    reader.read(xlsx_file)
+    assert totals == [len(book[first])]
+
+    reader.read(xlsx_file, all_sheets=True)
+    assert totals[-1] == sum(len(frame) for frame in book.values())

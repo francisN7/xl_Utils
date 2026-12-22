@@ -189,7 +189,7 @@ def test_layout_gives_the_preview_its_own_overlay() -> None:
     )
     preview = layout.result.preview
 
-    assert len(layout.control.controls) == 3
+    assert len(layout.control.controls) == 4  # página, opções, prévia e pergunta
     assert layout._preview_overlay is not layout._overlay
     assert isinstance(layout._overlay._slot.content, ft.Container)
     assert layout._overlay._slot.content is not preview._full_panel

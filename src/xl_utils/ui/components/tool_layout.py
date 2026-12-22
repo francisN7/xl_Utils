@@ -78,6 +78,7 @@ class ToolLayout:
             on_save=self.saver._save_clicked,
             on_save_output=self.saver._save_output_clicked,
             on_save_drive=self.drive_flow._save_drive_clicked,
+            on_retry=self.runner._run,
         )
         if drive is not None:
             drive.subscribe(self.drive_flow._drive_changed)
@@ -191,6 +192,8 @@ class ToolLayout:
         self._overlay = OverlayHost()
         # Host próprio da prévia: o das opções já guarda o quadro do Mesclar.
         self._preview_overlay = OverlayHost()
+        # Passo da pergunta de um plugin (ADR 0043), por cima de tudo.
+        self.question_overlay = OverlayHost()
         self.result.set_overlay(self._preview_overlay)
         options_control, self._options_refresh = _build_options(
             options,
@@ -253,7 +256,12 @@ class ToolLayout:
             expand=True,
         )
         self.control = ft.Stack(
-            controls=[page, self._overlay.control, self._preview_overlay.control],
+            controls=[
+                page,
+                self._overlay.control,
+                self._preview_overlay.control,
+                self.question_overlay.control,
+            ],
             fit=ft.StackFit.EXPAND,
             expand=True,
         )

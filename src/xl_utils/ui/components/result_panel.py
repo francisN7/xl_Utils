@@ -43,6 +43,7 @@ class ResultPanel:
         on_save: Callable[[], None] | None = None,
         on_save_output: Callable[[], None] | None = None,
         on_save_drive: Callable[[], None] | None = None,
+        on_retry: Callable[[], None] | None = None,
     ) -> None:
         self._kind: PanelKind = "idle"
         self._ready_text = ("Pronto para salvar", "")
@@ -57,6 +58,7 @@ class ResultPanel:
         self.header = StatusHeader()
         self.stats = StatsRow()
         self.actions = SaveActions(
+            on_retry=on_retry,
             on_save=on_save,
             on_save_output=on_save_output,
             on_save_drive=on_save_drive,
@@ -325,6 +327,7 @@ class ResultPanel:
         detail: str = "",
         *,
         keep_preview: bool = False,
+        retry: bool = False,
     ) -> None:
         self._apply_state(
             "error",
@@ -334,6 +337,8 @@ class ResultPanel:
             detail,
             frames=KEEP if keep_preview else None,
         )
+        if retry:
+            self.actions.show_retry()
         self._refresh()
 
     @property

@@ -62,7 +62,7 @@ discordar. Ordem dos ciclos aprovada pelo dono em 2026-12-22.
 |---|---|---|---|
 | Páginas de retorno no navegador (login, “ok” e as demais) com a mesma identidade visual do app (pedido do dono, 2026-12-11; é mudança visual, pede galeria) | médio | baixo | — |
 | Início: título (“O que você precisa fazer hoje?”) e descrição abaixo dele sorteados a cada abertura do app, com muitas opções, cerca de 25 de cada (pedido do dono, 2026-12-11; o dono aprova as frases e a galeria confere se as longas cabem) | baixo | baixo | — |
-| Início e sidebar com uma divisão própria para os plugins, separados abaixo das ferramentas nativas (pedido do dono na galeria da S42d; é mudança visual, pede galeria) | médio | médio | S42d |
+| Início e barra lateral com uma divisão própria para os plugins, separados abaixo das ferramentas nativas (pedido do dono na galeria da S42d, reafirmado na S45b, quando a barra passa a listar plugins; é mudança visual, pede galeria) | médio | médio | S42d |
 
 ### Ciclo 0016 — Saúde do código
 

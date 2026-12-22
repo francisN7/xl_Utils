@@ -24,10 +24,12 @@ class SaveActions:
         on_save: Action = None,
         on_save_output: Action = None,
         on_save_drive: Action = None,
+        on_retry: Action = None,
     ) -> None:
         self._on_save = on_save
         self._on_save_output = on_save_output
         self._on_save_drive = on_save_drive
+        self._on_retry = on_retry
         self._output: Path | None = None
         self._drive_link = ""
 
@@ -67,6 +69,12 @@ class SaveActions:
             on_click=self._open_drive_link,
             visible=False,
         )
+        self._retry_button = ft.OutlinedButton(
+            "Executar de novo",
+            icon=ft.Icons.REPLAY,
+            on_click=self._retry,
+            visible=False,
+        )
         self.save_row = ft.Column(
             controls=[
                 ft.Row(
@@ -88,7 +96,7 @@ class SaveActions:
             visible=False,
         )
         self.links_row = ft.Row(
-            controls=[self._open_button, self._drive_link_button],
+            controls=[self._open_button, self._drive_link_button, self._retry_button],
             alignment=ft.MainAxisAlignment.START,
             spacing=8,
         )
@@ -101,7 +109,12 @@ class SaveActions:
         self._open_button.visible = False
         self._drive_link = ""
         self._drive_link_button.visible = False
+        self._retry_button.visible = False
         self.save_row.visible = save
+
+    def show_retry(self) -> None:
+        """Mostra “Executar de novo” depois de uma falha que permite repetir."""
+        self._retry_button.visible = True
 
     def show_local(self, output: Path) -> None:
         """Arquivo gravado no disco: caminho e “Abrir pasta”."""
@@ -135,6 +148,10 @@ class SaveActions:
     def _save_drive(self, _event=None) -> None:
         if self._on_save_drive is not None:
             self._on_save_drive()
+
+    def _retry(self, _event=None) -> None:
+        if self._on_retry is not None:
+            self._on_retry()
 
     def _open_folder(self, _event=None) -> None:
         if self._output is not None:

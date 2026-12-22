@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import contextlib
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
@@ -22,6 +21,7 @@ from xl_utils.shared.plugins.install import InstalledPlugin
 from xl_utils.shared.plugins.loader import PluginLoader
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 from xl_utils.ui import theme
+from xl_utils.ui.components.option_fields import checkbox_row, labeled_field
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.components.tool_layout import ToolLayout
 from xl_utils.ui.drive import DriveSession
@@ -99,13 +99,13 @@ def _options_panel(
     fields: list[ft.Control] = []
     for option in spec.options:
         if option.kind == "bool":
-            row, checkbox = _checkbox_row(option)
+            row, checkbox = checkbox_row(option.label, bool(option.default))
             controls[option.key] = checkbox
             fields.append(row)
         else:
             control = _control(option)
             controls[option.key] = control
-            fields.append(_labeled_field(option, control))
+            fields.append(labeled_field(option.label, control))
         hint = _hint(option)
         if hint:
             fields.append(
@@ -138,38 +138,6 @@ def _control(option: OptionSpec) -> ft.Control:
         dense=True,
         text_size=theme.FONT_SM,
     )
-
-
-def _labeled_field(option: OptionSpec, control: ft.Control) -> ft.Control:
-    """Rótulo acima do campo: o `label` flutuante do Flutter corta, este quebra."""
-    return ft.Column(
-        controls=[ft.Text(option.label, size=theme.FONT_SM), control],
-        spacing=4,
-        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-    )
-
-
-def _checkbox_row(option: OptionSpec) -> tuple[ft.Control, ft.Checkbox]:
-    """Caixa sem rótulo + texto que quebra linha; clicar no texto alterna."""
-    checkbox = ft.Checkbox(value=bool(option.default))
-
-    def toggle(_event: object) -> None:
-        checkbox.value = not checkbox.value
-        with contextlib.suppress(RuntimeError):
-            checkbox.update()
-
-    label = ft.Container(
-        content=ft.Text(option.label, size=theme.FONT_SM),
-        expand=True,
-        padding=ft.Padding.only(top=10),
-        on_click=toggle,
-    )
-    row = ft.Row(
-        controls=[checkbox, label],
-        spacing=4,
-        vertical_alignment=ft.CrossAxisAlignment.START,
-    )
-    return row, checkbox
 
 
 def _hint(option: OptionSpec) -> str:

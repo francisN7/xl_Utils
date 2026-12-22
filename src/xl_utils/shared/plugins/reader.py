@@ -9,7 +9,7 @@ seleção de abas é vazia ou cita aba inexistente.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 import pandas as pd
@@ -38,6 +38,7 @@ class WorkbookReader:
         log: RunLog,
         progress: NullReporter,
         first_sheet_only: bool = False,
+        on_rows: Callable[[int], None] | None = None,
     ) -> None:
         self._first_sheet_only = first_sheet_only
         self._selection = {
@@ -46,6 +47,9 @@ class WorkbookReader:
         self._log = log
         self._progress = progress
         self._books: dict[Path, dict[str, pd.DataFrame]] = {}
+        self._on_rows = on_rows
+        self._counted: set[tuple[Path, str]] = set()
+        self._rows = 0
 
     def read(
         self,
@@ -72,7 +76,19 @@ class WorkbookReader:
         else:
             selected = None if all_sheets else self._selection.get(key)
         chosen = filter_sheets(book, selected)
+        self._count(key, chosen)
         return {name: frame.copy(deep=False) for name, frame in chosen.items()}
+
+    def _count(self, key: Path, chosen: Mapping[str, pd.DataFrame]) -> None:
+        """Soma as linhas das abas de arquivo da tela ainda não contadas."""
+        if self._on_rows is None or key not in self._selection:
+            return
+        new = [name for name in chosen if (key, name) not in self._counted]
+        if not new:
+            return
+        self._counted.update((key, name) for name in new)
+        self._rows += sum(len(chosen[name]) for name in new)
+        self._on_rows(self._rows)
 
     def _load(self, path: Path, key: Path) -> dict[str, pd.DataFrame]:
         self._progress.stage(f"Lendo {path.name}")
