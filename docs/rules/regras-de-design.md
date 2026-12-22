@@ -1,6 +1,6 @@
 # Regras de Design
 
-**Versão:** 1.2 · **Atualizado em:** 10/12/2026
+**Versão:** 1.3 · **Atualizado em:** 12/12/2026
 
 Regras para pessoas e IAs criarem telas bonitas, modernas, fáceis de usar e acessíveis, em qualquer projeto. Valem para interface, experiência de uso, cores, letras, ícones, documentos visuais e animações. Leia este arquivo **antes de propor ou mudar o design**.
 
@@ -27,6 +27,27 @@ Use uma página interativa, no navegador, para o responsável **ver, testar e es
 10. **Registre a decisão** onde o projeto guarda suas decisões: valores exatos, estados, animações, motivos, opções recusadas, fontes, testes que faltam e plano B. O registro deve bastar sem a galeria.
 
 Se a tecnologia não permitir algo aprovado, **não troque por conta própria**. Mostre o problema e novas opções.
+
+### Botão de copiar as escolhas
+
+Um visualizador embutido pode mostrar a galeria como `data:`, fora de contexto seguro, e aí `navigator.clipboard` não existe: um botão que só usa essa API nunca funciona. Copie nesta ordem:
+
+```js
+// Chame direto no clique: depois de um `await`, o navegador já não aceita a cópia.
+async function copyText(field) {
+	field.focus();
+	field.select();
+	if (document.execCommand('copy')) return true;
+	try {
+		await navigator.clipboard.writeText(field.value);
+		return true;
+	} catch {
+		return false;
+	}
+}
+```
+
+Se voltar `false`, mantenha o texto selecionado e diga para usar Ctrl+C. `execCommand` está marcado como obsoleto, mas é o que funciona fora de contexto seguro.
 
 ## Organização e hierarquia
 - Comece pela tarefa mais importante. A pessoa deve saber logo onde está, o que importa e o que pode fazer
@@ -183,6 +204,7 @@ Há dois tipos de busca. **Não os confunda:**
 - [ ] Testei letras grandes, textos longos e contraste. Nenhuma informação depende só da cor
 - [ ] Conferi o começo, o meio e o fim das animações, os tempos totais e a opção de menos movimento
 - [ ] Testei as escolhas, os comentários, o resumo e os erros da página. Apaguei só as marcações dos meus testes
+- [ ] O botão de copiar funcionou com um clique real onde o responsável vai abrir a galeria, e conferi o que foi copiado
 - [ ] Nada está marcado. Há "Nenhuma, quero outras" em cada grupo de escolha única; em grupos com várias escolhas, dá para não marcar nada e comentar
 - [ ] Os dados são fictícios, e eu disse o que **não** foi testado
 
