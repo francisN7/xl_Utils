@@ -109,6 +109,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | por que a sidebar vira trilho e o menu do topo vira faixa em janela estreita | `adr/0037-janela-estreita.md` | 49 |
 | por que o Recortar ordena por aba com chave derivada | `adr/0038-ordenar-antes-de-recortar.md` | 41 |
 | por que o CNJ lê PDF com pypdfium2, páginas e aba REVISAR | `adr/0039-cnj-aceita-pdf.md` | 44 |
+| por que o plugin pergunta por telas declarativas (API 2.3) e atualiza sem perder `data/` | `adr/0042-telas-de-plugin-e-atualizacao.md` | 40 |
 
 ## Regras do mapa
 

@@ -1,6 +1,7 @@
 """Progresso, log ao vivo e cancelamento cooperativo, sem conteúdo de célula."""
 
 import contextlib
+import threading
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Literal
@@ -48,10 +49,12 @@ class ProgressEvent:
 class CancelToken:
     """Pedido cooperativo de parada: só vale no próximo ponto de checagem."""
 
-    __slots__ = ("_cancelled",)
+    __slots__ = ("_callbacks", "_cancelled", "_lock")
 
     def __init__(self) -> None:
         self._cancelled = False
+        self._callbacks: list[Callable[[], None]] = []
+        self._lock = threading.Lock()
 
     @property
     def cancelled(self) -> bool:
@@ -60,7 +63,31 @@ class CancelToken:
 
     def cancel(self) -> None:
         """Registra o pedido; a execução para ao terminar o item atual."""
-        self._cancelled = True
+        with self._lock:
+            if self._cancelled:
+                return
+            self._cancelled = True
+            callbacks, self._callbacks = self._callbacks, []
+        for callback in callbacks:
+            callback()
+
+    def on_cancel(self, callback: Callable[[], None]) -> Callable[[], None]:
+        """Chama `callback` no cancelamento e devolve quem o desregistra.
+
+        Serve para acordar uma espera bloqueada. Se já houve cancelamento, a
+        chamada é imediata.
+        """
+        with self._lock:
+            if not self._cancelled:
+                self._callbacks.append(callback)
+                return lambda: self._discard(callback)
+        callback()
+        return lambda: None
+
+    def _discard(self, callback: Callable[[], None]) -> None:
+        with self._lock:
+            if callback in self._callbacks:
+                self._callbacks.remove(callback)
 
 
 class NullReporter:

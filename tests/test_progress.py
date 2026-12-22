@@ -154,3 +154,16 @@ def test_page_cancels_between_files_and_keeps_partial_log(
     assert state.log is not None
     assert "Cancelado: 1 de 2" in state.log.to_text()
     assert not (xlsx_file.parent / "output").exists()
+
+
+def test_on_cancel_calls_once_and_can_be_unregistered() -> None:
+    token = CancelToken()
+    calls: list[str] = []
+    token.on_cancel(lambda: calls.append("fica"))
+    token.on_cancel(lambda: calls.append("sai"))()
+
+    token.cancel()
+    token.cancel()
+    token.on_cancel(lambda: calls.append("tarde"))
+
+    assert calls == ["fica", "tarde"]

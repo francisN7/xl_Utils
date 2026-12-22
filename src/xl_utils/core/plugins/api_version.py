@@ -12,7 +12,7 @@ from xl_utils.core.plugins.errors import ManifestError
 
 API_VERSION = 2
 # Minor mais nova da major atual: campos opcionais novos sobem a minor (ADR 0035).
-API_MINOR = 2
+API_MINOR = 3
 SUPPORTED_API_VERSIONS = frozenset({API_VERSION})
 # Versões que já existiram e saíram: o motivo aparece na listagem e no check.
 RETIRED_API_VERSIONS = {

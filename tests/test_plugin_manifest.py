@@ -277,7 +277,7 @@ def test_integer_api_2_keeps_minor_zero() -> None:
 @pytest.mark.parametrize(
     ("value", "code"),
     [
-        ('"2.3"', "unsupported_api"),
+        ('"2.4"', "unsupported_api"),
         ('"3.0"', "unsupported_api"),
         ('"1.0"', "unsupported_api"),
         ("2.1", "manifest_invalid"),

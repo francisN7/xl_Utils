@@ -86,6 +86,7 @@ verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
 | `core/plugins/package_rules.py` | limites, nomes seguros e conteúdo proibido das entradas | `PackageLimits`, `validate_name`, `check_content` |
 | `core/plugins/archive.py` | leitura do `.tar.xz` em streaming: inspeção e extração | `PackageInfo`, `inspect_package`, `extract_package` |
 | `core/plugins/build.py` | empacota a pasta de origem com sidecar | `build_package` |
+| `core/plugins/screens.py` | telas de plugin e respostas, com validação | `FormScreen`, `ReviewScreen`, `GroupsScreen`, `check_answer` |
 | `core/plugins/page.py` | página declarativa | `PageSpec`, `validate`, `coerce`, `describe_permissions` |
 | `core/plugins/errors.py` | erros do contrato | `PluginError`, `ManifestError`, `PackageError`, `InstallError` |
 | `core/plugins/naming.py` | nomes reservados do Windows (pacote e id) | `WINDOWS_RESERVED`, `is_windows_reserved` |
@@ -125,6 +126,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `shared/plugins/api.py` | API pública do plugin: `PluginRequest`, `PluginResult`, `ReadError` |
 | `shared/plugins/install.py` | instalar, descobrir e remover plugins |
 | `shared/plugins/loader.py` | importa `lib/` no primeiro Executar |
+| `shared/plugins/ui_bridge.py` | canal `request.ui.ask` entre o `run` e a tela |
 | `shared/plugins/reader.py` | `WorkbookReader`: leitura dos plugins pelo pipeline nativo |
 | `ui/state.py` | `ToolState`, estado de cada ferramenta entre navegações (`start_run`, `fail`) |
 | `ui/theme.py` | `Palette` (tokens Dracula/Alucard, acesso `theme.palette.TOKEN`), `apply` e `restyle` |

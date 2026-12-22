@@ -46,6 +46,7 @@ consequências; ele não muda depois de aceito (adendos entram no próprio ADR).
 | [0039](0039-cnj-aceita-pdf.md) | Extrair CNJs aceita PDF: pypdfium2, páginas e REVISAR | Aceita |
 | [0040](0040-design-converter-pdf-xlsx.md) | Design do Converter PDF para XLSX e ferramentas em ordem alfabética | Aceita |
 | [0041](0041-motor-de-ocr.md) | Motor de OCR: tesserocr e tessdata_best no pacote | Aceita |
+| [0042](0042-telas-de-plugin-e-atualizacao.md) | Telas declarativas de plugin (API 2.3) e atualização | Aceita |
 
 ## Como ler
 

@@ -12,9 +12,27 @@ from pathlib import Path
 
 import pandas as pd
 
+from xl_utils.core.plugins.screens import (
+    Column,
+    FormAnswer,
+    FormField,
+    FormScreen,
+    Group,
+    GroupDecision,
+    GroupsAnswer,
+    GroupsScreen,
+    ReviewAnswer,
+    ReviewScreen,
+)
 from xl_utils.core.save import SaveItem
 from xl_utils.shared.log import RunLog
 from xl_utils.shared.plugins.reader import ReadError, WorkbookReader
+from xl_utils.shared.plugins.ui_bridge import (
+    AskCancelled,
+    PluginUI,
+    ScriptedUI,
+    UnavailableUI,
+)
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 
 
@@ -33,6 +51,8 @@ class PluginRequest:
     data_dir: Path
     plugin_dir: Path
     app_version: str
+    # API 2.3: perguntas ao usuário no meio do ``run`` (ADR 0042).
+    ui: PluginUI = field(default_factory=UnavailableUI)
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,4 +64,22 @@ class PluginResult:
     save_items: tuple[SaveItem, ...] = ()
 
 
-__all__ = ["PluginRequest", "PluginResult", "ReadError", "WorkbookReader"]
+__all__ = [
+    "AskCancelled",
+    "Column",
+    "FormAnswer",
+    "FormField",
+    "FormScreen",
+    "Group",
+    "GroupDecision",
+    "GroupsAnswer",
+    "GroupsScreen",
+    "PluginRequest",
+    "PluginResult",
+    "PluginUI",
+    "ReadError",
+    "ReviewAnswer",
+    "ReviewScreen",
+    "ScriptedUI",
+    "WorkbookReader",
+]

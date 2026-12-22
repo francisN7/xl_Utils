@@ -16,7 +16,16 @@ from xl_utils.shared.plugins.api import PluginRequest, PluginResult
 from xl_utils.shared.plugins.install import InstalledPlugin
 from xl_utils.shared.plugins.loader import PluginLoader
 from xl_utils.shared.plugins.reader import WorkbookReader
+from xl_utils.shared.plugins.ui_bridge import (
+    AskCancelled,
+    PluginUI,
+    Present,
+    UiBridge,
+    UnavailableUI,
+)
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
+
+SCREENS_API_MINOR = 3
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,8 +78,13 @@ def execute_plugin(
     progress: ProgressReporter | NullReporter,
     token: CancelToken,
     app_version: str,
+    present: Present | None = None,
 ) -> PluginOutcome:
-    """Importa o plugin (uma vez) e chama ``run`` fora da UI thread."""
+    """Importa o plugin (uma vez) e chama ``run`` fora da UI thread.
+
+    ``present`` desenha as telas pedidas por ``request.ui``; sem ele, ``ask``
+    falha. Cancelar uma tela encerra a execução sem resultado.
+    """
     loaded = loader.load(plugin)
     selection = {path: tuple(names) for path, names in sheets.items()}
     request = PluginRequest(
@@ -90,8 +104,24 @@ def execute_plugin(
         data_dir=plugin.data_dir,
         plugin_dir=plugin.path,
         app_version=app_version,
+        ui=_ui_for(plugin, present, token),
     )
-    return _outcome(loaded.run(request))
+    try:
+        result = loaded.run(request)
+    except AskCancelled:
+        return PluginOutcome(frames={}, message="", save_items=())
+    return _outcome(result)
+
+
+def _ui_for(
+    plugin: InstalledPlugin, present: Present | None, token: CancelToken
+) -> PluginUI:
+    manifest = plugin.manifest
+    if manifest is None or manifest.api_minor < SCREENS_API_MINOR:
+        return UnavailableUI('o plugin precisa declarar api_version = "2.3"')
+    if present is None:
+        return UnavailableUI("esta versão do app ainda não mostra telas de plugin")
+    return UiBridge(present, token)
 
 
 def _first_sheet_only(plugin: InstalledPlugin) -> bool:

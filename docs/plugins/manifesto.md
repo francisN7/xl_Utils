@@ -51,7 +51,7 @@ help = "Detalhado mantém uma linha por registro."
 | `id` | string | sim | `autor.ferramenta`, 3–64, minúsculas, `[a-z0-9._-]`, sem `..`, sem nome reservado do Windows |
 | `name` | string | sim | 1–80 caracteres, sem controle |
 | `version` | string | sim | SemVer `X.Y.Z` |
-| `api_version` | inteiro ou string | sim | versão da API do host; aceita `2` ou `"2.1"`/`"2.2"` |
+| `api_version` | inteiro ou string | sim | versão da API do host; aceita `2` ou `"2.1"`/`"2.2"`/`"2.3"` |
 | `entrypoint` | string | sim | `modulo:funcao`, resolvido dentro de `lib/` |
 | `description` | string | sim | 1–500 caracteres |
 | `authors` | lista de strings | não | até 10 nomes, 1–80 cada |

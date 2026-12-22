@@ -180,7 +180,8 @@ abas marcadas e `request.options` chega como
 - Internacionalização: os rótulos são os do manifesto, em PT-BR.
 
 Esses itens exigem uma versão nova da API; não tente contornar com código na
-função `run`, porque ela roda sem acesso à UI.
+função `run`. Para perguntar algo durante a execução, use as telas de
+`request.ui` (API 2.3, em [`api.md`](api.md)), que não mudam a página.
 
 ## Erros de UI
 

@@ -1,0 +1,38 @@
+# ADR 0042 — Telas declarativas de plugin (API 2.3) e atualização
+
+- **Status:** aceita
+- **Data:** 2026-12-22
+- **Sessão:** S44
+
+## Contexto
+
+O plugin Deduplicar clientes precisa perguntar ao usuário depois de ler a
+planilha. As opções do manifesto saem antes da leitura, e a
+[0023](0023-contrato-de-plugins.md) recusa controle Flet vindo do plugin.
+
+## Decisão
+
+1. **Telas como dados.** `request.ui.ask(tela)` recebe `FormScreen`,
+   `ReviewScreen` ou `GroupsScreen` e devolve a resposta correspondente. O host
+   desenha; o plugin não importa Flet.
+2. **Bloqueio na thread do `run`.** A espera acaba com a resposta, o
+   cancelamento ou a tela fechada. Fechar a tela cancela a execução:
+   `AskCancelled` no plugin e, se ele não a tratar, execução cancelada.
+3. **Validação antes de soltar a espera.** Resposta inválida não chega ao
+   plugin. Erros citam chave, linha e grupo, nunca o valor; os campos com
+   células ficam fora do `repr`.
+4. **API 2.3.** `request.ui` só vale com `api_version = "2.3"`. Abaixo disso, ou
+   num host sem tela, `ask` falha na hora com `ui_unavailable`.
+5. **Teste sem tela.** `ScriptedUI` entrega respostas em ordem, com a mesma
+   validação.
+
+## Consequências
+
+- Plugins 2, 2.1 e 2.2 seguem iguais: `ui` é o último campo do request, com
+  padrão.
+- Voltar à tela anterior não existe.
+- O desenho das telas entra no app na S45 e na S46; até lá `ask` falha no app.
+- Quem desenhar as telas precisa chamar `close()` ao fechar a janela ou a
+  sessão, senão a thread fica presa.
+- Complementa a [0023](0023-contrato-de-plugins.md) e a
+  [0035](0035-api-2-1-e-primeira-aba.md).

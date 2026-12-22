@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-from plugin_helpers import installed_plugin
+from plugin_helpers import VALID_MANIFEST, installed_plugin
 
 from xl_utils.controllers.all_str import run_all_str
 from xl_utils.controllers.plugins import (
@@ -15,6 +15,7 @@ from xl_utils.controllers.plugins import (
     save_items_for,
 )
 from xl_utils.core.plugins.errors import PluginError
+from xl_utils.core.plugins.screens import FormAnswer
 from xl_utils.core.save import SaveItem
 from xl_utils.shared.log import RunLog
 from xl_utils.shared.plugins.loader import PluginLoader
@@ -299,3 +300,66 @@ def test_save_items_for_keeps_the_plugin_items_and_skips_empty_runs(
         own
     ]
     assert save_items_for(plugin, "T", empty, files=[], inputs={}) == []
+
+
+ASKING = """\
+from xl_utils.shared.plugins.api import FormField, FormScreen, PluginResult
+
+
+def run(request):
+    screen = FormScreen("t", (FormField("a", "A"),))
+    return PluginResult(message=request.ui.ask(screen).values["a"])
+"""
+
+
+def asking_plugin(tmp_path: Path, api: str = '"2.3"'):
+    return installed_plugin(
+        tmp_path,
+        manifest=VALID_MANIFEST.replace("api_version = 2", f"api_version = {api}"),
+        files={"main.py": ASKING},
+    )
+
+
+def execute_asking(plugin, tmp_path: Path, present=None, token=None):
+    return execute_plugin(
+        plugin,
+        loader=PluginLoader(),
+        files=(tmp_path / "entrada.xlsx",),
+        inputs={},
+        sheets={},
+        options={},
+        log=RunLog(),
+        progress=NullReporter(),
+        token=token or CancelToken(),
+        app_version="0.5.0",
+        present=present,
+    )
+
+
+def test_run_receives_the_answer_from_the_host(tmp_path: Path) -> None:
+    outcome = execute_asking(
+        asking_plugin(tmp_path),
+        tmp_path,
+        present=lambda _, pending: pending.answer(FormAnswer({"a": "ok"})),
+    )
+    assert outcome.message == "ok"
+
+
+def test_closing_the_screen_ends_the_run_as_cancelled(tmp_path: Path) -> None:
+    token = CancelToken()
+    outcome = execute_asking(
+        asking_plugin(tmp_path),
+        tmp_path,
+        present=lambda _, pending: pending.close(),
+        token=token,
+    )
+    assert outcome == PluginOutcome(frames={}, message="", save_items=())
+    assert token.cancelled
+
+
+@pytest.mark.parametrize(("api", "hint"), [('"2.2"', '"2.3"'), ('"2.3"', "telas")])
+def test_ask_without_screen_fails_at_once(tmp_path: Path, api, hint) -> None:
+    with pytest.raises(PluginError) as error:
+        execute_asking(asking_plugin(tmp_path, api), tmp_path)
+    assert error.value.code == "ui_unavailable"
+    assert hint in str(error.value)

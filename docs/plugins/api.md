@@ -28,6 +28,7 @@ Importe de `xl_utils.shared.plugins.api`:
 | `data_dir` | `Path` | pasta `data/` do plugin, criada e persistente |
 | `plugin_dir` | `Path` | raiz instalada do plugin; trate como somente leitura |
 | `app_version` | `str` | versão do xl_Utils em execução |
+| `ui` | `PluginUI` | perguntas ao usuário no meio do `run` (API 2.3); veja abaixo |
 
 `files` e `inputs` são alternativas: com `[[ui.inputs]]`, o seletor genérico não
 aparece. `sheets` cobre os arquivos escolhidos nos dois modos, com as abas que
@@ -122,6 +123,42 @@ for path in request.files:
 O host sinaliza `request.cancel.cancelled`; o plugin decide onde parar. Devolva
 o que já produziu e uma mensagem curta; não chame `sys.exit`.
 
+## Perguntar ao usuário: `request.ui`
+
+Exige `api_version = "2.3"`. `request.ui.ask(tela)` espera e devolve a
+resposta; chame quantas vezes precisar. No app, as telas ainda não são
+desenhadas (formulário e revisão na S45, grupos na S46): até lá `ask` falha com
+`ui_unavailable`.
+
+| Tela | Resposta |
+|---|---|
+| `FormScreen(title, fields, message)` | `FormAnswer.values[key]` |
+| `ReviewScreen(title, columns, rows, message)` | `ReviewAnswer.rows` |
+| `GroupsScreen(title, columns, groups, message)` | `GroupsAnswer.decisions` |
+
+- `FormField(key, label, kind, choices, multiple, default, help)`: `kind` é
+  `text`, `int`, `bool` ou `choice`. Para escolher colunas da planilha, use
+  `choice` com os nomes em `choices`; com `multiple=True` a resposta é uma tupla
+  com ao menos um nome.
+- `Column(key, label, kind, editable, choices)`: `kind` é `text`, `bool` ou
+  `choice`. Cada linha tem exatamente as chaves das colunas. A resposta traz
+  todas as linhas, na ordem original; só colunas `editable` mudam.
+- `Group(rows, merge)`: ao menos 2 linhas; `merge` é a sugestão. Cada
+  `GroupDecision(merge, rows)` traz as posições (a partir de 0) das linhas que
+  continuam no grupo; mesclar exige ao menos 2.
+
+Tela ou resposta inválida levanta `PluginError` (`screen_invalid`,
+`answer_invalid`), sem citar valor de célula. Não escreva valores de célula no
+log.
+
+Se o usuário cancelar ou fechar a tela, `ask` levanta `AskCancelled`. Deixe a
+exceção subir, ou trate-a para devolver o resultado parcial.
+
+Para testar o plugin sem tela, monte o `PluginRequest` com
+`ui=ScriptedUI([...])`: as respostas saem em ordem e passam pela mesma
+validação. `AskCancelled()` na lista simula o cancelamento, e `ui.screens`
+guarda as telas pedidas.
+
 ## Erros
 
 Levante uma exceção normal. O host captura, registra o tipo, a mensagem e o
@@ -162,7 +199,7 @@ partir do manifesto.
 
 ## Compatibilidade
 
-A API é versionada por `api_version` no manifesto. Esta versão aceita só `2`;
-a API 1 (sem `reader`) foi aposentada e aparece como inválida com o motivo
+A API é versionada por `api_version` no manifesto. Esta versão aceita só a major
+`2` (até a minor `"2.3"`); a API 1 (sem `reader`) foi aposentada e aparece como inválida com o motivo
 (ADR 0028). Mudança de campo, de tipo, de semântica ou de schema de UI exige
 uma versão nova; veja [`versionamento.md`](versionamento.md).
