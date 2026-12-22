@@ -111,6 +111,10 @@ def main(page: ft.Page) -> None:
             # Clicar no plugin já aberto não confirma nem recarrega.
             if page_id != current:
                 plugin_id = page_id.removeprefix(PLUGIN_PREFIX)
+                if plugins.is_swapping(plugin_id):
+                    # Antes do ``leave``: não cancela a pergunta de outro à toa.
+                    sidebar.select(current)
+                    return
                 # Pela barra, “Voltar” leva sempre ao Início.
                 leave(lambda: open_plugin(plugin_id, HOME_ID))
             return
@@ -146,10 +150,14 @@ def main(page: ft.Page) -> None:
         sidebar.set_plugins(scan.valid)
         if current == HOME_ID:
             show(HOME_ID)
-        if current.startswith("plugin:") and current.removeprefix("plugin:") not in {
-            item.id for item in scan.valid
-        }:
+        if not current.startswith("plugin:"):
+            return
+        plugin_id = current.removeprefix("plugin:")
+        if plugin_id not in {item.id for item in scan.valid}:
             open_tool(plugins_page.id)
+        elif content.content is not plugins.open_page(plugin_id):
+            # Atualizado com a página à vista: ela ainda é a da versão antiga.
+            open_plugin(plugin_id, plugin_origin)
 
     def change_theme(next_mode: str) -> None:
         nonlocal mode

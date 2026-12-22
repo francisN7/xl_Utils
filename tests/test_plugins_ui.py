@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import dataclasses
 import shutil
 import sys
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import flet as ft
@@ -670,18 +671,6 @@ def test_page_of_a_plugin_that_vanished_is_aborted_on_read(tmp_path: Path) -> No
     assert area.open_page(plugin.id) is None
 
 
-def _texts(control: object) -> list[str]:
-    found: list[str] = []
-    if isinstance(control, ft.Text):
-        found.append(str(control.value))
-    for child in getattr(control, "controls", None) or []:
-        found.extend(_texts(child))
-    content = getattr(control, "content", None)
-    if content is not None:
-        found.extend(_texts(content))
-    return found
-
-
 @pytest.mark.parametrize(
     ("version", "title", "verb", "warning"),
     [
@@ -720,3 +709,103 @@ def test_update_dialog_three_cases(
         assert any(warning in text for text in texts)
     else:
         assert not any("⚠" in text for text in texts)
+
+
+def _update_screen(
+    tmp_path: Path,
+) -> tuple[PluginsPage, _DialogPage, Path]:
+    root = tmp_path / "plugins"
+    installed = installed_plugin(root)
+    (installed.data_dir / "regras.txt").write_text("minhas", encoding="utf-8")
+    package = valid_package(
+        tmp_path / "plugin.tar.xz",
+        manifest=VALID_MANIFEST.replace('"1.0.0"', '"2.0.0"'),
+    )
+    write_sidecar(package)
+    plugins = PluginsPage(root=root)
+    fake = _DialogPage()
+    plugins._page = lambda: fake  # type: ignore[method-assign]
+    return plugins, fake, package
+
+
+def _confirm(dialog: ft.AlertDialog) -> None:
+    button = next(a for a in dialog.actions if isinstance(a, ft.FilledButton))
+    button.on_click(None)  # type: ignore[misc]
+
+
+def test_update_keeps_data_and_forgets_the_old_code(tmp_path: Path) -> None:
+    plugins, fake, package = _update_screen(tmp_path)
+    old_view = plugins.tool_page("autor.teste")
+    forgotten: list[str] = []
+    plugins._loader.forget = forgotten.append  # type: ignore[method-assign]
+
+    plugins._confirm(package, plugins.prepare(package))
+    assert fake.dialogs[-1].title.value == "Atualizar Plugin de Teste?"  # type: ignore[union-attr]
+    _confirm(fake.dialogs[-1])
+
+    assert plugins.tool_page("autor.teste") is None, "não abre durante a troca"
+    assert old_view is not None and old_view.disabled
+    fake.run()
+
+    plugin = plugins.scan.valid[0]
+    assert plugin.version == "2.0.0"
+    assert (plugin.data_dir / "regras.txt").read_text(encoding="utf-8") == "minhas"
+    assert forgotten == ["autor.teste"]
+    assert plugins.tool_page("autor.teste") is not old_view
+
+
+def test_failed_update_gives_the_old_page_back(tmp_path: Path) -> None:
+    plugins, fake, package = _update_screen(tmp_path)
+    old_view = plugins.tool_page("autor.teste")
+    plugins._confirm(package, plugins.prepare(package))
+    _confirm(fake.dialogs[-1])
+    package.unlink()
+
+    fake.run()
+
+    assert plugins.tool_page("autor.teste") is old_view
+    assert old_view is not None and not old_view.disabled
+    assert str(plugins._notice.value).startswith("Não foi possível instalar")
+
+
+@pytest.mark.parametrize("reason", ["run", "save", "pick"])
+@pytest.mark.parametrize("when", ["before", "after"])
+def test_busy_plugin_is_not_updated(tmp_path: Path, reason: str, when: str) -> None:
+    plugins, fake, package = _update_screen(tmp_path)
+    view = plugins.tool_page("autor.teste")
+    assert view is not None
+    info = plugins.prepare(package)
+    if when == "before":
+        view.data["layout"].busy.reason = reason
+
+    plugins._confirm(package, info)
+    if when == "after":
+        view.data["layout"].busy.reason = reason
+        _confirm(fake.dialogs[-1])
+
+    assert not fake.tasks
+    assert not fake.dialogs
+    assert plugins._notice.value == (
+        "Plugin de Teste está em uso. Espere terminar e tente de novo."
+    )
+    assert scan_installed(root=tmp_path / "plugins").valid[0].version == "1.0.0"
+
+
+class _DialogPage:
+    def __init__(self) -> None:
+        self.width: float | None = None
+        self.dialogs: list[ft.AlertDialog] = []
+        self.tasks: list[tuple[Callable, tuple]] = []
+
+    def show_dialog(self, dialog: ft.AlertDialog) -> None:
+        self.dialogs.append(dialog)
+
+    def pop_dialog(self) -> None:
+        self.dialogs.pop()
+
+    def run_task(self, handler: Callable, *args: object) -> None:
+        self.tasks.append((handler, args))
+
+    def run(self) -> None:
+        handler, args = self.tasks.pop()
+        asyncio.run(handler(*args))

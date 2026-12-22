@@ -107,6 +107,12 @@ def questions_of(view: ft.Control | None) -> PluginQuestions | None:
     return data["questions"] if isinstance(data, dict) else None
 
 
+def tool_busy(view: ft.Control | None) -> bool:
+    """A página está executando, salvando ou escolhendo arquivo."""
+    data = None if view is None else view.data
+    return isinstance(data, dict) and bool(data["layout"].busy.reason)
+
+
 def abort_tool_page(view: ft.Control | None) -> None:
     """Cancela a execução da página e tira a pergunta (app fechando, remoção)."""
     data = None if view is None else view.data
@@ -298,4 +304,4 @@ def _broken(plugin: InstalledPlugin, detail: str) -> ft.Control:
     )
 
 
-__all__ = ["abort_tool_page", "build_plugin_page", "questions_of"]
+__all__ = ["abort_tool_page", "build_plugin_page", "questions_of", "tool_busy"]

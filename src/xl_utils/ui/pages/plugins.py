@@ -33,9 +33,16 @@ from xl_utils.shared.system import open_folder
 from xl_utils.ui import theme
 from xl_utils.ui.components import plugin_cards
 from xl_utils.ui.drive import DriveSession
-from xl_utils.ui.pages.plugin_tool import abort_tool_page, build_plugin_page
+from xl_utils.ui.pages.plugin_tool import (
+    abort_tool_page,
+    build_plugin_page,
+    tool_busy,
+)
 
 ARCHIVE_EXTENSIONS = ["xz", "txz"]
+DIALOG_WIDTH = 520
+DIALOG_MIN_WIDTH = 240
+DIALOG_MARGIN = 80
 
 
 class PluginsPage:
@@ -65,6 +72,7 @@ class PluginsPage:
         self._picker = ft.FilePicker()
         self._picker_attached = False
         self._busy = False
+        self._swapping: str | None = None
 
         self._scan: ScanResult = scan_installed(root=root)
         self._notice = ft.Text("", size=theme.FONT_SM, color=theme.palette.GREEN)
@@ -96,6 +104,10 @@ class PluginsPage:
     def open_page(self, plugin_id: str) -> ft.Control | None:
         """Página já montada do plugin; não monta outra."""
         return self._tool_pages.get(plugin_id)
+
+    def is_swapping(self, plugin_id: str) -> bool:
+        """O plugin está sendo atualizado e não pode ser aberto."""
+        return plugin_id == self._swapping
 
     def read(self) -> ScanResult:
         """Relê a pasta de plugins, atualiza a lista e avisa o app."""
@@ -129,12 +141,15 @@ class PluginsPage:
         uninstall_plugin(plugin_id, root=self._root)
         self._after_change(plugin_id)
 
-    def _install_files(self, archive: Path) -> InstalledPlugin:
+    def _install_files(
+        self, archive: Path, *, replace: bool = False
+    ) -> InstalledPlugin:
         """Só o disco: seguro para rodar fora da UI thread."""
         return install_package(
             archive,
             root=self._root,
             app_version=__version__,
+            replace=replace,
         )
 
     def _after_change(self, plugin_id: str) -> None:
@@ -151,7 +166,10 @@ class PluginsPage:
         """Página do plugin válido, montada uma vez; ``None`` se não existe.
 
         Só lê o manifesto: o código carrega no primeiro Executar (ADR 0024).
+        Plugin sendo atualizado também dá ``None``, mesmo já montado.
         """
+        if plugin_id == self._swapping:
+            return None
         page = self._tool_pages.get(plugin_id)
         if page is not None:
             return page
@@ -293,25 +311,72 @@ class PluginsPage:
         page = self._page()
         if page is None:
             return
+        installed = next(
+            (item for item in self._scan.valid if item.id == info.manifest.id),
+            None,
+        )
+        if installed is not None and self._refuse_in_use(installed):
+            return
 
         def confirm() -> None:
             # Marca ocupado já no clique: o segundo clique não dispara outra.
             if self._busy:
                 return
+            if installed is not None and self._refuse_in_use(installed):
+                page.pop_dialog()
+                return
             self._set_busy(True, "Instalando...")
+            if installed is not None:
+                self._start_swap(installed.id)
             page.pop_dialog()
-            page.run_task(self._install_async, archive)
+            page.run_task(self._install_async, archive, installed is not None)
 
-        page.show_dialog(
-            plugin_cards.install_dialog(
+        if installed is None:
+            dialog = plugin_cards.install_dialog(
                 info, on_confirm=confirm, on_cancel=page.pop_dialog
             )
-        )
+        else:
+            available = (getattr(page, "width", None) or 600) - DIALOG_MARGIN
+            dialog = plugin_cards.update_dialog(
+                installed,
+                info,
+                width=int(max(DIALOG_MIN_WIDTH, min(DIALOG_WIDTH, available))),
+                on_confirm=confirm,
+                on_cancel=page.pop_dialog,
+            )
+        page.show_dialog(dialog)
 
-    async def _install_async(self, archive: Path) -> None:
+    def _refuse_in_use(self, plugin: InstalledPlugin) -> bool:
+        """Trocar o plugin descarta a página: não com ela ocupada."""
+        if not tool_busy(self._tool_pages.get(plugin.id)):
+            return False
+        self._fail_text(f"{plugin.name} está em uso. Espere terminar e tente de novo.")
+        return True
+
+    def _start_swap(self, plugin_id: str) -> None:
+        """Trava a página montada: a versão antiga não executa durante a troca."""
+        self._swapping = plugin_id
+        self._lock_view(plugin_id, True)
+
+    def _end_swap(self) -> None:
+        if self._swapping is not None:
+            self._lock_view(self._swapping, False)
+            self._swapping = None
+
+    def _lock_view(self, plugin_id: str, locked: bool) -> None:
+        view = self._tool_pages.get(plugin_id)
+        if view is None:
+            return
+        view.disabled = locked
+        with contextlib.suppress(RuntimeError):
+            view.update()
+
+    async def _install_async(self, archive: Path, replace: bool = False) -> None:
         self._set_busy(True, "Instalando...")
         try:
-            plugin = await asyncio.to_thread(self._install_files, archive)
+            plugin = await asyncio.to_thread(
+                self._install_files, archive, replace=replace
+            )
         except PluginError as error:
             self._fail("Não foi possível instalar", f"{error.code}: {error}")
             return
@@ -319,6 +384,7 @@ class PluginsPage:
             self._fail("Não foi possível instalar", str(error))
             return
         finally:
+            self._end_swap()
             self._set_busy(False, "")
         self._after_change(plugin.id)
         self._ok(f"{plugin.name} {plugin.version} instalado.")
@@ -396,7 +462,10 @@ class PluginsPage:
         self._refresh()
 
     def _fail(self, title: str, detail: str) -> None:
-        self._notice.value = f"{title}: {detail}"
+        self._fail_text(f"{title}: {detail}")
+
+    def _fail_text(self, message: str) -> None:
+        self._notice.value = message
         self._notice.color = theme.palette.RED
         self._refresh()
 
