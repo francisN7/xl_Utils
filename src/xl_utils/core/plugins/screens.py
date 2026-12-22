@@ -89,12 +89,17 @@ class FormScreen:
 
 @dataclass(frozen=True, slots=True)
 class ReviewScreen:
-    """Tabela para revisar; cada linha tem exatamente as chaves das colunas."""
+    """Tabela para revisar; cada linha tem exatamente as chaves das colunas.
+
+    ``pending`` é ``(coluna, valor)`` e marca as linhas que ainda pedem atenção:
+    a coluna é um ``choice`` editável e o valor está nas ``choices``.
+    """
 
     title: str
     columns: tuple[Column, ...]
     rows: tuple[Row, ...] = field(repr=False)
     message: str = ""
+    pending: tuple[str, str] | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         _require_text(self.title, "tela sem 'title'")
@@ -102,6 +107,8 @@ class ReviewScreen:
         _check_keys([column.key for column in self.columns], "coluna")
         object.__setattr__(self, "rows", _copy_rows(self.rows))
         _check_rows(self.columns, self.rows, "linha")
+        if self.pending is not None:
+            object.__setattr__(self, "pending", _checked_pending(self))
 
 
 @dataclass(frozen=True, slots=True)
@@ -259,6 +266,18 @@ def _field_accepts(item: FormField, value: object) -> bool:
         and bool(value)
         and all(isinstance(part, str) and part in item.choices for part in value)
         and len(set(value)) == len(value)
+    )
+
+
+def _checked_pending(screen: ReviewScreen) -> tuple[str, str]:
+    match screen.pending:
+        case (str(key), str(value)):
+            for column in screen.columns:
+                if column.key == key and column.editable and value in column.choices:
+                    return key, value
+    # Sem citar o valor: ele pode vir de uma célula.
+    raise _screen_error(
+        "'pending' deve ser (coluna 'choice' editável, valor das 'choices')"
     )
 
 

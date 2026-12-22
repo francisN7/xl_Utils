@@ -6,6 +6,7 @@ from collections.abc import Callable
 import flet as ft
 import pandas as pd
 
+from xl_utils.core.text import cell_text
 from xl_utils.ui import theme
 from xl_utils.ui.components.overlay_host import OverlayHost
 
@@ -201,7 +202,7 @@ class PreviewTable:
         ]
         rows = [
             ft.DataRow(
-                cells=[ft.DataCell(_limited_text(_cell(value))) for value in row]
+                cells=[ft.DataCell(_limited_text(cell_text(value))) for value in row]
             )
             for row in frame.head(MAX_ROWS).itertuples(index=False, name=None)
         ]
@@ -249,15 +250,6 @@ def _sheet_dropdown(on_select: Callable) -> ft.Dropdown:
         text_size=theme.FONT_XS,
         on_select=on_select,
     )
-
-
-def _cell(value: object) -> str:
-    try:
-        if pd.isna(value):  # pyright: ignore[reportGeneralTypeIssues]  # array: ValueError abaixo
-            return ""
-    except TypeError, ValueError:
-        pass
-    return str(value)
 
 
 def _is_cut(text: str) -> bool:

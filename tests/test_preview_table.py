@@ -3,6 +3,7 @@ from types import SimpleNamespace
 import flet as ft
 import pandas as pd
 
+from xl_utils.core.text import cell_text
 from xl_utils.ui import theme
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.preview_table import (
@@ -10,7 +11,6 @@ from xl_utils.ui.components.preview_table import (
     CELL_MAX_WIDTH,
     MAX_ROWS,
     PreviewTable,
-    _cell,
 )
 from xl_utils.ui.components.tool_layout import ToolLayout
 from xl_utils.ui.pages.merge import MergeOptions
@@ -70,10 +70,10 @@ def test_long_header_is_limited_with_tooltip() -> None:
 
 
 def test_cell_value_conversion_is_unchanged() -> None:
-    assert _cell(float("nan")) == ""
-    assert _cell(None) == ""
-    assert _cell(12) == "12"
-    assert _cell(LONG) == LONG
+    assert cell_text(float("nan")) == ""
+    assert cell_text(None) == ""
+    assert cell_text(12) == "12"
+    assert cell_text(LONG) == LONG
 
 
 def test_preview_does_not_change_the_frame() -> None:

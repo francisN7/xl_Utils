@@ -121,3 +121,29 @@ def test_rows_are_copied_and_hidden_from_repr() -> None:
     assert screen.rows[0]["a"] == SECRET
     for item in (screen, GROUPS, ReviewAnswer(screen.rows)):
         assert SECRET not in repr(item)
+
+
+ACTION = Column("acao", "Ação", "choice", editable=True, choices=("Aceitar", "Rever"))
+
+
+def test_review_accepts_pending_on_an_editable_choice() -> None:
+    review = ReviewScreen(
+        "R", (ACTION,), ({"acao": "Rever"},), pending=("acao", "Rever")
+    )
+    assert review.pending == ("acao", "Rever")
+
+
+@pytest.mark.parametrize(
+    "pending",
+    [("outra", "Rever"), ("acao", SECRET), ("nome", "a"), ("lida", "a"), ("acao",)],
+)
+def test_review_rejects_bad_pending_without_quoting_it(pending: tuple) -> None:
+    columns = (
+        ACTION,
+        Column("nome", "Nome", editable=True),
+        Column("lida", "Lida", "choice", choices=("a",)),
+    )
+    with pytest.raises(PluginError) as caught:
+        ReviewScreen("R", columns, (), pending=pending)
+    assert caught.value.code == "screen_invalid"
+    assert SECRET not in str(caught.value)

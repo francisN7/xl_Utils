@@ -68,7 +68,7 @@ verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
 | `core/table/page.py` | uma página vira tabela: imagem com OCR ou PDF com texto; grade com recuo para posição | `table_from_image`, `table_from_words` |
 | `core/paths.py` | caminhos e nomes seguros | `unique_path`, `free_name`, `default_output_dir`, `safe_file_part` |
 | `core/save.py` | grava só depois da escolha | `SaveItem`, `save_chosen`, `save_to_output`, `save_item`, `split_item`, `ROW_LIMIT` |
-| `core/text.py` | limpeza de texto | `remove_emojis` |
+| `core/text.py` | limpeza de texto e texto de célula | `remove_emojis`, `cell_text` |
 | `core/tools/all_str.py` | pipeline de leitura | `prepare_workbook` |
 | `core/tools/sheets.py` | seleção de abas | `filter_sheets`, `default_selection` |
 | `core/tools/cnj.py` | regra do CNJ | `extract_cnjs`, `extract_cnjs_wrapped`, `extract_near_cnjs`, `normalize_cnj`, `summarize_cnjs`, `PdfCnjCollector` |
@@ -87,6 +87,7 @@ verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
 | `core/plugins/archive.py` | leitura do `.tar.xz` em streaming: inspeção e extração | `PackageInfo`, `inspect_package`, `extract_package` |
 | `core/plugins/build.py` | empacota a pasta de origem com sidecar | `build_package` |
 | `core/plugins/screens.py` | telas de plugin e respostas, com validação | `FormScreen`, `ReviewScreen`, `GroupsScreen`, `check_answer` |
+| `core/plugins/review.py` | estado da revisão: filtro, busca, páginas, seleção e lote | `ReviewState`, `RowFilter`, `PAGE_SIZE` |
 | `core/plugins/custom_screen.py` | área livre desenhada pelo plugin (ADR 0043) | `CustomScreen`, `CustomView`, `CustomAnswer`, `ScreenContext` |
 | `core/plugins/page.py` | página declarativa | `PageSpec`, `validate`, `coerce`, `describe_permissions` |
 | `core/plugins/errors.py` | erros do contrato | `PluginError`, `ManifestError`, `PackageError`, `InstallError` |
