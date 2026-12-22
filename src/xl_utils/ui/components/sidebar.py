@@ -7,12 +7,17 @@ from typing import cast
 import flet as ft
 
 from xl_utils.shared import about
+from xl_utils.shared.plugins.install import InstalledPlugin
 from xl_utils.ui import theme
 from xl_utils.ui.assets import asset_path
+from xl_utils.ui.icons import plugin_icon
 from xl_utils.ui.pages.registry import ToolPage
 
 LOGO_SIZE = 36
 HOME_ID = "home"
+PLUGIN_PREFIX = "plugin:"
+WAITING_TEXT = "Pergunta esperando"
+DOT_SIZE = 10
 WIDE_WIDTH = theme.SIDEBAR_WIDTH
 COMPACT_WIDTH = theme.SIDEBAR_COMPACT_WIDTH
 COMPACT_BREAKPOINT = theme.SIDEBAR_COMPACT_BREAKPOINT
@@ -46,7 +51,10 @@ def logo_mark() -> ft.Control:
 
 
 class Sidebar:
-    """Barra lateral: Início, ferramentas e páginas de rodapé.
+    """Barra lateral: Início, ferramentas, plugins instalados e rodapé.
+
+    A lista rola inteira e o rodapé fica parado. Plugin tem o id
+    ``plugin:<id>`` e pode mostrar o ponto de pergunta esperando.
 
     Larga (260 px) por padrão; em página estreita vira trilho de ícones
     (`COMPACT_WIDTH`), com o nome de cada item no tooltip. Os itens são
@@ -73,6 +81,11 @@ class Sidebar:
         self._footer_pages = tuple(footer)
         self._items: dict[str, tuple[ft.Container, ft.Icon, ft.Text]] = {}
         self._compact = False
+        self._selected = selected
+        # Ponto e nome de cada plugin; quem está com pergunta esperando.
+        self._dots: dict[str, ft.Container] = {}
+        self._plugin_names: dict[str, str] = {}
+        self._waiting: set[str] = set()
 
         navigation = ft.Column(
             controls=[
@@ -80,14 +93,17 @@ class Sidebar:
                 *[self._item(tool.id, tool.icon, tool.label) for tool in tools],
             ],
             spacing=2,
+            scroll=ft.ScrollMode.AUTO,
+            expand=True,
         )
+        self._navigation = navigation
+        self._fixed_items = len(navigation.controls)
 
         self.control = ft.Container(
             content=ft.Column(
                 controls=[
                     self._logo(),
                     navigation,
-                    ft.Container(expand=True),
                     self._footer(),
                 ],
                 spacing=0,
@@ -122,15 +138,90 @@ class Sidebar:
         self._refresh()
         return True
 
+    def set_plugins(self, plugins: Sequence[InstalledPlugin]) -> None:
+        """Refaz os itens de plugin, depois das nativas, em ordem de nome."""
+        for page_id in self._plugin_names:
+            del self._items[page_id]
+        self._plugin_names.clear()
+        self._dots.clear()
+        controls = self._navigation.controls[: self._fixed_items]
+        for plugin in sorted(plugins, key=lambda item: item.name.casefold()):
+            controls.append(self._plugin_item(plugin))
+        self._navigation.controls = controls
+        self._waiting &= set(self._plugin_names)
+        self._apply_compact(self._compact)
+        for page_id in self._waiting:
+            self._paint_waiting(page_id)
+        self.select(self._selected)
+
+    def set_waiting(self, page_id: str, waiting: bool) -> None:
+        """Liga ou desliga o ponto de pergunta esperando de um plugin."""
+        if page_id not in self._plugin_names:
+            return
+        if waiting:
+            self._waiting.add(page_id)
+        else:
+            self._waiting.discard(page_id)
+        self._paint_waiting(page_id)
+        self._refresh()
+
+    def _paint_waiting(self, page_id: str) -> None:
+        self._dots[page_id].visible = page_id in self._waiting
+        self._items[page_id][0].tooltip = self._tooltip(page_id)
+
+    def _tooltip(self, page_id: str) -> str | None:
+        name = self._plugin_names.get(page_id)
+        if name is None:
+            return self._items[page_id][2].value if self._compact else None
+        # Plugin: o nome pode ter sido cortado, então a dica vale sempre.
+        return f"{name} · {WAITING_TEXT}" if page_id in self._waiting else name
+
+    def _plugin_item(self, plugin: InstalledPlugin) -> ft.Container:
+        page_id = f"{PLUGIN_PREFIX}{plugin.id}"
+        icon = plugin_icon(plugin.manifest.ui.icon if plugin.manifest else "")
+        container = self._item(page_id, icon, plugin.name)
+        _container, icon_control, label = self._items[page_id]
+        label.max_lines = 1
+        label.overflow = ft.TextOverflow.ELLIPSIS
+        # Ponto no canto do ícone, igual na barra larga e no trilho.
+        dot = ft.Container(
+            content=ft.Semantics(
+                label=WAITING_TEXT,
+                content=ft.Container(
+                    width=DOT_SIZE,
+                    height=DOT_SIZE,
+                    border_radius=999,
+                    bgcolor=theme.palette.YELLOW,
+                ),
+            ),
+            right=-1,
+            top=-1,
+            visible=False,
+        )
+        row = cast(ft.Row, container.content)
+        row.controls[0] = ft.Stack(
+            controls=[icon_control, dot],
+            width=20,
+            height=20,
+            clip_behavior=ft.ClipBehavior.NONE,
+        )
+        self._plugin_names[page_id] = plugin.name
+        self._dots[page_id] = dot
+        return container
+
     def _apply_compact(self, compact: bool) -> None:
         self._compact = compact
         self.control.width = COMPACT_WIDTH if compact else WIDE_WIDTH
         alignment = (
             ft.MainAxisAlignment.CENTER if compact else ft.MainAxisAlignment.START
         )
-        for container, _icon, label in self._items.values():
+        # No trilho a barra de rolagem comeria a largura dos ícones.
+        self._navigation.scroll = (
+            ft.ScrollMode.HIDDEN if compact else ft.ScrollMode.AUTO
+        )
+        for page_id, (container, _icon, label) in self._items.items():
             label.visible = not compact
-            container.tooltip = label.value if compact else None
+            container.tooltip = self._tooltip(page_id)
             container.content.alignment = alignment  # pyright: ignore[reportAttributeAccessIssue, reportOptionalMemberAccess]  # content é Row
         self._logo_title.visible = not compact
         self._logo_row.alignment = alignment
@@ -149,6 +240,7 @@ class Sidebar:
 
     def select(self, page_id: str) -> None:
         """Destaca um item (lista ou rodapé) e devolve os demais ao neutro."""
+        self._selected = page_id
         for item_id, (container, icon, label) in self._items.items():
             active = item_id == page_id
             container.bgcolor = theme.palette.SURFACE if active else None

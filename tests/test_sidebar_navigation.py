@@ -1,8 +1,11 @@
 """Navegação da sidebar por `id`, com Plugins fixo no rodapé."""
 
+from pathlib import Path
+
 import flet as ft
 
 from xl_utils.shared import about
+from xl_utils.shared.plugins.install import InstalledPlugin
 from xl_utils.ui import theme
 from xl_utils.ui.components.sidebar import (
     COMPACT_BREAKPOINT,
@@ -170,3 +173,59 @@ def test_compact_rail_about_still_opens() -> None:
     sidebar._version_button.on_click(None)
 
     assert opened == [True]
+
+
+def _plugin(plugin_id: str, name: str) -> InstalledPlugin:
+    return InstalledPlugin(plugin_id, name, "1.0.0", 2, Path("."), Path("."))
+
+
+def _plugin_ids(sidebar: Sidebar) -> list[str]:
+    return [key for key in sidebar._items if key.startswith("plugin:")]
+
+
+def test_plugins_follow_the_tools_in_name_order_and_can_be_removed() -> None:
+    sidebar = _sidebar([])
+    fixed = len(sidebar._navigation.controls)
+
+    sidebar.set_plugins([_plugin("b", "beta"), _plugin("a", "Alfa")])
+
+    assert _plugin_ids(sidebar) == ["plugin:a", "plugin:b"]
+    assert len(sidebar._navigation.controls) == fixed + 2
+    assert _labels(sidebar._navigation)[fixed:] == ["Alfa", "beta"]
+
+    sidebar.set_plugins([_plugin("b", "beta")])
+
+    assert _plugin_ids(sidebar) == ["plugin:b"]
+    assert len(sidebar._navigation.controls) == fixed + 1
+
+
+def test_long_plugin_list_keeps_selection_and_rail_tooltips() -> None:
+    sidebar = _sidebar([])
+    plugins = [_plugin(f"p{n:02}", f"Plugin {n:02}") for n in range(15)]
+    sidebar.set_plugins(plugins)
+    sidebar.select("plugin:p03")
+    sidebar.set_compact(True)
+    sidebar.set_plugins(plugins)
+
+    assert _active(sidebar) == ["plugin:p03"]
+    assert sidebar._navigation.scroll == ft.ScrollMode.HIDDEN
+    container, _icon, label = sidebar._items["plugin:p03"]
+    assert container.tooltip == "Plugin 03"
+    assert not label.visible and label.max_lines == 1
+
+
+def test_waiting_dot_shows_in_both_widths_and_goes_away() -> None:
+    sidebar = _sidebar([])
+    sidebar.set_plugins([_plugin("a", "Alfa")])
+
+    sidebar.set_waiting("plugin:a", True)
+    sidebar.set_waiting("plugin:sumiu", True)
+
+    assert sidebar._dots["plugin:a"].visible
+    assert sidebar._items["plugin:a"][0].tooltip == "Alfa · Pergunta esperando"
+    sidebar.set_compact(True)
+    assert sidebar._dots["plugin:a"].visible
+
+    sidebar.set_waiting("plugin:a", False)
+    assert not sidebar._dots["plugin:a"].visible
+    assert sidebar._items["plugin:a"][0].tooltip == "Alfa"

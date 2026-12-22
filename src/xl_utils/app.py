@@ -12,7 +12,12 @@ from xl_utils.ui import theme
 from xl_utils.ui.assets import window_icon
 from xl_utils.ui.components.about_dialog import AboutDialog
 from xl_utils.ui.components.client_import import ClientImport
-from xl_utils.ui.components.sidebar import HOME_ID, Sidebar, is_compact_width
+from xl_utils.ui.components.sidebar import (
+    HOME_ID,
+    PLUGIN_PREFIX,
+    Sidebar,
+    is_compact_width,
+)
 from xl_utils.ui.components.top_menu import TopMenu
 from xl_utils.ui.drive import DriveSession
 from xl_utils.ui.pages import FOOTER_PAGES, PAGES, TOOLS
@@ -102,6 +107,14 @@ def main(page: ft.Page) -> None:
         leave(go)
 
     def handle_select(page_id: str) -> None:
+        if page_id.startswith(PLUGIN_PREFIX):
+            # Clicar no plugin já aberto não confirma nem recarrega.
+            if page_id != current:
+                plugin_id = page_id.removeprefix(PLUGIN_PREFIX)
+                # Pela barra, “Voltar” leva sempre ao Início.
+                leave(lambda: open_plugin(plugin_id, HOME_ID))
+            return
+
         def go() -> None:
             sidebar.select(page_id)
             show(page_id)
@@ -115,7 +128,12 @@ def main(page: ft.Page) -> None:
             return
         plugin_origin = origin
         current = f"plugin:{plugin_id}"
-        sidebar.select("")
+        sidebar.select(current)
+        questions = questions_of(view)
+        if questions is not None:
+            questions.on_waiting = lambda waiting, item=current: sidebar.set_waiting(
+                item, waiting
+            )
         content.content = view
         content.update()
         set_visible(view)
@@ -125,6 +143,7 @@ def main(page: ft.Page) -> None:
 
     def plugins_changed(scan: ScanResult) -> None:
         home.set_plugins(scan.valid)
+        sidebar.set_plugins(scan.valid)
         if current == HOME_ID:
             show(HOME_ID)
         if current.startswith("plugin:") and current.removeprefix("plugin:") not in {
@@ -174,6 +193,7 @@ def main(page: ft.Page) -> None:
     )
     pages[plugins_page.id] = plugins.control
     home.set_plugins(plugins.scan.valid)
+    sidebar.set_plugins(plugins.scan.valid)
     top_menu = TopMenu(drive, importer=client_import)
     menu_overlay = ft.Container(
         content=top_menu.control,
