@@ -153,6 +153,10 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/components/tool_busy.py` | `ToolBusy`: estado ocupado único (`run`/`save`/`pick`), log e diagnóstico |
 | `ui/components/overlay_host.py` | `OverlayHost`: área que cobre a página (opções e prévia em tela cheia) |
 | `ui/components/option_fields.py` | `labeled_field` e `checkbox_row`: campo com rótulo que quebra linha |
+| `ui/components/plugin_questions.py` | `PluginQuestions`: abre a tela pedida pelo plugin, responde, cancela e falha (`ScreenFailed`) |
+| `ui/components/plugin_step.py` | `PluginStep`: moldura do passo (trilha, contexto, rodapé) |
+| `ui/components/plugin_form.py` | `PluginForm`: campos do `FormScreen` → `FormAnswer` |
+| `ui/components/plugin_free_area.py` | `FreeArea` e `HostContext`: caixa da tela desenhada pelo plugin |
 | `ui/components/file_input.py` | dropzone, lista de arquivos e botão do Drive |
 | `ui/components/sheet_selector.py` | chips de abas, “Todas”/“Limpar” |
 | `ui/components/result_panel.py` | `ResultPanel`: estado (`PanelKind`, `_apply_state`) e composição de status, salvar, log e prévia |
