@@ -2,7 +2,7 @@
 
 **Porte:** M (a confirmar na abertura)
 
-**Design:** aplica o aprovado (conjunto da S45a; sem aprovação, o código de tela não começa)
+**Design:** aplica o aprovado (ADR 0043, “Design aprovado”)
 
 ## Objetivo
 
@@ -17,9 +17,10 @@ Tabela de revisão (S45c) e atualizar plugin (S45d).
 Detalhadas pelo `planejador` na abertura. Pontos de partida:
 
 1. Passar `present` (`ui/pages/plugin_tool.py`); ele roda na thread do `run`, então vai ao loop da UI.
-2. Formulário e moldura da área livre; campo de coluna único ou múltiplo.
-3. Não abrir se `pending.done`; `PendingAsk.close()` ao fechar janela ou sessão.
-4. Conferir no executável um controle Flet que o app não usa.
+2. Formulário e área livre como no ADR 0043 (“Design aprovado”): passo na página, caixa identificada, estados, confirmações e marca na barra lateral. Campo de coluna único ou múltiplo.
+3. Não abrir se `pending.done`; `PendingAsk.close()` em `page.on_close` (desktop) e `page.on_disconnect` (web).
+4. Falha de `build`/`read` vira `PendingAsk.fail` (`screen_failed`, só o tipo); `ValueError` de `read` mantém a tela.
+5. Conferir no executável um controle Flet que o app não usa.
 
 ## Aceite
 

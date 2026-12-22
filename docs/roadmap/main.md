@@ -13,7 +13,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
 | S44 | Canal `request.ui.ask` (API 2.3, ADR 0042), atualização que mantém `data/` e galeria das 4 telas, aprovação pendente | Testes de canal, cancelamento e atualização; galeria conferida no navegador | [x] |
-| S45a | Telas híbridas: ADR 0043, contrato da área livre, medição no Flet e design aprovado | — | [~] |
+| S45a | ADR 0043, contrato da área livre (`CustomScreen`) e design das telas de plugin aprovado | Testes do contrato, medição de 5 mil linhas no desktop e web, aprovação do dono na galeria | [x] |
 | S45b | Formulário e área livre no app | — | [ ] |
 | S45c | Tabela de revisão (busca, filtro, ação em lote) | — | [ ] |
 | S45d | Atualizar plugin no app | — | [ ] |

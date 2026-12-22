@@ -2,7 +2,7 @@
 
 **Porte:** M (a confirmar na abertura)
 
-**Design:** aplica o aprovado (conjunto da S45a; sem aprovação, o código de tela não começa)
+**Design:** aplica o aprovado (ADR 0043, “Design aprovado”)
 
 ## Objetivo
 

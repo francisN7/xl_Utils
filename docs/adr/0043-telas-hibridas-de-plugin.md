@@ -1,6 +1,6 @@
 # ADR 0043 — Telas híbridas de plugin: prontas e área livre
 
-- **Status:** aceita (design das telas pendente de aprovação)
+- **Status:** aceita; design aprovado pelo dono em 2026-12-22
 - **Data:** 2026-12-22
 - **Sessão:** S45a
 
@@ -33,6 +33,71 @@ que o plugin desenha em Flet, herdando tema e largura, o que a
    sempre. Sair pela sidebar com a pergunta aberta confirma e cancela. Pergunta
    que chega com o usuário em outra página espera, com marca na sidebar.
 8. **Versão.** Fica na API 2.3, ainda sem release.
+
+## Design aprovado (dono, 2026-12-22)
+
+Sem mascote, som nem animação. Cores da paleta, nunca só a cor para informar.
+
+**Passo dentro da página** (vale para formulário e área livre): sem diálogo nem
+véu, largura máxima de 720 px; trilha “1 Arquivo ✓ → 2 Opções → 3 Resultado”,
+título (quebra em linhas, sem cortar), contexto (arquivo · nº de linhas),
+conteúdo com rolagem própria e rodapé com “Cancelar” e “Continuar” (principal).
+
+**Área livre — caixa identificada:** o miolo fica numa superfície própria, borda
+de 1 px, raio 10, margem lateral de 12 px, com cabeçalho “Tela do plugin
+{nome}” precedido do ícone de extensão, em texto suave. O rodapé fica fora.
+
+| Estado | O que aparece |
+|---|---|
+| Vazio | “O plugin não mostrou nada nesta tela.” dentro da caixa |
+| `read` recusou | aviso com borda de erro e “⚠ {mensagem}” acima do rodapé |
+| Tela falhou | a tela sai; na ferramenta, “⚠ A tela do plugin {nome} falhou.” e “A execução parou ({tipo}). Nenhum arquivo foi gravado.”, com “Copiar diagnóstico” e “Executar de novo” |
+
+**Demais telas:**
+
+- Formulário: passo na página; escolha múltipla como botões marcáveis (com ✓),
+  “Marcar todas” e “Desmarcar”; “Continuar” desativado enquanto falta resposta.
+- Revisão: “Revisar nomes” (título do plugin), pendências primeiro, filtros com
+  contagem, busca, edição na linha, ação em lote, páginas de 50; rodapé
+  “Cancelar execução” e “Continuar”. Em janela estreita, cada linha vira bloco.
+- Grupos (S46): um bloco por grupo, que abre e fecha; “Mesclar” por grupo;
+  “Não é o mesmo” / “É o mesmo”; “Continuar (N mesclagem(ns))”.
+- Atualizar (S45d): diálogo com tabela “Instalada” × “Do pacote” (versão, autor,
+  API, acesso) e a frase de que `data/` é mantida; botão “Atualizar”,
+  “Reinstalar” ou “Voltar para a X”, com aviso nos dois últimos casos.
+
+**Confirmações** (o diálogo cobre a janela, inclusive a barra lateral):
+
+| Quando | Título | Texto | Botões |
+|---|---|---|---|
+| Cancelar | “Descartar o que você preencheu?” | “A execução será cancelada e nenhum arquivo será gravado.” | “Voltar à tela” · “Cancelar execução” |
+| Sair pela barra | “Sair desta tela cancela a execução” | “O plugin está esperando sua resposta. Nenhum arquivo será gravado.” | “Continuar aqui” · “Sair e cancelar” |
+
+**Marca na barra lateral:** ponto de 10 px na cor de atenção ao lado do nome do
+plugin, com dica e rótulo “Pergunta esperando”; visível na barra estreita.
+
+**Recusadas:** molduras sem fronteira, com divisórias e com faixa lateral; marca
+com número ou com texto; confirmações “Não” / “Sim”. **Não testado:** o desenho
+em Flet, leitor de tela, teclado completo, toque e pessoas usando.
+
+## Medição (Flet 1.1.4, Linux, 5 mil linhas fictícias)
+
+Segundos até o cliente responder depois do `update()`; não garante o quadro
+pintado. Script em `artifacts/spike_s45/`, fora do Git.
+
+| Desenho | Abrir desktop/web | Trocar página | Filtrar | Python |
+|---|---|---|---|---|
+| Página de 50, campos editáveis | 0,06 / 0,44 | 0,29 / 0,07 | 0,32 / 0,58 | ~45–70 MB |
+| Página de 50, leitura | 0,05 / 0,08 | 0,04 / 0,06 | 0,04 / 0,03 | ~45–60 MB |
+| `ListView` com as 5 mil editáveis | 2,89 / 3,39 | rolar: 0,43 / 0,58 | 0,67 / 0,80 (limpar: 1,77 / 2,00) | ~115–135 MB |
+
+- A página de 50 sustenta a revisão com edição na linha. As 5 mil de uma vez
+  custam ~3 s para abrir e ~0,4 s no servidor a cada `update()`.
+- Fechar com uma thread esperando: no desktop dispara `page.on_close` (janela
+  fechada por código); no web, `page.on_disconnect` (aba fechada). O host liga
+  os dois.
+- `theme.restyle` recolore controle vindo de fora que usou cor da paleta
+  (conferido num texto, sem tela).
 
 ## Consequências
 

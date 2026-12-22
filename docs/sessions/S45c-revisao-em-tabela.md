@@ -2,7 +2,7 @@
 
 **Porte:** M (a confirmar na abertura)
 
-**Design:** aplica o aprovado (conjunto da S45a; sem aprovação, o código de tela não começa)
+**Design:** aplica o aprovado (ADR 0043, “Design aprovado”)
 
 ## Objetivo
 
@@ -17,7 +17,7 @@ Grupos (S46) e atualizar plugin (S45d).
 Detalhadas pelo `planejador` na abertura. Pontos de partida:
 
 1. Regra de pendência no contrato; proposta: `pending=(coluna choice editável, valor)`; filtros e lote saem das `choices`.
-2. Tela aprovada, com a forma de tabela que a medição da S45a sustentar.
+2. Tela do ADR 0043, em páginas de 50 linhas (medição no mesmo ADR).
 
 ## Aceite
 
