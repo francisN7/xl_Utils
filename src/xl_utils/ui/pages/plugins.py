@@ -100,6 +100,10 @@ class PluginsPage:
     def read(self) -> ScanResult:
         """Relê a pasta de plugins, atualiza a lista e avisa o app."""
         self._scan = scan_installed(root=self._root)
+        # Plugin que sumiu ou quebrou no disco não pode deixar pergunta presa.
+        valid = {item.id for item in self._scan.valid}
+        for plugin_id in set(self._tool_pages) - valid:
+            abort_tool_page(self._tool_pages.pop(plugin_id))
         self._render_list()
         if self._on_change is not None:
             self._on_change(self._scan)

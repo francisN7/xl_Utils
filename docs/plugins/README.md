@@ -22,7 +22,7 @@ e só executa o código no primeiro Executar.
 - Trazer `.pyd`, `.dll`, `.exe` ou qualquer binário nativo.
 - Instalar dependências com `pip` durante a instalação.
 - Montar a página da ferramenta com Flet; ela é declarativa e do host. Só a
-  área livre de `request.ui` aceita Flet (ADR 0043, a partir da S45b).
+  área livre de `request.ui` aceita Flet (ADR 0043).
 - Ser isolado por sandbox. O plugin roda no mesmo processo e tem os direitos do
   usuário; as permissões são avisos, não bloqueios.
 - Ser baixado ou atualizado automaticamente.

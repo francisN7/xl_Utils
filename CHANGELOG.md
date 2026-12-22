@@ -6,6 +6,13 @@ decisões nos ADRs.
 
 ## Não lançado
 
+### Added
+
+- Os **plugins instalados aparecem na barra lateral**, depois das ferramentas.
+- Um plugin pode **perguntar no meio da execução**, com um formulário ou uma
+  tela própria. Sair dessa tela pede confirmação, e um ponto amarelo na barra
+  avisa que há pergunta esperando.
+
 ## v0.5.0 — 2026-12-11
 
 ### Changed

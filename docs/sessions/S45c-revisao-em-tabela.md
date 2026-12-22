@@ -19,6 +19,8 @@ Detalhadas pelo `planejador` na abertura. Pontos de partida:
 1. Regra de pendência no contrato; proposta: `pending=(coluna choice editável, valor)`; filtros e lote saem das `choices`.
 2. Tela do ADR 0043, em páginas de 50 linhas (medição no mesmo ADR).
 
+3. Reaproveitar `PluginQuestions` e `PluginStep` (S45b); o host hoje recusa `ReviewScreen`. Renderizar sempre por `_render`.
+
 ## Aceite
 
 - [ ] 5 mil linhas sem travar

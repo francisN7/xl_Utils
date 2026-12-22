@@ -111,6 +111,14 @@ class PluginQuestions:
                 )
             )
             return
+        if self.asking:
+            pending.fail(
+                PluginError(
+                    "ui_unavailable",
+                    "Não dá para perguntar ao usuário: já há uma pergunta aberta.",
+                )
+            )
+            return
         self._screen, self._pending = screen, pending
         if self._visible:
             self._mount()
@@ -191,7 +199,17 @@ class PluginQuestions:
         if self.form is not None:
             self.step.set_missing(self.form.missing)
         self._overlay.mount(self.step.control)
-        self._overlay.show()
+        self._render()
+
+    def _render(self) -> None:
+        """Envia a tela ao cliente; o Flet só valida os controles do plugin aqui."""
+        failure = ""
+        try:
+            self._overlay.show()
+        except Exception as error:  # só o tipo: a mensagem pode ter célula
+            failure = type(error).__name__
+        if failure:
+            self._fail(failure)
 
     def _unmount(self) -> None:
         if self.step is None:
@@ -205,13 +223,12 @@ class PluginQuestions:
         if self.step is None or self.form is None:
             return
         self.step.set_missing(self.form.missing)
-        self._overlay.refresh()
+        self._render()
 
     def _fail(self, kind: str) -> None:
-        pending = self._pending
+        if self._pending is not None:
+            self._pending.fail(ScreenFailed(kind))
         self.dismiss()
-        if pending is not None:
-            pending.fail(ScreenFailed(kind))
 
     def _continue_clicked(self, _event: object = None) -> None:
         pending, step = self._pending, self.step
@@ -234,13 +251,13 @@ class PluginQuestions:
             self._fail(failure)
         elif refused:
             step.set_error(refused)
-            self._overlay.refresh()
+            self._render()
         elif answer is not None:
             try:
                 pending.answer(answer)
             except PluginError:
                 step.set_error("Resposta não aceita. Confira os campos.")
-                self._overlay.refresh()
+                self._render()
                 return
             self.dismiss()
 
@@ -260,10 +277,9 @@ class PluginQuestions:
 
     def cancel(self) -> None:
         """Fecha sem responder: cancela a execução."""
-        pending = self._pending
+        if self._pending is not None:
+            self._pending.close()
         self.dismiss()
-        if pending is not None:
-            pending.close()
 
     def confirm(
         self,

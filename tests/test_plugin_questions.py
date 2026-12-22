@@ -12,6 +12,7 @@ import pytest
 from loop_page import LoopPage, loop_page, on_loop, wait_for
 
 from xl_utils.core.plugins.custom_screen import CustomScreen, CustomView
+from xl_utils.core.plugins.errors import PluginError
 from xl_utils.core.plugins.screens import Column, FormField, FormScreen, ReviewScreen
 from xl_utils.shared.plugins.ui_bridge import AskCancelled, UiBridge
 from xl_utils.shared.progress import CancelToken
@@ -236,3 +237,44 @@ def test_step_texts() -> None:
     assert context_line([Path("a.xlsx")], None) == "a.xlsx"
     assert context_line([Path("a"), Path("b")], 5000) == "2 arquivos · 5.000 linhas"
     assert missing_text(["A", "B"]) == "Faltam 2 respostas."
+
+
+def test_invalid_plugin_control_fails_the_screen_without_hanging(
+    page: LoopPage, caplog: pytest.LogCaptureFixture
+) -> None:
+    def refuse() -> None:
+        raise ValueError(SECRET)
+
+    screen = CustomScreen("Livre", lambda _c: CustomView(None, lambda: 1))
+    ask = Ask(page, screen, visible=False)
+    wait_for(lambda: ask.questions.asking)
+    # O Flet só valida o controle no ``update`` do painel.
+    ask.questions._overlay.show = refuse
+    on_loop(page, lambda: ask.questions.set_visible(True))
+    ask.join()
+
+    assert isinstance(ask.error, ScreenFailed)
+    assert ask.error.kind == "ValueError"
+    assert SECRET not in str(ask.error) and SECRET not in caplog.text
+    assert ask.questions.step is None
+
+
+def test_second_question_is_refused_and_the_first_stays(page: LoopPage) -> None:
+    ask = Ask(page, form_screen())
+    wait_for(lambda: ask.questions.step)
+    refused: list[BaseException] = []
+
+    def second() -> None:
+        try:
+            UiBridge(ask.questions.present, ask.token).ask(form_screen())
+        except PluginError as error:
+            refused.append(error)
+
+    other = threading.Thread(target=second, daemon=True)
+    other.start()
+    other.join(2)
+
+    assert not other.is_alive() and refused
+    assert ask.questions.asking
+    on_loop(page, ask.questions.cancel)
+    ask.join()

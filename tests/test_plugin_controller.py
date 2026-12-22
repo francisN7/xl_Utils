@@ -357,7 +357,7 @@ def test_closing_the_screen_ends_the_run_as_cancelled(tmp_path: Path) -> None:
     assert token.cancelled
 
 
-@pytest.mark.parametrize(("api", "hint"), [('"2.2"', '"2.3"'), ('"2.3"', "telas")])
+@pytest.mark.parametrize(("api", "hint"), [('"2.2"', '"2.3"'), ('"2.3"', "tela")])
 def test_ask_without_screen_fails_at_once(tmp_path: Path, api, hint) -> None:
     with pytest.raises(PluginError) as error:
         execute_asking(asking_plugin(tmp_path, api), tmp_path)

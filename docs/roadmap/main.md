@@ -14,7 +14,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 |---|---|---|---|
 | S44 | Canal `request.ui.ask` (API 2.3, ADR 0042), atualização que mantém `data/` e galeria das 4 telas, aprovação pendente | Testes de canal, cancelamento e atualização; galeria conferida no navegador | [x] |
 | S45a | ADR 0043, contrato da área livre (`CustomScreen`) e design das telas de plugin aprovado | Testes do contrato, medição de 5 mil linhas no desktop e web, aprovação do dono na galeria | [x] |
-| S45b | Formulário e área livre no app | — | [ ] |
+| S45b | Formulário e área livre no app; plugins na barra lateral com marca de pergunta esperando | Testes com thread e loop real, conferência no `--web` e fechamento no desktop; área livre no executável sem teste | [x] |
 | S45c | Tabela de revisão (busca, filtro, ação em lote) | — | [ ] |
 | S45d | Atualizar plugin no app | — | [ ] |
 | S46 | Confirmação de grupos e plugin de exemplo com as três telas | — | [ ] |
@@ -63,6 +63,7 @@ discordar. Ordem dos ciclos aprovada pelo dono em 2026-12-22.
 | Páginas de retorno no navegador (login, “ok” e as demais) com a mesma identidade visual do app (pedido do dono, 2026-12-11; é mudança visual, pede galeria) | médio | baixo | — |
 | Início: título (“O que você precisa fazer hoje?”) e descrição abaixo dele sorteados a cada abertura do app, com muitas opções, cerca de 25 de cada (pedido do dono, 2026-12-11; o dono aprova as frases e a galeria confere se as longas cabem) | baixo | baixo | — |
 | Início e barra lateral com uma divisão própria para os plugins, separados abaixo das ferramentas nativas (pedido do dono na galeria da S42d, reafirmado na S45b, quando a barra passa a listar plugins; é mudança visual, pede galeria) | médio | médio | S42d |
+| Menu do topo (“Entrar com Google”) fica sobre os cartões ao rolar a página Plugins a 1280×640 (visto na S45b, `--web`; não conferido se é anterior) | médio | baixo | — |
 
 ### Ciclo 0016 — Saúde do código
 

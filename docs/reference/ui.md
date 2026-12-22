@@ -21,7 +21,9 @@ faixa à direita (criados com `theme.menu_band`) passam a usar a largura toda
 A sidebar é um `Column` próprio, não
 um `NavigationRail`: assim ícones, rótulos e o item ativo ficam alinhados de
 forma consistente. Ela tem o logo, o item **Início** e as ferramentas
-nativas, em ordem alfabética. O rodapé tem, nesta ordem, **Plugins** (com o mesmo realce de
+nativas, em ordem alfabética, seguidas dos plugins válidos, também por nome e
+sem divisão (nome em uma linha, com reticências e dica). Essa lista rola
+inteira e o rodapé fica parado. O rodapé tem, nesta ordem, **Plugins** (com o mesmo realce de
 selecionado), o botão de tema e a versão do app (`xl_Utils 0.5.0`, com a
 bolinha verde), que abre o **Sobre**. Os itens são identificados
 pelo `id` da página (`registry.TOOLS` e `registry.FOOTER_PAGES`), não pela
@@ -96,9 +98,9 @@ controle.
 
 Cada plugin válido também vira um cartão no Início (ADR 0036). Cartão e “Abrir”
 levam à **mesma** página, montada uma vez e guardada pela `PluginsPage`: o
-estado da tela é o mesmo pelos dois caminhos. Nessa página nenhum item da
-sidebar fica destacado, e o “← Voltar” do topo volta para onde se veio (Início
-ou Plugins). A área Plugins é sempre a lista: clicar em **Plugins** na sidebar
+estado da tela é o mesmo pelos três caminhos (cartão, “Abrir” e sidebar). Nessa
+página só o item do plugin fica destacado, e o “← Voltar” do topo volta para
+onde se veio (Início ou Plugins; aberto pela sidebar, sempre o Início). A área Plugins é sempre a lista: clicar em **Plugins** na sidebar
 nunca deixa uma ferramenta à vista. Instalar, reinstalar e remover refazem os
 cartões na hora e descartam a página guardada daquele plugin.
 
@@ -110,7 +112,8 @@ remover. Abrir a ferramenta também não lê planilha; a leitura começa no cliq
 
 | Componente | Responsabilidade |
 |---|---|
-| `sidebar` | Logo, Início, as ferramentas nativas e Plugins no rodapé, com item ativo destacado. |
+| `sidebar` | Logo, Início, ferramentas nativas, plugins instalados e Plugins no rodapé, com item ativo destacado. |
+| `plugin_step` · `plugin_form` · `plugin_free_area` | Pergunta de um plugin como passo da página (ADR 0043). Sair pela sidebar ou “Voltar” confirma; pergunta que chega com a página fora da vista espera, com ponto amarelo no canto do ícone do plugin. |
 | `top_menu` | Painel de perfil no canto superior direito: conta selecionada, outras contas, adicionar e sair. |
 | `file_input` | Dropzone clicável + seletor nativo, lista de arquivos, remover e resetar. |
 | `sheet_selector` | Chips por aba, “Todas”/“Limpar” e contador “N de M”. |

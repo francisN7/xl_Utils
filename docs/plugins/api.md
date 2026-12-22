@@ -126,9 +126,10 @@ o que já produziu e uma mensagem curta; não chame `sys.exit`.
 ## Perguntar ao usuário: `request.ui`
 
 Exige `api_version = "2.3"`. `request.ui.ask(tela)` espera e devolve a
-resposta; chame quantas vezes precisar. No app, as telas ainda não são
-desenhadas (formulário e área livre na S45b, revisão na S45c, grupos na S46):
-até lá `ask` falha com `ui_unavailable`.
+resposta; chame quantas vezes precisar. O app desenha o formulário e a área
+livre a partir da versão seguinte à 0.5.0 (declare `min_app_version`); revisão e
+grupos ainda falham com `ui_unavailable`. No formulário, texto vazio é resposta
+válida; número vazio e escolha sem marca travam o “Continuar”.
 
 Além das telas prontas há a **área livre**, `CustomScreen(title, build,
 message)`, em que o plugin desenha o miolo em Flet (ADR 0043). O app põe o

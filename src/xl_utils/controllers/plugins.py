@@ -123,7 +123,7 @@ def _ui_for(
     if manifest is None or manifest.api_minor < SCREENS_API_MINOR:
         return UnavailableUI('o plugin precisa declarar api_version = "2.3"')
     if present is None:
-        return UnavailableUI("esta versão do app ainda não mostra telas de plugin")
+        return UnavailableUI("esta execução não tem tela")
     return UiBridge(present, token)
 
 

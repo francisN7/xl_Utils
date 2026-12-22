@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import shutil
 import sys
 import threading
 from collections.abc import Iterator
@@ -654,3 +655,15 @@ def test_plugin_asks_on_screen_and_receives_the_answer(
 
     assert layout.result.kind == "ready"
     assert layout.state.result["r"]["nome"].tolist() == ["Ana"]
+
+
+def test_page_of_a_plugin_that_vanished_is_aborted_on_read(tmp_path: Path) -> None:
+    plugin = installed_plugin(tmp_path)
+    area = PluginsPage(root=tmp_path)
+    page = area.tool_page(plugin.id)
+    assert page is not None
+    shutil.rmtree(plugin.path)
+
+    area.read()
+
+    assert area.open_page(plugin.id) is None

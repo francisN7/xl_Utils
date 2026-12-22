@@ -44,3 +44,8 @@ na sidebar não voltava para a lista (item do backlog).
 - O `xl_U-Plugins` adota `"2.2"` e `icon` quando quiser.
 - Complementa a [0024](0024-carregamento-sob-demanda.md) e a
   [0035](0035-api-2-1-e-primeira-aba.md).
+
+## Adendo (S45b)
+
+A sidebar passou a listar os plugins e a destacar o que está aberto
+([0043](0043-telas-hibridas-de-plugin.md), adendo).

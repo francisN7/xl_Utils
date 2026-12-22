@@ -106,3 +106,17 @@ pintado. Script em `artifacts/spike_s45/`, fora do Git.
 - Sem sandbox, como antes: o controle do plugin roda no processo do app.
 - O app só desenha as telas a partir da S45b; até lá `ask` falha.
 - Revê a 0023 (controle Flet de plugin) e complementa a 0042.
+
+## Adendo (S45b, dono, 2026-12-22)
+
+- **Marca:** a barra lista os plugins (ordem por nome, depois das nativas, sem
+  divisão; a lista rola e o rodapé fica fixo; nome em uma linha com reticências;
+  no trilho, só o ícone). O ponto fica no **canto do ícone** nas duas larguras, e
+  não ao lado do nome.
+- **Formulário:** escolha única em rádio até 4 opções, lista suspensa acima.
+  `message` sob o contexto. O rodapé diz o que falta: “Falta responder:
+  {rótulo}.” ou “Faltam {n} respostas.”.
+- Aberto pela barra, “Voltar” leva ao Início; só o item do plugin é destacado.
+- Galeria em `artifacts/galeria_s45b/` (fora do Git). Recusadas: ordem única
+  com as nativas, rolar só os plugins, atalho “Mais N”, nome em duas linhas,
+  iniciais no trilho, destacar também “Plugins”, “Voltar” à página anterior.
