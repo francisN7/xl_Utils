@@ -3,6 +3,8 @@
 - **Status:** aceita; design aprovado pelo dono em 2026-12-22
 - **Data:** 2026-12-22
 - **Sessão:** S45a
+- **Revista em parte:** pela [0044](0044-pagina-desenhada-pelo-plugin.md): só a área
+  livre permanece.
 
 ## Contexto
 

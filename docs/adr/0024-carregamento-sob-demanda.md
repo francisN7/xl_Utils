@@ -3,6 +3,8 @@
 - **Status:** aceita
 - **Data:** 2026-11-11
 - **Sessão:** ciclo 0008, S14
+- **Revista em parte:** pela [0044](0044-pagina-desenhada-pelo-plugin.md): plugin com
+  `page` é importado ao abrir a página.
 
 ## Contexto
 

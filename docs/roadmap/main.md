@@ -12,7 +12,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
-| S49a | API 3 ao lado da 2 e saída das três telas prontas de plugin; spike e galeria da página desenhada pelo plugin | — | [~] |
+| S49a | API 3 ao lado da 2 (`065bca5`), três telas prontas fora, área livre larga e aviso de plugin antigo (`a2ac347`); spike e galeria da página do plugin (ADR 0044) | Vínculo 1.2.0: 75 testes dele e a página no app; Deduplicar 1.1.0 mostra o aviso; área livre estreita e larga no `--web`; 1166 testes verdes | [x] |
 | S49b | O plugin desenha a própria página (`[ui] page`), com modelo dividido opcional; app 0.6.1 sem release | — | [ ] |
 | S50 | Tema claro salvo abre sem cores misturadas, a troca repinta a página Plugins e o ícone de status acompanha o estado | — | [ ] |
 

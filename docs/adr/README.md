@@ -48,6 +48,7 @@ consequências; ele não muda depois de aceito (adendos entram no próprio ADR).
 | [0041](0041-motor-de-ocr.md) | Motor de OCR: tesserocr e tessdata_best no pacote | Aceita |
 | [0042](0042-telas-de-plugin-e-atualizacao.md) | Telas declarativas de plugin (API 2.3) e atualização | Aceita |
 | [0043](0043-telas-hibridas-de-plugin.md) | Telas híbridas de plugin: prontas e área livre | Aceita |
+| [0044](0044-pagina-desenhada-pelo-plugin.md) | Página desenhada pelo plugin e fim das telas prontas (API 3) | Aceita |
 
 ## Como ler
 

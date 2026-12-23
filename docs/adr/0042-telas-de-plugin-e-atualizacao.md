@@ -3,6 +3,8 @@
 - **Status:** aceita
 - **Data:** 2026-12-22
 - **Sessão:** S44
+- **Revista em parte:** pela [0044](0044-pagina-desenhada-pelo-plugin.md): as telas
+  prontas saíram.
 - **Adendo (S45a):** a [0043](0043-telas-hibridas-de-plugin.md) acrescenta a área
   livre, em que o plugin desenha em Flet, e `PendingAsk.fail`.
 

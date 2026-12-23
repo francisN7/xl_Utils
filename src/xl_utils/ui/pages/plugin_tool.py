@@ -29,7 +29,7 @@ from xl_utils.ui.components.tool_run import RunFailure
 from xl_utils.ui.drive import DriveSession
 from xl_utils.ui.state import ToolState
 
-# Textos provisórios até a galeria da S49a.
+# Textos aprovados no ADR 0044.
 OUTDATED_TITLE = "Este plugin precisa ser atualizado"
 OUTDATED_DETAIL = (
     "Ele usa telas que saíram do xl_Utils 0.6.1. Instale uma versão nova do plugin."
