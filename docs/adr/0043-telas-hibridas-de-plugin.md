@@ -147,3 +147,30 @@ pintado. Script em `artifacts/spike_s45/`, fora do Git.
 ~2 s, filtro e página até ~1 s, busca até ~2 s. Tempos aproximados, lidos por
 capturas com o painel do navegador oculto. Em janela de 500 px com a faixa de
 lote, sobra pouca altura para as linhas (pendência).
+
+## Adendo (S46, dono, 2026-12-22): confirmação de grupos
+
+- **Muitos grupos:** páginas de até 50 linhas com grupos inteiros; grupo maior
+  continua na página seguinte, com o título e “(continuação)”; a paginação só
+  aparece com mais de uma página.
+- **Busca e filtros:** “Buscar nos grupos” (espera 300 ms, todas as colunas, sem
+  acento nem maiúscula); “Todos”, “Para mesclar” e “Separados”, com contagem da
+  tela inteira; “Mesclar todos” / “Nenhum”, que com busca ou filtro viram
+  “Mesclar mostrados (n)” / “Desmarcar mostrados (n)”, desativados com zero.
+  Sem resultado: “Nenhum grupo com essa busca e esse filtro.” e “Limpar busca e
+  filtro”.
+- **Bloco:** todos abertos no início; sem número de linha (a posição só entra no
+  nome para leitor de tela).
+- **Medidas:** passo de até 720 px; com menos de 600 px de área, cada linha vira
+  bloco com rótulo em cada valor; antes disso, rolagem lateral se faltar largura,
+  como na revisão.
+- **Sem grupos:** “Nada para juntar nesta planilha.” e “Continue para gerar o
+  resultado sem mesclagens.”, sem busca nem filtros; a `message` do plugin segue.
+- **Plugin de exemplo:** “Três telas (exemplo)”, ícone `extension`; formulário
+  “O que conferir” / “Coluna com o nome”; revisão “Revisar nomes” / “Ajuste o que
+  precisar. Os nomes pendentes aparecem primeiro.”; grupos “Nomes iguais” /
+  “Marque os grupos que são a mesma pessoa ou empresa.”.
+- Galeria em `artifacts/galeria_s46/` (fora do Git). Recusadas: páginas sem
+  busca; só as ações em massa; lista com “Mostrar mais”; blocos fechados ou
+  abertos só os não sugeridos; 1200 px; número da posição; tabela rolando em
+  janela estreita e bloco sem rótulos; outros textos de vazio e de exemplo.

@@ -14,6 +14,7 @@ from typing import Literal
 
 from xl_utils.core.plugins.custom_screen import CustomAnswer, CustomScreen
 from xl_utils.core.plugins.errors import PluginError
+from xl_utils.core.text import cell_text
 
 FieldKind = Literal["text", "int", "bool", "choice"]
 ColumnKind = Literal["text", "bool", "choice"]
@@ -194,6 +195,14 @@ class GroupsAnswer:
 
 Screen = FormScreen | ReviewScreen | GroupsScreen | CustomScreen
 Answer = FormAnswer | ReviewAnswer | GroupsAnswer | CustomAnswer
+
+
+def display_text(value: object, column: Column) -> str:
+    """O texto que a tabela mostra; a busca usa o mesmo."""
+    text = cell_text(value)
+    if column.kind == "bool" and text:
+        return "Sim" if value else "Não"
+    return text
 
 
 def check_answer(screen: Screen, answer: object) -> None:

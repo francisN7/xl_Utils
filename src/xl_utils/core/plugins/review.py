@@ -9,7 +9,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from xl_utils.core.plugins.screens import Column, ReviewAnswer, ReviewScreen
+from xl_utils.core.plugins.screens import (
+    Column,
+    ReviewAnswer,
+    ReviewScreen,
+    display_text,
+)
 from xl_utils.core.text import cell_text
 from xl_utils.core.tools.sort import text_key
 
@@ -193,7 +198,7 @@ class ReviewState:
         if row not in self._search_texts:
             # A quebra de linha impede o termo de casar entre duas colunas.
             self._search_texts[row] = "\n".join(
-                text_key(cell_text(self.value(row, column.key))) or ""
+                text_key(display_text(self.value(row, column.key), column)) or ""
                 for column in self._screen.columns
             )
         return self._search_texts[row]

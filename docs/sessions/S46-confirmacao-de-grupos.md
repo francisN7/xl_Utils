@@ -32,7 +32,7 @@ Contrato alinhado com o xl_U-Plugins (S47); página Plugins (S48); mudar
 
 **Lote 2 (tarefa 3; pode correr junto do lote 1, sem commit: `artifacts/` está fora do Git)**
 
-3. [ ] ⚠ dono · Galeria em `artifacts/galeria_s46/` só com as lacunas abaixo, base aprovada como contexto, claro/escuro, largura cheia e <600 px — `docs/rules/regras-de-design.md` (“Galeria de escolhas” e “Antes de mostrar”) · verificar: `verificador-visual`, depois aprovação do conjunto; registrar em “Adendo (S46)” na ADR 0043 · direto
+3. [x] ⚠ dono · Galeria em `artifacts/galeria_s46/` só com as lacunas abaixo, base aprovada como contexto, claro/escuro, largura cheia e <600 px — `docs/rules/regras-de-design.md` (“Galeria de escolhas” e “Antes de mostrar”) · verificar: `verificador-visual`, depois aprovação do conjunto; registrar em “Adendo (S46)” na ADR 0043 · direto
    - Muitos grupos: páginas de 50 linhas como na revisão, ou outra forma? Busca, filtros e “Mesclar todos”/“Nenhum”: entram?
    - Blocos começam abertos ou fechados? Passo de 720 ou 1200 px?
    - Número da linha: posição no grupo ou nada (o contrato não traz a linha da planilha)?
@@ -41,9 +41,9 @@ Contrato alinhado com o xl_U-Plugins (S47); página Plugins (S48); mudar
 
 **Lote 3 (tarefas 4–6, em ordem; depende da 3)**
 
-4. [ ] Pôr em `GroupsState` o que a galeria aprovar (páginas, busca, filtros). Se forem páginas: até 50 linhas, grupos inteiros; grupo maior que 50 continua na página seguinte com o cabeçalho repetido — verificar: teste com 1 grupo de 120 linhas e 2.500 grupos de 2 · direto
-5. [ ] Criar `PluginGroups` em `ui/components/plugin_groups.py`, com a interface de `PluginReview` (`body`, `band`, `pager`, `edited`, `answer`, `resize`): só a página vira controle; uma ação refaz só o corpo do bloco e atualiza caixa e seta no lugar (recriá-las tira o foco); falha chama `on_error` só com o tipo; seta e botões com nome para leitor de tela que cite grupo e linha — verificar: `tests/test_plugin_groups_page.py` no molde de `tests/test_plugin_review_page.py` · direto
-6. [ ] Ligar em `PluginQuestions`: aceitar `GroupsScreen` (`plugin_questions.py:111`), montar (`:213`), `resize` (`:147`), `_step_options` (`:244`), `_unmount` (`:280`), `_continue_clicked` (`:309`), `_cancel_clicked` (`:357`); `PluginStep` ganha troca do texto de “Continuar” (`plugin_step.py:57`). Manter o ramo `ui_unavailable` para tipo desconhecido; `test_groups_screen_is_unavailable` (`tests/test_plugin_questions.py:195`) vira teste de abrir e responder — verificar: pytest dos dois arquivos de tela · direto
+4. [x] Pôr em `GroupsState` o que a galeria aprovar (páginas, busca, filtros). Se forem páginas: até 50 linhas, grupos inteiros; grupo maior que 50 continua na página seguinte com o cabeçalho repetido — verificar: teste com 1 grupo de 120 linhas e 2.500 grupos de 2 · direto
+5. [x] Criar `PluginGroups` em `ui/components/plugin_groups.py`, com a interface de `PluginReview` (`body`, `band`, `pager`, `edited`, `answer`, `resize`): só a página vira controle; uma ação refaz só o corpo do bloco e atualiza caixa e seta no lugar (recriá-las tira o foco); falha chama `on_error` só com o tipo; seta e botões com nome para leitor de tela que cite grupo e linha — verificar: `tests/test_plugin_groups_page.py` no molde de `tests/test_plugin_review_page.py` · direto
+6. [x] Ligar em `PluginQuestions`: aceitar `GroupsScreen` (`plugin_questions.py:111`), montar (`:213`), `resize` (`:147`), `_step_options` (`:244`), `_unmount` (`:280`), `_continue_clicked` (`:309`), `_cancel_clicked` (`:357`); `PluginStep` ganha troca do texto de “Continuar” (`plugin_step.py:57`). Manter o ramo `ui_unavailable` para tipo desconhecido; `test_groups_screen_is_unavailable` (`tests/test_plugin_questions.py:195`) vira teste de abrir e responder — verificar: pytest dos dois arquivos de tela · direto
 
 **Lote 4 (tarefas 7–9; a 7 depende só do nome e textos da 3)**
 

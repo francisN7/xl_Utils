@@ -2,8 +2,7 @@
 
 import flet as ft
 
-from xl_utils.core.plugins.screens import Column
-from xl_utils.core.text import cell_text
+from xl_utils.core.plugins.screens import Column, display_text
 from xl_utils.ui import theme
 
 # Largura mínima por tipo de coluna; sobrando espaço, cresce nesta proporção.
@@ -15,9 +14,7 @@ LONG_TEXT = 30
 
 
 def read_only(value: object, column: Column, *, wrap: bool) -> ft.Control:
-    text = cell_text(value)
-    if column.kind == "bool" and text:
-        text = "Sim" if value else "Não"
+    text = display_text(value, column)
     return ft.Text(
         text or "—",
         size=theme.FONT_SM,

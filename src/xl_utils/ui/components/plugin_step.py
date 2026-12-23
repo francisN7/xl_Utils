@@ -51,8 +51,14 @@ class PluginStep:
         cancel_label: str = "Cancelar",
         band: ft.Control | None = None,
         pager: ft.Control | None = None,
+        context_control: ft.Text | None = None,
+        wrap_footer: bool = False,
     ) -> None:
-        """``band`` fica acima da rolagem e ``pager`` abaixo dela."""
+        """``band`` fica acima da rolagem e ``pager`` abaixo dela.
+
+        ``context_control`` troca o contexto por um texto que o dono atualiza;
+        ``wrap_footer`` deixa os botões quebrarem linha (rodapé sem “falta”).
+        """
         self.cancel_button = ft.OutlinedButton(cancel_label, on_click=on_cancel)
         self.continue_button = ft.FilledButton("Continuar", on_click=on_continue)
         self.missing = ft.Text(
@@ -71,7 +77,9 @@ class PluginStep:
             _trail(),
             ft.Text(title, size=theme.FONT_TITLE, weight=ft.FontWeight.BOLD),
         ]
-        if context:
+        if context_control is not None:
+            header.append(context_control)
+        elif context:
             header.append(
                 ft.Text(context, size=theme.FONT_SM, color=theme.palette.MUTED)
             )
@@ -84,6 +92,21 @@ class PluginStep:
             scroll=ft.ScrollMode.AUTO,
             expand=True,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+        )
+        footer = (
+            ft.Row(
+                controls=[self.cancel_button, self.continue_button],
+                spacing=12,
+                run_spacing=8,
+                wrap=True,
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            )
+            if wrap_footer
+            else ft.Row(
+                controls=[self.cancel_button, self.missing, self.continue_button],
+                spacing=12,
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            )
         )
         column = ft.Column(
             controls=[
@@ -98,11 +121,7 @@ class PluginStep:
                 *([pager] if pager is not None else []),
                 self.error_box,
                 ft.Divider(height=1, color=theme.palette.BORDER),
-                ft.Row(
-                    controls=[self.cancel_button, self.missing, self.continue_button],
-                    spacing=12,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                ),
+                footer,
             ],
             spacing=14,
             expand=True,
@@ -118,6 +137,9 @@ class PluginStep:
         """Diz o que falta e trava “Continuar” enquanto faltar."""
         self.missing.value = missing_text(labels)
         self.continue_button.disabled = bool(labels)
+
+    def set_continue_label(self, label: str) -> None:
+        self.continue_button.content = label
 
     def set_error(self, message: str) -> None:
         """Aviso acima do rodapé; texto vazio o esconde."""

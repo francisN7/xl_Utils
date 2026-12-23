@@ -17,6 +17,7 @@ from xl_utils.core.plugins.screens import (
     CustomAnswer,
     CustomScreen,
     FormScreen,
+    GroupsScreen,
     ReviewScreen,
     Screen,
 )
@@ -29,6 +30,7 @@ from xl_utils.ui.components.plugin_free_area import (
     BOX_PADDING,
     FreeArea,
 )
+from xl_utils.ui.components.plugin_groups import PluginGroups
 from xl_utils.ui.components.plugin_review import MAX_WIDTH as REVIEW_WIDTH
 from xl_utils.ui.components.plugin_review import PluginReview
 from xl_utils.ui.components.plugin_step import (
@@ -71,6 +73,7 @@ class PluginQuestions:
         self.form: PluginForm | None = None
         self.area: FreeArea | None = None
         self.review: PluginReview | None = None
+        self.groups: PluginGroups | None = None
         self.on_waiting: Callable[[bool], None] | None = None
 
     @property
@@ -108,7 +111,8 @@ class PluginQuestions:
     async def _open(self, screen: Screen, pending: PendingAsk) -> None:
         if pending.done:
             return
-        if not isinstance(screen, FormScreen | CustomScreen | ReviewScreen):
+        known = FormScreen | CustomScreen | ReviewScreen | GroupsScreen
+        if not isinstance(screen, known):
             pending.fail(
                 PluginError(
                     "ui_unavailable",
@@ -143,12 +147,14 @@ class PluginQuestions:
         self._notify()
 
     def resize(self, width: float | None = None) -> None:
-        """A janela mudou: a revisão à vista troca tabela e blocos se precisar."""
-        if self.review is None or not self._visible:
+        """A janela mudou: a tabela à vista vira blocos, ou volta, se precisar."""
+        view = self.review or self.groups
+        if view is None or not self._visible:
             return
+        limit = REVIEW_WIDTH if self.review is not None else MAX_WIDTH
         failure = ""
         try:
-            changed = self.review.resize(self._table_width(width))
+            changed = view.resize(self._column_width(limit, width))
         except Exception as error:  # só o tipo: a mensagem pode ter célula
             changed, failure = False, type(error).__name__
         if failure:
@@ -194,14 +200,11 @@ class PluginQuestions:
         inner = self._column_width(MAX_WIDTH) - 2 * (BOX_MARGIN + BOX_PADDING + 1)
         return max(0.0, inner)
 
-    def _table_width(self, width: float | None = None) -> float:
-        return self._column_width(REVIEW_WIDTH, width)
-
     def _mount(self) -> None:
         screen = self._screen
         if screen is None or not self.asking:
             return
-        self.form = self.area = self.review = None
+        self.form = self.area = self.review = self.groups = None
         failure = ""
         try:
             if isinstance(screen, FormScreen):
@@ -213,13 +216,24 @@ class PluginQuestions:
             elif isinstance(screen, ReviewScreen):
                 self.review = PluginReview(
                     screen,
-                    width=self._table_width(),
+                    width=self._column_width(REVIEW_WIDTH),
                     refresh=self._render,
                     alive=lambda: self.asking and self.step is not None,
                     on_error=self._fail,
                     on_page=self._scroll_top,
                 )
                 body = self.review.body
+            elif isinstance(screen, GroupsScreen):
+                self.groups = PluginGroups(
+                    screen,
+                    context=context_line(self._files(), None),
+                    width=self._column_width(MAX_WIDTH),
+                    refresh=self._render,
+                    alive=lambda: self.asking and self.step is not None,
+                    on_error=self._fail,
+                    on_page=self._scroll_top,
+                )
+                body = self.groups.body
             else:
                 return
         except Exception as error:  # só o tipo: a mensagem pode ter célula
@@ -242,6 +256,14 @@ class PluginQuestions:
         self._render()
 
     def _step_options(self) -> dict[str, Any]:
+        if self.groups is not None:
+            return {
+                "cancel_label": "Cancelar execução",
+                "band": self.groups.band,
+                "pager": self.groups.pager,
+                "context_control": self.groups.summary,
+                "wrap_footer": True,
+            }
         if self.review is None:
             return {}
         return {
@@ -266,6 +288,8 @@ class PluginQuestions:
 
     def _render(self) -> None:
         """Envia a tela ao cliente; o Flet só valida os controles do plugin aqui."""
+        if self.groups is not None and self.step is not None:
+            self.step.set_continue_label(self.groups.continue_label)
         failure = ""
         try:
             self._overlay.show()
@@ -277,7 +301,7 @@ class PluginQuestions:
     def _unmount(self) -> None:
         if self.step is None:
             return
-        self.step = self.form = self.area = self.review = None
+        self.step = self.form = self.area = self.review = self.groups = None
         # Solta o controle do plugin e as células.
         self._overlay.mount(ft.Container())
         self._overlay.hide()
@@ -308,6 +332,8 @@ class PluginQuestions:
                 answer = CustomAnswer(self.area.view.read())
             elif self.review is not None:
                 answer = self.review.answer()
+            elif self.groups is not None:
+                answer = self.groups.answer()
         except ValueError as error:
             refused = str(error) or "Confira o que foi preenchido."
         except Exception as error:  # só o tipo: a mensagem pode ter célula
@@ -354,9 +380,8 @@ class PluginQuestions:
     def _cancel_clicked(self, _event: object = None) -> None:
         if not self.asking:
             return
-        untouched = (self.form is not None and not self.form.edited) or (
-            self.review is not None and not self.review.edited
-        )
+        view = self.form or self.review or self.groups
+        untouched = view is not None and not view.edited
         if untouched:
             self.cancel()
             return

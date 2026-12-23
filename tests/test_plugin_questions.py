@@ -17,6 +17,9 @@ from xl_utils.core.plugins.screens import (
     Column,
     FormField,
     FormScreen,
+    Group,
+    GroupDecision,
+    GroupsAnswer,
     GroupsScreen,
 )
 from xl_utils.shared.plugins.ui_bridge import AskCancelled, UiBridge
@@ -192,12 +195,18 @@ def test_waits_for_the_page_to_be_visible(page: LoopPage) -> None:
     ask.join()
 
 
-def test_groups_screen_is_unavailable(page: LoopPage) -> None:
-    screen = GroupsScreen("G", (Column("a", "A"),), ())
-    ask = Ask(page, screen)
+def test_groups_screen_opens_and_answers(page: LoopPage) -> None:
+    group = Group(({"a": "x"}, {"a": "X"}))
+    ask = Ask(page, GroupsScreen("G", (Column("a", "A"),), (group,)))
+    wait_for(lambda: ask.questions.step)
+    step = ask.questions.step
+    assert step is not None and ask.questions.groups is not None
+    assert step.continue_button.content == "Continuar (1 mesclagem(ns))"
+
+    on_loop(page, ask.questions._continue_clicked)
     ask.join()
 
-    assert getattr(ask.error, "code", "") == "ui_unavailable"
+    assert ask.answer == GroupsAnswer((GroupDecision(True, (0, 1)),))
 
 
 def test_form_values_by_kind() -> None:
