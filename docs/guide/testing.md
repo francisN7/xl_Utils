@@ -75,6 +75,16 @@ desenha num canvas: confira por captura, não pelo texto da página. Seletor
 nativo de arquivos, ícone da janela e login do Drive só existem no desktop.
 Trocar o tema por ali grava a preferência de verdade.
 
+Para não tocar em preferências e plugins reais, use o perfil isolado:
+
+```bash
+uv run python scripts/web_isolado.py artifacts/spike_s48 --porta 8573
+```
+
+A pasta indicada guarda `profile/` e `picks.txt`: cada seletor de arquivo
+consome a primeira linha (vários caminhos separados por `|`). `--atraso 2`
+atrasa a leitura das abas, para ver o progresso.
+
 ## Drive sem credenciais
 
 `tests/test_drive_flow.py` roda o fluxo de navegador de ponta a ponta contra um

@@ -57,14 +57,6 @@ def add_file(tar: tarfile.TarFile, name: str, data: bytes = b"") -> None:
     tar.addfile(info, io.BytesIO(data))
 
 
-def add_dir(tar: tarfile.TarFile, name: str) -> None:
-    """Acrescenta um diretório explícito."""
-    info = tarfile.TarInfo(name)
-    info.type = tarfile.DIRTYPE
-    info.mode = 0o755
-    tar.addfile(info)
-
-
 def add_member(
     tar: tarfile.TarFile,
     name: str,
