@@ -120,7 +120,7 @@ remover. Abrir a ferramenta também não lê planilha; a leitura começa no cliq
 | Componente | Responsabilidade |
 |---|---|
 | `sidebar` | Logo, Início, ferramentas nativas, plugins instalados e Plugins no rodapé, com item ativo destacado. |
-| `plugin_step` · `plugin_form` · `plugin_free_area` | Pergunta de um plugin como passo da página (ADR 0043). Sair pela sidebar ou “Voltar” confirma; pergunta que chega com a página fora da vista espera, com ponto amarelo no canto do ícone do plugin. |
+| `plugin_step` · `plugin_free_area` | Pergunta de um plugin como passo da página (ADR 0043). Sair pela sidebar ou “Voltar” confirma; pergunta que chega com a página fora da vista espera, com ponto amarelo no canto do ícone do plugin. |
 | `top_menu` | Painel de perfil no canto superior direito: conta selecionada, outras contas, adicionar e sair. |
 | `file_input` | Dropzone clicável + seletor nativo, lista de arquivos, remover e resetar. |
 | `sheet_selector` | Chips por aba, “Todas”/“Limpar” e contador “N de M”. |

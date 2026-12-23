@@ -6,6 +6,17 @@ decisões nos ADRs.
 
 ## Não lançado
 
+### Added
+
+- Plugins podem declarar a **API 3**; os da API 2 seguem funcionando.
+- A tela de um plugin no meio da execução pode pedir **área larga**.
+
+### Removed
+
+- Saíram as **três telas prontas** de plugin (formulário, revisão em tabela e
+  grupos). Um plugin que dependia delas, como o Deduplicar clientes 1.1.0, para
+  de funcionar até ser atualizado, e o app avisa.
+
 ## v0.6.0 — 2026-12-23
 
 ### Added

@@ -135,4 +135,4 @@ roda no mesmo processo.
 [`empacotar-testar.md`](empacotar-testar.md) cobre o CLI completo, os códigos de
 erro de instalação e o fluxo de repositório privado com CI. Para opções
 tipadas, slots nomeados e progresso, estude [`exemplos/com-opcoes`](exemplos/com-opcoes). Para perguntar ao
-usuário no meio da execução, veja [`exemplos/tres-telas`](exemplos/tres-telas).
+usuário no meio da execução, veja [`api.md`](api.md#perguntar-ao-usuário-requestui).

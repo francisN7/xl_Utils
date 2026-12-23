@@ -78,7 +78,7 @@ livro = request.reader.read(path, all_sheets=True)   # todas as abas
 | `message` | `str` | `""` | resumo curto exibido no cartão |
 | `save_items` | `tuple[SaveItem, ...]` | `()` | livros opcionais para a ação de salvar |
 
-`SaveItem` vem de `xl_utils.core.save` e tem `suggested_name`, `sheets` e
+`SaveItem` sai de `xl_utils.shared.plugins.api` (como `RunLog`) e tem `suggested_name`, `sheets` e
 `output_dir`. Na dúvida, devolva só `frames` e `message`: o host monta a prévia
 e a gravação como faz nas ferramentas nativas.
 
@@ -127,48 +127,25 @@ o que já produziu e uma mensagem curta; não chame `sys.exit`.
 
 ## Perguntar ao usuário: `request.ui`
 
-Exige `api_version = "2.3"`. `request.ui.ask(tela)` espera e devolve a
-resposta; chame quantas vezes precisar. O app desenha o formulário, a revisão, os
-grupos e a área livre a partir da 0.6.0. Nas telas prontas,
-`"2.3"` basta: o app 0.5.0 vai até a API 2.2 e recusa o plugin com
-`unsupported_api`. No formulário, texto vazio é resposta válida; número vazio e
-escolha sem marca travam o “Continuar”. O exemplo
-[`exemplos/tres-telas`](exemplos/tres-telas) passa pelo formulário, pela revisão e
-pelos grupos.
-
-Além das telas prontas há a **área livre**, `CustomScreen(title, build,
-message)`, em que o plugin desenha o miolo em Flet (ADR 0043). O app põe o
-título, “Cancelar” e “Continuar”.
+Exige `api_version = "2.3"` ou `3`. `request.ui.ask(tela)` espera e devolve a
+resposta; chame quantas vezes precisar. A tela é a **área livre**,
+`CustomScreen(title, build, message, wide)`, em que o plugin desenha o miolo em
+Flet (ADR 0043). O app põe o título, “Cancelar” e “Continuar”.
 
 - `build(context)` devolve `CustomView(control, read)`; `context` tem `palette`
   (token → cor do tema atual) e `width`.
 - “Continuar” chama `read()`; o resultado chega em `CustomAnswer.value`.
   `ValueError` mostra a mensagem e mantém a tela: não ponha valor de célula nela.
 - `build` e `read` rodam na thread da UI: nada pesado neles.
+- `wide=True` (app 0.6.1) dá até 1200 px e tira a rolagem do app: o plugin rola
+  o que precisar. Sem ele, até 720 px com rolagem.
+- “Cancelar” sempre confirma, porque o app não sabe o que foi preenchido.
 - Declare `min_app_version`: a tela depende da versão do Flet do app.
 - `ScriptedUI` aceita `CustomAnswer` e não chama `build`: teste `read` à parte.
 
-| Tela | Resposta |
-|---|---|
-| `FormScreen(title, fields, message)` | `FormAnswer.values[key]` |
-| `ReviewScreen(title, columns, rows, message, pending)` | `ReviewAnswer.rows` |
-| `GroupsScreen(title, columns, groups, message)` | `GroupsAnswer.decisions` |
-
-- `FormField(key, label, kind, choices, multiple, default, help)`: `kind` é
-  `text`, `int`, `bool` ou `choice`. Para escolher colunas da planilha, use
-  `choice` com os nomes em `choices`; com `multiple=True` a resposta é uma tupla
-  com ao menos um nome.
-- `Column(key, label, kind, editable, choices)`: `kind` é `text`, `bool` ou
-  `choice`. Cada linha tem exatamente as chaves das colunas. A resposta traz
-  todas as linhas, na ordem original; só colunas `editable` mudam.
-- `ReviewScreen.pending=(coluna, valor)`, opcional, marca as linhas que pedem
-  atenção: a coluna é um `choice` editável e o valor está nas `choices`. A tela
-  abre filtrada nelas e “Continuar” confirma se ainda houver alguma. A mudança
-  em várias linhas age nessa coluna (sem `pending`, no primeiro `choice`
-  editável).
-- `Group(rows, merge)`: ao menos 2 linhas; `merge` é a sugestão. Cada
-  `GroupDecision(merge, rows)` traz as posições (a partir de 0) das linhas que
-  continuam no grupo; mesclar exige ao menos 2.
+As telas prontas (formulário, revisão em tabela e grupos) saíram na 0.6.1
+(ADR 0044). Um plugin que ainda as importa falha com `api_removed` e o app pede
+para atualizar o plugin.
 
 Tela inválida levanta `PluginError` (`screen_invalid`); tela que falha ao montar,
 `screen_failed`; sem tela para perguntar (ou com outra pergunta aberta),
