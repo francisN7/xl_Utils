@@ -161,15 +161,19 @@ def check_content(name: str, is_dir: bool) -> None:
 
 
 def check_entrypoint(manifest: PluginManifest, entries: list[Entry]) -> None:
-    module, _function = entrypoint_parts(manifest.entrypoint)
-    relative = module.replace(".", "/")
+    """Exige em ``lib/`` o arquivo do ``entrypoint`` e o de ``[ui] page``."""
     files = {entry.name for entry in entries if not entry.is_dir}
-    candidates = {f"lib/{relative}.py", f"lib/{relative}/__init__.py"}
-    if not candidates & files:
-        raise PackageError(
-            "entrypoint_missing",
-            f"Entrypoint sem arquivo em lib/: {manifest.entrypoint}.",
-        )
+    references = (
+        ("entrypoint_missing", "Entrypoint", manifest.entrypoint),
+        ("page_missing", "Página", manifest.ui.page),
+    )
+    for code, what, reference in references:
+        if not reference:
+            continue
+        module, _function = entrypoint_parts(reference)
+        relative = module.replace(".", "/")
+        if not {f"lib/{relative}.py", f"lib/{relative}/__init__.py"} & files:
+            raise PackageError(code, f"{what} sem arquivo em lib/: {reference}.")
 
 
 def is_excluded(relative: str) -> bool:

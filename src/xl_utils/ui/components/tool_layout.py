@@ -16,6 +16,7 @@ from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.components.sheet_selector import SheetSelector
 from xl_utils.ui.components.tool_busy import ToolBusy
+from xl_utils.ui.components.tool_cards import card, split
 from xl_utils.ui.components.tool_drive_save import DriveSaveFlow
 from xl_utils.ui.components.tool_inputs import Hint, InputController, ReadyCheck
 from xl_utils.ui.components.tool_run import RunController, RunHandler
@@ -200,36 +201,11 @@ class ToolLayout:
             self.state,
             self._overlay,
         )
-        left_controls: list[ft.Control] = [_card("1. Entrada", entrada)]
+        left: list[ft.Control] = [card("1. Entrada", entrada)]
         if options_control is not None:
-            left_controls.append(_card("2. Opções", options_control))
-        left = ft.Column(
-            controls=left_controls,
-            spacing=16,
-            expand=1,
-            scroll=ft.ScrollMode.HIDDEN,
-            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-        )
+            left.append(card("2. Opções", options_control))
         result_step = "3" if options_control is not None else "2"
-        right = ft.Column(
-            controls=[
-                _card(
-                    f"{result_step}. Resultado",
-                    self.result.control,
-                )
-            ],
-            spacing=16,
-            expand=1,
-            scroll=ft.ScrollMode.HIDDEN,
-            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-        )
-
-        body = ft.Row(
-            controls=[left, right],
-            spacing=16,
-            expand=True,
-            vertical_alignment=ft.CrossAxisAlignment.STRETCH,
-        )
+        body = split(left, card(f"{result_step}. Resultado", self.result.control))
 
         action_bar = ft.Container(
             content=ft.Column(
@@ -285,35 +261,6 @@ class ToolLayout:
     def _refresh(self) -> None:
         with contextlib.suppress(RuntimeError):
             self.control.update()
-
-
-def _card(
-    title: str,
-    content: ft.Control,
-    *,
-    expand: int | None = None,
-) -> ft.Container:
-    return ft.Container(
-        content=ft.Column(
-            controls=[
-                ft.Text(
-                    title,
-                    size=theme.FONT_SM,
-                    weight=ft.FontWeight.BOLD,
-                    color=theme.palette.CHIP_TEXT,
-                ),
-                content,
-            ],
-            spacing=10,
-            expand=True,
-        ),
-        padding=16,
-        bgcolor=theme.palette.SURFACE,
-        border=ft.Border.all(1, theme.palette.BORDER),
-        border_radius=12,
-        clip_behavior=ft.ClipBehavior.HARD_EDGE,
-        expand=expand,
-    )
 
 
 def _build_options(

@@ -146,6 +146,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/pages/plugins.py` | área Plugins: lista, instala, remove e guarda a página de cada plugin |
 | `ui/pages/plugin_tool.py` | página declarativa montada do manifesto |
 | `ui/components/tool_layout.py` | `ToolLayout` e `OptionsPanel`: monta a tela de uma ferramenta e compõe os controladores |
+| `ui/components/tool_cards.py` | cartão e modelo dividido das ferramentas e da página do plugin |
 | `ui/components/tool_inputs.py` | `InputController`: entradas (simples ou rotuladas), formato real e leitura das abas |
 | `ui/components/tool_run.py` | `RunController`: Executar e Cancelar, handler na thread e log final no loop |
 | `ui/components/tool_save.py` | `SaveController`: Salvar (seletor nativo) e Salvar em `output/`, fora da UI thread |

@@ -328,16 +328,23 @@ def _windows_length(value: str) -> int:
 
 
 def _check_entrypoint_exists(path: Path, manifest: PluginManifest) -> None:
-    module, _function = entrypoint_parts(manifest.entrypoint)
-    relative = path / "lib" / Path(*module.split("."))
-    if (
-        not relative.with_suffix(".py").is_file()
-        and not (relative / "__init__.py").is_file()
-    ):
-        raise ManifestError(
-            "entrypoint_missing",
-            f"Entrypoint sem arquivo em {path.name}/lib: {manifest.entrypoint}.",
-        )
+    references = (
+        ("entrypoint_missing", "Entrypoint", manifest.entrypoint),
+        ("page_missing", "Página", manifest.ui.page),
+    )
+    for code, what, reference in references:
+        if not reference:
+            continue
+        module, _function = entrypoint_parts(reference)
+        relative = path / "lib" / Path(*module.split("."))
+        if (
+            not relative.with_suffix(".py").is_file()
+            and not (relative / "__init__.py").is_file()
+        ):
+            raise ManifestError(
+                code,
+                f"{what} sem arquivo em {path.name}/lib: {reference}.",
+            )
 
 
 def _installed(path: Path, manifest: PluginManifest) -> InstalledPlugin:

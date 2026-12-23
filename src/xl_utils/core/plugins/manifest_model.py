@@ -60,6 +60,8 @@ class UiSpec:
     note: str = ""
     inputs: tuple[InputSpec, ...] = ()
     icon: str = ""
+    # API 3: ``modulo:funcao`` que desenha o corpo da página (ADR 0044).
+    page: str = ""
 
 
 @dataclass(frozen=True, slots=True)

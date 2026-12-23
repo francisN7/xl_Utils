@@ -13,6 +13,7 @@ import importlib.util
 import inspect
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -52,6 +53,9 @@ class PluginRunner(Protocol):
     def __call__(self, request: object, /) -> object: ...
 
 
+PageFunction = Callable[[object], object]
+
+
 @dataclass(frozen=True, slots=True)
 class LoadedPlugin:
     """Módulo importado e a função de entrada já conferida."""
@@ -89,6 +93,17 @@ class PluginLoader:
         self._loaded[key] = loaded
         return loaded
 
+    def page(
+        self,
+        plugin: InstalledPlugin,
+        manifest: PluginManifest | None = None,
+    ) -> PageFunction:
+        """Importa e confere a função de ``[ui] page``, no pacote do plugin."""
+        package = _package_name(self.load(plugin, manifest).id)
+        spec = manifest or plugin.manifest
+        assert spec is not None  # ``load`` já recusou a falta de manifesto
+        return _import_page(package, plugin.path / "lib", spec)
+
     def forget(self, plugin_id: str | None = None) -> None:
         """Descarta o cache e os módulos sintéticos após instalar ou remover."""
         for key in [key for key in self._loaded if plugin_id in (None, key[0])]:
@@ -122,23 +137,12 @@ def _import_plugin(plugin_dir: Path, manifest: PluginManifest) -> LoadedPlugin:
                 f"{manifest.id}: {manifest.entrypoint} não define "
                 f"{function_name}() chamável.",
             )
-        _check_signature(function, manifest)
+        _check_signature(function, manifest, manifest.entrypoint, "run_signature")
         ready = True
     except PluginLoadError:
         raise
-    except ImportError as error:
-        removed = error.name == _API_MODULE and error.name_from in REMOVED_NAMES
-        raise PluginLoadError(
-            "api_removed" if removed else "plugin_import_failed",
-            f"{manifest.id}: falha ao importar {manifest.entrypoint}: "
-            f"{type(error).__name__}: {error}",
-        ) from error
     except Exception as error:  # o erro do plugin vira diagnóstico
-        raise PluginLoadError(
-            "plugin_import_failed",
-            f"{manifest.id}: falha ao importar {manifest.entrypoint}: "
-            f"{type(error).__name__}: {error}",
-        ) from error
+        raise _import_failure(manifest, manifest.entrypoint, error) from error
     finally:
         if not ready:
             for name in reversed(created):
@@ -150,6 +154,62 @@ def _import_plugin(plugin_dir: Path, manifest: PluginManifest) -> LoadedPlugin:
         module=module,
         run=function,
     )
+
+
+def _import_failure(
+    manifest: PluginManifest,
+    reference: str,
+    error: Exception,
+) -> PluginLoadError:
+    removed = (
+        isinstance(error, ImportError)
+        and error.name == _API_MODULE
+        and error.name_from in REMOVED_NAMES
+    )
+    return PluginLoadError(
+        "api_removed" if removed else "plugin_import_failed",
+        f"{manifest.id}: falha ao importar {reference}: "
+        f"{type(error).__name__}: {error}",
+    )
+
+
+def _import_page(package: str, lib: Path, manifest: PluginManifest) -> PageFunction:
+    reference = manifest.ui.page
+    if not reference:
+        raise PluginLoadError("page_missing", f"{manifest.id}: sem [ui] page.")
+    module_name, function_name = entrypoint_parts(reference)
+    relative = lib / Path(*module_name.split("."))
+    if not (
+        relative.with_suffix(".py").is_file() or (relative / "__init__.py").is_file()
+    ):
+        raise PluginLoadError(
+            "page_missing",
+            f"{manifest.id}: módulo {module_name} não encontrado em {lib}.",
+        )
+    before = set(sys.modules)
+    ready = False
+    try:
+        # O pacote sintético tem ``__path__``: o import normal acha o módulo e
+        # reaproveita o que o ``entrypoint`` já carregou.
+        module = importlib.import_module(f"{package}.{module_name}")
+        function = getattr(module, function_name, None)
+        if not callable(function):
+            raise PluginLoadError(
+                "page_missing",
+                f"{manifest.id}: {reference} não define {function_name}() chamável.",
+            )
+        _check_signature(function, manifest, reference, "page_signature")
+        ready = True
+    except PluginLoadError:
+        raise
+    except Exception as error:  # o erro do plugin vira diagnóstico
+        raise _import_failure(manifest, reference, error) from error
+    finally:
+        if not ready:
+            for name in set(sys.modules) - before:
+                if name.startswith(f"{package}."):
+                    sys.modules.pop(name, None)
+    return function
 
 
 def _package_name(plugin_id: str) -> str:
@@ -233,14 +293,18 @@ def _load_source(
     return module
 
 
-def _check_signature(function: PluginRunner, manifest: PluginManifest) -> None:
+def _check_signature(
+    function: Callable[..., object],
+    manifest: PluginManifest,
+    reference: str,
+    code: str,
+) -> None:
     try:
         signature = inspect.signature(function)
     except (TypeError, ValueError) as error:
         raise PluginLoadError(
-            "run_signature",
-            f"{manifest.id}: não foi possível ler a assinatura de "
-            f"{manifest.entrypoint}: {error}",
+            code,
+            f"{manifest.id}: não foi possível ler a assinatura de {reference}: {error}",
         ) from error
     parameters = list(signature.parameters.values())
     positional = (
@@ -249,9 +313,9 @@ def _check_signature(function: PluginRunner, manifest: PluginManifest) -> None:
     )
     if len(parameters) != 1 or parameters[0].kind not in positional:
         raise PluginLoadError(
-            "run_signature",
-            f"{manifest.id}: {manifest.entrypoint} deve receber exatamente um "
-            "parâmetro posicional (request).",
+            code,
+            f"{manifest.id}: {reference} deve receber exatamente um "
+            "parâmetro posicional.",
         )
 
 
@@ -266,6 +330,7 @@ def _drop_modules(package: str) -> None:
 __all__ = [
     "MODULE_PREFIX",
     "LoadedPlugin",
+    "PageFunction",
     "PluginLoadError",
     "PluginLoader",
     "PluginRunner",

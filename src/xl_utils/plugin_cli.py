@@ -121,6 +121,8 @@ def _check(archive: Path) -> None:
     print(f"Nome: {manifest.name}")
     print(f"Versão: {manifest.version} (API {manifest.api_label})")
     print(f"Entrypoint: {manifest.entrypoint}")
+    if manifest.ui.page:
+        print(f"Página: {manifest.ui.page}")
     if manifest.ui.first_sheet_only:
         print("Abas: só a primeira de cada arquivo (first_sheet_only)")
     if manifest.ui.icon:

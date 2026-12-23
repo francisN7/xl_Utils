@@ -109,6 +109,7 @@ _UI_KEYS = frozenset(
         "inputs",
         "multiple_files",
         "note",
+        "page",
     }
 )
 _INPUT_KEYS = frozenset({"key", "label", "required"})
@@ -265,6 +266,11 @@ def _build(
     permissions = _permissions(data.get("permissions"), source)
     ui = _ui(data.get("ui"), source, api=(api_raw, api_minor))
     options = parse_options(data.get("options"), source)
+    if ui.page and options:
+        raise ManifestError(
+            "manifest_invalid",
+            f"{source}: use [ui] page ou [[options]], não os dois.",
+        )
 
     return PluginManifest(
         id=plugin_id,
@@ -325,6 +331,7 @@ def _ui(raw: Any, source: str, *, api: tuple[int, int]) -> UiSpec:
         )
     note = optional_text(ui, "note", source, max_len=200)
     icon = _icon(ui, source, api=api)
+    page = _page(ui, source, api=api)
 
     inputs_raw = ui.get("inputs", [])
     if not isinstance(inputs_raw, list):
@@ -366,7 +373,26 @@ def _ui(raw: Any, source: str, *, api: tuple[int, int]) -> UiSpec:
         note=note,
         inputs=tuple(inputs),
         icon=icon,
+        page=page,
     )
+
+
+def _page(ui: dict[str, Any], source: str, *, api: tuple[int, int]) -> str:
+    """Lê ``[ui] page``: ``modulo:funcao`` em ``lib/``, a partir da API 3."""
+    if "page" not in ui:
+        return ""
+    if api < (3, 0):
+        raise ManifestError(
+            "manifest_invalid",
+            f"{source}: 'page' exige api_version = 3.",
+        )
+    page = optional_text(ui, "page", source, max_len=200)
+    if not _ENTRYPOINT_RE.fullmatch(page):
+        raise ManifestError(
+            "manifest_invalid",
+            f"{source}: 'page' deve ser modulo:funcao em lib/.",
+        )
+    return page
 
 
 def _icon(ui: dict[str, Any], source: str, *, api: tuple[int, int]) -> str:
