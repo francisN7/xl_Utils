@@ -60,7 +60,7 @@ def test_remove_waits_for_the_running_install(tmp_path: Path) -> None:
     _confirm_button(fake.dialog).on_click(None)  # type: ignore[arg-type]
     shown = fake.shown
 
-    plugins._remove_clicked(installed)
+    plugins._remove_clicked(installed.id, installed.name)
 
     assert fake.shown == shown
     assert len(fake.tasks) == 1
@@ -69,7 +69,7 @@ def test_remove_waits_for_the_running_install(tmp_path: Path) -> None:
 def test_double_click_on_remove_starts_one_task(tmp_path: Path) -> None:
     plugins, fake, package = _page(tmp_path)
     installed = plugins.install(package)
-    plugins._remove_clicked(installed)
+    plugins._remove_clicked(installed.id, installed.name)
     button = _confirm_button(fake.dialog)  # type: ignore[arg-type]
 
     button.on_click(None)

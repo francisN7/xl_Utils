@@ -13,23 +13,29 @@ from pathlib import Path
 import flet as ft
 
 from xl_utils import __version__
+from xl_utils.core.plugins.api_version import API_MINOR, API_VERSION, api_label
 from xl_utils.core.plugins.errors import PluginError
+from xl_utils.core.plugins.manifest import validate_id
 from xl_utils.core.plugins.package import (
     DEFAULT_LIMITS,
     PackageInfo,
     inspect_package,
     verify_sidecar,
 )
+from xl_utils.shared.about import PLUGIN_GUIDE_URL
+from xl_utils.shared.plugins.backups import has_data, save_data
 from xl_utils.shared.plugins.install import (
     InstalledPlugin,
+    InvalidPlugin,
     ScanResult,
     install_package,
+    is_junction,
     plugins_root,
     scan_installed,
     uninstall_plugin,
 )
 from xl_utils.shared.plugins.loader import PluginLoader
-from xl_utils.shared.system import open_folder
+from xl_utils.shared.system import open_folder, open_url
 from xl_utils.ui import theme
 from xl_utils.ui.components import plugin_cards
 from xl_utils.ui.drive import DriveSession
@@ -61,6 +67,8 @@ class PluginsPage:
         on_open: Callable[[str], None] | None = None,
         on_back: Callable[[], None] | None = None,
         on_change: Callable[[ScanResult], None] | None = None,
+        backups_root: Path | None = None,
+        opener: Callable[[str], bool] = open_url,
     ) -> None:
         self._loader = loader or PluginLoader()
         self._drive = drive
@@ -73,6 +81,10 @@ class PluginsPage:
         self._picker_attached = False
         self._busy = False
         self._swapping: str | None = None
+        self._backups_root = backups_root
+        self._open_url = opener
+        # Resultado de salvar os dados, por pasta: fica no cartão.
+        self._saves: dict[Path, tuple[str, str]] = {}
 
         self._scan: ScanResult = scan_installed(root=root)
         self._notice = ft.Text("", size=theme.FONT_SM, color=theme.palette.GREEN)
@@ -108,6 +120,10 @@ class PluginsPage:
     def is_swapping(self, plugin_id: str) -> bool:
         """O plugin está sendo atualizado e não pode ser aberto."""
         return plugin_id == self._swapping
+
+    def refresh_data(self) -> None:
+        """Redesenha os cartões: o plugin pode ter criado dados ao rodar."""
+        self._render_list()
 
     def read(self) -> ScanResult:
         """Relê a pasta de plugins, atualiza a lista e avisa o app."""
@@ -159,6 +175,7 @@ class PluginsPage:
         loop isso dessincroniza o Flet (cartão duplicado, ``IndexError``).
         """
         self._loader.forget(plugin_id)
+        self._saves.pop((self._root or plugins_root()) / plugin_id, None)
         abort_tool_page(self._tool_pages.pop(plugin_id, None))
         self.read()
 
@@ -219,6 +236,13 @@ class PluginsPage:
                                     size=theme.FONT_SM,
                                     color=theme.palette.MUTED,
                                 ),
+                                ft.Container(
+                                    content=plugin_cards.guide_card(
+                                        api_label(API_VERSION, API_MINOR),
+                                        on_open=self._open_guide,
+                                    ),
+                                    margin=ft.Margin.only(top=8),
+                                ),
                             ],
                             spacing=2,
                             expand=True,
@@ -253,10 +277,7 @@ class PluginsPage:
         cards: list[ft.Control] = [
             self._plugin_card(plugin) for plugin in self._scan.valid
         ]
-        cards.extend(
-            self._invalid_card(item.path, item.code, item.message)
-            for item in self._scan.invalid
-        )
+        cards.extend(self._invalid_card(item) for item in self._scan.invalid)
         if not cards:
             cards.append(plugin_cards.empty_list())
         self._list.controls = cards
@@ -265,14 +286,28 @@ class PluginsPage:
     def _plugin_card(self, plugin: InstalledPlugin) -> ft.Control:
         return plugin_cards.plugin_card(
             plugin,
+            has_data=has_data(plugin.path),
+            status=self._saves.get(plugin.path),
+            on_save=self._save_plugin_clicked,
             on_open=lambda item: self.open_plugin(item.id),
             on_folder=self._open_folder,
-            on_remove=self._remove_clicked,
+            on_remove=lambda item: self._remove_clicked(item.id, item.name),
         )
 
-    def _invalid_card(self, path: Path, code: str, message: str) -> ft.Control:
+    def _invalid_card(self, item: InvalidPlugin) -> ft.Control:
         return plugin_cards.invalid_card(
-            path, code, message, on_folder=self._open_folder
+            item.path,
+            item.code,
+            item.message,
+            has_data=has_data(item.path),
+            status=self._saves.get(item.path),
+            on_folder=self._open_folder,
+            on_save=self._save_broken_clicked,
+            on_remove=(
+                (lambda path: self._remove_clicked(path.name, path.name))
+                if _removable(item.path)
+                else None
+            ),
         )
 
     # --- UI: instalar -----------------------------------------------------
@@ -313,6 +348,10 @@ class PluginsPage:
         page = self._page()
         if page is None:
             return
+        # A pasta pode ter sido mexida por fora: decide pelo disco de agora.
+        self.read()
+        if self._show_blocked(info.manifest.id):
+            return
         installed = next(
             (item for item in self._scan.valid if item.id == info.manifest.id),
             None,
@@ -331,7 +370,12 @@ class PluginsPage:
             if installed is not None:
                 self._start_swap(installed.id)
             page.pop_dialog()
-            page.run_task(self._install_async, archive, installed is not None)
+            page.run_task(
+                self._install_async,
+                archive,
+                installed is not None,
+                info.manifest.id,
+            )
 
         if installed is None:
             dialog = plugin_cards.install_dialog(
@@ -347,6 +391,29 @@ class PluginsPage:
                 on_cancel=page.pop_dialog,
             )
         page.show_dialog(dialog)
+
+    def _show_blocked(self, plugin_id: str) -> bool:
+        """Instalado com erro não atualiza: avisa e oferece salvar os dados."""
+        broken = next(
+            (item for item in self._scan.invalid if item.path.name == plugin_id),
+            None,
+        )
+        page = self._page()
+        if broken is None or page is None:
+            return False
+
+        def save() -> None:
+            page.pop_dialog()
+            self._save_broken_clicked(broken.path)
+
+        page.show_dialog(
+            plugin_cards.blocked_dialog(
+                plugin_id,
+                on_save=save if has_data(broken.path) else None,
+                on_close=page.pop_dialog,
+            )
+        )
+        return True
 
     def _refuse_in_use(self, plugin: InstalledPlugin) -> bool:
         """Trocar o plugin descarta a página: não com ela ocupada."""
@@ -373,27 +440,93 @@ class PluginsPage:
         with contextlib.suppress(RuntimeError):
             view.update()
 
-    async def _install_async(self, archive: Path, replace: bool = False) -> None:
+    async def _install_async(
+        self, archive: Path, replace: bool = False, plugin_id: str = ""
+    ) -> None:
         self._set_busy(True, "Instalando...")
+        duplicate: str | None = None
         try:
             plugin = await asyncio.to_thread(
                 self._install_files, archive, replace=replace
             )
         except PluginError as error:
-            self._fail("Não foi possível instalar", f"{error.code}: {error}")
-            return
+            if error.code != "plugin_duplicate":
+                self._fail("Não foi possível instalar", f"{error.code}: {error}")
+                return
+            duplicate = str(error)
         except OSError as error:
             self._fail("Não foi possível instalar", str(error))
             return
         finally:
             self._end_swap()
             self._set_busy(False, "")
+        if duplicate is not None:
+            self._after_duplicate(plugin_id, duplicate)
+            return
         self._after_change(plugin.id)
         self._ok(f"{plugin.name} {plugin.version} instalado.")
 
+    def _after_duplicate(self, plugin_id: str, message: str) -> None:
+        """Pasta que apareceu ou quebrou depois do diálogo de instalar."""
+        self._ok("")
+        self.read()
+        if not self._show_blocked(plugin_id):
+            self._fail("Não foi possível instalar", message)
+
+    # --- UI: salvar os dados ----------------------------------------------
+
+    def _save_plugin_clicked(self, plugin: InstalledPlugin) -> None:
+        if self._busy or self._refuse_in_use(plugin):
+            return
+        self._start_save(plugin.path, plugin.name, plugin.version, plugin.id)
+
+    def _save_broken_clicked(self, path: Path) -> None:
+        if not self._busy:
+            self._start_save(path, path.name, "", None)
+
+    def _start_save(
+        self, path: Path, name: str, version: str, plugin_id: str | None
+    ) -> None:
+        page = self._page()
+        if page is None:
+            return
+        self._notice.value = ""
+        self._saves[path] = ("running", "Salvando os dados…")
+        self._set_busy(True, "")
+        # O plugin não pode rodar e gravar no meio da cópia.
+        if plugin_id is not None:
+            self._start_swap(plugin_id)
+        self._render_list()
+        page.run_task(self._save_data_async, path, name, version)
+
+    async def _save_data_async(self, path: Path, name: str, version: str) -> None:
+        try:
+            target = await asyncio.to_thread(
+                save_data,
+                path,
+                name=name,
+                version=version,
+                root=self._backups_root,
+            )
+        except (PluginError, OSError) as error:
+            self._saves[path] = (
+                "error",
+                "Não foi possível salvar os dados: "
+                f"{str(error).rstrip('.')}. Nada foi alterado.",
+            )
+        else:
+            self._saves[path] = (
+                "ok",
+                f"Cópia dos dados de “{name}” salva em {target}",
+            )
+        finally:
+            self._end_swap()
+            self._set_busy(False, "")
+            self._render_list()
+
     # --- UI: remover ------------------------------------------------------
 
-    def _remove_clicked(self, plugin: InstalledPlugin) -> None:
+    def _remove_clicked(self, plugin_id: str, name: str) -> None:
         page = self._page()
         if page is None or self._busy:
             return
@@ -403,19 +536,20 @@ class PluginsPage:
                 return
             self._set_busy(True, "Removendo...")
             page.pop_dialog()
-            page.run_task(self._remove_async, plugin)
+            page.run_task(self._remove_async, plugin_id, name)
 
         page.show_dialog(
             plugin_cards.remove_dialog(
-                plugin, on_confirm=confirm, on_cancel=page.pop_dialog
+                name, on_confirm=confirm, on_cancel=page.pop_dialog
             )
         )
 
-    async def _remove_async(self, plugin: InstalledPlugin) -> None:
+    async def _remove_async(self, plugin_id: str, name: str) -> None:
         self._set_busy(True, "Removendo...")
         try:
-            await asyncio.to_thread(uninstall_plugin, plugin.id, root=self._root)
+            await asyncio.to_thread(uninstall_plugin, plugin_id, root=self._root)
         except PluginError as error:
+            self.read()
             self._fail("Não foi possível remover", f"{error.code}: {error}")
             return
         except OSError as error:
@@ -423,8 +557,8 @@ class PluginsPage:
             return
         finally:
             self._set_busy(False, "")
-        self._after_change(plugin.id)
-        self._ok(f"{plugin.name} removido.")
+        self._after_change(plugin_id)
+        self._ok(f"{name} removido.")
 
     # --- utilidades -------------------------------------------------------
 
@@ -441,6 +575,13 @@ class PluginsPage:
         if not self._picker_attached:
             page.services.append(self._picker)
             self._picker_attached = True
+
+    def _open_guide(self) -> None:
+        if not self._open_url(PLUGIN_GUIDE_URL):
+            self._fail_text(
+                "Não foi possível abrir o navegador. O guia está em "
+                f"{PLUGIN_GUIDE_URL.removeprefix('https://')}"
+            )
 
     def _open_folder(self, path: Path) -> None:
         try:
@@ -474,6 +615,15 @@ class PluginsPage:
     def _refresh(self) -> None:
         with contextlib.suppress(RuntimeError):
             self.control.update()
+
+
+def _removable(path: Path) -> bool:
+    """O app só apaga pasta real cujo nome é um id de plugin."""
+    try:
+        validate_id(path.name, source="plugin")
+    except PluginError:
+        return False
+    return not (path.is_symlink() or is_junction(path))
 
 
 def build(drive: DriveSession | None = None) -> ft.Control:

@@ -19,14 +19,19 @@ from xl_utils.ui import theme
 from xl_utils.ui.icons import plugin_icon
 
 
-def card(content: ft.Control, *, border: str) -> ft.Container:
+def card(
+    content: ft.Control,
+    *,
+    border: str,
+    padding: ft.Padding | int = 16,
+) -> ft.Container:
     """Caixa de cartão da lista."""
     return ft.Container(
         content=content,
         bgcolor=theme.palette.SURFACE,
         border=ft.Border.all(1, border),
         border_radius=12,
-        padding=16,
+        padding=padding,
         clip_behavior=ft.ClipBehavior.HARD_EDGE,
     )
 
@@ -41,9 +46,61 @@ def empty_list() -> ft.Control:
     )
 
 
+def guide_card(version: str, *, on_open: Callable[[], None]) -> ft.Control:
+    """Versão da API e botão do guia do autor, num cartão só."""
+    return card(
+        ft.Row(
+            controls=[
+                ft.Text(
+                    f"API de plugins {version}",
+                    size=theme.FONT_SM,
+                    color=theme.palette.SUBTLE_TEXT,
+                ),
+                ft.FilledTonalButton(
+                    "Como criar um plugin",
+                    icon=ft.Icons.OPEN_IN_NEW,
+                    bgcolor=theme.palette.SELECTED_BG,
+                    on_click=lambda _event: on_open(),
+                ),
+            ],
+            spacing=12,
+            run_spacing=8,
+            wrap=True,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        ),
+        border=theme.palette.BORDER,
+        padding=ft.Padding.symmetric(vertical=8, horizontal=12),
+    )
+
+
+def save_button(has_data: bool, *, on_save: Callable[[], None]) -> ft.IconButton:
+    """Disquete do cartão; apagado quando o plugin não tem dados."""
+    return ft.IconButton(
+        icon=ft.Icons.SAVE_OUTLINED,
+        icon_size=18,
+        tooltip="Salvar cópia dos dados" if has_data else "Este plugin não tem dados",
+        disabled=not has_data,
+        on_click=lambda _event: on_save(),
+    )
+
+
+def _status_text(status: tuple[str, str]) -> ft.Control:
+    """Resultado de salvar, dentro do cartão: ``(tipo, mensagem)``."""
+    kind, message = status
+    color = {
+        "ok": theme.palette.GREEN,
+        "error": theme.palette.RED,
+        "running": theme.palette.MUTED,
+    }[kind]
+    return ft.Text(message, size=theme.FONT_SM, color=color, selectable=True)
+
+
 def plugin_card(
     plugin: InstalledPlugin,
     *,
+    has_data: bool,
+    status: tuple[str, str] | None,
+    on_save: Callable[[InstalledPlugin], None],
     on_open: Callable[[InstalledPlugin], None],
     on_folder: Callable[[Path], None],
     on_remove: Callable[[InstalledPlugin], None],
@@ -88,6 +145,7 @@ def plugin_card(
                             icon=ft.Icons.PLAY_ARROW,
                             on_click=lambda _event: on_open(plugin),
                         ),
+                        save_button(has_data, on_save=lambda: on_save(plugin)),
                         ft.OutlinedButton(
                             "Pasta",
                             icon=ft.Icons.FOLDER_OPEN,
@@ -115,6 +173,7 @@ def plugin_card(
                     overflow=ft.TextOverflow.ELLIPSIS,
                     tooltip=str(plugin.path),
                 ),
+                *([_status_text(status)] if status else []),
             ],
             spacing=8,
         ),
@@ -127,9 +186,32 @@ def invalid_card(
     code: str,
     message: str,
     *,
+    has_data: bool,
+    status: tuple[str, str] | None,
     on_folder: Callable[[Path], None],
+    on_save: Callable[[Path], None],
+    on_remove: Callable[[Path], None] | None,
 ) -> ft.Control:
-    """Cartão de uma pasta inválida: só mostra o erro e abre a pasta."""
+    """Cartão de uma pasta inválida: erro, salvar dados, pasta e remover.
+
+    Sem ``on_remove`` (pasta que o app não sabe apagar), a remoção é manual.
+    """
+    if on_remove is None:
+        hint = (
+            "Corrija ou remova esta pasta manualmente; ela não aparece como ferramenta."
+        )
+    else:
+        hint = "Salve os dados antes de remover." if has_data else ""
+    remove: list[ft.Control] = []
+    if on_remove is not None:
+        remove.append(
+            ft.IconButton(
+                icon=ft.Icons.DELETE_OUTLINE,
+                icon_size=18,
+                tooltip="Remover plugin",
+                on_click=lambda _event: on_remove(path),
+            )
+        )
     return card(
         ft.Column(
             controls=[
@@ -154,21 +236,23 @@ def invalid_card(
                             spacing=1,
                             expand=True,
                         ),
+                        save_button(has_data, on_save=lambda: on_save(path)),
                         ft.OutlinedButton(
                             "Pasta",
                             icon=ft.Icons.FOLDER_OPEN,
                             on_click=lambda _event: on_folder(path),
                         ),
+                        *remove,
                     ],
                     spacing=10,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
                 ),
-                ft.Text(
-                    "Corrija ou remova esta pasta manualmente; ela não "
-                    "aparece como ferramenta.",
-                    size=theme.FONT_XS,
-                    color=theme.palette.MUTED,
+                *(
+                    [ft.Text(hint, size=theme.FONT_XS, color=theme.palette.MUTED)]
+                    if hint
+                    else []
                 ),
+                *([_status_text(status)] if status else []),
             ],
             spacing=8,
         ),
@@ -320,8 +404,40 @@ def _compare_row(label: str, old: str, new: str, *, bold: bool = False) -> ft.Co
     )
 
 
+def blocked_dialog(
+    plugin_id: str,
+    *,
+    on_save: Callable[[], None] | None,
+    on_close: Callable[[], object],
+) -> ft.AlertDialog:
+    """Instalar sobre um plugin com erro: explica; nada é alterado."""
+    text = f"O plugin “{plugin_id}” já está instalado, mas está com erro."
+    actions: list[ft.Control] = [
+        ft.TextButton("Fechar", on_click=lambda _event: on_close())
+    ]
+    if on_save is not None:
+        text += (
+            " Para instalar de novo: salve os dados, remova o plugin "
+            "e instale o pacote."
+        )
+        actions.append(
+            ft.FilledButton(
+                "Salvar dados",
+                icon=ft.Icons.SAVE_OUTLINED,
+                on_click=lambda _event: on_save(),
+            )
+        )
+    return ft.AlertDialog(
+        modal=True,
+        title=ft.Text("Não dá para atualizar"),
+        content=ft.Text(text),
+        actions=actions,
+        actions_alignment=ft.MainAxisAlignment.END,
+    )
+
+
 def remove_dialog(
-    plugin: InstalledPlugin,
+    name: str,
     *,
     on_confirm: Callable[[], None],
     on_cancel: Callable[[], object],
@@ -331,7 +447,7 @@ def remove_dialog(
         modal=True,
         title=ft.Text("Remover plugin?"),
         content=ft.Text(
-            f"{plugin.name} será removido, junto com a pasta data/ "
+            f"{name} será removido, junto com a pasta data/ "
             "dele. Essa ação não pode ser desfeita.",
         ),
         actions=[

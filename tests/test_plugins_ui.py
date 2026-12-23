@@ -23,8 +23,10 @@ from plugin_helpers import (
     write_sidecar,
 )
 
+from xl_utils.core.plugins.api_version import API_MINOR, API_VERSION, api_label
 from xl_utils.core.plugins.errors import InstallError
 from xl_utils.core.plugins.page import PageSpec
+from xl_utils.shared.about import PLUGIN_GUIDE_URL
 from xl_utils.shared.plugins.install import scan_installed
 from xl_utils.shared.plugins.loader import MODULE_PREFIX, PluginLoader
 from xl_utils.shared.progress import NullReporter
@@ -616,7 +618,7 @@ def test_install_and_remove_touch_the_screen_only_on_the_loop(tmp_path: Path) ->
     async def flow() -> threading.Thread:
         await page._install_async(package)
         plugin = page.scan.valid[0]
-        await page._remove_async(plugin)
+        await page._remove_async(plugin.id, plugin.name)
         return threading.current_thread()
 
     loop_thread = asyncio.run(flow())
@@ -809,3 +811,181 @@ class _DialogPage:
     def run(self) -> None:
         handler, args = self.tasks.pop()
         asyncio.run(handler(*args))
+
+
+def _buttons(control: object, tooltip: str) -> list[ft.IconButton]:
+    found = []
+    for button in _find(control, ft.IconButton):
+        assert isinstance(button, ft.IconButton)
+        if button.tooltip == tooltip:
+            found.append(button)
+    return found
+
+
+def _broken(root: Path, plugin_id: str = "autor.teste", *, data: bool = True) -> Path:
+    folder = root / plugin_id
+    (folder / "data").mkdir(parents=True)
+    (folder / "plugin.toml").write_text("isto não é toml [", encoding="utf-8")
+    if data:
+        (folder / "data" / "regras.txt").write_text("minhas", encoding="utf-8")
+    return folder
+
+
+def _dialog_screen(tmp_path: Path, **kwargs) -> tuple[PluginsPage, _DialogPage]:
+    plugins = PluginsPage(
+        root=tmp_path / "plugins", backups_root=tmp_path / "backups", **kwargs
+    )
+    fake = _DialogPage()
+    plugins._page = lambda: fake  # type: ignore[method-assign]
+    return plugins, fake
+
+
+def test_header_shows_the_api_version_of_the_code(tmp_path: Path) -> None:
+    opened: list[str] = []
+    plugins, _fake = _dialog_screen(
+        tmp_path, opener=lambda url: opened.append(url) is None
+    )
+
+    expected = f"API de plugins {api_label(API_VERSION, API_MINOR)}"
+    assert expected in _texts(plugins.control)
+
+    plugins._open_guide()
+
+    assert opened == [PLUGIN_GUIDE_URL]
+    assert not plugins._notice.value
+
+
+def test_guide_that_does_not_open_shows_the_address(tmp_path: Path) -> None:
+    plugins, _fake = _dialog_screen(tmp_path, opener=lambda _url: False)
+
+    plugins._open_guide()
+
+    message = str(plugins._notice.value)
+    assert "github.com/" in message
+    assert "https://" not in message
+
+
+@pytest.mark.parametrize("broken", [False, True])
+def test_save_data_from_the_card(tmp_path: Path, broken: bool) -> None:
+    root = tmp_path / "plugins"
+    if broken:
+        folder = _broken(root)
+    else:
+        installed = installed_plugin(root)
+        (installed.data_dir / "regras.txt").write_text("minhas", encoding="utf-8")
+        folder = installed.path
+    plugins, fake = _dialog_screen(tmp_path)
+    button = _buttons(plugins.control, "Salvar cópia dos dados")[0]
+
+    button.on_click(None)  # type: ignore[misc]
+    assert "Salvando os dados…" in _texts(plugins.control)
+    assert plugins._busy
+    assert plugins.is_swapping("autor.teste") is not broken
+    fake.run()
+
+    saved = next((tmp_path / "backups").iterdir())
+    assert (saved / "data" / "regras.txt").read_text(encoding="utf-8") == "minhas"
+    assert (folder / "data" / "regras.txt").is_file()
+    assert any(str(saved) in text for text in _texts(plugins.control))
+    assert not plugins._busy
+    assert not plugins.is_swapping("autor.teste")
+
+
+def test_failed_save_is_explained_in_the_card(tmp_path: Path, monkeypatch) -> None:
+    _broken(tmp_path / "plugins")
+    plugins, fake = _dialog_screen(tmp_path)
+
+    def refuse(*_args, **_kwargs):
+        raise InstallError("no_space", "Espaço insuficiente.")
+
+    monkeypatch.setattr("xl_utils.ui.pages.plugins.save_data", refuse)
+    _buttons(plugins.control, "Salvar cópia dos dados")[0].on_click(None)  # type: ignore[misc]
+    fake.run()
+
+    expected = (
+        "Não foi possível salvar os dados: Espaço insuficiente. Nada foi alterado."
+    )
+    assert expected in _texts(plugins.control)
+
+
+def test_plugin_without_data_has_the_button_off(tmp_path: Path) -> None:
+    installed_plugin(tmp_path / "plugins")
+    plugins, _fake = _dialog_screen(tmp_path)
+
+    assert _buttons(plugins.control, "Este plugin não tem dados")[0].disabled
+
+
+def test_broken_plugin_can_be_removed_from_the_card(tmp_path: Path) -> None:
+    folder = _broken(tmp_path / "plugins")
+    plugins, fake = _dialog_screen(tmp_path)
+    assert "Salve os dados antes de remover." in _texts(plugins.control)
+
+    _buttons(plugins.control, "Remover plugin")[0].on_click(None)  # type: ignore[misc]
+    _confirm(fake.dialogs[-1])
+    fake.run()
+
+    assert not folder.exists()
+
+
+def test_folder_with_a_name_that_is_not_an_id_has_no_remove(tmp_path: Path) -> None:
+    _broken(tmp_path / "plugins", "Pasta Ruim")
+    plugins, _fake = _dialog_screen(tmp_path)
+
+    assert not _buttons(plugins.control, "Remover plugin")
+
+
+@pytest.mark.parametrize("data", [True, False])
+def test_install_over_a_broken_plugin_explains(tmp_path: Path, data: bool) -> None:
+    folder = _broken(tmp_path / "plugins", data=data)
+    package = valid_package(tmp_path / "plugin.tar.xz")
+    write_sidecar(package)
+    plugins, fake = _dialog_screen(tmp_path)
+
+    plugins._confirm(package, plugins.prepare(package))
+
+    dialog = fake.dialogs[-1]
+    assert dialog.title.value == "Não dá para atualizar"  # type: ignore[union-attr]
+    assert "plugin_duplicate" not in str(dialog.content.value)  # type: ignore[union-attr]
+    assert (folder / "plugin.toml").is_file()
+    assert any(isinstance(a, ft.FilledButton) for a in dialog.actions) is data
+    if data:
+        _confirm(dialog)
+        fake.run()
+        assert next((tmp_path / "backups").iterdir()).is_dir()
+
+
+def test_duplicate_found_while_installing_uses_the_same_notice(tmp_path: Path) -> None:
+    package = valid_package(tmp_path / "plugin.tar.xz")
+    write_sidecar(package)
+    plugins, fake = _dialog_screen(tmp_path)
+    # A pasta quebrada aparece depois da confirmação.
+    _broken(tmp_path / "plugins")
+
+    asyncio.run(plugins._install_async(package, plugin_id="autor.teste"))
+
+    assert fake.dialogs[-1].title.value == "Não dá para atualizar"  # type: ignore[union-attr]
+    assert "plugin_duplicate" not in str(plugins._notice.value)
+
+
+def test_save_waits_while_the_plugin_is_in_use(tmp_path: Path, monkeypatch) -> None:
+    installed = installed_plugin(tmp_path / "plugins")
+    (installed.data_dir / "regras.txt").write_text("minhas", encoding="utf-8")
+    plugins, fake = _dialog_screen(tmp_path)
+    monkeypatch.setattr("xl_utils.ui.pages.plugins.tool_busy", lambda _view: True)
+
+    plugins._save_plugin_clicked(installed)
+
+    assert not fake.tasks
+    assert "está em uso" in str(plugins._notice.value)
+
+
+def test_folder_removed_outside_the_app_no_longer_blocks(tmp_path: Path) -> None:
+    folder = _broken(tmp_path / "plugins")
+    package = valid_package(tmp_path / "plugin.tar.xz")
+    write_sidecar(package)
+    plugins, fake = _dialog_screen(tmp_path)
+    shutil.rmtree(folder)
+
+    plugins._confirm(package, plugins.prepare(package))
+
+    assert fake.dialogs[-1].title.value == "Instalar plugin?"  # type: ignore[union-attr]

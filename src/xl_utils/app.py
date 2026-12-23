@@ -96,6 +96,8 @@ def main(page: ft.Page) -> None:
             if page_id not in pages:
                 pages[page_id] = pages_by_id[page_id].build(drive)
             content.content = pages[page_id]
+            if page_id == plugins_page.id:
+                plugins.refresh_data()
         content.update()
         set_visible(None)
 

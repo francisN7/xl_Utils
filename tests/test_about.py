@@ -1,6 +1,7 @@
 """Sobre: versão de fonte única, rodapé clicável, diálogo e links."""
 
 import platform
+from pathlib import Path
 
 import flet as ft
 
@@ -154,3 +155,9 @@ def test_sidebar_version_opens_about() -> None:
 
     assert calls == ["about"]
     assert about.version_label() in _texts(sidebar._version_button)
+
+
+def test_plugin_guide_link_points_to_a_file_of_the_repo() -> None:
+    relative = about.PLUGIN_GUIDE_URL.removeprefix(f"{about.REPO_URL}/blob/main/")
+
+    assert (Path(__file__).parents[1] / relative).is_file()
