@@ -17,7 +17,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S45b | Formulário e área livre no app; plugins na barra lateral com marca de pergunta esperando | Testes com thread e loop real, conferência no `--web` e fechamento no desktop; área livre e fechamento pelo X no executável conferidos pelo dono | [x] |
 | S45c | Revisão em tabela para plugins (busca, filtros, lote, 50 por página) e `pending` no contrato | Testes da regra e da tela; 5 mil linhas no `--web`; galeria aprovada pelo dono (ADR 0043) | [x] |
 | S45d | Atualizar plugin no app pelo “Instalar plugin”, com comparação e bloqueio do plugin em uso | Testes da comparação, do diálogo e do fluxo; conferência no `--web` | [x] |
-| S46 | Confirmação de grupos e plugin de exemplo com as três telas | — | [ ] |
+| S46 | Confirmação de grupos e plugin de exemplo com as três telas | Testes da regra, da tela e do exemplo (cancela em cada tela); 5 mil linhas no `--web`; galeria aprovada pelo dono (ADR 0043) | [x] |
 | S47 | Contrato e docs alinhados com o xl_U-Plugins, já com a 2.3 | — | [ ] |
 | S48 | Página Plugins (versão da API, link, plugin repetido) | — | [ ] |
 | S49 | Lançamento de nova versão (release do ciclo 0013; libera o andamento dos plugins novos) | — | [ ] |
@@ -33,10 +33,9 @@ O que falta para o objetivo do ciclo 0013.
 
 | # | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|---|
-| 1 | Telas extras para plugins: a API deixa o plugin perguntar ao usuário no meio da execução (formulário, revisão em tabela e confirmação de grupos) e atualizar sem perder `data/` ([detalhes](#telas-extras-para-plugins)) (pedido do dono, 2026-12-22; o Deduplicar clientes do xl_U-Plugins depende disto) → S44–S46 | alto | alto | — |
-| 2 | Sessão conjunta xl_Utils + xl_U-Plugins para alinhar o contrato de plugins e deixar as docs dos dois repositórios em conformidade com o código ([detalhes](#contrato-de-plugins-sessão-conjunta)) (pedido do dono, 2026-12-15, visto na S06 do xl_U-Plugins) → S47 | alto | médio | — |
-| 3 | Página Plugins mostra a versão atual da API de plugins e um link para a orientação de como criar plugins (pedido do dono, 2026-12-11; é mudança visual, pede galeria) → S48 | médio | baixo | — |
-| 4 | Instalar plugin repetido mostra o código cru (desde a S45d, só quando o instalado está ilegível): “Não foi possível instalar: plugin_duplicate: Já existe…” (`ui/pages/plugins.py`, `_install_async`/`_fail`; visto na S41f) → S48 | baixo | baixo | — |
+| 1 | Sessão conjunta xl_Utils + xl_U-Plugins para alinhar o contrato de plugins e deixar as docs dos dois repositórios em conformidade com o código ([detalhes](#contrato-de-plugins-sessão-conjunta)) (pedido do dono, 2026-12-15, visto na S06 do xl_U-Plugins) → S47 | alto | médio | — |
+| 2 | Página Plugins mostra a versão atual da API de plugins e um link para a orientação de como criar plugins (pedido do dono, 2026-12-11; é mudança visual, pede galeria) → S48 | médio | baixo | — |
+| 3 | Instalar plugin repetido mostra o código cru (desde a S45d, só quando o instalado está ilegível): “Não foi possível instalar: plugin_duplicate: Já existe…” (`ui/pages/plugins.py`, `_install_async`/`_fail`; visto na S41f) → S48 | baixo | baixo | — |
 
 #### Contrato de plugins: sessão conjunta
 
@@ -67,54 +66,6 @@ partida, com o que já foi conferido no código:
 - **Aceite sugerido:** cada afirmação do contrato com um teste ou uma linha de
   código citada; `xl_U-Plugins/docs/plugins/vinculos.md` e o guia sem
   contradição com `docs/plugins/` daqui.
-
-#### Telas extras para plugins
-
-Pedido do dono em 2026-12-22. Quem precisa primeiro é o plugin **Deduplicar
-clientes** (xl_U-Plugins, ciclo 0003): depois de ler a planilha, ele pergunta a
-prioridade, mostra os nomes limpos para revisão e pede a confirmação das
-duplicidades, antes de gerar o resultado.
-
-Hoje não dá: o `run` roda em `asyncio.to_thread` (`ui/components/tool_run.py`),
-sem canal de volta para a tela, e as opções saem do manifesto antes da leitura
-(`ui/pages/plugin_tool.py`). A ADR 0023 recusou controle Flet vindo do plugin,
-então a proposta segue declarativa: o plugin descreve a tela com dados e o host
-a desenha.
-
-O que o plugin precisa:
-
-1. **Perguntar durante o `run`**, por exemplo `request.ui.ask(tela)`, que espera
-   e devolve a resposta. Várias telas em sequência na mesma execução.
-2. **Formulário** com opções montadas em tempo de execução: lista (ex.: as
-   colunas da planilha anexada) e escolha única (crescente, decrescente ou
-   manter a ordem da planilha).
-3. **Tabela de revisão:** colunas só de leitura (nome original) e editáveis
-   (texto do nome sugerido, caixa de aceitar, lista de ações).
-4. **Confirmação de grupos:** linhas candidatas a duplicidade juntas, lado a
-   lado, com decisão por grupo (mesclar, não mesclar) e a opção de tirar uma
-   linha do grupo.
-5. **Volume:** milhares de linhas sem travar (paginação ou lista virtual),
-   busca, filtro e ação em lote (ex.: aceitar todas as sugestões filtradas). O
-   que foi editado continua ao mudar de página. A prévia atual
-   (`ui/components/preview_table.py`) é só de leitura.
-6. **Cancelar:** o botão de cancelar e o fechar da tela soltam a espera e o
-   plugin fica sabendo; a thread nunca fica presa. Voltar à tela anterior é
-   desejável, não obrigatório.
-7. **Testar sem tela:** um modo de fornecer as respostas nos testes do plugin.
-8. **Privacidade:** o valor das células aparece na tela e nunca vai para o log.
-9. **Visual do app:** temas e layout do host; a tela nova pede galeria.
-10. **Atualizar sem perder `data/`:** o plugin guarda ali as correções que
-    aprende com o usuário. Hoje instalar o mesmo `id` dá `plugin_duplicate`
-    (`shared/plugins/install.py`), e desinstalar apaga a `data/`.
-
-Onde provavelmente mexe: `shared/plugins/api.py`, `controllers/plugins.py`,
-`ui/pages/plugin_tool.py`, `core/plugins/api_version.py` (campo novo, API 2.3),
-`ui/components/overlay_host.py` (reaproveitar), CLI `pack`/`check` e
-`docs/plugins/`.
-
-Aceite sugerido: um plugin de exemplo abre as três telas com 5 mil linhas
-fictícias, recebe as respostas, cancela em cada uma sem travar o app e, depois
-de atualizado, ainda lê o que gravou em `data/`.
 
 ### Sem ordem definida
 

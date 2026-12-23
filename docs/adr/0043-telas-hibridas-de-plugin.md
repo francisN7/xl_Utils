@@ -174,3 +174,9 @@ lote, sobra pouca altura para as linhas (pendência).
   busca; só as ações em massa; lista com “Mostrar mais”; blocos fechados ou
   abertos só os não sugeridos; 1200 px; número da posição; tabela rolando em
   janela estreita e bloco sem rótulos; outros textos de vazio e de exemplo.
+
+**Conferência no app (`--web`, 5 mil linhas em 2.500 grupos fictícios):** abrir a
+tela entre 0,3 e 1,5 s; página e “Mesclar todos” ~0,25 s; ações num grupo abaixo
+de 1 s; busca e filtros em até 3 s. Tempos aproximados, lidos por capturas com o
+painel do navegador oculto. Dentro do cartão o texto suave é `SUBTLE_TEXT`
+(`MUTED` não se lia no Dracula) e o rótulo “Mesclar” travado apaga.

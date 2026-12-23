@@ -46,7 +46,7 @@ interface.
 |---|---|
 | criar o primeiro plugin, do zero ao Executar | [`primeiro-plugin.md`](primeiro-plugin.md) |
 | empacotar, conferir, instalar e testar com CI | [`empacotar-testar.md`](empacotar-testar.md) |
-| exemplos que rodam: mínimo e com opções | [`exemplos/`](exemplos) |
+| exemplos que rodam: mínimo, com opções e com as três telas | [`exemplos/`](exemplos) |
 | formato, layout, limites e o que é recusado | [`pacote.md`](pacote.md) |
 | todos os campos do `plugin.toml` | [`manifesto.md`](manifesto.md) |
 | `run(request)`, entrada, saída, log, progresso e erros | [`api.md`](api.md) |

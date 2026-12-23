@@ -126,10 +126,12 @@ o que já produziu e uma mensagem curta; não chame `sys.exit`.
 ## Perguntar ao usuário: `request.ui`
 
 Exige `api_version = "2.3"`. `request.ui.ask(tela)` espera e devolve a
-resposta; chame quantas vezes precisar. O app desenha o formulário, a revisão e
-a área livre a partir da versão seguinte à 0.5.0 (declare `min_app_version`);
-grupos ainda falham com `ui_unavailable`. No formulário, texto vazio é resposta
-válida; número vazio e escolha sem marca travam o “Continuar”.
+resposta; chame quantas vezes precisar. O app desenha o formulário, a revisão, os
+grupos e a área livre a partir da versão seguinte à 0.5.0 (declare
+`min_app_version`). No formulário, texto vazio é resposta válida; número vazio e
+escolha sem marca travam o “Continuar”. O exemplo
+[`exemplos/tres-telas`](exemplos/tres-telas) passa pelo formulário, pela revisão e
+pelos grupos.
 
 Além das telas prontas há a **área livre**, `CustomScreen(title, build,
 message)`, em que o plugin desenha o miolo em Flet (ADR 0043). O app põe o
