@@ -40,7 +40,8 @@ confere tipo e valor; o comportamento real do código não é verificado.
 - Nenhum binário nativo ou instalador de dependência entra no pacote.
 - O id não sobrescreve um plugin existente.
 - O código do plugin **não é importado** durante a validação, a instalação, a
-  descoberta ou a desinstalação.
+  descoberta ou a desinstalação. Ele roda no primeiro Executar; com `[ui] page`,
+  já ao abrir a página do plugin.
 - A promoção para `plugins/<id>/` é atômica; falha não deixa pasta parcial.
 
 ## O que o instalador não garante

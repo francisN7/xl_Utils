@@ -1,10 +1,11 @@
 # UI declarativa e opções
 
-O plugin não desenha a tela. O manifesto declara **quais arquivos** e **quais
-opções** a ferramenta aceita, e o host monta a página com o mesmo `ToolLayout`
-das ferramentas nativas. Isso mantém tema, espaçamento, prévia, log e
-salvamento consistentes, e evita acoplar o plugin à versão do Flet. A exceção é
-a área livre de `request.ui` (ADR 0043, em [`api.md`](api.md)).
+Por padrão o plugin não desenha a tela. O manifesto declara **quais arquivos**
+e **quais opções** a ferramenta aceita, e o host monta a página com o mesmo
+`ToolLayout` das ferramentas nativas. Isso mantém tema, espaçamento, prévia, log
+e salvamento consistentes, e evita acoplar o plugin à versão do Flet. As
+exceções são a [página própria](#página-própria-ui-page) e a área livre de
+`request.ui` (ADR 0043, em [`api.md`](api.md)).
 
 ## O que o host monta
 
@@ -15,8 +16,8 @@ a área livre de `request.ui` (ADR 0043, em [`api.md`](api.md)).
 4. Os controles de `[[options]]`, na ordem do manifesto.
 5. O botão de executar, o painel de resultado e o log.
 
-A ordem dos controles é a ordem das tabelas no TOML. Não existe layout livre,
-abas internas, gráficos ou botões extras na API 2.
+A ordem dos controles é a ordem das tabelas no TOML. Layout livre, abas
+internas e botões extras só existem na [página própria](#página-própria-ui-page).
 
 ## Arquivos: genérico ou nomeado
 
@@ -130,6 +131,93 @@ icon = "table_chart"
   que o Flet não conhece, o cartão usa `extension`; o `check` avisa.
 - Exige `api_version = "2.2"`.
 
+## Página própria: `[ui] page`
+
+```toml
+[plugin]
+api_version = 3
+min_app_version = "0.6.1"
+dependencies = ["pandas", "flet"]
+
+[ui]
+page = "main:page"
+```
+
+`page` desenha o **corpo** da página em Flet (ADR 0044). O app continua dono do
+título, de “Voltar”, de “Executar”/“Cancelar”, dos anexos e abas, do resultado,
+de salvar e do log. Exemplo completo em
+[`exemplos/com-pagina/`](exemplos/com-pagina/plugin.toml).
+
+- `page` é `modulo:funcao` em `lib/`, exige `api_version = 3` e não convive com
+  `[[options]]`. `[[ui.inputs]]`, `multiple_files`, `first_sheet_only`,
+  `default_all_sheets`, `note` e `icon` continuam valendo.
+
+```python
+from xl_utils.shared.plugins.api import PageContext, PageView
+
+
+def page(ctx: PageContext) -> PageView:
+    def read():
+        return {"modo": "resumo"}  # chega em request.options
+
+    body = ctx.split(
+        ctx.card("1. Entrada", ctx.attachments),
+        ctx.card("2. Resultado", ctx.result),
+    )
+    return PageView(body, read)
+```
+
+### O que `ctx` entrega
+
+Os valores são lidos na hora.
+
+| Nome | O que é |
+|---|---|
+| `palette` | token → cor do tema atual, como `"MUTED"` |
+| `width` | largura do corpo, em pixels; o app não avisa quando a janela muda |
+| `inputs` | chave de `[[ui.inputs]]` → `Path`, só dos anexados |
+| `files` | todos os arquivos anexados |
+| `attachments` | controle com os anexos, as abas e a `note`, sem cartão |
+| `result` | controle do painel de resultado, com prévia e salvar, sem cartão |
+| `card(titulo, controle)` | o cartão das nativas; o título e o número são seus |
+| `split(esquerda, direita)` | duas colunas com rolagem própria; cada lado aceita um controle ou uma lista |
+
+`page()` **precisa ler** `ctx.attachments` e `ctx.result`; sem isso a página é
+recusada. Eles podem ficar numa tela interna ainda oculta. O modelo dividido é
+opcional: sem `split`, o corpo não ganha rolagem do app, então ponha a sua.
+
+### `PageView(control, read, changed=None)`
+
+- `control`: o corpo.
+- `read()`: chamada no “Executar” e no “Executar de novo”; devolve um mapeamento
+  com chaves de texto, que chega em `request.options`. O app não confere os
+  valores nem os põe no diagnóstico. `ValueError` mostra “Confira a seleção” com a
+  sua mensagem, que também vai para o log: **não ponha valor de célula nela**.
+  Outra exceção, ou um retorno que não é mapeamento, mostra só o tipo do erro.
+  Se o resultado está numa tela oculta, mostre-a aqui.
+- `changed()`: chamada quando um anexo ou a marcação de abas muda. O app
+  reenvia o corpo depois dela.
+
+`page`, `read` e `changed` rodam na thread da UI: nada pesado nelas.
+
+### Navegar e tema
+
+- Troque de tela interna pelo `visible` dos seus blocos. Mantenha
+  `attachments` e `result` sempre na árvore: controle fora dela não acompanha a
+  troca de tema.
+- Use as cores de `ctx.palette`; o app as troca junto com o tema.
+
+### Erros da página
+
+Falha ao importar, montar, em `changed` ou num controle que o Flet recusa troca o
+corpo por um aviso com o **tipo** do erro, desliga “Executar” e mantém “Voltar”.
+A mensagem da exceção nunca aparece, porque pode ter conteúdo de célula. A página
+fica guardada: o erro só some ao reinstalar o plugin ou reabrir o app.
+
+Os manipuladores dos seus próprios controles (`on_click`, `on_change`) **não**
+passam por esse isolamento: uma exceção neles cai no tratamento do Flet, que pode
+mostrar a mensagem e encerrar a sessão. Trate os erros dentro deles.
+
 ## Opções
 
 ```toml
@@ -205,18 +293,18 @@ Nesse exemplo, `request.inputs["origem"]` é a planilha, `request.sheets` traz a
 abas marcadas e `request.options` chega como
 `{"modo": "resumo", "limite": 100}`.
 
-## O que não existe na API 2
+## O que não existe
 
-- Controles Flet personalizados na página (só na área livre de `request.ui`).
-- Opções condicionais, visibilidade dinâmica ou dependência entre campos.
+- Nas `[[options]]`: opções condicionais, visibilidade dinâmica ou dependência
+  entre campos. Para isso, use a [página própria](#página-própria-ui-page).
 - Filtros de extensão por slot, arrastar e soltar ou múltiplos slots do mesmo
   tipo.
-- Abas internas, gráficos, botões extras ou ações próprias na página.
+- Trocar o título, o “Executar” ou o painel de resultado.
+- Aviso de redimensionamento da janela ao plugin.
 - Internacionalização: os rótulos são os do manifesto, em PT-BR.
 
-Esses itens exigem uma versão nova da API; não tente contornar com código na
-função `run`. Para perguntar algo durante a execução, use as telas de
-`request.ui` (API 2.3, em [`api.md`](api.md)), que não mudam a página.
+Para perguntar algo durante a execução, use a área livre de `request.ui`
+(API 2.3, em [`api.md`](api.md)), que não muda a página.
 
 ## Erros de UI
 

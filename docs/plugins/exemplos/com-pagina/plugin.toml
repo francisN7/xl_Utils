@@ -3,6 +3,7 @@ id = "exemplo.com-pagina"
 name = "Modelo de página"
 version = "1.0.0"
 api_version = 3
+min_app_version = "0.6.1"
 entrypoint = "main:run"
 description = "Ponto de partida para criar um plugin com tela própria."
 authors = ["xl_Utils"]

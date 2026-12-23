@@ -7,9 +7,10 @@ def run(request: PluginRequest) -> PluginResult: ...
 ```
 
 Ela roda **fora da UI thread**, no mesmo processo do app. O plugin não importa
-Flet (só na [área livre](#perguntar-ao-usuário-requestui)), não abre diálogo, não imprime e não chama `sys.exit`; ele recebe dados,
-faz o trabalho e devolve tabelas. A página é montada pelo host a partir do
-manifesto.
+Flet (só na [área livre](#perguntar-ao-usuário-requestui) e na
+[página própria](ui-e-opcoes.md#página-própria-ui-page)), não abre diálogo, não
+imprime e não chama `sys.exit`; ele recebe dados, faz o trabalho e devolve
+tabelas. A página é montada pelo host a partir do manifesto.
 
 ## `PluginRequest`
 
@@ -21,7 +22,7 @@ Importe de `xl_utils.shared.plugins.api`:
 | `inputs` | `Mapping[str, Path]` | slots nomeados de `[[ui.inputs]]`, por `key` |
 | `sheets` | `Mapping[Path, tuple[str, ...]]` | abas marcadas para cada arquivo |
 | `reader` | `WorkbookReader` | lê planilhas pelo pipeline das nativas; veja abaixo |
-| `options` | `Mapping[str, object]` | opções já convertidas para `str`, `int` ou `bool` |
+| `options` | `Mapping[str, object]` | `[[options]]` já convertidas para `str`, `int` ou `bool`; com `[ui] page`, o que `read()` devolveu |
 | `log` | `RunLog` | log canônico da execução |
 | `progress` | `ProgressReporter` ou `NullReporter` (mesmos métodos) | marcos ao vivo da barra |
 | `cancel` | `CancelToken` | pedido cooperativo de parada |
@@ -197,7 +198,9 @@ def run(request: PluginRequest) -> PluginResult:
 A função só existe de verdade quando o plugin é carregado; instalar e listar
 **não** importam `lib/`. O host importa na primeira execução, confere ali a
 função e a assinatura, valida o retorno e isola a falha; a página é montada a
-partir do manifesto.
+partir do manifesto. Com `[ui] page`, `lib/` é importado **ao abrir a página** do
+plugin, e ela fica guardada: um erro de import só some ao reinstalar o plugin ou
+reabrir o app.
 
 ## Compatibilidade
 

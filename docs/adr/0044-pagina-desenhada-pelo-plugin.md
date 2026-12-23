@@ -35,6 +35,15 @@ passaram a ser excesso.
    aviso, desativa “Executar” e continua de pé. A mensagem da exceção nunca
    aparece (pode ter célula), só o tipo.
 
+### Na prática (S49b)
+
+- `read()` roda no loop antes de começar; `[[options]]` passaram a ser lidas no
+  mesmo ponto. Os valores não entram no diagnóstico.
+- `page()` precisa ler `ctx.attachments` e `ctx.result`.
+- Manipuladores dos controles do plugin (`on_click`, `on_change`) ficam fora do
+  isolamento do item 7: o erro cai no tratamento do Flet.
+- Controle fora da árvore não acompanha a troca de tema: navegar por `visible`.
+
 ## Design aprovado (dono, 2026-12-23)
 
 Sem mascote, som nem animação.

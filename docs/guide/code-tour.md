@@ -46,12 +46,13 @@ core/plugins/                   manifesto e pacote .tar.xz, sem Flet
   archive.py                    inspeção e extração em streaming
   build.py                      empacotamento
 shared/plugins/install.py       instala, descobre e remove plugins
-shared/plugins/loader.py        importa lib/ na primeira execução
+shared/plugins/loader.py        importa lib/ sob demanda
 shared/plugins/reader.py        request.reader: lê pelo pipeline all_str
 controllers/plugins.py          monta o request e valida o resultado
 ui/pages/plugins.py             área: lista, instala, atualiza e remove
 ui/components/plugin_cards.py   cartões e diálogos da área Plugins
 ui/pages/plugin_tool.py         página declarativa montada do manifesto
+ui/components/plugin_page.py    corpo desenhado pelo plugin ([ui] page)
 ```
 
 ## As paradas
@@ -173,7 +174,8 @@ de cada plugin (`tool_page`) e avisa o app por callbacks (`on_open`, `on_back`,
 `on_change`). O `app.py` mostra essa página fora da área e refaz os cartões do
 `HomePage` a cada mudança (ADR 0036). `plugin_tool.py`
 monta o `ToolLayout` a partir de `[ui]`/`[[options]]` e converte os controles
-com `core/plugins/page.py`.
+com `core/plugins/page.py`. Com `[ui] page`, o corpo vem de
+`ui/components/plugin_page.py`, montado quando a página fica à vista (ADR 0044).
 
 **Observe:** abrir a área, listar e montar a página não importam `lib/`; só o
 primeiro Executar importa. Falha de import vira erro na página, não derruba o
@@ -225,6 +227,7 @@ nada é sobrescrito.
 | `test_layers.py` | contrato de camadas por `ast`: imports proibidos e ciclos |
 | `test_plugin_loader.py` | import sob demanda, pacote sintético e erros isolados |
 | `test_plugin_page.py` | tipos de opção, defaults, validação e permissões |
+| `test_plugin_page_host.py` | página desenhada pelo plugin: manifesto, montagem e erros |
 | `test_plugins_ui.py` | lista, instalar/remover, execução e falha de import |
 | `test_plugins_busy.py` | uma ação por vez na pasta de plugins (clique duplo, remover durante instalação) |
 | `test_plugin_examples.py` | os exemplos dos docs empacotam e executam |

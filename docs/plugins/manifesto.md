@@ -84,8 +84,8 @@ rede, leitura ou subprocesso em tempo de execução. Veja
 
 ## `[ui]`
 
-Tabela opcional que descreve a página. O host monta o layout; o plugin não
-importa Flet.
+Tabela opcional que descreve a página. O host monta o layout; o plugin só
+importa Flet com `page`.
 
 | Campo | Tipo | Padrão | Efeito |
 |---|---|---|---|
@@ -94,6 +94,7 @@ importa Flet.
 | `first_sheet_only` | booleano | `false` | lê só a primeira aba de cada arquivo e esconde os chips; exige `"2.1"` |
 | `note` | string | `""` | dica curta, até 200 caracteres |
 | `icon` | string | `""` | ícone do cartão no Início: nome Material em minúsculas (`table_chart`); ausente ou desconhecido usa `extension`; `""` é recusado; exige `"2.2"` |
+| `page` | string | `""` | `modulo:funcao` que desenha o corpo da página ([detalhe](ui-e-opcoes.md#página-própria-ui-page)); exige `3` e exclui `[[options]]` |
 
 ### Entradas nomeadas: `[[ui.inputs]]`
 
@@ -136,7 +137,7 @@ Padrões e regras por tipo:
 - `choice`: `default` é obrigatório e precisa estar em `choices`.
 
 `choices` só é aceito em `choice`; `min`/`max` só em `int`. O host não faz
-opções dinâmicas nem esconde campos: a página é estática por enquanto.
+opções dinâmicas nem esconde campos: para isso, use `[ui] page`.
 
 ## Resolução do entrypoint
 
@@ -166,6 +167,7 @@ desconhecidas são recusadas para pegar erro de digitação; um campo novo exige
 | `app_too_old` | `min_app_version` maior que a versão do app |
 | `missing_dependency` | distribuição declarada não está instalada |
 | `entrypoint_missing` | arquivo do entrypoint não existe em `lib/` |
+| `page_missing` | arquivo de `[ui] page` não existe em `lib/` |
 
 O parser devolve um modelo tipado; nenhum código do plugin é executado durante
 a leitura.

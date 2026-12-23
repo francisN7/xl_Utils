@@ -111,6 +111,9 @@ onde se veio (Início ou Plugins; aberto pela sidebar, sempre o Início). A áre
 nunca deixa uma ferramenta à vista. Instalar, reinstalar e remover refazem os
 cartões na hora e descartam a página guardada daquele plugin.
 
+Com `[ui] page`, o plugin desenha o corpo da própria página (`plugin_page`,
+ADR 0044), e o `lib/` é importado quando ela fica à vista.
+
 O `lib/` do plugin **não** é importado ao abrir o app, listar, navegar ou montar
 a página: o import acontece no primeiro Executar e fica em cache até instalar ou
 remover. Abrir a ferramenta também não lê planilha; a leitura começa no clique.

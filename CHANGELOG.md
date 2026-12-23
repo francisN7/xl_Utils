@@ -4,11 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Uma entrada por **versão**; o detalhe por sessão está no roadmap numerado e as
 decisões nos ADRs.
 
-## Não lançado
+## v0.6.1 — 2026-12-23 (sem release)
 
 ### Added
 
 - Plugins podem declarar a **API 3**; os da API 2 seguem funcionando.
+- Um plugin da API 3 pode **desenhar a própria página**, com os anexos, o
+  Executar e o resultado do app. Se a página dele falhar, o app avisa e segue
+  de pé.
 - A tela de um plugin no meio da execução pode pedir **área larga**.
 
 ### Removed

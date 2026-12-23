@@ -43,7 +43,7 @@ aspas: `2.1` sem aspas é recusado.
 | `"2.1"` | `[ui] first_sheet_only` |
 | `"2.2"` | `[ui] icon` (ícone do cartão no Início) |
 | `"2.3"` | `request.ui`: telas no meio da execução (ADRs 0042 e 0043) |
-| `3` | a mesma base da 2.3; a major em que as telas prontas saíram (ADR 0044) |
+| `3` | a base da 2.3, sem as telas prontas, e `[ui] page` (ADR 0044) |
 
 A API 1 (sem `reader`) foi aposentada: o motivo aparece na área Plugins e no
 `check`.
