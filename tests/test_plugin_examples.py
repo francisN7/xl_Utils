@@ -145,3 +145,18 @@ def test_examples_package_only_the_manifest_and_lib(tmp_path: Path) -> None:
         assert all(
             entry.startswith("lib/") for entry in names if entry != "plugin.toml"
         )
+
+
+def test_com_pagina_counts_the_support_only_when_marked(
+    tmp_path: Path,
+    xlsx_file: Path,
+    csv_file: Path,
+) -> None:
+    plugin = install_example("com-pagina", tmp_path)
+    attached = {"origem": xlsx_file, "apoio": csv_file}
+
+    alone = execute(plugin, inputs=attached)
+    both = execute(plugin, inputs=attached, options={"incluir_apoio": True})
+
+    assert len(alone.frames["resumo"]) == 1
+    assert len(both.frames["resumo"]) == 2

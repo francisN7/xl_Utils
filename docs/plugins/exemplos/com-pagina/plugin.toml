@@ -1,0 +1,29 @@
+[plugin]
+id = "exemplo.com-pagina"
+name = "Modelo de página"
+version = "1.0.0"
+api_version = 3
+entrypoint = "main:run"
+description = "Ponto de partida para criar um plugin com tela própria."
+authors = ["xl_Utils"]
+dependencies = ["pandas", "flet"]
+
+[ui]
+page = "main:page"
+icon = "web"
+note = "Lê todas as abas e conta as linhas de cada uma."
+default_all_sheets = true
+
+[[ui.inputs]]
+key = "origem"
+label = "Planilha de origem"
+
+[[ui.inputs]]
+key = "apoio"
+label = "Planilha de apoio"
+required = false
+
+[permissions]
+network = false
+filesystem = "read"
+subprocess = false
