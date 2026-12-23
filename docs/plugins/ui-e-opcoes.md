@@ -9,9 +9,9 @@ a área livre de `request.ui` (ADR 0043, em [`api.md`](api.md)).
 ## O que o host monta
 
 1. Cabeçalho com `name` e `description`.
-2. A dica `note`, se houver.
-3. O seletor de arquivos (genérico ou slots nomeados) e, abaixo, os chips de
+2. O seletor de arquivos (genérico ou slots nomeados) e, abaixo, os chips de
    abas, salvo com `first_sheet_only`.
+3. A dica `note`, se houver.
 4. Os controles de `[[options]]`, na ordem do manifesto.
 5. O botão de executar, o painel de resultado e o log.
 
@@ -102,7 +102,7 @@ first_sheet_only = true
 Usos:
 
 - Buscar só no marcado com `read(path)` e gravar o livro inteiro com
-  `all_sheets=True`, avisando no `note` do resultado (caso do plugin Vínculo).
+  `all_sheets=True`, avisando no `[ui] note` (caso do plugin Vínculo).
 - Tudo marcado, com o usuário podendo tirar: `default_all_sheets` + `read(path)`.
 - `first_sheet_only` tira as outras abas também da saída.
 
@@ -158,6 +158,8 @@ help = "Detalhado mantém uma linha por registro."
 | `choice` | lista suspensa | `str` | `choices` obrigatório, 2–50 itens; `default` obrigatório e presente na lista |
 
 - `choices` só vale em `choice`; `min`/`max` só em `int`.
+- O campo `int` da página só aceita digitar números, sem o `-`: não dependa de
+  valor negativo digitado.
 - `default` de `int` precisa caber em `min`/`max`.
 - `choices` não aceita itens vazios, repetidos ou com mais de 60 caracteres.
 - `text` não tem `choices`; o limite de 500 é fixo na API 2.

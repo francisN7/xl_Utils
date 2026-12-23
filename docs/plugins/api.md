@@ -17,7 +17,7 @@ Importe de `xl_utils.shared.plugins.api`:
 
 | Campo | Tipo | O que é |
 |---|---|---|
-| `files` | `tuple[Path, ...]` | arquivos do seletor genérico, na ordem da tela |
+| `files` | `tuple[Path, ...]` | arquivos escolhidos: os do seletor genérico, na ordem da tela, ou os dos slots, na ordem do manifesto |
 | `inputs` | `Mapping[str, Path]` | slots nomeados de `[[ui.inputs]]`, por `key` |
 | `sheets` | `Mapping[Path, tuple[str, ...]]` | abas marcadas para cada arquivo |
 | `reader` | `WorkbookReader` | lê planilhas pelo pipeline das nativas; veja abaixo |
@@ -30,8 +30,8 @@ Importe de `xl_utils.shared.plugins.api`:
 | `app_version` | `str` | versão do xl_Utils em execução |
 | `ui` | `PluginUI` | perguntas ao usuário no meio do `run` (API 2.3); veja abaixo |
 
-`files` e `inputs` são alternativas: com `[[ui.inputs]]`, o seletor genérico não
-aparece. `sheets` cobre os arquivos escolhidos nos dois modos, com as abas que
+Com `[[ui.inputs]]`, o seletor genérico não aparece; `inputs` diz qual arquivo
+está em cada slot. `sheets` cobre os arquivos escolhidos nos dois modos, com as abas que
 o usuário deixou marcadas nos chips; abas não se aplicam a formatos que não são
 planilha. Com `first_sheet_only` (API 2.1), `sheets` traz só a primeira aba.
 
@@ -39,8 +39,8 @@ planilha. Com `first_sheet_only` (API 2.1), `sheets` traz só a primeira aba.
 
 Leia planilhas sempre pelo `reader`, não com `pd.read_excel`. Ele usa o mesmo
 pipeline das ferramentas de planilha: tudo como texto (zeros à esquerda e
-quebras de linha preservados), sem emojis, com reparo de arquivo e tipo real
-detectado. Lê `.xlsx`, `.xlsm`, `.xls`, `.csv` e `.html`, inclusive a cópia
+quebras de linha preservados), sem emojis, com tipo real detectado e reparo de
+CSV. Lê `.xlsx`, `.xlsm`, `.xls`, `.csv`, `.html` e `.htm`, inclusive a cópia
 local de uma planilha aberta do Drive, que chega como `Path` igual à do
 computador.
 
@@ -170,9 +170,11 @@ título, “Cancelar” e “Continuar”.
   `GroupDecision(merge, rows)` traz as posições (a partir de 0) das linhas que
   continuam no grupo; mesclar exige ao menos 2.
 
-Tela ou resposta inválida levanta `PluginError` (`screen_invalid`,
-`answer_invalid`), sem citar valor de célula. Não escreva valores de célula no
-log.
+Tela inválida levanta `PluginError` (`screen_invalid`); tela que falha ao montar,
+`screen_failed`; sem tela para perguntar (ou com outra pergunta aberta),
+`ui_unavailable`. Resposta inválida não chega ao plugin: o app avisa e mantém a
+tela; só o `ScriptedUI` levanta `answer_invalid`. Nenhum erro cita valor de
+célula. Não escreva valores de célula no log.
 
 Se o usuário cancelar ou fechar a tela, `ask` levanta `AskCancelled`. Deixe a
 exceção subir, ou trate-a para devolver o resultado parcial.

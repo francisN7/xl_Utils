@@ -53,6 +53,19 @@ interface.
 | entradas de arquivo e opções da página | [`ui-e-opcoes.md`](ui-e-opcoes.md) |
 | confiança, permissões, hash e limites | [`permissoes-e-seguranca.md`](permissoes-e-seguranca.md) |
 | SemVer, `api_version` e compatibilidade | [`versionamento.md`](versionamento.md) |
+
+## Onde o código garante
+
+| Tema | Símbolo | Teste |
+|---|---|---|
+| `api_version` | `read_api_version` (`core/plugins/api_version.py`) | `test_plugin_manifest.py::test_invalid_api_text_fails` |
+| `min_app_version` | `_build` (`core/plugins/manifest.py`) | `test_plugin_manifest.py::test_min_app_version_is_checked` |
+| `reader` | `WorkbookReader.read` (`shared/plugins/reader.py`) | `test_plugin_reader.py::test_reads_like_the_native_tools` |
+| `sheets` | `filter_sheets` (`core/tools/sheets.py`) | `test_plugin_reader.py::test_selected_sheets_follow_the_workbook_order` |
+| marcação das abas | `default_selection` e `ToolState.set_sheet_names` | `test_layout_inputs.py::test_initial_marking_depends_on_the_attach_order` |
+| `first_sheet_only` | `_ui` (`core/plugins/manifest.py`) e `WorkbookReader.read` | `test_plugins_ui.py::test_first_sheet_only_hides_the_chips_and_reads_one_sheet` |
+| `ui` do manifesto | `PageSpec.from_manifest` (`core/plugins/page.py`) | `test_plugin_page.py::test_page_spec_follows_manifest` |
+| `request.ui` | `UiBridge.ask` (`shared/plugins/ui_bridge.py`) | `test_plugin_questions.py::test_answer_returns_to_the_run_and_closes` |
 | por que `.tar.xz`, mesmo processo e UI declarativa | [`../adr/0023-contrato-de-plugins.md`](../adr/0023-contrato-de-plugins.md) |
 
 O CLI está instalado como `xl-utils-plugin` (`pack`, `check`, `install`,
