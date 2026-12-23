@@ -12,6 +12,8 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
+| S49a | API 3 ao lado da 2 e saída das três telas prontas de plugin; spike e galeria da página desenhada pelo plugin | — | [~] |
+| S49b | O plugin desenha a própria página (`[ui] page`), com modelo dividido opcional; app 0.6.1 sem release | — | [ ] |
 | S50 | Tema claro salvo abre sem cores misturadas, a troca repinta a página Plugins e o ícone de status acompanha o estado | — | [ ] |
 
 ## Backlog
