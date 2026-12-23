@@ -129,7 +129,7 @@ o que já produziu e uma mensagem curta; não chame `sys.exit`.
 
 Exige `api_version = "2.3"`. `request.ui.ask(tela)` espera e devolve a
 resposta; chame quantas vezes precisar. O app desenha o formulário, a revisão, os
-grupos e a área livre a partir da versão seguinte à 0.5.0. Nas telas prontas,
+grupos e a área livre a partir da 0.6.0. Nas telas prontas,
 `"2.3"` basta: o app 0.5.0 vai até a API 2.2 e recusa o plugin com
 `unsupported_api`. No formulário, texto vazio é resposta válida; número vazio e
 escolha sem marca travam o “Continuar”. O exemplo

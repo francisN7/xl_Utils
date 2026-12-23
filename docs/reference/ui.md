@@ -24,7 +24,7 @@ forma consistente. Ela tem o logo, o item **Início** e as ferramentas
 nativas, em ordem alfabética, seguidas dos plugins válidos, também por nome e
 sem divisão (nome em uma linha, com reticências e dica). Essa lista rola
 inteira e o rodapé fica parado. O rodapé tem, nesta ordem, **Plugins** (com o mesmo realce de
-selecionado), o botão de tema e a versão do app (`xl_Utils 0.5.0`, com a
+selecionado), o botão de tema e a versão do app (`xl_Utils 0.6.0`, com a
 bolinha verde), que abre o **Sobre**. Os itens são identificados
 pelo `id` da página (`registry.TOOLS` e `registry.FOOTER_PAGES`), não pela
 posição. No

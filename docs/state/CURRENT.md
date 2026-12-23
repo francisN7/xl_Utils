@@ -5,7 +5,7 @@
 ## Sessão
 
 - **Última concluída:** S48 — página Plugins e salvar `data/`
-- **Próxima:** S49 — lançamento (`docs/sessions/S49-lancamento.md`)
+- **Próxima:** S49 — lançamento 0.6.0 (`docs/sessions/S49-lancamento.md`); lote 1 commitado, parado na tarefa 5 (push e build do dono)
 - **Ciclo:** 0013 — API e contrato de plugins (0012 em `docs/roadmap/0012-backlog-e-release-0-5-0.md`)
 - **Retorno:** `6028ba4` — S47: docs, roadmap e spec da S48 (último antes da S48)
 - **Decisões:** ADRs 0015–0043 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47). **Em aberto:** nenhuma.

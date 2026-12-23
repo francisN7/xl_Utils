@@ -6,6 +6,8 @@ decisões nos ADRs.
 
 ## Não lançado
 
+## v0.6.0 — 2026-12-23
+
 ### Added
 
 - Os **plugins instalados aparecem na barra lateral**, depois das ferramentas.
