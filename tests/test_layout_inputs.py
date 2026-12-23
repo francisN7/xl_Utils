@@ -124,3 +124,31 @@ def test_choosing_b_keeps_the_sheets_marked_in_a(tmp_path: Path) -> None:
 
     assert layout.state.selected_sheets[agenda] == {"S2"}
     assert layout.state.selected_sheets[processos] == {"P1"}
+
+
+@pytest.mark.parametrize(
+    "order",
+    [("AGENDA", "PROCESSOS"), ("PROCESSOS", "AGENDA")],
+    ids=["agenda-primeiro", "processos-primeiro"],
+)
+def test_initial_marking_depends_on_the_attach_order(
+    tmp_path: Path, order: tuple[str, str]
+) -> None:
+    """S47: sem marcar à mão, o 1º mantém todas e o 2º marca só a primeira."""
+    books = {
+        "AGENDA": _book(tmp_path / "agenda.xlsx", "S1", "S2"),
+        "PROCESSOS": _book(tmp_path / "processos.xlsx", "P1", "P2"),
+    }
+    names = {"AGENDA": ["S1", "S2"], "PROCESSOS": ["P1", "P2"]}
+    layout = ToolLayout("Rotuladas", "Teste", inputs=("AGENDA", "PROCESSOS"))
+    first, second = order
+
+    layout.inputs._labeled_changed(first, [books[first]])
+    layout.inputs._labeled_changed(second, [books[second]])
+
+    assert layout.state.selected_sheets[books[first]] == set(names[first])
+    assert layout.state.selected_sheets[books[second]] == {names[second][0]}
+
+    layout.inputs._labeled_changed(first, [])
+
+    assert layout.state.selected_sheets == {books[second]: {names[second][0]}}

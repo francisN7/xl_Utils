@@ -138,8 +138,8 @@ não é atualizado; plugin ilegível continua recusado.
 3. A antiga é apagada. Se o app cair entre as duas trocas, ela é devolvida na
    próxima listagem ou instalação.
 
-As versões não são comparadas: reinstalar ou voltar versão é permitido, e o
-aviso cabe à tela.
+O `install_package` não compara versões: reinstalar ou voltar versão é
+permitido. Quem compara e avisa é a tela.
 
 ## Desinstalação
 

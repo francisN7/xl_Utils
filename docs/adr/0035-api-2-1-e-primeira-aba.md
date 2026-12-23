@@ -45,3 +45,16 @@ exige versão nova da API (`versionamento.md`); o dono quis **2.x**, não 3.
 - As nativas não mudam: nenhuma usa entradas nomeadas nem a flag.
 - Complementa a [0023](0023-contrato-de-plugins.md) (versão inteira) e a
   [0028](0028-api-2-reader.md) (API 2).
+
+## Adendo — S47 (2026-12-23)
+
+- O Contexto erra ao dizer que o Vínculo lê sempre a primeira aba: ele sempre
+  leu todas e acha a aba alvo pelo cabeçalho (como a ferramenta antiga,
+  `4be82ef`). `first_sheet_only` segue válida para outros plugins.
+- A marcação inicial também guarda as abas de um arquivo que continua na lista
+  (S41c), então depende da ordem de anexar.
+- Os chips continuam na tela com `all_sheets=True`. Decisão do dono: só
+  documentar, sem opção para escondê-los.
+- Rever se surgir um plugin que só lê com `all_sheets=True` e nunca usa a
+  seleção. Não vale se a seleção muda alguma coisa ou se um campo atual já
+  resolve.

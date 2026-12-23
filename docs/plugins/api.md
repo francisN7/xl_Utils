@@ -7,7 +7,7 @@ def run(request: PluginRequest) -> PluginResult: ...
 ```
 
 Ela roda **fora da UI thread**, no mesmo processo do app. O plugin não importa
-Flet, não abre diálogo, não imprime e não chama `sys.exit`; ele recebe dados,
+Flet (só na [área livre](#perguntar-ao-usuário-requestui)), não abre diálogo, não imprime e não chama `sys.exit`; ele recebe dados,
 faz o trabalho e devolve tabelas. A página é montada pelo host a partir do
 manifesto.
 
@@ -55,6 +55,8 @@ livro = request.reader.read(path, all_sheets=True)   # todas as abas
   não veio da tela (por exemplo, uma tabela em `data_dir`) volta inteiro.
 - Com `first_sheet_only` no `[ui]`, arquivo vindo da tela volta só com a
   primeira aba, mesmo com `all_sheets=True`.
+- Os chips de abas continuam na tela com `all_sheets=True`: ver
+  [Chips de abas e `all_sheets`](ui-e-opcoes.md#chips-de-abas-e-all_sheets).
 - Cada arquivo é lido uma vez por execução; as chamadas seguintes saem do
   cache. Cada chamada devolve um dicionário novo: alterar os DataFrames não
   muda a próxima leitura.
@@ -74,7 +76,7 @@ livro = request.reader.read(path, all_sheets=True)   # todas as abas
 |---|---|---|---|
 | `frames` | `Mapping[str, DataFrame]` | `{}` | tabelas de resultado; a chave vira o nome da aba na prévia |
 | `message` | `str` | `""` | resumo curto exibido no cartão |
-| `save_items` | `Sequence[SaveItem]` | `()` | livros opcionais para a ação de salvar |
+| `save_items` | `tuple[SaveItem, ...]` | `()` | livros opcionais para a ação de salvar |
 
 `SaveItem` vem de `xl_utils.core.save` e tem `suggested_name`, `sheets` e
 `output_dir`. Na dúvida, devolva só `frames` e `message`: o host monta a prévia
@@ -127,8 +129,9 @@ o que já produziu e uma mensagem curta; não chame `sys.exit`.
 
 Exige `api_version = "2.3"`. `request.ui.ask(tela)` espera e devolve a
 resposta; chame quantas vezes precisar. O app desenha o formulário, a revisão, os
-grupos e a área livre a partir da versão seguinte à 0.5.0 (declare
-`min_app_version`). No formulário, texto vazio é resposta válida; número vazio e
+grupos e a área livre a partir da versão seguinte à 0.5.0. Nas telas prontas,
+`"2.3"` basta: o app 0.5.0 vai até a API 2.2 e recusa o plugin com
+`unsupported_api`. No formulário, texto vazio é resposta válida; número vazio e
 escolha sem marca travam o “Continuar”. O exemplo
 [`exemplos/tres-telas`](exemplos/tres-telas) passa pelo formulário, pela revisão e
 pelos grupos.

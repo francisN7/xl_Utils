@@ -29,7 +29,8 @@ default_all_sheets = true
 ```
 
 - `multiple_files = false` mostra um arquivo; `true` mostra uma lista.
-- `default_all_sheets = true` marca todas as abas dos livros selecionados.
+- `default_all_sheets = true` marca todas as abas dos livros selecionados. Sem
+  ele, vale a [marcação inicial](#marcação-inicial-das-abas).
 - Se o plugin não declarar `[[ui.inputs]]`, o seletor genérico aparece.
 - Os arquivos chegam em `request.files`; as abas, em `request.sheets`.
   `request.reader.read(path)` já devolve só as abas marcadas.
@@ -63,8 +64,17 @@ required = true
 - Os chips de abas aparecem abaixo dos slots, um grupo por arquivo com o rótulo
   do slot. As abas marcadas chegam em `request.sheets`, pela chave `Path`, e
   `request.reader.read(path)` respeita essa seleção.
-- A seleção inicial é a das nativas: com `default_all_sheets = true`, todas;
-  sem, um arquivo marca todas e dois ou mais marcam a primeira de cada.
+- A seleção inicial segue a [marcação inicial](#marcação-inicial-das-abas).
+
+### Marcação inicial das abas
+
+- Com `default_all_sheets = true`, todas as abas de todos os arquivos.
+- Sem ele, quando as abas são lidas: um arquivo só marca todas; dois ou mais
+  marcam a primeira de cada.
+- Um arquivo que continua na lista mantém as marcas que já tinha.
+- Por isso o resultado depende da ordem de anexar: anexar A e depois B deixa A
+  com todas as abas (marcadas quando estava só) e B só com a primeira; na ordem
+  inversa, é B que fica com todas. `default_all_sheets = true` evita isso.
 
 ### Só a primeira aba: `first_sheet_only`
 
@@ -81,6 +91,28 @@ first_sheet_only = true
   devolve só ela, mesmo com `all_sheets=True`. Arquivo que não veio da tela
   (tabela em `data_dir`) volta inteiro.
 - Exige `api_version = "2.1"` e não pode vir junto com `default_all_sheets`.
+
+### Chips de abas e `all_sheets`
+
+- Os chips aparecem sempre, menos com `first_sheet_only`.
+- O que estiver marcado vai em `request.sheets` e limita
+  `request.reader.read(path)`.
+- `read(path, all_sheets=True)` ignora a marcação; os chips continuam na tela.
+
+Usos:
+
+- Buscar só no marcado com `read(path)` e gravar o livro inteiro com
+  `all_sheets=True`, avisando no `note` do resultado (caso do plugin Vínculo).
+- Tudo marcado, com o usuário podendo tirar: `default_all_sheets` + `read(path)`.
+- `first_sheet_only` tira as outras abas também da saída.
+
+Não há opção para esconder os chips. Quando rever (seria um campo novo, com
+`api_version` nova e galeria de design):
+
+- **Vale** se surgir um plugin que só lê com `all_sheets=True` e nunca usa a
+  seleção: o chip não faz nada e engana quem usa.
+- **Não vale** se a seleção muda alguma coisa (caso do Vínculo) ou se um campo
+  atual já resolve.
 
 ### Ícone do cartão: `icon`
 
