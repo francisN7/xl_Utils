@@ -65,6 +65,7 @@ docs/               mapa, estado, roadmap (ativo e ciclos), guias, ADRs
   chama o controller e exibe, e a regra fica em função pura.
 - Antes de mudar código ou design, leia `docs/rules/`. O projeto vence;
   cópias só via `sincronizar-regras`.
+- Nada clicável com cara de hiperlink puro (teste de HTML): use botão, chip ou cartão.
 - Decisão em aberto vira questionário; não espalhar perguntas no texto.
 - Toda ferramenta lê pelo pipeline do `all_str` (texto + emojis), antes da
   regra específica; quebras de linha são preservadas.

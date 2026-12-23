@@ -19,7 +19,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S45d | Atualizar plugin no app pelo “Instalar plugin”, com comparação e bloqueio do plugin em uso | Testes da comparação, do diálogo e do fluxo; conferência no `--web` | [x] |
 | S46 | Confirmação de grupos e plugin de exemplo com as três telas | Testes da regra, da tela e do exemplo (cancela em cada tela); 5 mil linhas no `--web`; galeria aprovada pelo dono (ADR 0043) | [x] |
 | S47 | Contrato de plugins igual ao código (abas, chips, divergências, “Onde o código garante”) e docs do xl_U-Plugins alinhadas, sem commit lá | Testes das duas ordens de anexar e da versão da API na doc; auditoria do contrato; check de docs nos dois | [x] |
-| S48 | Página Plugins (versão da API, link, plugin repetido) | — | [ ] |
+| S48 | Página Plugins (versão da API, botão do guia, salvar `data/`, plugin repetido) | — | [ ] |
 | S49 | Lançamento de nova versão (release do ciclo 0013; libera o andamento dos plugins novos) | — | [ ] |
 
 ## Backlog
@@ -69,6 +69,7 @@ pelo dono em 2026-12-22.
 | **[0014, acabamento]** Diálogo “Voltar para uma versão mais antiga?” não diz o nome do plugin (texto aprovado no ADR 0043; visto na S45d) | baixo | baixo | dono (texto) |
 | **[estacionado]** Converter PDF para XLSX: tabela **sem grade** com célula muito longa não vira tabela, vai tudo para a aba `TEXTO`. Caso de teste proposital: na vida real planilhas costumam ter grade, então pode nem ser necessário. Ver depois se dá para resolver ou se é limitação real ([detalhes](#tabela-sem-grade-com-célula-longa)) | baixo | alto | — |
 | Revisão de plugin a 500 px com linhas marcadas: a faixa de lote e os filtros deixam pouca altura para a tabela. Tentar corrigir, por exemplo rolando o passo inteiro no modo de blocos, sem perder o foco da busca (`ui/components/plugin_review.py`, `plugin_step.py`; visto na S45c, `--web`) | baixo | baixo | S45c |
+| Tela de cópias salvas da `data/` dos plugins, com o botão que a abre: ver a última, restaurar, apagar (pedido do dono, 2026-12-23; depois da S49; é tela nova, pede galeria) | médio | médio | S48 (salvar a `data/`) |
 
 #### Tabela sem grade com célula longa
 

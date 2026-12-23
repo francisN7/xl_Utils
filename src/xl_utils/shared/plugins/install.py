@@ -145,9 +145,7 @@ def install_package(
             "plugin_duplicate",
             f"Já existe um plugin instalado com id {info.manifest.id}.",
         )
-    if updating and (
-        target.is_symlink() or _is_junction(target) or not target.is_dir()
-    ):
+    if updating and (target.is_symlink() or is_junction(target) or not target.is_dir()):
         raise InstallError(
             "entry_unsafe", f"Destino de atualização inválido: {target}."
         )
@@ -164,7 +162,7 @@ def install_package(
                 "A cópia do pacote não tem o mesmo SHA-256.",
             )
         kept = data_size(target) if updating else 0
-        _ensure_space(staging, info.total_size + kept)
+        ensure_space(staging, info.total_size + kept)
         extract_package(copied, staging, info, limits=limits)
         (staging / "data").mkdir()
         _write_record(staging, info, expected, archive.name)
@@ -213,7 +211,7 @@ def uninstall_plugin(plugin_id: str, *, root: Path | None = None) -> None:
             "install_failed",
             f"Falha ao remover {plugin_id}: {error}",
         ) from error
-    if target.is_symlink() or _is_junction(target):
+    if target.is_symlink() or is_junction(target):
         if target.is_symlink() and not target.is_dir():
             os.unlink(target)
         else:
@@ -251,7 +249,7 @@ def scan_installed(
     for path in sorted(base.iterdir(), key=lambda item: item.name.casefold()):
         if path.name == STAGING_DIR or not path.is_dir():
             continue
-        if path.is_symlink() or _is_junction(path):
+        if path.is_symlink() or is_junction(path):
             invalid.append(
                 InvalidPlugin(
                     path=path,
@@ -365,7 +363,7 @@ def _check_dependencies(manifest: PluginManifest) -> None:
             ) from error
 
 
-def _ensure_space(staging: Path, required: int) -> None:
+def ensure_space(staging: Path, required: int) -> None:
     free = shutil.disk_usage(staging).free
     if free < required + FREE_SPACE_MARGIN:
         raise InstallError(
@@ -433,6 +431,6 @@ def _prune_staging(base: Path) -> None:
         return
 
 
-def _is_junction(path: Path) -> bool:
+def is_junction(path: Path) -> bool:
     checker = getattr(path, "is_junction", None)
     return bool(checker()) if checker is not None else False
