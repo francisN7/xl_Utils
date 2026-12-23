@@ -6,6 +6,8 @@ venv/
 advbox_venv/
 .env
 .env.*
+*.env
+.envrc
 !.env.example
 
 #===========#
@@ -39,6 +41,23 @@ samples/
 *.sqlite
 *.sqlite3
 
+#=====================#
+# DADOS E ENTREGÁVEIS #
+#=====================#
+# Planilhas, documentos e pacotes podem ter dado real: nada entra sem exceção.
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.pdf
+*.zip
+*.tar.xz
+*.sha256
+*.exe
+*.AppImage
+*.whl
+!tests/fixtures/minimo.xls
+
 #===========#
 # SECRETS   #
 #===========#
@@ -60,23 +79,40 @@ credentials*.json
 .npmrc
 .pypirc
 .netrc
+*.crt
+*.pickle
+*token*.txt
+secret.json
+secret.toml
+secrets.json
+secrets.toml
+secrets.yml
+secrets.yaml
+accounts.json
+id_rsa*
+id_ed25519*
 
 #=================#
 # LOCAL / PERSONAL #
 #=================#
 process.json
 captureds.py
-*temp*
-!docs/sessions/_TEMPLATE.md
+temp/
+tmp/
+*.tmp
 PJE.py
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
 desktop.ini
+*.bak
+*.swp
+*~
 
 # Configuração local do Claude Code
 .claude/*
 !.claude/agents/
 !.claude/hooks/
 !.claude/settings.json
+CLAUDE.local.md

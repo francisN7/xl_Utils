@@ -289,7 +289,7 @@ def test_error_appears_on_top_of_the_panel(store: accounts.AccountStore) -> None
 def test_long_email_is_truncated_with_the_full_value_in_tooltip(
     store: accounts.AccountStore,
 ) -> None:
-    long_email = "francisco.almeida@escritorio-advocacia.com.br"
+    long_email = "francisco.almeida@escritorio-advocacia.example"
     menu = TopMenu(_login(store, long_email, name=""))
 
     name = _texts(menu.trigger)[1]

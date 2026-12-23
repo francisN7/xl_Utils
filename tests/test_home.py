@@ -26,7 +26,7 @@ from xl_utils.ui.pages.home import (
 )
 from xl_utils.ui.pages.registry import FOOTER_PAGES, TOOLS
 
-LONG_EMAIL = "francisco.almeida@escritorio-advocacia.com.br"
+LONG_EMAIL = "francisco.almeida@escritorio-advocacia.example"
 
 
 def _cards(control: ft.Control) -> list[ft.Container]:
