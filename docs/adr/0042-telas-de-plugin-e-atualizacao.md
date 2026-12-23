@@ -46,3 +46,23 @@ planilha. As opções do manifesto saem antes da leitura, e a
   sessão, senão a thread fica presa.
 - Complementa a [0023](0023-contrato-de-plugins.md) e a
   [0035](0035-api-2-1-e-primeira-aba.md).
+
+## Adendo (S48) — salvar `data/`, guia e plugin com erro
+
+- **Cópia:** `backups/<pasta>-<AAAAMMDD-HHMMSS>/` na pasta do app, com `data/` e
+  `backup.json` (`id`, `name`, `version`, `saved_at`); nome repetido ganha `-2`.
+  Só aparece completa e não altera o plugin. Plugin em uso não salva, e a página
+  dele fica travada durante a cópia. Restaurar é o formato que a futura tela de
+  cópias vai ler (backlog).
+- **Cabeçalho:** cartão abaixo do texto com “API de plugins X.Y” e o botão suave
+  “Como criar um plugin” (ícone de link externo). Se o navegador não abrir, o
+  aviso mostra o endereço sem `https://`.
+- **Cartões:** disquete na fileira (apagado sem dados, com a dica “Este plugin
+  não tem dados”); o resultado aparece dentro do cartão. O cartão com erro ganha
+  “Remover” (só se o nome da pasta for um id) e “Salve os dados antes de
+  remover.” quando há dados.
+- **Instalar sobre um com erro:** janela “Não dá para atualizar”, com “Salvar
+  dados” só quando há dados; sem dados, não fala deles.
+- **Recusado na galeria:** botão contornado ou chip para o guia; botão com texto
+  ou linha própria para salvar; aviso na página ou em janela para o resultado.
+  Regra do projeto: nada clicável com cara de hiperlink puro.

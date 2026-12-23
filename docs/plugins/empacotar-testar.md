@@ -77,7 +77,7 @@ O CLI imprime `ERRO [codigo] mensagem` e devolve 1.
 | `missing_dependency` | distribuição declarada não está instalada |
 | `entrypoint_missing` | arquivo do entrypoint não existe em `lib/` |
 | `entry_unsafe` / `entry_type` | caminho perigoso, link ou tipo de entrada recusado |
-| `plugin_duplicate` | já existe plugin instalado com o mesmo `id` (na CLI; no app, abre a atualização) |
+| `plugin_duplicate` | já existe plugin instalado com o mesmo `id` (na CLI; no app, abre a atualização ou, se o instalado está com erro, explica e oferece salvar os dados) |
 | `not_installed` | `uninstall` de um id que não está na pasta |
 | `no_space` | espaço livre insuficiente para extrair |
 | `install_failed` | falha de sistema durante instalação ou remoção |

@@ -219,45 +219,49 @@ class PluginsPage:
     def _build_list(self) -> ft.Control:
         header = theme.menu_band(
             ft.Container(
-                content=ft.Row(
+                # Guia fora da linha: a coluna do texto é estreita demais para ele.
+                content=ft.Column(
                     controls=[
-                        ft.Column(
+                        ft.Row(
                             controls=[
-                                ft.Text(
-                                    "Plugins",
-                                    size=theme.FONT_TITLE,
-                                    weight=ft.FontWeight.BOLD,
+                                ft.Column(
+                                    controls=[
+                                        ft.Text(
+                                            "Plugins",
+                                            size=theme.FONT_TITLE,
+                                            weight=ft.FontWeight.BOLD,
+                                        ),
+                                        ft.Text(
+                                            "Ferramentas locais instaladas em "
+                                            f"{self._root or plugins_root()}. "
+                                            "Instalar é confiar no "
+                                            "código: as permissões são avisos, "
+                                            "não sandbox.",
+                                            size=theme.FONT_SM,
+                                            color=theme.palette.MUTED,
+                                        ),
+                                    ],
+                                    spacing=2,
+                                    expand=True,
                                 ),
-                                ft.Text(
-                                    "Ferramentas locais instaladas em "
-                                    f"{self._root or plugins_root()}. "
-                                    "Instalar é confiar no "
-                                    "código: as permissões são avisos, não sandbox.",
-                                    size=theme.FONT_SM,
-                                    color=theme.palette.MUTED,
-                                ),
-                                ft.Container(
-                                    content=plugin_cards.guide_card(
-                                        api_label(API_VERSION, API_MINOR),
-                                        on_open=self._open_guide,
+                                ft.OutlinedButton(
+                                    "Abrir pasta",
+                                    icon=ft.Icons.FOLDER_OPEN,
+                                    on_click=lambda _event: self._open_folder(
+                                        self._root or plugins_root()
                                     ),
-                                    margin=ft.Margin.only(top=8),
                                 ),
+                                self._install_button,
                             ],
-                            spacing=2,
-                            expand=True,
+                            spacing=10,
+                            vertical_alignment=ft.CrossAxisAlignment.CENTER,
                         ),
-                        ft.OutlinedButton(
-                            "Abrir pasta",
-                            icon=ft.Icons.FOLDER_OPEN,
-                            on_click=lambda _event: self._open_folder(
-                                self._root or plugins_root()
-                            ),
+                        plugin_cards.guide_card(
+                            api_label(API_VERSION, API_MINOR),
+                            on_open=self._open_guide,
                         ),
-                        self._install_button,
                     ],
-                    spacing=10,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=8,
                 ),
                 padding=ft.Padding.only(bottom=16, right=theme.TOP_MENU_RESERVE),
             )

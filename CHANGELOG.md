@@ -20,6 +20,12 @@ decisões nos ADRs.
   filtros e “Mesclar todos”.
 - **Atualizar um plugin** sem perder os dados dele: instalar o pacote de um
   plugin que já existe mostra a versão instalada ao lado da nova antes de trocar.
+- **Salvar os dados de um plugin:** o disquete do cartão guarda uma cópia na
+  pasta do app e mostra o caminho.
+- A página Plugins mostra a **versão da API** e um botão para o **guia de criar
+  plugins**.
+- Plugin com erro pode ser **removido pelo app**, e instalar por cima dele
+  explica o que fazer em vez de mostrar um código.
 
 ## v0.5.0 — 2026-12-11
 

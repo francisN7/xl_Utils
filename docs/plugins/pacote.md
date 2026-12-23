@@ -130,7 +130,8 @@ descoberta lê `plugin.toml`.
 mesmo id e preserva `data/`. No app, “Instalar plugin” com um id já instalado
 abre a comparação “Instalada” × “Do pacote” (também para reinstalar ou voltar a
 uma versão antiga, com aviso). Plugin executando, salvando ou escolhendo arquivo
-não é atualizado; plugin ilegível continua recusado.
+não é atualizado. Plugin ilegível continua recusado: o app explica e oferece
+salvar a `data/` dele.
 
 1. `data/` é copiada para o staging.
 2. A versão antiga vai para `plugins/.staging/previous/<id>` e a nova é
@@ -145,4 +146,6 @@ permitido. Quem compara e avisa é a tela.
 
 Remove `plugins/<id>/` inteiro, incluindo `data/`. O host não segue symlink ou
 junction no lugar da pasta do plugin e trata arquivos somente leitura. Não
-existe lixeira de plugins nesta versão.
+existe lixeira de plugins nesta versão. Antes de remover, o disquete do cartão
+copia `data/` para `backups/<id>-<data-hora>/`, na pasta do app; ainda não há
+tela para restaurar.

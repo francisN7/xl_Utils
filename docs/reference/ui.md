@@ -96,6 +96,13 @@ o `label` do Flet, que corta texto longo: na caixa de seleção (`bool`) o rótu
 número e lista ele fica acima do campo. O valor lido continua o do próprio
 controle.
 
+Abaixo do texto do cabeçalho há um cartão com a versão da API de plugins e o botão
+“Como criar um plugin”, que abre o guia no navegador; se não abrir, o aviso mostra
+o endereço. Cada cartão, válido ou com erro, tem um disquete que copia `data/`
+para `backups/` na pasta do app e mostra o caminho dentro do cartão; sem dados,
+fica apagado. O cartão com erro também remove o plugin, e instalar por cima dele
+só explica que não dá para atualizar e oferece salvar os dados.
+
 Cada plugin válido também vira um cartão no Início (ADR 0036). Cartão e “Abrir”
 levam à **mesma** página, montada uma vez e guardada pela `PluginsPage`: o
 estado da tela é o mesmo pelos três caminhos (cartão, “Abrir” e sidebar). Nessa

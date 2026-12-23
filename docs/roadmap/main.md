@@ -19,7 +19,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S45d | Atualizar plugin no app pelo “Instalar plugin”, com comparação e bloqueio do plugin em uso | Testes da comparação, do diálogo e do fluxo; conferência no `--web` | [x] |
 | S46 | Confirmação de grupos e plugin de exemplo com as três telas | Testes da regra, da tela e do exemplo (cancela em cada tela); 5 mil linhas no `--web`; galeria aprovada pelo dono (ADR 0043) | [x] |
 | S47 | Contrato de plugins igual ao código (abas, chips, divergências, “Onde o código garante”) e docs do xl_U-Plugins alinhadas, sem commit lá | Testes das duas ordens de anexar e da versão da API na doc; auditoria do contrato; check de docs nos dois | [x] |
-| S48 | Página Plugins (versão da API, botão do guia, salvar `data/`, plugin repetido) | — | [ ] |
+| S48 | Página Plugins: versão da API, botão do guia, `data/` salva de qualquer plugin e plugin com erro removível, sem código cru (ADR 0042, adendo) | Testes da cópia e da tela; galeria aprovada em duas rodadas; conferência no `--web` | [x] |
 | S49 | Lançamento de nova versão (release do ciclo 0013; libera o andamento dos plugins novos) | — | [ ] |
 
 ## Backlog
@@ -43,7 +43,7 @@ pelo dono em 2026-12-22.
 
 | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|
-| **[0014, erros de tela]** App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`) | alto | baixo | — |
+| **[0014, erros de tela]** App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`); na S48 a página Plugins também ficou com cores do tema anterior logo após a troca (título, nomes e botões; não confirmei se é anterior à S48) | alto | baixo | — |
 | **[0014, erros de tela]** Ícone do status do painel de resultado nunca muda (fica o “i” cinza): `StatusHeader.show` grava em `Icon.name`, mas no Flet 1.x o campo é `icon` (visto pelo pyright na S41h, `ui/components/result_status.py`); corrigir com teste que veja o ícone trocar | médio | baixo | — |
 | **[0014, erros de tela]** Início rolado: o botão “Entrar com Google” fica sem fundo por cima dos cartões e o texto embaralha (visto na S42f, 800 a 1024 px, dois temas) | médio | baixo | — |
 | **[0014, erros de tela]** Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) | baixo | baixo | — |
