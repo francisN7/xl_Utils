@@ -1,7 +1,7 @@
 # Ciclo 0012 — Backlog inteiro e release 0.5.0
 
 Fechado em 2026-12-11, com a release `v0.5.0`. Ciclo anterior:
-[`0011-plugins-no-inicio-e-correcoes.md`](0011-plugins-no-inicio-e-correcoes.md) · seguinte: [`main.md`](main.md).
+[`0011-plugins-no-inicio-e-correcoes.md`](0011-plugins-no-inicio-e-correcoes.md) · seguinte: [`0013-api-e-contrato-de-plugins.md`](0013-api-e-contrato-de-plugins.md).
 
 ## Sessões
 

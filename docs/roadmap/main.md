@@ -1,8 +1,8 @@
 # Roadmap atual
 
-Ciclo ativo: **0013 — API e contrato de plugins** (telas extras primeiro).
-O ciclo 0012 fechou em 2026-12-11 com a release 0.5.0
-([`0012-backlog-e-release-0-5-0.md`](0012-backlog-e-release-0-5-0.md)); os ciclos
+Ciclo ativo: **0014 — erros de tela e acabamento**.
+O ciclo 0013 fechou em 2026-12-23 com a release 0.6.0
+([`0013-api-e-contrato-de-plugins.md`](0013-api-e-contrato-de-plugins.md)); os ciclos
 fechados estão em [`README.md`](README.md), nesta mesma pasta.
 
 ## Sessões
@@ -12,29 +12,12 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
-| S44 | Canal `request.ui.ask` (API 2.3, ADR 0042), atualização que mantém `data/` e galeria das 4 telas, aprovação pendente | Testes de canal, cancelamento e atualização; galeria conferida no navegador | [x] |
-| S45a | ADR 0043, contrato da área livre (`CustomScreen`) e design das telas de plugin aprovado | Testes do contrato, medição de 5 mil linhas no desktop e web, aprovação do dono na galeria | [x] |
-| S45b | Formulário e área livre no app; plugins na barra lateral com marca de pergunta esperando | Testes com thread e loop real, conferência no `--web` e fechamento no desktop; área livre e fechamento pelo X no executável conferidos pelo dono | [x] |
-| S45c | Revisão em tabela para plugins (busca, filtros, lote, 50 por página) e `pending` no contrato | Testes da regra e da tela; 5 mil linhas no `--web`; galeria aprovada pelo dono (ADR 0043) | [x] |
-| S45d | Atualizar plugin no app pelo “Instalar plugin”, com comparação e bloqueio do plugin em uso | Testes da comparação, do diálogo e do fluxo; conferência no `--web` | [x] |
-| S46 | Confirmação de grupos e plugin de exemplo com as três telas | Testes da regra, da tela e do exemplo (cancela em cada tela); 5 mil linhas no `--web`; galeria aprovada pelo dono (ADR 0043) | [x] |
-| S47 | Contrato de plugins igual ao código (abas, chips, divergências, “Onde o código garante”) e docs do xl_U-Plugins alinhadas, sem commit lá | Testes das duas ordens de anexar e da versão da API na doc; auditoria do contrato; check de docs nos dois | [x] |
-| S48 | Página Plugins: versão da API, botão do guia, `data/` salva de qualquer plugin e plugin com erro removível, sem código cru (ADR 0042, adendo) | Testes da cópia e da tela; galeria aprovada em duas rodadas; conferência no `--web` | [x] |
-| S49 | Lançamento de nova versão (release do ciclo 0013; libera o andamento dos plugins novos) | — | [ ] |
+| S50 | Tema claro salvo abre sem cores misturadas, a troca repinta a página Plugins e o ícone de status acompanha o estado | — | [ ] |
 
 ## Backlog
 
 Valor, custo e pré-requisito são estimativa do agente; o dono ajusta se
 discordar.
-
-### Do ciclo, em ordem
-
-O que falta para o objetivo do ciclo 0013.
-
-| # | Item | Valor | Custo | Pré-requisito |
-|---|---|---|---|---|
-| 1 | Página Plugins mostra a versão atual da API de plugins e um link para a orientação de como criar plugins (pedido do dono, 2026-12-11; é mudança visual, pede galeria) → S48 | médio | baixo | — |
-| 2 | Instalar plugin repetido mostra o código cru (desde a S45d, só quando o instalado está ilegível): “Não foi possível instalar: plugin_duplicate: Já existe…” (`ui/pages/plugins.py`, `_install_async`/`_fail`; visto na S41f) → S48 | baixo | baixo | — |
 
 ### Sem ordem definida
 
@@ -43,8 +26,8 @@ pelo dono em 2026-12-22.
 
 | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|
-| **[0014, erros de tela]** App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`); na S48 a página Plugins também ficou com cores do tema anterior logo após a troca (título, nomes e botões; não confirmei se é anterior à S48) | alto | baixo | — |
-| **[0014, erros de tela]** Ícone do status do painel de resultado nunca muda (fica o “i” cinza): `StatusHeader.show` grava em `Icon.name`, mas no Flet 1.x o campo é `icon` (visto pelo pyright na S41h, `ui/components/result_status.py`); corrigir com teste que veja o ícone trocar | médio | baixo | — |
+| **[0014, erros de tela]** App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`); na S48 a página Plugins também ficou com cores do tema anterior logo após a troca (título, nomes e botões; não confirmei se é anterior à S48) → S50 | alto | baixo | — |
+| **[0014, erros de tela]** Ícone do status do painel de resultado nunca muda (fica o “i” cinza): `StatusHeader.show` grava em `Icon.name`, mas no Flet 1.x o campo é `icon` (visto pelo pyright na S41h, `ui/components/result_status.py`); corrigir com teste que veja o ícone trocar → S50 | médio | baixo | — |
 | **[0014, erros de tela]** Início rolado: o botão “Entrar com Google” fica sem fundo por cima dos cartões e o texto embaralha (visto na S42f, 800 a 1024 px, dois temas) | médio | baixo | — |
 | **[0014, erros de tela]** Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) | baixo | baixo | — |
 | **[0014, erros de tela]** Converter PDF para XLSX com imagem corrompida: o aviso traz trecho em inglês (“cannot identify image file”) e o caminho completo (visto na S42f) | baixo | baixo | — |
@@ -110,6 +93,8 @@ planilha sem grades.
 - Auto-update e assinatura de código — só entram se o SmartScreen incomodar
   usuários de verdade.
 - Sandbox/subprocesso de plugin — só entra com uma API nova e um motivo real.
+- Atualizar o Pillow — quando sair versão que corrija o GHSA-rr9w-vmjp-9cg9
+  (médio; o app não usa `ImageMath`).
 
 ## Descartados (não voltam sem decisão nova)
 
