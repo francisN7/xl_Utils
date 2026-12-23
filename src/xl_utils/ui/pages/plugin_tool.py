@@ -18,7 +18,7 @@ from xl_utils.core.plugins.manifest import MAX_TEXT_LENGTH, OptionSpec
 from xl_utils.core.plugins.page import OptionError, PageSpec, validate
 from xl_utils.shared.log import RunLog
 from xl_utils.shared.plugins.install import InstalledPlugin
-from xl_utils.shared.plugins.loader import PluginLoader
+from xl_utils.shared.plugins.loader import PluginLoader, PluginLoadError
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 from xl_utils.ui import theme
 from xl_utils.ui.components.option_fields import checkbox_row, labeled_field
@@ -28,6 +28,12 @@ from xl_utils.ui.components.tool_layout import ToolLayout
 from xl_utils.ui.components.tool_run import RunFailure
 from xl_utils.ui.drive import DriveSession
 from xl_utils.ui.state import ToolState
+
+# Textos provisórios até a galeria da S49a.
+OUTDATED_TITLE = "Este plugin precisa ser atualizado"
+OUTDATED_DETAIL = (
+    "Ele usa telas que saíram do xl_Utils 0.6.1. Instale uma versão nova do plugin."
+)
 
 
 def build_plugin_page(
@@ -221,6 +227,10 @@ def _run(
             present=questions.present if screens else None,
             on_rows=questions.set_rows,
         )
+    except PluginLoadError as error:
+        if error.code != "api_removed":
+            raise
+        raise RunFailure(OUTDATED_TITLE, OUTDATED_DETAIL) from None
     except ScreenFailed as error:
         raise RunFailure(
             f"A tela do plugin {plugin.name} falhou.",

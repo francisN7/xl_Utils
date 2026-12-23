@@ -230,9 +230,6 @@ def main(page: ft.Page) -> None:
         # Só a sidebar e a faixa do menu mudam; as páginas não são refeitas.
         sidebar.set_compact(is_compact_width(event.width))
         place_menu(event.width)
-        for view in plugins.tool_views():
-            if questions := questions_of(view):
-                questions.resize(event.width)
 
     shell = ft.Row(
         controls=[sidebar.control, body],

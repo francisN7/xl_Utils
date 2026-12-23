@@ -28,7 +28,11 @@ from xl_utils.core.plugins.errors import InstallError
 from xl_utils.core.plugins.page import PageSpec
 from xl_utils.shared.about import PLUGIN_GUIDE_URL
 from xl_utils.shared.plugins.install import scan_installed
-from xl_utils.shared.plugins.loader import MODULE_PREFIX, PluginLoader
+from xl_utils.shared.plugins.loader import (
+    MODULE_PREFIX,
+    PluginLoader,
+    PluginLoadError,
+)
 from xl_utils.shared.progress import NullReporter
 from xl_utils.ui import theme
 from xl_utils.ui.components import plugin_cards
@@ -652,7 +656,7 @@ def test_plugin_asks_on_screen_and_receives_the_answer(
         run.start()
         wait_for(lambda: questions.step)
         assert questions.rows
-        on_loop(fake, lambda: questions.form.set_value("nome", "Ana"))
+        on_loop(fake, lambda: setattr(questions.area.view.control, "value", "Ana"))
         on_loop(fake, questions._continue_clicked)
         run.join(2)
         assert not run.is_alive()
@@ -989,3 +993,42 @@ def test_folder_removed_outside_the_app_no_longer_blocks(tmp_path: Path) -> None
     plugins._confirm(package, plugins.prepare(package))
 
     assert fake.dialogs[-1].title.value == "Instalar plugin?"  # type: ignore[union-attr]
+
+
+@pytest.mark.parametrize(
+    ("name", "code"),
+    [("ReviewScreen", "api_removed"), ("NaoExiste", "plugin_import_failed")],
+)
+def test_import_of_a_removed_screen_explains_the_update(
+    tmp_path: Path,
+    xlsx_file: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+    code: str,
+) -> None:
+    source = (
+        f"from xl_utils.shared.plugins.api import {name}\n\n\n"
+        "def run(request):\n    return None\n"
+    )
+    plugin = installed_plugin(tmp_path, files={"main.py": source})
+    with pytest.raises(PluginLoadError) as error:
+        PluginLoader().load(plugin)
+    assert error.value.code == code
+
+    page = build_plugin_page(plugin, loader=PluginLoader())
+    layout = page.data["layout"]
+    layout.state.select_files([xlsx_file])
+    layout.state.set_sheet_names({xlsx_file: ["Dados"]}, all_sheets=True)
+    with loop_page() as fake:
+        monkeypatch.setattr(layout, "_page", lambda: fake)
+        layout.runner._begin([])
+        run = threading.Thread(
+            target=layout.runner._execute, args=(NullReporter(),), daemon=True
+        )
+        run.start()
+        run.join(2)
+        assert not run.is_alive()
+
+    assert layout.result.kind == "error"
+    outdated = str(layout.result.status) == "Este plugin precisa ser atualizado"
+    assert outdated is (code == "api_removed")

@@ -8,6 +8,7 @@ import flet as ft
 from xl_utils.ui import theme
 
 MAX_WIDTH = 720
+WIDE_WIDTH = 1200
 PADDING = 24
 TRAIL = ("1 Arquivo ✓", "2 Opções", "3 Resultado")
 CURRENT_STEP = 1
@@ -26,17 +27,8 @@ def context_line(files: Sequence[Path], rows: int | None) -> str:
     return f"{name} · {rows:,} {unit}".replace(",", ".")
 
 
-def missing_text(labels: Sequence[str]) -> str:
-    """Frase do rodapé enquanto falta resposta."""
-    if not labels:
-        return ""
-    if len(labels) == 1:
-        return f"Falta responder: {labels[0]}."
-    return f"Faltam {len(labels)} respostas."
-
-
 class PluginStep:
-    """Trilha, título, contexto, miolo com rolagem, aviso e rodapé."""
+    """Trilha, título, contexto, miolo, aviso e rodapé."""
 
     def __init__(
         self,
@@ -47,23 +39,11 @@ class PluginStep:
         body: ft.Control,
         on_cancel: Click,
         on_continue: Click,
-        max_width: int = MAX_WIDTH,
-        cancel_label: str = "Cancelar",
-        band: ft.Control | None = None,
-        pager: ft.Control | None = None,
-        context_control: ft.Text | None = None,
-        wrap_footer: bool = False,
+        wide: bool = False,
     ) -> None:
-        """``band`` fica acima da rolagem e ``pager`` abaixo dela.
-
-        ``context_control`` troca o contexto por um texto que o dono atualiza;
-        ``wrap_footer`` deixa os botões quebrarem linha (rodapé sem “falta”).
-        """
-        self.cancel_button = ft.OutlinedButton(cancel_label, on_click=on_cancel)
+        """``wide`` dá 1200 px e entrega a rolagem do miolo ao plugin."""
+        self.cancel_button = ft.OutlinedButton("Cancelar", on_click=on_cancel)
         self.continue_button = ft.FilledButton("Continuar", on_click=on_continue)
-        self.missing = ft.Text(
-            "", size=theme.FONT_SM, color=theme.palette.MUTED, expand=True
-        )
         self._error_text = ft.Text("", size=theme.FONT_SM, color=theme.palette.TEXT)
         self.error_box = ft.Container(
             content=self._error_text,
@@ -77,9 +57,7 @@ class PluginStep:
             _trail(),
             ft.Text(title, size=theme.FONT_TITLE, weight=ft.FontWeight.BOLD),
         ]
-        if context_control is not None:
-            header.append(context_control)
-        elif context:
+        if context:
             header.append(
                 ft.Text(context, size=theme.FONT_SM, color=theme.palette.MUTED)
             )
@@ -87,26 +65,18 @@ class PluginStep:
             header.append(
                 ft.Text(message, size=theme.FONT_SM, color=theme.palette.SUBTLE_TEXT)
             )
-        self.scroller = ft.Column(
+        if wide:
+            body.expand = True
+        self.middle = ft.Column(
             controls=[body],
-            scroll=ft.ScrollMode.AUTO,
+            scroll=None if wide else ft.ScrollMode.AUTO,
             expand=True,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
         )
-        footer = (
-            ft.Row(
-                controls=[self.cancel_button, self.continue_button],
-                spacing=12,
-                run_spacing=8,
-                wrap=True,
-                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-            )
-            if wrap_footer
-            else ft.Row(
-                controls=[self.cancel_button, self.missing, self.continue_button],
-                spacing=12,
-                vertical_alignment=ft.CrossAxisAlignment.CENTER,
-            )
+        footer = ft.Row(
+            controls=[self.cancel_button, self.continue_button],
+            spacing=12,
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
         )
         column = ft.Column(
             controls=[
@@ -116,9 +86,7 @@ class PluginStep:
                         padding=ft.Padding.only(right=theme.TOP_MENU_RESERVE),
                     )
                 ),
-                *([band] if band is not None else []),
-                self.scroller,
-                *([pager] if pager is not None else []),
+                self.middle,
                 self.error_box,
                 ft.Divider(height=1, color=theme.palette.BORDER),
                 footer,
@@ -128,18 +96,14 @@ class PluginStep:
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
         )
         self.control = ft.Container(
-            content=ft.Container(content=column, max_width=max_width, padding=PADDING),
+            content=ft.Container(
+                content=column,
+                max_width=WIDE_WIDTH if wide else MAX_WIDTH,
+                padding=PADDING,
+            ),
             alignment=ft.Alignment.TOP_CENTER,
             expand=True,
         )
-
-    def set_missing(self, labels: Sequence[str]) -> None:
-        """Diz o que falta e trava “Continuar” enquanto faltar."""
-        self.missing.value = missing_text(labels)
-        self.continue_button.disabled = bool(labels)
-
-    def set_continue_label(self, label: str) -> None:
-        self.continue_button.content = label
 
     def set_error(self, message: str) -> None:
         """Aviso acima do rodapé; texto vazio o esconde."""
@@ -166,4 +130,4 @@ def _trail() -> ft.Control:
     return ft.Row(controls=parts, spacing=6, wrap=True)
 
 
-__all__ = ["MAX_WIDTH", "PADDING", "PluginStep", "context_line", "missing_text"]
+__all__ = ["MAX_WIDTH", "PADDING", "WIDE_WIDTH", "PluginStep", "context_line"]

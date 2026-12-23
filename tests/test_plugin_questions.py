@@ -11,23 +11,22 @@ import flet as ft
 import pytest
 from loop_page import LoopPage, loop_page, on_loop, wait_for
 
-from xl_utils.core.plugins.custom_screen import CustomScreen, CustomView
-from xl_utils.core.plugins.errors import PluginError
-from xl_utils.core.plugins.screens import (
-    Column,
-    FormField,
-    FormScreen,
-    Group,
-    GroupDecision,
-    GroupsAnswer,
-    GroupsScreen,
+from xl_utils.core.plugins.custom_screen import (
+    CustomAnswer,
+    CustomScreen,
+    CustomView,
+    ScreenContext,
 )
+from xl_utils.core.plugins.errors import PluginError
 from xl_utils.shared.plugins.ui_bridge import AskCancelled, UiBridge
 from xl_utils.shared.progress import CancelToken
 from xl_utils.ui.components.overlay_host import OverlayHost
-from xl_utils.ui.components.plugin_form import PluginForm
 from xl_utils.ui.components.plugin_questions import PluginQuestions, ScreenFailed
-from xl_utils.ui.components.plugin_step import context_line, missing_text
+from xl_utils.ui.components.plugin_step import (
+    MAX_WIDTH,
+    WIDE_WIDTH,
+    context_line,
+)
 
 SECRET = "CELULA-SENTINELA"
 
@@ -69,48 +68,30 @@ class Ask:
         assert not self.thread.is_alive(), "thread presa"
 
 
-def form_screen() -> FormScreen:
-    return FormScreen("Pergunta", (FormField("n", "Número", "int"),), "Aviso")
+def form_screen(**options: bool) -> CustomScreen:
+    def build(_context: object) -> CustomView:
+        return CustomView(ft.Text("x"), lambda: -3)
+
+    return CustomScreen("Pergunta", build, "Aviso", **options)
 
 
 def test_answer_returns_to_the_run_and_closes(page: LoopPage) -> None:
     ask = Ask(page, form_screen())
     wait_for(lambda: ask.questions.step)
-    step, form = ask.questions.step, ask.questions.form
-    assert step is not None and form is not None
-    assert step.continue_button.disabled
-    assert step.missing.value == "Falta responder: Número."
 
-    on_loop(page, lambda: form.set_value("n", "-3"))
-    assert not step.continue_button.disabled
     on_loop(page, ask.questions._continue_clicked)
     on_loop(page, ask.questions._continue_clicked)  # clique duplo
     ask.join()
 
-    assert ask.answer.values["n"] == -3  # pyright: ignore[reportAttributeAccessIssue]  # FormAnswer
+    assert ask.answer == CustomAnswer(-3)
     assert ask.questions.step is None
     assert not ask.token.cancelled
 
 
-def test_cancel_untouched_form_closes_without_dialog(page: LoopPage) -> None:
+def test_cancel_confirms_first(page: LoopPage) -> None:
     ask = Ask(page, form_screen())
     wait_for(lambda: ask.questions.step)
 
-    on_loop(page, ask.questions._cancel_clicked)
-    ask.join()
-
-    assert isinstance(ask.error, AskCancelled)
-    assert ask.token.cancelled
-    assert not page.dialogs
-
-
-def test_cancel_edited_form_confirms_first(page: LoopPage) -> None:
-    ask = Ask(page, form_screen())
-    wait_for(lambda: ask.questions.form)
-    form = ask.questions.form
-    assert form is not None
-
-    on_loop(page, lambda: form.set_value("n", "1"))
     on_loop(page, ask.questions._cancel_clicked)
     assert page.dialogs and ask.thread.is_alive()
 
@@ -118,6 +99,7 @@ def test_cancel_edited_form_confirms_first(page: LoopPage) -> None:
     on_loop(page, lambda: leave.on_click(None))  # pyright: ignore[reportAttributeAccessIssue, reportOptionalCall]  # botão
     ask.join()
     assert isinstance(ask.error, AskCancelled)
+    assert ask.token.cancelled
 
 
 @pytest.mark.parametrize("stage", ["build", "read"])
@@ -195,62 +177,34 @@ def test_waits_for_the_page_to_be_visible(page: LoopPage) -> None:
     ask.join()
 
 
-def test_groups_screen_opens_and_answers(page: LoopPage) -> None:
-    group = Group(({"a": "x"}, {"a": "X"}))
-    ask = Ask(page, GroupsScreen("G", (Column("a", "A"),), (group,)))
+@pytest.mark.parametrize("wide", [False, True])
+def test_wide_screen_gets_the_width_and_scrolls_itself(
+    page: LoopPage, wide: bool
+) -> None:
+    widths: list[float] = []
+
+    def build(context: ScreenContext) -> CustomView:
+        widths.append(context.width)
+        return CustomView(None, lambda: 1)
+
+    ask = Ask(page, CustomScreen("Livre", build, wide=wide))
     wait_for(lambda: ask.questions.step)
     step = ask.questions.step
-    assert step is not None and ask.questions.groups is not None
-    assert step.continue_button.content == "Continuar (1 mesclagem(ns))"
+    assert step is not None
+    limit = WIDE_WIDTH if wide else MAX_WIDTH
+    box = step.control.content
+    assert box.max_width == limit  # pyright: ignore[reportOptionalMemberAccess, reportAttributeAccessIssue]  # moldura
+    assert (step.middle.scroll is None) is wide
+    assert widths == [] or widths[0] <= limit
 
-    on_loop(page, ask.questions._continue_clicked)
+    on_loop(page, ask.questions.cancel)
     ask.join()
-
-    assert ask.answer == GroupsAnswer((GroupDecision(True, (0, 1)),))
-
-
-def test_form_values_by_kind() -> None:
-    screen = FormScreen(
-        "F",
-        (
-            FormField("t", "Texto"),
-            FormField("b", "Marca", "bool"),
-            FormField("r", "Rádio", "choice", choices=("a", "b", "c", "d", "a")),
-            FormField("l", "Lista", "choice", choices=("a", "b", "c", "d", "e")),
-            FormField("m", "Colunas", "choice", choices=("x", "y"), multiple=True),
-            FormField("i", "Número", "int", default=7),
-        ),
-    )
-    form = PluginForm(screen)
-
-    assert isinstance(form.inputs["r"], ft.RadioGroup)
-    assert isinstance(form.inputs["l"], ft.Dropdown)
-    assert form.missing == ["Rádio", "Lista", "Colunas"]
-    assert not form.edited
-
-    form.set_value("r", "b")
-    form.set_value("l", "e")
-    form.toggle("m", "y")
-    form.toggle("m", "x")
-    assert form.answer().values == {
-        "t": "",
-        "b": False,
-        "r": "b",
-        "l": "e",
-        "m": ("x", "y"),
-        "i": 7,
-    }
-    form.select_all("m", False)
-    assert form.missing == ["Colunas"]
-    form.set_value("i", "-")
-    assert form.missing == ["Colunas", "Número"]
 
 
 def test_step_texts() -> None:
     assert context_line([], 3) == ""
     assert context_line([Path("a.xlsx")], None) == "a.xlsx"
     assert context_line([Path("a"), Path("b")], 5000) == "2 arquivos · 5.000 linhas"
-    assert missing_text(["A", "B"]) == "Faltam 2 respostas."
 
 
 def test_invalid_plugin_control_fails_the_screen_without_hanging(

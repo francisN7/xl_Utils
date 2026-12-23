@@ -151,15 +151,20 @@ description = "Plugin que pergunta no meio da execução."
 """
 
 ASKING_MAIN = """\
+import flet as ft
 import pandas as pd
 
-from xl_utils.shared.plugins.api import FormField, FormScreen, PluginResult
+from xl_utils.shared.plugins.api import CustomScreen, CustomView, PluginResult
 
 
 def run(request):
     book = request.reader.read(request.files[0])
-    screen = FormScreen("Qual?", (FormField("nome", "Nome"),))
-    name = request.ui.ask(screen).values["nome"]
+
+    def build(_context):
+        field = ft.TextField(label="Nome")
+        return CustomView(field, lambda: field.value)
+
+    name = request.ui.ask(CustomScreen("Qual?", build)).value
     rows = sum(len(frame) for frame in book.values())
     return PluginResult(frames={"r": pd.DataFrame({"nome": [name], "n": [rows]})})
 """

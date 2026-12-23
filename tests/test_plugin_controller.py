@@ -14,8 +14,8 @@ from xl_utils.controllers.plugins import (
     execute_plugin,
     save_items_for,
 )
+from xl_utils.core.plugins.custom_screen import CustomAnswer
 from xl_utils.core.plugins.errors import PluginError
-from xl_utils.core.plugins.screens import FormAnswer
 from xl_utils.core.save import SaveItem
 from xl_utils.shared.log import RunLog
 from xl_utils.shared.plugins.loader import PluginLoader
@@ -303,12 +303,12 @@ def test_save_items_for_keeps_the_plugin_items_and_skips_empty_runs(
 
 
 ASKING = """\
-from xl_utils.shared.plugins.api import FormField, FormScreen, PluginResult
+from xl_utils.shared.plugins.api import CustomScreen, CustomView, PluginResult
 
 
 def run(request):
-    screen = FormScreen("t", (FormField("a", "A"),))
-    return PluginResult(message=request.ui.ask(screen).values["a"])
+    screen = CustomScreen("t", lambda _c: CustomView(None, lambda: None))
+    return PluginResult(message=request.ui.ask(screen).value)
 """
 
 
@@ -340,7 +340,7 @@ def test_run_receives_the_answer_from_the_host(tmp_path: Path) -> None:
     outcome = execute_asking(
         asking_plugin(tmp_path),
         tmp_path,
-        present=lambda _, pending: pending.answer(FormAnswer({"a": "ok"})),
+        present=lambda _, pending: pending.answer(CustomAnswer("ok")),
     )
     assert outcome.message == "ok"
 

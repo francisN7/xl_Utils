@@ -13,7 +13,6 @@ from xl_utils.core.plugins.custom_screen import (
     CustomView,
 )
 from xl_utils.core.plugins.errors import PluginError
-from xl_utils.core.plugins.screens import FormAnswer, FormField, FormScreen
 from xl_utils.shared.plugins.ui_bridge import (
     AskCancelled,
     PendingAsk,
@@ -22,7 +21,7 @@ from xl_utils.shared.plugins.ui_bridge import (
 )
 from xl_utils.shared.progress import CancelToken
 
-SCREEN = FormScreen("t", (FormField("a", "A"),))
+SCREEN = CustomScreen("t", lambda _context: CustomView(None, lambda: None))
 TIMEOUT = 5
 
 
@@ -64,7 +63,7 @@ class Run:
 
 def test_three_questions_in_sequence_receive_the_answers() -> None:
     run = Run(questions=3)
-    answers = [FormAnswer({"a": text}) for text in ("1", "2", "3")]
+    answers = [CustomAnswer(text) for text in ("1", "2", "3")]
     for answer in answers:
         run.shown().answer(answer)
     run.join()
@@ -87,10 +86,10 @@ def test_cancel_and_close_release_the_wait(how: str) -> None:
 def test_close_after_the_answer_does_not_cancel_the_run() -> None:
     run = Run()
     pending = run.shown()
-    answer = FormAnswer({"a": "certo"})
+    answer = CustomAnswer("certo")
     pending.answer(answer)
     pending.close()
-    pending.answer(FormAnswer({"a": 1}))  # tarde: nem chega a validar
+    pending.answer("errado")  # pyright: ignore[reportArgumentType]  # tarde: nem chega a validar
     run.join()
     assert run.results == [answer]
     assert not run.token.cancelled
@@ -101,12 +100,12 @@ def test_invalid_answer_keeps_waiting_and_only_the_first_one_counts() -> None:
     run = Run()
     pending = run.shown()
     with pytest.raises(PluginError):
-        pending.answer(FormAnswer({"a": 1}))
+        pending.answer("errado")  # pyright: ignore[reportArgumentType]  # inválida
     assert run.thread.is_alive()
-    pending.answer(FormAnswer({"a": "certo"}))
-    pending.answer(FormAnswer({"a": "tarde"}))
+    pending.answer(CustomAnswer("certo"))
+    pending.answer(CustomAnswer("tarde"))
     run.join()
-    assert run.results == [FormAnswer({"a": "certo"})]
+    assert run.results == [CustomAnswer("certo")]
 
 
 def test_ask_after_cancel_does_not_open_a_screen() -> None:
@@ -118,7 +117,7 @@ def test_ask_after_cancel_does_not_open_a_screen() -> None:
 
 
 def test_scripted_ui_answers_in_order_cancels_and_runs_out() -> None:
-    answer = FormAnswer({"a": "x"})
+    answer = CustomAnswer("x")
     ui = ScriptedUI([answer, AskCancelled()])
     assert ui.ask(SCREEN) is answer
     with pytest.raises(AskCancelled):
@@ -134,7 +133,7 @@ def test_fail_wakes_the_run_with_the_error_without_cancelling() -> None:
     pending = run.shown()
     error = PluginError("screen_failed", "A tela do plugin falhou.")
     pending.fail(error)
-    pending.answer(FormAnswer({"a": "tarde"}))
+    pending.answer(CustomAnswer("tarde"))
     run.join()
     assert run.results == [error]
     assert not run.token.cancelled
@@ -143,7 +142,7 @@ def test_fail_wakes_the_run_with_the_error_without_cancelling() -> None:
 def test_fail_after_the_answer_has_no_effect() -> None:
     run = Run()
     pending = run.shown()
-    answer = FormAnswer({"a": "1"})
+    answer = CustomAnswer("1")
     pending.answer(answer)
     pending.fail(PluginError("screen_failed", "tarde"))
     run.join()
@@ -160,7 +159,7 @@ def test_scripted_custom_screen_keeps_the_value_out_of_repr() -> None:
 def test_scripted_custom_screen_rejects_another_answer_type() -> None:
     screen = CustomScreen("Área", lambda _context: CustomView(None, lambda: None))
     with pytest.raises(PluginError) as error:
-        ScriptedUI([FormAnswer({})]).ask(screen)
+        ScriptedUI(["outra"]).ask(screen)  # pyright: ignore[reportArgumentType]  # inválida
     assert error.value.code == "answer_invalid"
 
 

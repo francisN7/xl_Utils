@@ -10,8 +10,12 @@ import threading
 from collections.abc import Callable, Iterable
 from typing import Protocol
 
+from xl_utils.core.plugins.custom_screen import (
+    CustomAnswer,
+    CustomScreen,
+    check_answer,
+)
 from xl_utils.core.plugins.errors import PluginError
-from xl_utils.core.plugins.screens import Answer, Screen, check_answer
 from xl_utils.shared.progress import CancelToken
 
 
@@ -22,7 +26,7 @@ class AskCancelled(Exception):
 class PluginUI(Protocol):
     """O que o plugin enxerga em ``request.ui``."""
 
-    def ask(self, screen: Screen) -> Answer:
+    def ask(self, screen: CustomScreen) -> CustomAnswer:
         """Mostra a tela e devolve a resposta validada."""
         ...
 
@@ -33,12 +37,12 @@ class PendingAsk:
     Vale de qualquer thread.
     """
 
-    def __init__(self, screen: Screen, token: CancelToken) -> None:
+    def __init__(self, screen: CustomScreen, token: CancelToken) -> None:
         self._screen = screen
         self._token = token
         self._lock = threading.Lock()
         self._done = threading.Event()
-        self._answer: Answer | None = None
+        self._answer: CustomAnswer | None = None
         self._error: PluginError | None = None
         self._concluded = False
 
@@ -48,7 +52,7 @@ class PendingAsk:
         with self._lock:
             return self._concluded
 
-    def answer(self, answer: Answer) -> None:
+    def answer(self, answer: CustomAnswer) -> None:
         """Entrega a resposta.
 
         Resposta inválida levanta ``PluginError`` e a pergunta continua aberta.
@@ -79,12 +83,12 @@ class PendingAsk:
         self._token.cancel()
         self._done.set()
 
-    def _settle(self, answer: Answer | None) -> None:
+    def _settle(self, answer: CustomAnswer | None) -> None:
         if self._conclude(answer):
             self._done.set()
 
     def _conclude(
-        self, answer: Answer | None, error: PluginError | None = None
+        self, answer: CustomAnswer | None, error: PluginError | None = None
     ) -> bool:
         """Registra a primeira conclusão; diz se foi esta chamada."""
         with self._lock:
@@ -95,7 +99,7 @@ class PendingAsk:
             self._error = error
             return True
 
-    def _wait(self) -> Answer:
+    def _wait(self) -> CustomAnswer:
         self._done.wait()
         if self._error is not None:
             raise self._error
@@ -104,7 +108,7 @@ class PendingAsk:
         return self._answer
 
 
-Present = Callable[[Screen, PendingAsk], None]
+Present = Callable[[CustomScreen, PendingAsk], None]
 
 
 class UiBridge:
@@ -114,7 +118,7 @@ class UiBridge:
         self._present = present
         self._token = token
 
-    def ask(self, screen: Screen) -> Answer:
+    def ask(self, screen: CustomScreen) -> CustomAnswer:
         """Chama ``present`` na thread do ``run`` e bloqueia até a conclusão."""
         if self._token.cancelled:
             raise AskCancelled("Execução cancelada pelo usuário.")
@@ -134,7 +138,7 @@ class UnavailableUI:
     def __init__(self, reason: str = "esta execução não tem tela") -> None:
         self._reason = reason
 
-    def ask(self, screen: Screen) -> Answer:  # noqa: ARG002  # assinatura de PluginUI
+    def ask(self, screen: CustomScreen) -> CustomAnswer:  # noqa: ARG002  # assinatura de PluginUI
         """Sempre falha com ``ui_unavailable``."""
         raise PluginError(
             "ui_unavailable", f"Não dá para perguntar ao usuário: {self._reason}."
@@ -148,11 +152,11 @@ class ScriptedUI:
     ``screens`` guarda as telas pedidas.
     """
 
-    def __init__(self, answers: Iterable[Answer | AskCancelled]) -> None:
+    def __init__(self, answers: Iterable[CustomAnswer | AskCancelled]) -> None:
         self._answers = list(answers)
-        self.screens: list[Screen] = []
+        self.screens: list[CustomScreen] = []
 
-    def ask(self, screen: Screen) -> Answer:
+    def ask(self, screen: CustomScreen) -> CustomAnswer:
         """Valida e devolve a próxima resposta da lista."""
         self.screens.append(screen)
         if not self._answers:

@@ -24,6 +24,22 @@ from xl_utils.shared.plugins.install import InstalledPlugin
 
 MODULE_PREFIX = "xl_utils_plugin_"
 _UNSAFE = re.compile(r"[^a-z0-9_]")
+_API_MODULE = "xl_utils.shared.plugins.api"
+# Telas prontas que saíram na 0.6.1 (ADR 0044): o import delas pede explicação.
+REMOVED_NAMES = frozenset(
+    {
+        "Column",
+        "FormAnswer",
+        "FormField",
+        "FormScreen",
+        "Group",
+        "GroupDecision",
+        "GroupsAnswer",
+        "GroupsScreen",
+        "ReviewAnswer",
+        "ReviewScreen",
+    }
+)
 
 
 class PluginLoadError(PluginError):
@@ -110,6 +126,13 @@ def _import_plugin(plugin_dir: Path, manifest: PluginManifest) -> LoadedPlugin:
         ready = True
     except PluginLoadError:
         raise
+    except ImportError as error:
+        removed = error.name == _API_MODULE and error.name_from in REMOVED_NAMES
+        raise PluginLoadError(
+            "api_removed" if removed else "plugin_import_failed",
+            f"{manifest.id}: falha ao importar {manifest.entrypoint}: "
+            f"{type(error).__name__}: {error}",
+        ) from error
     except Exception as error:  # o erro do plugin vira diagnóstico
         raise PluginLoadError(
             "plugin_import_failed",

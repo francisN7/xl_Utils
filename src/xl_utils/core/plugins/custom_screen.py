@@ -44,12 +44,14 @@ class CustomView:
 class CustomScreen:
     """Tela em que o plugin desenha o miolo.
 
-    ``build`` e ``read`` rodam no loop da UI: nada pesado neles.
+    ``build`` e ``read`` rodam no loop da UI: nada pesado neles. ``wide`` dá
+    1200 px de largura e tira a rolagem do app: o plugin rola o que precisar.
     """
 
     title: str
     build: Callable[[ScreenContext], CustomView] = field(repr=False)
     message: str = ""
+    wide: bool = False
 
     def __post_init__(self) -> None:
         if not isinstance(self.title, str) or not self.title.strip():
@@ -65,3 +67,14 @@ class CustomAnswer:
     """O que ``read`` devolveu; o host não confere o conteúdo."""
 
     value: object = field(repr=False)
+
+
+def check_answer(screen: CustomScreen, answer: object) -> None:
+    """Falha com ``answer_invalid`` se a resposta não serve para a tela.
+
+    O conteúdo é do plugin: ``read`` já o validou.
+    """
+    if not isinstance(screen, CustomScreen) or not isinstance(answer, CustomAnswer):
+        raise PluginError(
+            "answer_invalid", "Resposta inválida: o tipo da resposta não é o da tela."
+        )

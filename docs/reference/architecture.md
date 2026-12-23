@@ -86,9 +86,6 @@ verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
 | `core/plugins/package_rules.py` | limites, nomes seguros e conteúdo proibido das entradas | `PackageLimits`, `validate_name`, `check_content` |
 | `core/plugins/archive.py` | leitura do `.tar.xz` em streaming: inspeção e extração | `PackageInfo`, `inspect_package`, `extract_package` |
 | `core/plugins/build.py` | empacota a pasta de origem com sidecar | `build_package` |
-| `core/plugins/screens.py` | telas de plugin e respostas, com validação | `FormScreen`, `ReviewScreen`, `GroupsScreen`, `check_answer` |
-| `core/plugins/review.py` | estado da revisão: filtro, busca, páginas, seleção e lote | `ReviewState`, `RowFilter`, `PAGE_SIZE` |
-| `core/plugins/groups.py` | estado da confirmação de grupos: linhas tiradas e o que mesclar | `GroupsState` |
 | `core/plugins/custom_screen.py` | área livre desenhada pelo plugin (ADR 0043) | `CustomScreen`, `CustomView`, `CustomAnswer`, `ScreenContext` |
 | `core/plugins/page.py` | página declarativa | `PageSpec`, `validate`, `coerce`, `describe_permissions` |
 | `core/plugins/errors.py` | erros do contrato | `PluginError`, `ManifestError`, `PackageError`, `InstallError` |
@@ -157,12 +154,8 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/components/overlay_host.py` | `OverlayHost`: área que cobre a página (opções e prévia em tela cheia) |
 | `ui/components/option_fields.py` | `labeled_field` e `checkbox_row`: campo com rótulo que quebra linha |
 | `ui/components/plugin_questions.py` | `PluginQuestions`: abre a tela pedida pelo plugin, responde, cancela e falha (`ScreenFailed`) |
-| `ui/components/plugin_step.py` | `PluginStep`: moldura do passo (trilha, contexto, rodapé) |
-| `ui/components/plugin_form.py` | `PluginForm`: campos do `FormScreen` → `FormAnswer` |
+| `ui/components/plugin_step.py` | `PluginStep`: moldura do passo (trilha, contexto, rodapé; 720 px, ou 1200 com `wide`) |
 | `ui/components/plugin_free_area.py` | `FreeArea` e `HostContext`: caixa da tela desenhada pelo plugin |
-| `ui/components/plugin_cells.py` | células e linhas comuns às tabelas de plugin (`read_only`, `row_box`, `minimum`) |
-| `ui/components/plugin_review.py` | `PluginReview`: revisão em tabela (busca, filtros, lote, linhas e páginas) |
-| `ui/components/plugin_groups.py` | `PluginGroups`: confirmação de grupos (blocos, busca, filtros e páginas) |
 | `ui/components/file_input.py` | dropzone, lista de arquivos e botão do Drive |
 | `ui/components/sheet_selector.py` | chips de abas, “Todas”/“Limpar” |
 | `ui/components/result_panel.py` | `ResultPanel`: estado (`PanelKind`, `_apply_state`) e composição de status, salvar, log e prévia |
