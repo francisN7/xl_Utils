@@ -116,6 +116,8 @@ class InputController:
 
     def ready(self) -> bool:
         """Diz se as entradas exigidas pelo fluxo atual estão prontas."""
+        if self._host.blocked:
+            return False
         if not self.labels:
             return bool(self._host.state.files)
         if self._ready_check is not None:

@@ -34,6 +34,9 @@ class OptionsPanel(Protocol):
     def refresh(self) -> None: ...
 
 
+# Margem em volta da ferramenta; a largura útil da página do plugin a desconta.
+PAGE_PADDING = 24
+
 OptionsFactory = Callable[[ToolState, OverlayHost], ft.Control | OptionsPanel]
 
 
@@ -56,8 +59,20 @@ class ToolLayout:
         run_handler: RunHandler | None = None,
         drive: DriveSession | None = None,
         accepted: frozenset[str] = SUPPORTED_SUFFIXES,
+        body: ft.Control | None = None,
+        on_inputs: Callable[[], None] | None = None,
+        prepare: Callable[[], None] | None = None,
     ) -> None:
+        """``body`` substitui as duas colunas (página do plugin, ADR 0044).
+
+        Quem o passa mostra ``attachments`` e ``result.control`` onde quiser e
+        recebe ``on_inputs`` quando anexo ou aba muda. ``prepare`` lê as opções
+        no loop, antes de cada execução.
+        """
         self.state = ToolState()
+        self.prepare = prepare
+        # Ferramenta que não pode executar (página de plugin com erro).
+        self.blocked = False
         self._title = title
         self.busy = ToolBusy(self)
         self.runner = RunController(self, run_handler)
@@ -185,7 +200,7 @@ class ToolLayout:
                     color=theme.palette.MUTED,
                 )
             )
-        entrada = ft.Column(
+        self.attachments = entrada = ft.Column(
             controls=entrada_controls,
             spacing=10,
         )
@@ -196,16 +211,9 @@ class ToolLayout:
         # Passo da pergunta de um plugin (ADR 0043), por cima de tudo.
         self.question_overlay = OverlayHost()
         self.result.set_overlay(self._preview_overlay)
-        options_control, self._options_refresh = _build_options(
-            options,
-            self.state,
-            self._overlay,
-        )
-        left: list[ft.Control] = [card("1. Entrada", entrada)]
-        if options_control is not None:
-            left.append(card("2. Opções", options_control))
-        result_step = "3" if options_control is not None else "2"
-        body = split(left, card(f"{result_step}. Resultado", self.result.control))
+        self._options_refresh = on_inputs
+        if body is None:
+            body = self._columns(options, entrada)
 
         action_bar = ft.Container(
             content=ft.Column(
@@ -228,7 +236,7 @@ class ToolLayout:
                 spacing=0,
                 expand=True,
             ),
-            padding=24,
+            padding=PAGE_PADDING,
             expand=True,
         )
         self.control = ft.Stack(
@@ -241,6 +249,23 @@ class ToolLayout:
             fit=ft.StackFit.EXPAND,
             expand=True,
         )
+
+    def _columns(
+        self,
+        options: OptionsFactory | ft.Control | None,
+        entrada: ft.Control,
+    ) -> ft.Control:
+        """Entrada e opções à esquerda, resultado à direita."""
+        options_control, self._options_refresh = _build_options(
+            options,
+            self.state,
+            self._overlay,
+        )
+        left: list[ft.Control] = [card("1. Entrada", entrada)]
+        if options_control is not None:
+            left.append(card("2. Opções", options_control))
+        step = "3" if options_control is not None else "2"
+        return split(left, card(f"{step}. Resultado", self.result.control))
 
     def _page(self) -> ft.Page | None:
         try:

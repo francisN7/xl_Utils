@@ -126,6 +126,12 @@ def is_compact_width(width: float | None) -> bool:
     return width is not None and width < SIDEBAR_COMPACT_BREAKPOINT
 
 
+def space_beside_sidebar(width: float) -> float:
+    """Largura que sobra da janela depois da barra lateral."""
+    bar = SIDEBAR_COMPACT_WIDTH if is_compact_width(width) else SIDEBAR_WIDTH
+    return width - bar
+
+
 def menu_band(container: ft.Container) -> ft.Container:
     """Marca um cabeçalho que reserva `TOP_MENU_RESERVE` à direita.
 

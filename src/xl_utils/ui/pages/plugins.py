@@ -182,7 +182,8 @@ class PluginsPage:
     def tool_page(self, plugin_id: str) -> ft.Control | None:
         """Página do plugin válido, montada uma vez; ``None`` se não existe.
 
-        Só lê o manifesto: o código carrega no primeiro Executar (ADR 0024).
+        Aqui só se lê o manifesto. O código carrega no primeiro Executar (ADR
+        0024) ou, com ``[ui] page``, quando a página fica à vista (ADR 0044).
         Plugin sendo atualizado também dá ``None``, mesmo já montado.
         """
         if plugin_id == self._swapping:

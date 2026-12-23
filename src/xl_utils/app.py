@@ -22,7 +22,11 @@ from xl_utils.ui.components.top_menu import TopMenu
 from xl_utils.ui.drive import DriveSession
 from xl_utils.ui.pages import FOOTER_PAGES, PAGES, TOOLS
 from xl_utils.ui.pages.home import HomePage
-from xl_utils.ui.pages.plugin_tool import abort_tool_page, questions_of
+from xl_utils.ui.pages.plugin_tool import (
+    abort_tool_page,
+    plugin_page_of,
+    questions_of,
+)
 from xl_utils.ui.pages.plugins import PluginsPage
 from xl_utils.ui.theme import build_theme
 
@@ -57,11 +61,14 @@ def main(page: ft.Page) -> None:
     plugin_origin = HOME_ID
 
     def set_visible(view: ft.Control | None) -> None:
-        """Só a página de plugin à vista monta a pergunta."""
+        """Só a página de plugin à vista monta a pergunta e o próprio corpo."""
         for item in plugins.tool_views():
             questions = questions_of(item)
             if questions is not None:
                 questions.set_visible(item is view)
+        custom = plugin_page_of(view)
+        if custom is not None:
+            custom.show()
 
     def leave(then: Callable[[], None]) -> None:
         """Sai da página; com pergunta aberta, confirma e cancela antes."""

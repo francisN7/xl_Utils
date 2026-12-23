@@ -48,7 +48,8 @@ class RunController:
         self._token: CancelToken | None = None
 
     def _run(self, _event=None) -> None:
-        if self._host.busy.reason:
+        # “Executar de novo” não passa por ``ready()``: confere o bloqueio aqui.
+        if self._host.busy.reason or self._host.blocked:
             return
         if self._host.inputs.sheet_loading:
             self._host.result.set_info(
@@ -71,12 +72,34 @@ class RunController:
     def _start_run(self, checks: list[FormatCheck]) -> None:
         """Começa a execução, seja logo após o formato, seja após confirmar."""
         self._host.inputs.update_summary()
+        if not self._prepare():
+            return
         self._begin(checks)
         page = self._host._page()
         if page is None or not hasattr(page, "run_task"):
             self._execute_sync()
         else:
             page.run_task(self._execute_async)
+
+    def _prepare(self) -> bool:
+        """Lê no loop o que a ferramenta precisa; recusa antes de começar."""
+        if self._host.prepare is None:
+            return True
+        try:
+            self._host.prepare()
+        except InputError as error:
+            self._refuse("Confira a seleção", str(error))
+        except RunFailure as error:
+            self._refuse(error.title, error.detail, retry=True)
+        else:
+            return True
+        return False
+
+    def _refuse(self, title: str, detail: str, *, retry: bool = False) -> None:
+        """Para antes da leitura, com o motivo na tela e no log."""
+        self._host.state.fail(detail)
+        self._host.result.set_error(title, detail, retry=retry)
+        self._host.busy.record(RunLog().error(f"{title}: {detail}"))
 
     def _begin(self, checks: list[FormatCheck]) -> None:
         """Prepara o estado e o painel antes de entregar o trabalho à thread."""

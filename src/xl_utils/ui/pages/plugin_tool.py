@@ -22,6 +22,7 @@ from xl_utils.shared.plugins.loader import PluginLoader, PluginLoadError
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 from xl_utils.ui import theme
 from xl_utils.ui.components.option_fields import checkbox_row, labeled_field
+from xl_utils.ui.components.plugin_page import PluginPage
 from xl_utils.ui.components.plugin_questions import PluginQuestions, ScreenFailed
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.components.tool_layout import ToolLayout
@@ -58,6 +59,15 @@ def build_plugin_page(
     def ready(_state: ToolState, selected: Mapping[str, Path | None]) -> bool:
         return all(selected.get(label) is not None for label in required)
 
+    # Página desenhada pelo plugin (API 3) no lugar das opções do manifesto.
+    custom = PluginPage(plugin, loader) if plugin.manifest.ui.page else None
+    values: dict[str, object] = {}
+
+    def prepare() -> None:
+        # Fora de ``state.options``, que vai para o diagnóstico.
+        values.clear()
+        values.update(custom.read() if custom else _collect(spec, controls))
+
     layout = ToolLayout(
         spec.title,
         spec.description,
@@ -72,7 +82,7 @@ def build_plugin_page(
             plugin,
             loader,
             spec,
-            controls,
+            dict(values),
             slots,
             state,
             result,
@@ -81,7 +91,12 @@ def build_plugin_page(
             questions,
         ),
         drive=drive,
+        body=custom.body if custom else None,
+        on_inputs=custom.changed if custom else None,
+        prepare=prepare,
     )
+    if custom is not None:
+        custom.bind(layout)
     questions = PluginQuestions(
         name=plugin.name,
         overlay=layout.question_overlay,
@@ -103,7 +118,7 @@ def build_plugin_page(
         )
     parts.append(layout.control)
     page = ft.Column(controls=parts, spacing=0, expand=True)
-    page.data = {"layout": layout, "questions": questions}
+    page.data = {"layout": layout, "questions": questions, "plugin_page": custom}
     return page
 
 
@@ -111,6 +126,12 @@ def questions_of(view: ft.Control | None) -> PluginQuestions | None:
     """As perguntas de uma página de plugin; página quebrada não tem."""
     data = None if view is None else view.data
     return data["questions"] if isinstance(data, dict) else None
+
+
+def plugin_page_of(view: ft.Control | None) -> PluginPage | None:
+    """O corpo desenhado pelo plugin, se a página tem um."""
+    data = None if view is None else view.data
+    return data.get("plugin_page") if isinstance(data, dict) else None
 
 
 def tool_busy(view: ft.Control | None) -> bool:
@@ -195,7 +216,7 @@ def _run(
     plugin: InstalledPlugin,
     loader: PluginLoader,
     spec: PageSpec,
-    controls: Mapping[str, ft.Control],
+    options: Mapping[str, object],
     slots: Mapping[str, str],
     state: ToolState,
     result: ResultPanel,
@@ -203,7 +224,6 @@ def _run(
     token: CancelToken,
     questions: PluginQuestions,
 ) -> None:
-    options = _collect(spec, controls)
     inputs = {
         slots[label]: path for label, path in state.inputs.items() if label in slots
     }
@@ -314,4 +334,10 @@ def _broken(plugin: InstalledPlugin, detail: str) -> ft.Control:
     )
 
 
-__all__ = ["abort_tool_page", "build_plugin_page", "questions_of", "tool_busy"]
+__all__ = [
+    "abort_tool_page",
+    "build_plugin_page",
+    "plugin_page_of",
+    "questions_of",
+    "tool_busy",
+]

@@ -1,7 +1,8 @@
 """Carrega o código do plugin sob demanda, sem tocar em ``sys.path``.
 
 A descoberta e a página declarativa usam só o manifesto. Este é o único módulo
-que importa ``lib/``, e só na primeira execução da ferramenta. O plugin vira um
+que importa ``lib/``: na primeira execução da ferramenta ou, com ``[ui] page``
+(ADR 0044), ao abrir a página. O plugin vira um
 pacote sintético em ``sys.modules`` — imports relativos entre os arquivos do
 plugin funcionam, e nenhum nome genérico como ``main`` vaza para o processo.
 """

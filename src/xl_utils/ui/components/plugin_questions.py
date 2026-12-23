@@ -161,9 +161,8 @@ class PluginQuestions:
         limit = WIDE_WIDTH if wide else MAX_WIDTH
         page = self.current_page()
         total = getattr(page, "width", None) or limit + theme.SIDEBAR_WIDTH
-        compact = theme.is_compact_width(total)
-        bar = theme.SIDEBAR_COMPACT_WIDTH if compact else theme.SIDEBAR_WIDTH
-        column = max(0.0, min(float(limit), total - bar) - 2 * PADDING)
+        beside = theme.space_beside_sidebar(total)
+        column = max(0.0, min(float(limit), beside) - 2 * PADDING)
         return max(0.0, column - 2 * (BOX_MARGIN + BOX_PADDING + 1))
 
     def _mount(self) -> None:

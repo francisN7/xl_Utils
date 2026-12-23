@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from xl_utils.core.plugins.custom_page import PageContext, PageView
 from xl_utils.core.plugins.custom_screen import (
     CustomAnswer,
     CustomScreen,
@@ -63,6 +64,8 @@ __all__ = [
     "CustomAnswer",
     "CustomScreen",
     "CustomView",
+    "PageContext",
+    "PageView",
     "PluginRequest",
     "PluginResult",
     "PluginUI",

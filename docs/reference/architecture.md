@@ -86,6 +86,7 @@ verifica isso por `ast` (ADR 0002): `core` sem `shared`/`controllers`/`ui`,
 | `core/plugins/package_rules.py` | limites, nomes seguros e conteúdo proibido das entradas | `PackageLimits`, `validate_name`, `check_content` |
 | `core/plugins/archive.py` | leitura do `.tar.xz` em streaming: inspeção e extração | `PackageInfo`, `inspect_package`, `extract_package` |
 | `core/plugins/build.py` | empacota a pasta de origem com sidecar | `build_package` |
+| `core/plugins/custom_page.py` | página desenhada pelo plugin (ADR 0044) | `PageView`, `PageContext` |
 | `core/plugins/custom_screen.py` | área livre desenhada pelo plugin (ADR 0043) | `CustomScreen`, `CustomView`, `CustomAnswer`, `ScreenContext` |
 | `core/plugins/page.py` | página declarativa | `PageSpec`, `validate`, `coerce`, `describe_permissions` |
 | `core/plugins/errors.py` | erros do contrato | `PluginError`, `ManifestError`, `PackageError`, `InstallError` |
@@ -146,6 +147,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `ui/pages/plugins.py` | área Plugins: lista, instala, remove e guarda a página de cada plugin |
 | `ui/pages/plugin_tool.py` | página declarativa montada do manifesto |
 | `ui/components/tool_layout.py` | `ToolLayout` e `OptionsPanel`: monta a tela de uma ferramenta e compõe os controladores |
+| `ui/components/plugin_page.py` | `PluginPage`: monta, lê e isola os erros do corpo desenhado pelo plugin (ADR 0044) |
 | `ui/components/tool_cards.py` | cartão e modelo dividido das ferramentas e da página do plugin |
 | `ui/components/tool_inputs.py` | `InputController`: entradas (simples ou rotuladas), formato real e leitura das abas |
 | `ui/components/tool_run.py` | `RunController`: Executar e Cancelar, handler na thread e log final no loop |
