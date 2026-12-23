@@ -14,6 +14,7 @@ from typing import Any
 from xl_utils.core.plugins.api_version import (
     API_MINOR,
     API_VERSION,
+    MAX_MINOR,
     RETIRED_API_VERSIONS,
     SUPPORTED_API_VERSIONS,
     api_label,
@@ -209,11 +210,11 @@ def _build(
             f"{source}: api_version {api_raw} não é suportado; "
             f"aceito: {sorted(SUPPORTED_API_VERSIONS)}.",
         )
-    if api_minor > API_MINOR:
+    if api_minor > MAX_MINOR[api_raw]:
         raise ManifestError(
             "unsupported_api",
             f"{source}: api_version {api_label(api_raw, api_minor)} não é "
-            f"suportado; aceito até {api_label(API_VERSION, API_MINOR)}.",
+            f"suportado; aceito até {api_label(api_raw, MAX_MINOR[api_raw])}.",
         )
 
     entrypoint = required_text(plugin, "entrypoint", source, max_len=200)
@@ -262,7 +263,7 @@ def _build(
                 )
 
     permissions = _permissions(data.get("permissions"), source)
-    ui = _ui(data.get("ui"), source, api_minor=api_minor)
+    ui = _ui(data.get("ui"), source, api=(api_raw, api_minor))
     options = parse_options(data.get("options"), source)
 
     return PluginManifest(
@@ -304,7 +305,7 @@ def _permissions(raw: Any, source: str) -> Permissions:
     )
 
 
-def _ui(raw: Any, source: str, *, api_minor: int = 0) -> UiSpec:
+def _ui(raw: Any, source: str, *, api: tuple[int, int]) -> UiSpec:
     if raw is None:
         return UiSpec()
     ui = read_table(raw, "[ui]", source, required=False)
@@ -312,7 +313,7 @@ def _ui(raw: Any, source: str, *, api_minor: int = 0) -> UiSpec:
     multiple_files = read_bool(ui, "multiple_files", source, default=False)
     default_all_sheets = read_bool(ui, "default_all_sheets", source, default=False)
     first_sheet_only = read_bool(ui, "first_sheet_only", source, default=False)
-    if "first_sheet_only" in ui and api_minor < 1:
+    if "first_sheet_only" in ui and api < (2, 1):
         raise ManifestError(
             "manifest_invalid",
             f"{source}: 'first_sheet_only' exige api_version = \"2.1\".",
@@ -323,7 +324,7 @@ def _ui(raw: Any, source: str, *, api_minor: int = 0) -> UiSpec:
             f"{source}: use first_sheet_only ou default_all_sheets, não os dois.",
         )
     note = optional_text(ui, "note", source, max_len=200)
-    icon = _icon(ui, source, api_minor=api_minor)
+    icon = _icon(ui, source, api=api)
 
     inputs_raw = ui.get("inputs", [])
     if not isinstance(inputs_raw, list):
@@ -368,11 +369,11 @@ def _ui(raw: Any, source: str, *, api_minor: int = 0) -> UiSpec:
     )
 
 
-def _icon(ui: dict[str, Any], source: str, *, api_minor: int) -> str:
+def _icon(ui: dict[str, Any], source: str, *, api: tuple[int, int]) -> str:
     """Lê ``[ui] icon``: nome Material em minúsculas, a partir da API 2.2."""
     if "icon" not in ui:
         return ""
-    if api_minor < 2:
+    if api < (2, 2):
         raise ManifestError(
             "manifest_invalid",
             f"{source}: 'icon' exige api_version = \"2.2\".",

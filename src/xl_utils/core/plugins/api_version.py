@@ -10,10 +10,12 @@ from typing import Any, Literal
 
 from xl_utils.core.plugins.errors import ManifestError
 
-API_VERSION = 2
-# Minor mais nova da major atual: campos opcionais novos sobem a minor (ADR 0035).
-API_MINOR = 3
-SUPPORTED_API_VERSIONS = frozenset({API_VERSION})
+API_VERSION = 3
+# Minor mais nova de cada major aceita: campos opcionais novos sobem a minor
+# (ADR 0035). A 2 segue ao lado da 3, que é a atual.
+MAX_MINOR = {2: 3, 3: 0}
+API_MINOR = MAX_MINOR[API_VERSION]
+SUPPORTED_API_VERSIONS = frozenset(MAX_MINOR)
 # Versões que já existiram e saíram: o motivo aparece na listagem e no check.
 RETIRED_API_VERSIONS = {
     1: "a API 1 foi aposentada; migre para a 2 (leitura por request.reader)",
@@ -29,7 +31,7 @@ def api_label(major: int, minor: int = 0) -> str:
 
 
 def read_api_version(raw: Any, source: str) -> tuple[int, int]:
-    """Lê ``2`` (inteiro, minor 0) ou ``"2.1"`` (texto MAJOR.MINOR)."""
+    """Lê ``3`` (inteiro, minor 0) ou ``"2.1"`` (texto MAJOR.MINOR)."""
     if type(raw) is int:
         return raw, 0
     if isinstance(raw, float):
@@ -43,7 +45,7 @@ def read_api_version(raw: Any, source: str) -> tuple[int, int]:
             return int(match[1]), int(match[2])
     raise ManifestError(
         "manifest_invalid",
-        f"{source}: 'api_version' deve ser inteiro (2) ou texto \"2.1\".",
+        f"{source}: 'api_version' deve ser inteiro (2 ou 3) ou texto \"2.1\".",
     )
 
 

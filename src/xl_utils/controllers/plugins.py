@@ -25,7 +25,8 @@ from xl_utils.shared.plugins.ui_bridge import (
 )
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 
-SCREENS_API_MINOR = 3
+# ``request.ui`` nasceu na 2.3 e segue na 3.
+SCREENS_API = (2, 3)
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,7 +121,7 @@ def _ui_for(
     plugin: InstalledPlugin, present: Present | None, token: CancelToken
 ) -> PluginUI:
     manifest = plugin.manifest
-    if manifest is None or manifest.api_minor < SCREENS_API_MINOR:
+    if manifest is None or (manifest.api_version, manifest.api_minor) < SCREENS_API:
         return UnavailableUI('o plugin precisa declarar api_version = "2.3"')
     if present is None:
         return UnavailableUI("esta execução não tem tela")

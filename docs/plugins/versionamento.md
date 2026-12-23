@@ -24,17 +24,18 @@ as duas e, com a confirmação do usuário, troca o código e mantém `data/`
 
 ## `api_version`
 
-A API 2 cobre:
+As APIs 2 e 3 cobrem:
 
 - os campos do `plugin.toml` e as regras de validação;
 - `PluginRequest` (com `reader`) e `PluginResult`;
 - o schema de `[ui]` e `[[options]]`;
 - o comportamento de instalação e descoberta.
 
-O host declara o conjunto suportado; esta versão aceita a major `2`, escrita
-como o inteiro `2` (lido como 2.0) ou como texto com a minor, até `"2.3"`. Um
-manifesto com outro valor é recusado com `unsupported_api`, sem tentativa de
-adaptação. A minor vai entre aspas: `2.1` sem aspas é recusado.
+O host declara o conjunto suportado. Esta versão aceita a major `3`, a atual
+(`api_version = 3`, sem aspas), e a `2`, escrita como o inteiro `2` (lido como
+2.0) ou como texto com a minor, até `"2.3"`. Um manifesto com outro valor é
+recusado com `unsupported_api`, sem tentativa de adaptação. A minor vai entre
+aspas: `2.1` sem aspas é recusado.
 
 | Versão | O que acrescenta |
 |---|---|
@@ -42,6 +43,7 @@ adaptação. A minor vai entre aspas: `2.1` sem aspas é recusado.
 | `"2.1"` | `[ui] first_sheet_only` |
 | `"2.2"` | `[ui] icon` (ícone do cartão no Início) |
 | `"2.3"` | `request.ui`: telas no meio da execução (ADRs 0042 e 0043) |
+| `3` | a mesma base da 2.3; a major em que as telas prontas saíram (ADR 0044) |
 
 A API 1 (sem `reader`) foi aposentada: o motivo aparece na área Plugins e no
 `check`.
@@ -84,7 +86,8 @@ declare `pip`, `requirements.txt` ou instalação em tempo de execução.
 
 | Situação | Resultado |
 |---|---|
-| Plugin API 2 em host API 2 | instala e carrega |
+| Plugin API 2 ou 3 em host API 3 | instala e carrega |
+| Plugin API 3 em host API 2 | recusa com `unsupported_api` |
 | Plugin API 1 em host API 2 | recusa com `unsupported_api` (API aposentada) |
 | Plugin API 2 em host API 1 | recusa com `unsupported_api` |
 | `min_app_version` maior que o app | recusa com `app_too_old` |

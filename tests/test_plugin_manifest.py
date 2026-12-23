@@ -83,9 +83,9 @@ def test_invalid_version_fails() -> None:
 
 def test_unsupported_api_fails() -> None:
     with pytest.raises(ManifestError) as error:
-        parse_manifest(manifest_with(**{"api_version = 2": "api_version = 3"}))
+        parse_manifest(manifest_with(**{"api_version = 2": "api_version = 4"}))
     assert error.value.code == "unsupported_api"
-    assert "aceito: [2]" in str(error.value)
+    assert "aceito: [2, 3]" in str(error.value)
 
 
 def test_retired_api_1_explains_the_migration() -> None:
@@ -279,7 +279,7 @@ def test_integer_api_2_keeps_minor_zero() -> None:
     ("value", "code"),
     [
         ('"2.4"', "unsupported_api"),
-        ('"3.0"', "unsupported_api"),
+        ('"3.1"', "unsupported_api"),
         ('"1.0"', "unsupported_api"),
         ("2.1", "manifest_invalid"),
         ('"2"', "manifest_invalid"),
@@ -290,6 +290,54 @@ def test_invalid_api_text_fails(value: str, code: str) -> None:
     with pytest.raises(ManifestError) as error:
         parse_manifest(manifest_with(**{"api_version = 2": f"api_version = {value}"}))
     assert error.value.code == code
+
+
+@pytest.mark.parametrize("value", ["3", '"3.0"'])
+def test_api_3_keeps_the_fields_of_api_2(value: str) -> None:
+    manifest = parse_manifest(
+        manifest_with(
+            **{
+                "api_version = 2": f"api_version = {value}",
+                "default_all_sheets = true": (
+                    'first_sheet_only = true\nicon = "table_chart"'
+                ),
+            }
+        )
+    )
+    assert (manifest.api_version, manifest.api_minor) == (3, 0)
+    assert manifest.api_label == "3"
+    assert manifest.ui.first_sheet_only is True
+    assert manifest.ui.icon == "table_chart"
+
+
+def test_api_2_manifest_with_slots_and_options_still_reads() -> None:
+    """Formato do Vínculo 1.2.0: 2.2, quatro entradas e quatro opções."""
+    slots = "".join(
+        f'[[ui.inputs]]\nkey = "{key}"\nlabel = "{key.upper()}"\nrequired = false\n'
+        for key in ("agenda", "processos", "financeiro", "clientes")
+    )
+    options = "".join(
+        f'[[options]]\nkey = "o{number}"\nlabel = "Opção {number}"\ntype = "bool"\n'
+        for number in range(4)
+    )
+    manifest = parse_manifest(
+        """[plugin]
+id = "francisn7.vinculos"
+name = "Verificar Vínculos"
+version = "1.2.0"
+api_version = "2.2"
+entrypoint = "main:run"
+description = "Confere vínculos."
+
+[ui]
+icon = "join_inner"
+
+"""
+        + slots
+        + options
+    )
+    assert (manifest.api_version, manifest.api_minor) == (2, 2)
+    assert len(manifest.ui.inputs) == len(manifest.options) == 4
 
 
 def test_first_sheet_only_needs_api_2_1() -> None:

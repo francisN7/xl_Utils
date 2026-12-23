@@ -224,7 +224,8 @@ partir do manifesto.
 
 ## Compatibilidade
 
-A API é versionada por `api_version` no manifesto. Esta versão aceita só a major
-`2` (até a minor `"2.3"`); a API 1 (sem `reader`) foi aposentada e aparece como inválida com o motivo
-(ADR 0028). Mudança de campo, de tipo, de semântica ou de schema de UI exige
-uma versão nova; veja [`versionamento.md`](versionamento.md).
+A API é versionada por `api_version` no manifesto. Esta versão aceita a major
+`3` (`api_version = 3`, a atual) e a `2` (até a minor `"2.3"`); a API 1 (sem
+`reader`) foi aposentada e aparece como inválida com o motivo (ADR 0028).
+Mudança de campo, de tipo, de semântica ou de schema de UI exige uma versão
+nova; veja [`versionamento.md`](versionamento.md).
