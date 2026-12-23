@@ -326,7 +326,7 @@ class PluginGroups:
             arrow=ft.IconButton(
                 ft.Icons.EXPAND_MORE, on_click=lambda _e: self.toggle(group)
             ),
-            count=ft.Text("", size=theme.FONT_SM, color=theme.palette.MUTED),
+            count=ft.Text("", size=theme.FONT_SM, color=theme.palette.SUBTLE_TEXT),
             check=ft.Checkbox(
                 label="Mesclar",
                 semantics_label=f"Mesclar grupo {name}",
@@ -376,6 +376,10 @@ class PluginGroups:
         card.count.value = f"{number(kept)} {'linha' if kept == 1 else 'linhas'}"
         card.check.value = self.state.merges(group)
         card.check.disabled = not self.state.can_merge(group)
+        # A caixa travada é quase igual à desmarcada: o rótulo também apaga.
+        card.check.label_style = (
+            ft.TextStyle(color=theme.palette.MUTED) if card.check.disabled else None
+        )
         left = "Sobrou 1 linha" if kept else "Nenhuma linha sobrou"
         card.warning.value = f"⚠ {left}: nada a mesclar"
         card.warning.visible = not self.state.can_merge(group)
@@ -406,7 +410,7 @@ class PluginGroups:
                     column.label,
                     size=theme.FONT_XS,
                     weight=ft.FontWeight.BOLD,
-                    color=theme.palette.MUTED,
+                    color=theme.palette.SUBTLE_TEXT,
                 ),
                 expand=minimum(column),
             )
@@ -431,7 +435,7 @@ class PluginGroups:
                         ft.Text(
                             column.label,
                             size=theme.FONT_XS,
-                            color=theme.palette.MUTED,
+                            color=theme.palette.SUBTLE_TEXT,
                         ),
                         width=_LABEL_WIDTH,
                     ),
@@ -453,7 +457,7 @@ class PluginGroups:
         value = self._screen.groups[group].rows[row][column.key]
         cell = read_only(value, column, wrap=True)
         if self.state.is_removed(group, row) and isinstance(cell, ft.Text):
-            cell.color = theme.palette.MUTED
+            cell.color = theme.palette.SUBTLE_TEXT
             cell.style = ft.TextStyle(decoration=ft.TextDecoration.LINE_THROUGH)
         return cell
 
