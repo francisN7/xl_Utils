@@ -18,7 +18,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S45c | Revisão em tabela para plugins (busca, filtros, lote, 50 por página) e `pending` no contrato | Testes da regra e da tela; 5 mil linhas no `--web`; galeria aprovada pelo dono (ADR 0043) | [x] |
 | S45d | Atualizar plugin no app pelo “Instalar plugin”, com comparação e bloqueio do plugin em uso | Testes da comparação, do diálogo e do fluxo; conferência no `--web` | [x] |
 | S46 | Confirmação de grupos e plugin de exemplo com as três telas | Testes da regra, da tela e do exemplo (cancela em cada tela); 5 mil linhas no `--web`; galeria aprovada pelo dono (ADR 0043) | [x] |
-| S47 | Contrato e docs alinhados com o xl_U-Plugins, já com a 2.3 | — | [ ] |
+| S47 | Contrato de plugins igual ao código (abas, chips, divergências, “Onde o código garante”) e docs do xl_U-Plugins alinhadas, sem commit lá | Testes das duas ordens de anexar e da versão da API na doc; auditoria do contrato; check de docs nos dois | [x] |
 | S48 | Página Plugins (versão da API, link, plugin repetido) | — | [ ] |
 | S49 | Lançamento de nova versão (release do ciclo 0013; libera o andamento dos plugins novos) | — | [ ] |
 
@@ -33,39 +33,8 @@ O que falta para o objetivo do ciclo 0013.
 
 | # | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|---|
-| 1 | Sessão conjunta xl_Utils + xl_U-Plugins para alinhar o contrato de plugins e deixar as docs dos dois repositórios em conformidade com o código ([detalhes](#contrato-de-plugins-sessão-conjunta)) (pedido do dono, 2026-12-15, visto na S06 do xl_U-Plugins) → S47 | alto | médio | — |
-| 2 | Página Plugins mostra a versão atual da API de plugins e um link para a orientação de como criar plugins (pedido do dono, 2026-12-11; é mudança visual, pede galeria) → S48 | médio | baixo | — |
-| 3 | Instalar plugin repetido mostra o código cru (desde a S45d, só quando o instalado está ilegível): “Não foi possível instalar: plugin_duplicate: Já existe…” (`ui/pages/plugins.py`, `_install_async`/`_fail`; visto na S41f) → S48 | baixo | baixo | — |
-
-#### Contrato de plugins: sessão conjunta
-
-Visto na S06 do xl_U-Plugins (2026-12-15): o contrato ficou confuso entre a doc
-e o código. O dono abre a sessão aqui e ela também mexe nas docs de lá. Ponto de
-partida, com o que já foi conferido no código:
-
-- **Marcação inicial das abas:** `docs/plugins/ui-e-opcoes.md:65-66` diz que, sem
-  `default_all_sheets`, um arquivo marca todas e dois ou mais marcam a primeira
-  de cada. O código (`ui/state.py:52,93-97`, `core/tools/sheets.py:38-57`)
-  também guarda as abas já marcadas de um arquivo que continua na lista
-  (`kept_sheets`), então o resultado depende da ordem de anexar. Anexar a AGENDA
-  antes do PROCESSOS abriu com todas as abas marcadas no app 0.5.0. Documentar a
-  regra real (ou mudar o código) e conferir a ordem inversa, que não foi testada.
-- **ADR 0035, Contexto:** diz que um plugin como o Vínculo lê sempre a primeira
-  aba. O plugin e a ferramenta antiga (`4be82ef`) leem todas as abas e acham a
-  aba pelo cabeçalho. Registrar a correção sem reescrever o histórico.
-- **Chips × leitura do livro inteiro:** com `all_sheets=True` os chips não mudam
-  a leitura, e `first_sheet_only` esconde as outras abas da saída
-  (`reader.py:69-71`, `tool_layout.py:173`). Decidir se falta uma opção para
-  esconder os chips, ou se basta documentar o efeito. O `vinculos` 1.2.0 usa os
-  chips na busca e mantém todas as abas na saída.
-- **Fonte única do contrato:** `docs/plugins/` daqui é a fonte; o xl_U-Plugins
-  só linka. Conferir, nos dois repositórios, `api_version` (`2`, `"2.1"`,
-  `"2.2"`), `min_app_version`, o `reader` (`read(path)` × `all_sheets`), o
-  `request.sheets` e o guia `docs/guide/criar-plugin.md` de lá, e corrigir o que
-  divergir do código.
-- **Aceite sugerido:** cada afirmação do contrato com um teste ou uma linha de
-  código citada; `xl_U-Plugins/docs/plugins/vinculos.md` e o guia sem
-  contradição com `docs/plugins/` daqui.
+| 1 | Página Plugins mostra a versão atual da API de plugins e um link para a orientação de como criar plugins (pedido do dono, 2026-12-11; é mudança visual, pede galeria) → S48 | médio | baixo | — |
+| 2 | Instalar plugin repetido mostra o código cru (desde a S45d, só quando o instalado está ilegível): “Não foi possível instalar: plugin_duplicate: Já existe…” (`ui/pages/plugins.py`, `_install_async`/`_fail`; visto na S41f) → S48 | baixo | baixo | — |
 
 ### Sem ordem definida
 
