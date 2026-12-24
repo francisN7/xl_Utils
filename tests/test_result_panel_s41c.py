@@ -7,6 +7,8 @@ import dataclasses
 import threading
 from pathlib import Path
 
+import flet as ft
+
 from xl_utils.ui import theme
 from xl_utils.ui.components import result_log as log_module
 from xl_utils.ui.components.result_panel import ResultPanel
@@ -130,3 +132,20 @@ def test_running_and_info_hide_the_previous_output(tmp_path: Path) -> None:
     panel.set_info("Lendo as abas...")
     assert not panel.actions.path.visible
     assert not panel.actions._open_button.visible
+
+
+def test_status_icon_follows_the_state() -> None:
+    """S50: o ícone e a cor acompanham o estado do painel."""
+    panel = ResultPanel()
+    icon = panel.header._icon
+    seen = [(icon.icon, icon.color)]
+
+    panel.set_running("Executando...")
+    seen.append((icon.icon, icon.color))
+    panel.set_success(Path("saida.xlsx"), {}, "Salvo com sucesso")
+    seen.append((icon.icon, icon.color))
+    panel.set_error("Falhou")
+    seen.append((icon.icon, icon.color))
+
+    assert len({name for name, _ in seen}) == 4
+    assert seen[2] == (ft.Icons.CHECK_CIRCLE, theme.palette.GREEN)

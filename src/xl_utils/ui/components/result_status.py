@@ -58,7 +58,7 @@ class StatusHeader:
         self, icon: ft.IconData, color: str, message: str, detail: str = ""
     ) -> None:
         """Troca ícone, cor, status e detalhe de uma vez."""
-        self._icon.name = icon  # pyright: ignore[reportAttributeAccessIssue]  # bug do ícone (backlog)
+        self._icon.icon = icon
         self._icon.color = color
         self._status.value = message
         self._detail.value = detail

@@ -15,6 +15,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S49a | API 3 ao lado da 2 (`065bca5`), três telas prontas fora, área livre larga e aviso de plugin antigo (`a2ac347`); spike e galeria da página do plugin (ADR 0044) | Vínculo 1.2.0: 75 testes dele e a página no app; Deduplicar 1.1.0 mostra o aviso; área livre estreita e larga no `--web`; 1166 testes verdes | [x] |
 | S49b | `[ui] page` no manifesto e no loader (`3c5d6e3`), `PluginPage` e opções lidas no loop (`54c5a35`), exemplo “Modelo de página” e testes (`2fe5fea`), docs e 0.6.1 sem release | Exemplo e página com erro no `--web`, dois temas, 1280 e 980 px: anexa, executa, prévia e salva; Cancelar não deu tempo de ver e o Sobre não foi aberto; 1192 testes verdes | [x] |
 | S50 | Tema claro salvo abre sem cores misturadas, a troca repinta a página Plugins e o ícone de status acompanha o estado | — | [ ] |
+| S51 | Estrutura do repositório e as três skills de sessão conferidas entre si: documentos no padrão e protocolos de edição e estado seguidos | — | [ ] |
 
 ## Backlog
 
@@ -48,6 +49,7 @@ lista; o dono a ajusta. Item que vira sessão é anotado com `→ SNN`.
 | 18 | **[acabamento]** Diálogo “Voltar para uma versão mais antiga?” não diz o nome do plugin (texto aprovado no ADR 0043; visto na S45d) | baixo | baixo | dono (texto) |
 | 19 | **[erros de tela]** Página de plugin com erro: o selo do topo segue “Pronto” junto do aviso de falha (visto na S49b) | baixo | baixo | — |
 | 20 | **[erros de tela]** Exceção em `on_click`/`on_change` de controle do plugin escapa do isolamento da página e cai no tratamento do Flet, que pode mostrar a mensagem (revisão da S49b, só lendo o código; documentado em `plugins/ui-e-opcoes.md`) | médio | médio | — |
+| 21 | **[release]** Publicar a `v0.7.0`; é a última sessão do ciclo, depois de todos os outros itens (pedido do dono, 2026-12-24) | alto | médio | itens 1–20 |
 
 ### Sem ordem definida
 
