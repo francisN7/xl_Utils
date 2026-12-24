@@ -69,7 +69,9 @@ class PluginsPage:
         on_change: Callable[[ScanResult], None] | None = None,
         backups_root: Path | None = None,
         opener: Callable[[str], bool] = open_url,
+        before_draw: Callable[[], None] | None = None,
     ) -> None:
+        self._before_draw = before_draw
         self._loader = loader or PluginLoader()
         self._drive = drive
         self._root = root
@@ -279,6 +281,8 @@ class PluginsPage:
         )
 
     def _render_list(self) -> None:
+        if self._before_draw is not None:
+            self._before_draw()
         cards: list[ft.Control] = [
             self._plugin_card(plugin) for plugin in self._scan.valid
         ]

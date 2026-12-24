@@ -51,7 +51,7 @@ exigir.
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
 | saber **por que** algo é assim | [`adr/`](adr/) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S50-tema-e-status.md`](sessions/S50-tema-e-status.md) |
+| ler a spec da próxima sessão | [`sessions/S51-padrao-das-skills.md`](sessions/S51-padrao-das-skills.md) |
 | ver a medição da reconstrução de tabela (spike S42b) | [`reference/spike-s42b-tabela.md`](reference/spike-s42b-tabela.md) |
 
 ## Por seção (atalho)

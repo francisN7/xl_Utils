@@ -1,13 +1,18 @@
+import contextlib
 import dataclasses
 from types import SimpleNamespace
 
 import flet as ft
 import pytest
+from plugin_helpers import installed_plugin
 
 from xl_utils import app
 from xl_utils.shared import settings
+from xl_utils.shared.plugins.install import plugins_root
 from xl_utils.ui import theme
 from xl_utils.ui.components.sidebar import COMPACT_WIDTH, WIDE_WIDTH, Sidebar
+from xl_utils.ui.pages import PAGES
+from xl_utils.ui.pages.plugins import PluginsPage
 
 
 def _luminance(color: str) -> float:
@@ -186,6 +191,31 @@ def _find(control: object, kind: type) -> object | None:
     return None
 
 
+def _colors(value: object, seen: set[int], is_color: bool = False) -> set[str]:
+    """Todas as cores da árvore, inclusive as de borda e estilo."""
+    if isinstance(value, str):
+        return {value.upper()} if is_color and value.startswith("#") else set()
+    if isinstance(value, (list, tuple)):
+        return set().union(*(_colors(item, seen, is_color) for item in value))
+    if not isinstance(value, theme._NODE_TYPES) or id(value) in seen:
+        return set()
+    seen.add(id(value))
+    found: set[str] = set()
+    for name in getattr(type(value), "__dataclass_fields__", {}):
+        if name.startswith("_") or name in theme._SKIP_FIELDS:
+            continue
+        child = getattr(value, name, None)
+        found |= _colors(child, seen, name in theme._COLOR_FIELDS)
+    return found
+
+
+def _only(palette: theme.Palette) -> set[str]:
+    """Cores que só existem em ``palette``."""
+    other = theme.LIGHT if palette is theme.DARK else theme.DARK
+    values = {value.upper() for value in dataclasses.asdict(palette).values()}
+    return values - {value.upper() for value in dataclasses.asdict(other).values()}
+
+
 class _FakeWindow(SimpleNamespace):
     width = 0
     height = 0
@@ -341,3 +371,103 @@ def test_main_moves_the_content_below_the_top_menu_when_narrow(
     assert content.padding.top == theme.TOP_BAR_HEIGHT
     assert menu_overlay.content is menu
     assert _header_padding(page) == 0
+
+
+def test_each_session_draws_with_its_own_palette(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """S50: tema trocado em outra aba não vaza para as telas montadas depois."""
+    installed_plugin(plugins_root())
+    monkeypatch.setattr(settings, "load_theme", lambda: "light")
+    monkeypatch.setattr(ft.Container, "update", lambda _self: None)
+
+    page = _FakePage()
+    app.main(page)
+    shell = page.added[0]
+    sidebar_control, body = shell.controls
+
+    for label in ("Recortar Planilha", "Plugins", "Início"):
+        theme.apply("dark")  # o que a outra aba faz no processo
+        item = _sidebar_item(sidebar_control, label)
+        item.on_click(None)
+
+        found = _colors(sidebar_control, set()) | _colors(body, set())
+        assert not found & _only(theme.DARK), label
+        assert found & _only(theme.LIGHT), label
+
+
+def _sidebar_item(control: object, label: str) -> ft.Container:
+    """Item clicável da barra com o rótulo dado."""
+    row = getattr(control, "content", None)
+    clickable = getattr(control, "on_click", None) is not None
+    if clickable and any(
+        isinstance(child, ft.Text) and child.value == label
+        for child in getattr(row, "controls", [])
+    ):
+        assert isinstance(control, ft.Container)
+        return control
+    for child in [row, *(getattr(control, "controls", None) or [])]:
+        if child is not None:
+            with contextlib.suppress(LookupError):
+                return _sidebar_item(child, label)
+    raise LookupError(label)
+
+
+def test_light_start_and_theme_switch_leave_no_old_color(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """S50: abrir no claro e trocar o tema não mistura paletas em página alguma."""
+    installed_plugin(plugins_root())
+    monkeypatch.setattr(settings, "load_theme", lambda: "light")
+    monkeypatch.setattr(settings, "save_theme", lambda _mode: None)
+    monkeypatch.setattr(ft.Container, "update", lambda _self: None)
+
+    page = _FakePage()
+    app.main(page)
+    sidebar_control, body = page.added[0].controls
+    button = _find(sidebar_control, ft.TextButton)
+    assert isinstance(button, ft.TextButton)
+    labels = ("Início", *(tool.label for tool in PAGES))
+
+    for current, old in ((theme.LIGHT, theme.DARK), (theme.DARK, theme.LIGHT)):
+        for label in labels:
+            _sidebar_item(sidebar_control, label).on_click(None)
+            found = _colors(sidebar_control, set()) | _colors(body, set())
+            assert not found & _only(old), label
+            assert found & _only(current), label
+        button.on_click(None)
+
+
+def test_redraws_outside_navigation_use_the_session_palette(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """S50: plugin aberto, clicado de novo e lista relida não herdam outra aba."""
+    plugin = installed_plugin(plugins_root())
+    pages: list[PluginsPage] = []
+    original = PluginsPage.__init__
+
+    def keep(self: PluginsPage, **kwargs: object) -> None:
+        original(self, **kwargs)  # type: ignore[arg-type]
+        pages.append(self)
+
+    monkeypatch.setattr(PluginsPage, "__init__", keep)
+    monkeypatch.setattr(settings, "load_theme", lambda: "light")
+    monkeypatch.setattr(ft.Container, "update", lambda _self: None)
+
+    page = _FakePage()
+    app.main(page)
+    sidebar_control, body = page.added[0].controls
+
+    def assert_light(step: str) -> None:
+        found = _colors(sidebar_control, set()) | _colors(body, set())
+        assert not found & _only(theme.DARK), step
+
+    for step in ("abrir o plugin", "clicar de novo"):
+        theme.apply("dark")
+        _sidebar_item(sidebar_control, plugin.name).on_click(None)
+        assert_light(step)
+
+    _sidebar_item(sidebar_control, "Plugins").on_click(None)
+    theme.apply("dark")
+    pages[0].read()
+    assert_light("reler a lista")

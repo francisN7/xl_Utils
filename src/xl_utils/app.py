@@ -60,6 +60,13 @@ def main(page: ft.Page) -> None:
     current = HOME_ID
     plugin_origin = HOME_ID
 
+    def use_theme() -> None:
+        """Volta a paleta para a desta sessão antes de desenhar.
+
+        A paleta é do processo: no ``--web``, outra aba pode tê-la trocado.
+        """
+        theme.apply(mode)
+
     def set_visible(view: ft.Control | None) -> None:
         """Só a página de plugin à vista monta a pergunta e o próprio corpo."""
         for item in plugins.tool_views():
@@ -80,6 +87,10 @@ def main(page: ft.Page) -> None:
             then()
             return
 
+        def stay() -> None:
+            use_theme()
+            sidebar.select(current)
+
         def cancel_and_go() -> None:
             questions.cancel()
             then()
@@ -91,11 +102,12 @@ def main(page: ft.Page) -> None:
             leave="Sair e cancelar",
             on_leave=cancel_and_go,
             # O clique na barra já tinha trocado o destaque: devolve.
-            on_stay=lambda: sidebar.select(current),
+            on_stay=stay,
         )
 
     def show(page_id: str) -> None:
         nonlocal current
+        use_theme()
         current = page_id
         if page_id == HOME_ID:
             content.content = home.control
@@ -110,12 +122,16 @@ def main(page: ft.Page) -> None:
 
     def open_tool(tool_id: str) -> None:
         def go() -> None:
+            use_theme()
             sidebar.select(tool_id)
             show(tool_id)
 
         leave(go)
 
     def handle_select(page_id: str) -> None:
+        use_theme()
+        # A barra se pintou no clique, antes desta linha: pinta de novo.
+        sidebar.select(page_id)
         if page_id.startswith(PLUGIN_PREFIX):
             # Clicar no plugin já aberto não confirma nem recarrega.
             if page_id != current:
@@ -129,6 +145,7 @@ def main(page: ft.Page) -> None:
             return
 
         def go() -> None:
+            use_theme()
             sidebar.select(page_id)
             show(page_id)
 
@@ -136,6 +153,7 @@ def main(page: ft.Page) -> None:
 
     def open_plugin(plugin_id: str, origin: str) -> None:
         nonlocal current, plugin_origin
+        use_theme()
         view = plugins.tool_page(plugin_id)
         if view is None:
             return
@@ -155,6 +173,7 @@ def main(page: ft.Page) -> None:
         open_tool(plugin_origin)
 
     def plugins_changed(scan: ScanResult) -> None:
+        use_theme()
         home.set_plugins(scan.valid)
         sidebar.set_plugins(scan.valid)
         if current == HOME_ID:
@@ -207,6 +226,7 @@ def main(page: ft.Page) -> None:
         on_open=lambda plugin_id: open_plugin(plugin_id, plugins_page.id),
         on_back=plugin_back,
         on_change=plugins_changed,
+        before_draw=use_theme,
     )
     pages[plugins_page.id] = plugins.control
     home.set_plugins(plugins.scan.valid)

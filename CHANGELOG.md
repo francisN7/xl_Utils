@@ -4,6 +4,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Uma entrada por **versão**; o detalhe por sessão está no roadmap numerado e as
 decisões nos ADRs.
 
+## Não lançado
+
+### Fixed
+
+- O **ícone do status** do resultado muda junto com o estado (antes ficava
+  sempre o “i”).
+- No modo navegador (`--web`), trocar o tema numa aba não mistura mais as cores
+  ao navegar em outra.
+
 ## v0.6.1 — 2026-12-23 (sem release)
 
 ### Added

@@ -4,10 +4,10 @@
 
 ## Sessão
 
-- **Última concluída:** S49b — o plugin desenha a própria página, app 0.6.1 sem release (ADR 0044); a release publicada segue a 0.6.0
-- **Próxima:** S50 — tema claro e ícone de status (`docs/sessions/S50-tema-e-status.md`)
+- **Última concluída:** S50 — ícone de status e tema por aba no `--web`
+- **Próxima:** S51 — repositório no padrão das skills (`docs/sessions/S51-padrao-das-skills.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `8bbc9a7` — S49a: encerramento (último antes da S49b)
+- **Retorno:** `7f49524` — docs: backlog do ciclo 0014 em duas partes (último antes da S50)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47). **Em aberto:** nenhuma.
 
 ## Pronto
@@ -17,8 +17,9 @@
 
 ## Próximo passo
 
-- Executar a S50.
-- Dono: push da S49b e do encerramento da S49 (a tag `v0.6.0` já está no GitHub).
+- Executar a S51. A publicação da 0.7.0 é o item 21 do ciclo, o último.
+- Dono: olhar a troca de tema numa janela visível (os títulos demoraram a mudar de cor na conferência).
+- Dono: push dos commits desde a S49b (a tag `v0.6.0` já está no GitHub).
 - Dono: alerta do Pillow no GitHub (dispensar ou deixar aberto).
 - Dono: commitar no `xl_U-Plugins` o que a S47 editou lá (guia e `vinculos.md`).
 - Dono: regras de design 1.4 sem commit em `~/Apps/Rules` e sem levar aos outros projetos.
