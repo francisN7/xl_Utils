@@ -7,6 +7,13 @@ Status: `[ ]` pendente · `[~]` em andamento · `[x]` concluída.
 - **Ciclo** agrupa sessões com o mesmo tema e termina numa página numerada.
 - **Sessão** é uma entrega vertical + testes + docs + commit. Só nasce quando o
   ciclo é escolhido; a spec é escrita no fim da anterior.
+- **Backlog** tem duas partes: **Do ciclo, em ordem** (o que falta para o
+  objetivo; cada item vira uma ou mais sessões na sua vez) e **Sem ordem
+  definida** (ideias que só viram sessão depois que o dono as levar para o
+  ciclo). Parte vazia fica com o título e “Nenhum item”.
+- **Fechar o ciclo** exige todas as sessões em `[x]` e todos os itens de **Do
+  ciclo, em ordem** concluídos ou retirados pelo dono. O ciclo novo já nasce
+  com os itens dele nessa parte, escolhidos pelo dono.
 - **Ordem** é definida pelo dono. Sem prioridade declarada, o agente pergunta.
 - **Passado** mora aqui mesmo: ciclo fechado vira `NNNN-titulo.md`, ao lado do
   `main.md`.
@@ -43,12 +50,12 @@ Status: `[ ]` pendente · `[~]` em andamento · `[x]` concluída.
 2. Fora de escopo explícito.
 3. Tarefas numeradas.
 4. Critérios de aceite verificáveis.
-5. Orçamento de contexto (arquivos e limite de linhas).
+5. Orçamento de contexto (arquivos de partida e estimativa de linhas; não é teto).
 6. Riscos e como detectar cedo.
 
 ## Definition of Done
 
-- lint, testes e docs verdes;
+- lint, tipos, testes e docs verdes;
 - funciona no ambiente alvo;
 - docs, `CURRENT.md`, roadmap e `CHANGELOG.md` atualizados;
 - entrega e aceite na linha da sessão em `main.md` e spec fora do working tree;

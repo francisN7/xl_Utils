@@ -1,5 +1,9 @@
 # SNN — Título da sessão
 
+**Porte:** P | M | G (P: até 3 arquivos de código, sem refatoração, contrato público,
+esquema de dados nem dependência nova, e caminho já claro; M: o resto que cabe numa
+conversa; G: dividir em fragmentos)
+
 **Design:** sem interface | aplica o aprovado | precisa de galeria (tela, ferramenta ou fluxo novo, mesmo reaproveitando layout, ou mudança visual: o código da tela espera a aprovação do dono)
 
 ## Objetivo

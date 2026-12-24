@@ -1,6 +1,7 @@
 # Mapa da documentação
 
-Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro**.
+Este arquivo é o índice. Comece pela **seção** necessária e amplie se a tarefa
+exigir.
 
 > **Orçamento por sessão (ponto de partida, não teto):** `AGENTS.md` (≤100
 > linhas) + `docs/state/CURRENT.md` (≤60) + a spec da sessão (≤90). Tudo além
@@ -36,6 +37,7 @@ Este arquivo é o índice. A regra é **abrir a seção, não o arquivo inteiro*
 | gerar e publicar o instalador | [`guide/release-windows.md`](guide/release-windows.md) |
 | gerar e publicar o AppImage Linux | [`guide/release-linux.md`](guide/release-linux.md) |
 | testar | [`guide/testing.md`](guide/testing.md) |
+| evitar erros já vistos no projeto | [`guide/armadilhas.md`](guide/armadilhas.md) |
 | entender como o código é organizado | [`reference/architecture.md`](reference/architecture.md) |
 | ler o código em ordem guiada | [`guide/code-tour.md`](guide/code-tour.md) |
 | entender a UI e o tema | [`reference/ui.md`](reference/ui.md) |

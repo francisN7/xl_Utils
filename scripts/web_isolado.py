@@ -95,6 +95,8 @@ def main() -> None:
     folder.mkdir(parents=True, exist_ok=True)
     # Antes de importar o app: a pasta de dados passa a ser a do perfil isolado.
     os.environ["LOCALAPPDATA"] = str(folder / "profile")
+    # O Flet abriria também o navegador padrão; aqui só o endereço é usado.
+    os.environ.setdefault("FLET_FORCE_WEB_SERVER", "true")
 
     _fake_pickers(folder / "picks.txt")
     _log_plugin_questions()

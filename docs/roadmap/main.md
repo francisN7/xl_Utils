@@ -21,6 +21,34 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 Valor, custo e pré-requisito são estimativa do agente; o dono ajusta se
 discordar.
 
+### Do ciclo, em ordem
+
+O que falta para o objetivo do ciclo. A ordem é a que os itens já tinham na
+lista; o dono a ajusta. Item que vira sessão é anotado com `→ SNN`.
+
+| # | Item | Valor | Custo | Pré-requisito |
+|---|---|---|---|---|
+| 1 | **[erros de tela]** App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`); na S48 a página Plugins também ficou com cores do tema anterior logo após a troca (título, nomes e botões; não confirmei se é anterior à S48) → S50 | alto | baixo | — |
+| 2 | **[erros de tela]** Ícone do status do painel de resultado nunca muda (fica o “i” cinza): `StatusHeader.show` grava em `Icon.name`, mas no Flet 1.x o campo é `icon` (visto pelo pyright na S41h, `ui/components/result_status.py`); corrigir com teste que veja o ícone trocar → S50 | médio | baixo | — |
+| 3 | **[erros de tela]** Início rolado: o botão “Entrar com Google” fica sem fundo por cima dos cartões e o texto embaralha (visto na S42f, 800 a 1024 px, dois temas) | médio | baixo | — |
+| 4 | **[erros de tela]** Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) | baixo | baixo | — |
+| 5 | **[erros de tela]** Converter PDF para XLSX com imagem corrompida: o aviso traz trecho em inglês (“cannot identify image file”) e o caminho completo (visto na S42f) | baixo | baixo | — |
+| 6 | **[erros de tela]** Seletor de arquivos do Converter PDF para XLSX no desktop tem o título “Selecione a planilha” (visto na S42f, AppImage) | baixo | baixo | — |
+| 7 | **[erros de tela]** Opção `int` de plugin com `min` negativo não pode ser digitada: a página filtra o `-` (`ui/pages/plugin_tool.py`, `NumbersOnlyInputFilter`), mas o formulário de `request.ui` aceita (achado na auditoria da S47, só lendo o código) | baixo | baixo | — |
+| 8 | **[erros de tela]** Trocar arquivo antes de acabar a leitura das abas pode perder as marcas do que continua na lista (`ToolState.select_files`; visto só lendo o código na S47: reproduzir antes) | baixo | baixo | — |
+| 9 | **[erros de tela]** Ferramenta que lê PDF/imagem: depois de remover o arquivo, a área de escolha diz “selecionar as planilhas”, e o seletor “Abas” aparece só com a pseudo-aba (visto na S42d) | baixo | baixo | — |
+| 10 | **[erros de tela]** Plugin com mais de uma tela pisca ao “Continuar”: o app fecha a tela na hora (`ui/components/plugin_questions.py`, `_send` → `dismiss`) e a página, com a seleção de arquivos, aparece até o plugin pedir a próxima; manter a tela, parada, até a próxima pergunta ou o fim da execução (visto pelo dono no Deduplicar 1.2.0, 2026-12-24; o que mostrar na espera é visual) | médio | baixo | — |
+| 11 | **[acabamento]** Alinhar detalhes visuais finos. Exemplo visto pelo dono (2026-12-07): o círculo de hover do botão de configurações (engrenagem do menu do topo, `ui/components/top_menu.py`) não fica centrado no ícone. Na sessão, varrer os outros botões de ícone atrás do mesmo tipo de desalinhamento | baixo | baixo | — |
+| 12 | **[acabamento]** Contraste fraco do texto secundário (id · versão, caminho, ajuda do cabeçalho) no tema Dracula nos cartões de Plugins; medido só a olho (visto na S41f) | baixo | baixo | — |
+| 13 | **[acabamento]** Layout de página em janela < 600 px: colunas das ferramentas (Entrada/Opções × Resultado) empilhadas e cabeçalho de Plugins com os botões abaixo do título (visto na S38, `--web` a 375 px: texto quebra letra a letra) | baixo | médio | S38 |
+| 14 | **[acabamento]** Cabeçalho de Plugins a 800 px: o texto de apoio fica numa coluna de ~130 px e quebra em 9 linhas (visto na S41f; entra junto do item de janela < 600 px acima) | baixo | baixo | — |
+| 15 | **[acabamento]** Atualizar um plugin instalado mas ilegível (ex.: feito para a API 1): hoje o pacote novo é recusado e é preciso apagar a pasta à mão; falta desenho do caso (dono, 2026-12-22, na S45d) | baixo | médio | galeria |
+| 16 | **[erros de tela]** Página Plugins a 600×700 (`--web`): o cabeçalho quebra uma letra por linha e “Instalar plugin” e os cartões somem; a 1211 px a descrição já fica em coluna estreita (`ui/pages/plugins.py`, `_build_list`; visto na S45d) | médio | baixo | — |
+| 17 | **[erros de tela]** Plugin executando: o selo do topo segue “Pronto” enquanto o resultado diz “Executando…” (visto na S45d) | baixo | baixo | — |
+| 18 | **[acabamento]** Diálogo “Voltar para uma versão mais antiga?” não diz o nome do plugin (texto aprovado no ADR 0043; visto na S45d) | baixo | baixo | dono (texto) |
+| 19 | **[erros de tela]** Página de plugin com erro: o selo do topo segue “Pronto” junto do aviso de falha (visto na S49b) | baixo | baixo | — |
+| 20 | **[erros de tela]** Exceção em `on_click`/`on_change` de controle do plugin escapa do isolamento da página e cai no tratamento do Flet, que pode mostrar a mensagem (revisão da S49b, só lendo o código; documentado em `plugins/ui-e-opcoes.md`) | médio | médio | — |
+
 ### Sem ordem definida
 
 O rótulo no começo do item é o ciclo previsto; a ordem dos ciclos foi aprovada
@@ -28,19 +56,6 @@ pelo dono em 2026-12-22.
 
 | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|
-| **[0014, erros de tela]** App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`); na S48 a página Plugins também ficou com cores do tema anterior logo após a troca (título, nomes e botões; não confirmei se é anterior à S48) → S50 | alto | baixo | — |
-| **[0014, erros de tela]** Ícone do status do painel de resultado nunca muda (fica o “i” cinza): `StatusHeader.show` grava em `Icon.name`, mas no Flet 1.x o campo é `icon` (visto pelo pyright na S41h, `ui/components/result_status.py`); corrigir com teste que veja o ícone trocar → S50 | médio | baixo | — |
-| **[0014, erros de tela]** Início rolado: o botão “Entrar com Google” fica sem fundo por cima dos cartões e o texto embaralha (visto na S42f, 800 a 1024 px, dois temas) | médio | baixo | — |
-| **[0014, erros de tela]** Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) | baixo | baixo | — |
-| **[0014, erros de tela]** Converter PDF para XLSX com imagem corrompida: o aviso traz trecho em inglês (“cannot identify image file”) e o caminho completo (visto na S42f) | baixo | baixo | — |
-| **[0014, erros de tela]** Seletor de arquivos do Converter PDF para XLSX no desktop tem o título “Selecione a planilha” (visto na S42f, AppImage) | baixo | baixo | — |
-| **[0014, erros de tela]** Opção `int` de plugin com `min` negativo não pode ser digitada: a página filtra o `-` (`ui/pages/plugin_tool.py`, `NumbersOnlyInputFilter`), mas o formulário de `request.ui` aceita (achado na auditoria da S47, só lendo o código) | baixo | baixo | — |
-| **[0014, erros de tela]** Trocar arquivo antes de acabar a leitura das abas pode perder as marcas do que continua na lista (`ToolState.select_files`; visto só lendo o código na S47: reproduzir antes) | baixo | baixo | — |
-| **[0014, erros de tela]** Ferramenta que lê PDF/imagem: depois de remover o arquivo, a área de escolha diz “selecionar as planilhas”, e o seletor “Abas” aparece só com a pseudo-aba (visto na S42d) | baixo | baixo | — |
-| **[0014, acabamento]** Alinhar detalhes visuais finos. Exemplo visto pelo dono (2026-12-07): o círculo de hover do botão de configurações (engrenagem do menu do topo, `ui/components/top_menu.py`) não fica centrado no ícone. Na sessão, varrer os outros botões de ícone atrás do mesmo tipo de desalinhamento | baixo | baixo | — |
-| **[0014, acabamento]** Contraste fraco do texto secundário (id · versão, caminho, ajuda do cabeçalho) no tema Dracula nos cartões de Plugins; medido só a olho (visto na S41f) | baixo | baixo | — |
-| **[0014, acabamento]** Layout de página em janela < 600 px: colunas das ferramentas (Entrada/Opções × Resultado) empilhadas e cabeçalho de Plugins com os botões abaixo do título (visto na S38, `--web` a 375 px: texto quebra letra a letra) | baixo | médio | S38 |
-| **[0014, acabamento]** Cabeçalho de Plugins a 800 px: o texto de apoio fica numa coluna de ~130 px e quebra em 9 linhas (visto na S41f; entra junto do item de janela < 600 px acima) | baixo | baixo | — |
 | **[0015, cara nova: pede galeria]** Páginas de retorno no navegador (login, “ok” e as demais) com a mesma identidade visual do app (pedido do dono, 2026-12-11; é mudança visual, pede galeria) | médio | baixo | — |
 | **[0015, cara nova: pede galeria]** Início: título (“O que você precisa fazer hoje?”) e descrição abaixo dele sorteados a cada abertura do app, com muitas opções, cerca de 25 de cada (pedido do dono, 2026-12-11; o dono aprova as frases e a galeria confere se as longas cabem) | baixo | baixo | — |
 | **[0015, cara nova: pede galeria]** Início e barra lateral com uma divisão própria para os plugins, separados abaixo das ferramentas nativas (pedido do dono na galeria da S42d, reafirmado na S45b, quando a barra passa a listar plugins; é mudança visual, pede galeria) | médio | médio | S42d |
@@ -48,14 +63,8 @@ pelo dono em 2026-12-22.
 | **[0016, saúde do código]** Teste de desempenho das ferramentas nativas: medir, ver o que pode rodar melhor e mais rápido e separar o que é erro nosso do que é limite do Python (pedido do dono, 2026-12-11) | alto | médio | — |
 | **[0016, saúde do código]** Arquivos e docs com mais de 500 linhas: listar e ver caso a caso se dá para resumir (docs), refatorar ou dividir melhor as responsabilidades, só se não aumentar a complexidade, porque o objetivo é facilitar a manutenção. Contar também linhas longas demais: juntar texto em linhas enormes para baixar a contagem é trapaça (pedido do dono, 2026-12-11) | médio | médio | — |
 | **[0016, saúde do código]** Conferir se há quebra das regras de código, arquitetura e design (`docs/rules/`), como imports cíclicos e excesso de abstração (pedido do dono, 2026-12-11) | médio | médio | — |
-| **[0014, acabamento]** Atualizar um plugin instalado mas ilegível (ex.: feito para a API 1): hoje o pacote novo é recusado e é preciso apagar a pasta à mão; falta desenho do caso (dono, 2026-12-22, na S45d) | baixo | médio | galeria |
-| **[0014, erros de tela]** Página Plugins a 600×700 (`--web`): o cabeçalho quebra uma letra por linha e “Instalar plugin” e os cartões somem; a 1211 px a descrição já fica em coluna estreita (`ui/pages/plugins.py`, `_build_list`; visto na S45d) | médio | baixo | — |
-| **[0014, erros de tela]** Plugin executando: o selo do topo segue “Pronto” enquanto o resultado diz “Executando…” (visto na S45d) | baixo | baixo | — |
-| **[0014, acabamento]** Diálogo “Voltar para uma versão mais antiga?” não diz o nome do plugin (texto aprovado no ADR 0043; visto na S45d) | baixo | baixo | dono (texto) |
 | **[estacionado]** Converter PDF para XLSX: tabela **sem grade** com célula muito longa não vira tabela, vai tudo para a aba `TEXTO`. Caso de teste proposital: na vida real planilhas costumam ter grade, então pode nem ser necessário. Ver depois se dá para resolver ou se é limitação real ([detalhes](#tabela-sem-grade-com-célula-longa)) | baixo | alto | — |
 | Revisão de plugin a 500 px com linhas marcadas: a faixa de lote e os filtros deixam pouca altura para a tabela. Tentar corrigir, por exemplo rolando o passo inteiro no modo de blocos, sem perder o foco da busca (`ui/components/plugin_review.py`, `plugin_step.py`; visto na S45c, `--web`) | baixo | baixo | S45c |
-| **[0014, erros de tela]** Página de plugin com erro: o selo do topo segue “Pronto” junto do aviso de falha (visto na S49b) | baixo | baixo | — |
-| **[0014, erros de tela]** Exceção em `on_click`/`on_change` de controle do plugin escapa do isolamento da página e cai no tratamento do Flet, que pode mostrar a mensagem (revisão da S49b, só lendo o código; documentado em `plugins/ui-e-opcoes.md`) | médio | médio | — |
 | Tela de cópias salvas da `data/` dos plugins, com o botão que a abre: ver a última, restaurar, apagar (pedido do dono, 2026-12-23; depois da S49; é tela nova, pede galeria) | médio | médio | S48 (salvar a `data/`) |
 
 #### Tabela sem grade com célula longa
