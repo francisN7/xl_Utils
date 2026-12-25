@@ -77,7 +77,9 @@ class TopMenu:
             elevation=0,
             padding=0,
         )
+        # Fundo da própria página: some no topo e tapa o que rola por baixo (S52).
         self._submenu.style = ft.ButtonStyle(
+            bgcolor=theme.palette.BACKGROUND,
             padding=ft.Padding.symmetric(horizontal=8, vertical=4),
             shape=ft.RoundedRectangleBorder(radius=20),
             overlay_color=theme.palette.SELECTED_BG,

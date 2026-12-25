@@ -306,9 +306,11 @@ def test_refresh_follows_the_current_theme(store: accounts.AccountStore) -> None
     theme.apply("light")
     menu.refresh()
     assert menu.control.controls[0].menu_style.bgcolor == theme.LIGHT.SURFACE
+    assert menu.control.controls[0].style.bgcolor == theme.LIGHT.BACKGROUND
     theme.apply("dark")
     menu.refresh()
     assert menu.control.controls[0].menu_style.bgcolor == theme.DARK.SURFACE
+    assert menu.control.controls[0].style.bgcolor == theme.DARK.BACKGROUND
 
 
 def test_header_has_a_gear_that_closes_the_panel(store: accounts.AccountStore) -> None:

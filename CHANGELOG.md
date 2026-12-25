@@ -8,6 +8,8 @@ decisões nos ADRs.
 
 ### Fixed
 
+- Com a página rolada, o texto dos cartões não se mistura mais com o botão
+  **Entrar com Google** (ou a conta) no canto superior.
 - O **ícone do status** do resultado muda junto com o estado (antes ficava
   sempre o “i”).
 - No modo navegador (`--web`), trocar o tema numa aba não mistura mais as cores
