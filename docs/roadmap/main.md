@@ -1,9 +1,7 @@
 # Roadmap atual
 
-Ciclo ativo: **0014 — erros de tela e acabamento**.
-O ciclo 0013 fechou em 2026-12-23 com a release 0.6.0
-([`0013-api-e-contrato-de-plugins.md`](0013-api-e-contrato-de-plugins.md)); os ciclos
-fechados estão em [`README.md`](README.md), nesta mesma pasta.
+Ciclo ativo: **0014 — erros de tela e acabamento**. Objetivo: erros de tela e
+acabamento. Ciclos fechados: [`README.md`](README.md).
 
 ## Sessões
 
@@ -15,7 +13,12 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S49a | API 3 ao lado da 2 (`065bca5`), três telas prontas fora, área livre larga e aviso de plugin antigo (`a2ac347`); spike e galeria da página do plugin (ADR 0044) | Vínculo 1.2.0: 75 testes dele e a página no app; Deduplicar 1.1.0 mostra o aviso; área livre estreita e larga no `--web`; 1166 testes verdes | [x] |
 | S49b | `[ui] page` no manifesto e no loader (`3c5d6e3`), `PluginPage` e opções lidas no loop (`54c5a35`), exemplo “Modelo de página” e testes (`2fe5fea`), docs e 0.6.1 sem release | Exemplo e página com erro no `--web`, dois temas, 1280 e 980 px: anexa, executa, prévia e salva; Cancelar não deu tempo de ver e o Sobre não foi aberto; 1192 testes verdes | [x] |
 | S50 | Ícone do status muda com o estado (`ccda10c`); no `--web`, cada aba desenha com o próprio tema ao navegar e na lista de plugins | Duas abas e uma aba no `--web`; ícone em espera, pronto, salvando, sucesso e erro; testes de tema e ícone falham sem a correção | [x] |
-| S51 | Estrutura do repositório e as três skills de sessão conferidas entre si: documentos no padrão e protocolos de edição e estado seguidos | — | [ ] |
+| S51a | Repositório e skills de sessão no padrão: documentos, protocolos entre as skills e check do backlog | — | [ ] |
+| S51b | Validação e commit dos hooks em qualquer linguagem (`~/Apps/Rules`) | — | [ ] |
+| S51c | Agentes e skills em qualquer stack, app nativo e projeto sem Git | — | [ ] |
+
+Ordem: a das sessões acima; depois, os itens de **Do ciclo, em ordem**, na ordem
+definida pelo dono. Ao fechar o ciclo, esta página vira `NNNN-titulo.md`.
 
 ## Backlog
 
@@ -68,6 +71,7 @@ pelo dono em 2026-12-22.
 | **[estacionado]** Converter PDF para XLSX: tabela **sem grade** com célula muito longa não vira tabela, vai tudo para a aba `TEXTO`. Caso de teste proposital: na vida real planilhas costumam ter grade, então pode nem ser necessário. Ver depois se dá para resolver ou se é limitação real ([detalhes](#tabela-sem-grade-com-célula-longa)) | baixo | alto | — |
 | Revisão de plugin a 500 px com linhas marcadas: a faixa de lote e os filtros deixam pouca altura para a tabela. Tentar corrigir, por exemplo rolando o passo inteiro no modo de blocos, sem perder o foco da busca (`ui/components/plugin_review.py`, `plugin_step.py`; visto na S45c, `--web`) | baixo | baixo | S45c |
 | Tela de cópias salvas da `data/` dos plugins, com o botão que a abre: ver a última, restaurar, apagar (pedido do dono, 2026-12-23; depois da S49; é tela nova, pede galeria) | médio | médio | S48 (salvar a `data/`) |
+| **[0016, saúde do código]** Rodar o doctor de docs (`docs-review`) depois; inclui o tamanho dos docs vivos, hoje perto de 4.000 linhas contra ~1.300 do padrão (dono, 2026-12-24) | médio | médio | pedido do dono |
 | Paleta por sessão no `--web`: `theme.palette` é do processo, e o que é redesenhado fora da navegação pode pegar o tema de outra aba (revisão da S50; o desktop, com uma sessão, não é afetado) | baixo | alto | — |
 
 #### Tabela sem grade com célula longa
@@ -89,16 +93,15 @@ planilha sem grades.
 
 ## Manutenção
 
-- Rodar `uv lock --upgrade` no início do ciclo e validar pandas/Flet — critério:
+- `uv lock --upgrade` — no início do ciclo; aceite: pandas/Flet validados,
   testes verdes e app abrindo.
-- Revisar o check de docs no CI a cada mudança de documentação.
-- Atualizar o code tour quando um módulo do core mudar de papel.
-- Refazer o instalador e a validação no Sandbox quando a versão ou o ícone
-  mudar; o roteiro está em [`../guide/release-windows.md`](../guide/release-windows.md).
-- Revalidar o AppImage numa distro limpa (Podman) quando a versão, o Flet ou o
-  ícone mudar; o roteiro está em [`../guide/release-linux.md`](../guide/release-linux.md).
-- Fechar o ciclo transformando esta página em `docs/roadmap/NNNN-titulo.md`; as
-  specs já saíram a cada encerramento.
+- Check de docs no CI — a cada mudança de documentação; aceite: verde.
+- Code tour — quando um módulo do core mudar de papel; aceite: módulo descrito.
+- Instalador e validação no Sandbox — quando a versão ou o ícone mudar; aceite:
+  [`../guide/release-windows.md`](../guide/release-windows.md) cumprido.
+- AppImage numa distro limpa (Podman) — quando a versão, o Flet ou o ícone
+  mudar; aceite: [`../guide/release-linux.md`](../guide/release-linux.md)
+  cumprido.
 
 ## Gatilhos (não são backlog)
 

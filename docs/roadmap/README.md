@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: `[ ]` pendente · `[~]` em andamento · `[x]` concluída.
+Estado: `[ ]` pendente · `[~]` em andamento · `[x]` concluída.
 
 ## Como funciona
 
@@ -44,6 +44,18 @@ Status: `[ ]` pendente · `[~]` em andamento · `[x]` concluída.
   cronológica) e um novo `main.md` começa.
 - Este `README.md` é o índice; não guarda fases.
 
+## Ciclo de vida
+
+1. A spec da próxima sessão nasce no encerramento da anterior
+   (`docs/sessions/SNN-titulo.md`). Specs futuras são permitidas se a sessão
+   estiver na tabela.
+2. No encerramento, a linha da sessão em `main.md` recebe entrega, aceite e
+   `[x]`, e a spec sai com `git rm`.
+3. Ciclo fechado só com todas as sessões em `[x]` e todos os itens de **Do
+   ciclo, em ordem** concluídos ou retirados pelo dono: `git mv main.md
+   NNNN-titulo.md` (quatro dígitos, ordem cronológica), cabeçalho de histórico,
+   novo `main.md` e uma linha aqui.
+
 ## Definition of Ready (de uma spec)
 
 1. Objetivo em uma frase observável.
@@ -57,9 +69,9 @@ Status: `[ ]` pendente · `[~]` em andamento · `[x]` concluída.
 
 - lint, tipos, testes e docs verdes;
 - funciona no ambiente alvo;
-- docs, `CURRENT.md`, roadmap e `CHANGELOG.md` atualizados;
+- docs, `CURRENT.md` e roadmap atualizados; `CHANGELOG.md` se houve mudança visível;
 - entrega e aceite na linha da sessão em `main.md` e spec fora do working tree;
-- commit `SXX: resumo curto`.
+- commit local `SNN: resumo curto` (um por lote em sessão grande); o push fica com o dono.
 
 ## Numeração
 

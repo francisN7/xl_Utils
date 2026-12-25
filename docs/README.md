@@ -11,11 +11,11 @@ exigir.
 
 ## Quem lê o quê
 
-| Público | Documentos |
-|---|---|
-| 🤖 agente | `AGENTS.md`, `state/CURRENT.md`, `sessions/` (spec da vez) |
-| 🤝 ambos | este mapa, `guide/`, `reference/`, `plugins/`, `rules/`, `roadmap/`, `adr/` |
-| 👤 pessoas | `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`, o site (`index.html`, `ajuda.html`) |
+| Público | Documentos | Regra |
+|---|---|---|
+| 🤖 agente | `AGENTS.md`, `state/CURRENT.md`, `sessions/` (spec da vez) | carregado na abertura (orçamento = ponto de partida) |
+| 🤝 ambos | este mapa, `guide/`, `reference/`, `plugins/`, `rules/`, `roadmap/`, `adr/` | o agente começa pela seção necessária e amplia se precisar |
+| 👤 pessoas | `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`, `assets/`, o site (`index.html`, `ajuda.html`) | o agente não carrega por iniciativa; só quando a tarefa pedir |
 
 ## Por pergunta
 
@@ -49,9 +49,9 @@ exigir.
 | trocar banner ou capturas (README e site) | [`assets/`](assets/) e [`guide/setup.md` → Site público](guide/setup.md#site-público) |
 | ler a política de privacidade | [`privacy.html`](privacy.html) |
 | ler a ajuda de uso (regras de cada ferramenta) | [`ajuda.html`](ajuda.html) |
-| saber **por que** algo é assim | [`adr/`](adr/) |
+| saber **por que** algo é assim | [`adr/README.md`](adr/README.md) (uma linha por decisão) |
 | ver o que mudou | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| ler a spec da próxima sessão | [`sessions/S51-padrao-das-skills.md`](sessions/S51-padrao-das-skills.md) |
+| ler a spec da próxima sessão | [`sessions/`](sessions/) |
 | ver a medição da reconstrução de tabela (spike S42b) | [`reference/spike-s42b-tabela.md`](reference/spike-s42b-tabela.md) |
 
 ## Por seção (atalho)
@@ -68,50 +68,11 @@ exigir.
 | saída e gravação | `reference/architecture.md` → **Saída** | 12 |
 | layout, navegação e tema | `reference/ui.md` → **Layout** | 30 |
 | contrato de plugins | `plugins/README.md` → **Mapa do contrato** | 20 |
-| criar, empacotar e testar um plugin | `plugins/primeiro-plugin.md` → **Empacotar** | 40 |
+| criar, empacotar e testar um plugin | `plugins/primeiro-plugin.md` → **4. Empacotar e instalar** | 40 |
 | carregamento e ciclo de vida do plugin | `reference/architecture.md` → **Plugins** | 15 |
 | comandos do dia a dia | `guide/setup.md` → **Rodando** | 15 |
 | como escrever teste | `guide/testing.md` → **O que testar** | 20 |
 | o que cada arquivo de teste prova | `guide/code-tour.md` → **11. Testes** | 50 |
-| por que Flet, uv e Python 3.15 | `adr/0001-stack-ui-e-ambiente.md` | 35 |
-| por que core/controllers/ui | `adr/0002-arquitetura-core-ui.md` | 35 |
-| por que sidebar + Início | `adr/0003-ui-sidebar-e-inicio.md` | 30 |
-| por que leitura sempre em texto | `adr/0004-leitura-segura-e-emojis.md` | 30 |
-| por que seleção de abas e merge por origem | `adr/0005-selecao-de-abas-e-merge.md` | 35 |
-| por que lote de arquivos e seleção padrão | `adr/0006-lote-de-arquivos.md` | 35 |
-| por que log estruturado e diagnóstico | `adr/0007-log-e-diagnostico.md` | 35 |
-| por que salvar só depois da escolha | `adr/0008-saida-escolhida.md` | 35 |
-| por que `main` tem UI e `legacy` só história | `adr/0009-publicacao-main-legacy.md` | 35 |
-| por que CSV/HTML são lidos com separador e `NA` | `adr/0010-leitura-fiel-csv-html.md` | 30 |
-| por que a execução sai da UI thread | `adr/0011-execucao-fora-da-ui.md` | 35 |
-| por que CNJ sujo é extraído sem validar o dígito | `adr/0012-cnj-texto-sujo.md` | 35 |
-| por que existe tema claro e preferência salva | `adr/0013-tema-claro-e-preferencia.md` | 40 |
-| por que a vinculação comparava valor bruto (substituída) | `adr/0014-regra-de-vinculacao.md` | 45 |
-| por que a config viaja no pacote | `adr/0015-config-empacotada.md` | 40 |
-| por que os fluxos da vinculação vinham dos anexos (substituída) | `adr/0016-fluxos-e-opcoes-da-vinculacao.md` | 45 |
-| por que a tela cheia é overlay no conteúdo | `adr/0017-tela-cheia-do-quadro.md` | 35 |
-| por que o Drive usa OAuth, DPAPI e contas separadas | `adr/0018-drive-autenticacao.md` | 55 |
-| por que o site só publica quando o HTML muda | `adr/0019-publicacao-do-site.md` | 45 |
-| por que o histórico é uma página por ciclo | `adr/0020-arquivo-do-historico.md` | 35 |
-| por que o instalador usa PyInstaller e Inno Setup | `adr/0021-instalador-windows.md` | 70 |
-| por que os ciclos fechados ficam no roadmap | `adr/0022-ciclos-no-roadmap.md` | 35 |
-| por que plugins usam `.tar.xz` e mesmo processo | `adr/0023-contrato-de-plugins.md` | 120 |
-| por que o plugin só é importado ao executar | `adr/0024-carregamento-sob-demanda.md` | 45 |
-| por que o seletor interno em Flet foi medido e descartado no Drive | `adr/0025-seletor-de-arquivos.md` | 115 |
-| por que o Drive vai usar o Picker JS com o token do login | `adr/0026-drive-sem-consentimento.md` | 85 |
-| por que a vinculação saiu do app | `adr/0027-vinculacao-vira-plugin.md` | 45 |
-| por que o plugin lê por `request.reader` e a API 1 saiu | `adr/0028-api-2-reader.md` | 70 |
-| por que o Drive tem painel de perfil e conta selecionada | `adr/0029-painel-de-perfis-do-drive.md` | 68 |
-| por que o token do Drive vai para o chaveiro fora do Windows | `adr/0030-token-no-chaveiro-fora-do-windows.md` | 53 |
-| por que a foto e o apelido da conta ficam em `drive/profiles/` | `adr/0031-perfil-local-da-conta.md` | 60 |
-| por que o Linux sai em AppImage | `adr/0032-appimage-linux.md` | 43 |
-| por que a ajuda de uso fica no site | `adr/0034-ajuda-no-site.md` | 85 |
-| por que plugins têm chips de abas e `first_sheet_only` (API 2.1) | `adr/0035-api-2-1-e-primeira-aba.md` | 48 |
-| por que plugin vira cartão no Início com página própria e `icon` (API 2.2) | `adr/0036-plugin-no-inicio-e-api-2-2.md` | 55 |
-| por que a sidebar vira trilho e o menu do topo vira faixa em janela estreita | `adr/0037-janela-estreita.md` | 49 |
-| por que o Recortar ordena por aba com chave derivada | `adr/0038-ordenar-antes-de-recortar.md` | 41 |
-| por que o CNJ lê PDF com pypdfium2, páginas e aba REVISAR | `adr/0039-cnj-aceita-pdf.md` | 44 |
-| por que o plugin pergunta por telas declarativas (API 2.3) e atualiza sem perder `data/` | `adr/0042-telas-de-plugin-e-atualizacao.md` | 40 |
 
 ## Regras do mapa
 

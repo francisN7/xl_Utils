@@ -1,33 +1,41 @@
 # Estado atual
 
 > Handoff entre sessões. Atualizar no fim de toda sessão. Manter ≤60 linhas.
+> `Retorno:` é o hash do commit em que a sessão começou (ponto de retorno).
 
 ## Sessão
 
 - **Última concluída:** S50 — ícone de status e tema por aba no `--web`
-- **Próxima:** S51 — repositório no padrão das skills (`docs/sessions/S51-padrao-das-skills.md`)
+- **Próxima:** S51a — repositório e skills no padrão (`docs/sessions/S51a-padrao-das-skills.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
 - **Retorno:** `7f49524` — docs: backlog do ciclo 0014 em duas partes (último antes da S50)
-- **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47). **Em aberto:** nenhuma.
+- **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
 
-- App 0.6.1 sem release (a publicada é a 0.6.0): plugins nas APIs 2 e 3, área livre e página própria do plugin (ADR 0044).
-- Entregas por sessão: `docs/roadmap/` (`main.md` e ciclos fechados).
+- Plugins nas APIs 2 e 3, área livre e página própria do plugin (ADR 0044). Entregas: `docs/roadmap/`.
 
 ## Próximo passo
 
-- Executar a S51. A publicação da 0.7.0 é o item 21 do ciclo, o último.
-- Dono: olhar a troca de tema numa janela visível (os títulos demoraram a mudar de cor na conferência).
-- Dono: push dos commits desde a S49b (a tag `v0.6.0` já está no GitHub).
-- Dono: alerta do Pillow no GitHub (dispensar ou deixar aberto).
-- Dono: commitar no `xl_U-Plugins` o que a S47 editou lá (guia e `vinculos.md`).
-- Dono: regras de design 1.4 sem commit em `~/Apps/Rules` e sem levar aos outros projetos.
-- Dono: reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills.
-- Dono: no desktop, conferir Copiar log/diagnóstico (no `--web` avisou “Não foi possível copiar.”).
-- Dono: testar o CNJ com o PDF real de 1852 páginas (tempo e aba REVISAR).
-- Dono, no `xl_U-Plugins`: nota do Vínculo × “só CLIENTES”.
-- Dono: conferir no Pages `ajuda.html`, home, privacidade e o link do Sobre; login no artefato limpo.
+- Executar a S51a; depois S51b e S51c. A publicação da 0.7.0 é o item 21 do ciclo, o último.
+
+## Pendências do dono
+
+- Olhar a troca de tema numa janela visível (os títulos demoraram a mudar de cor na conferência).
+- Push dos commits desde a S49b (a tag `v0.6.0` já está no GitHub); alerta do Pillow (dispensar ou não).
+- No `xl_U-Plugins`: commitar o que a S47 editou (guia e `vinculos.md`); nota do Vínculo × “só CLIENTES”.
+- Regras de design 1.4 sem commit em `~/Apps/Rules` e sem levar aos outros projetos.
+- Reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills.
+- No desktop: Copiar log/diagnóstico (no `--web` avisou “Não foi possível copiar.”); CNJ com o PDF de 1852 páginas.
+- Conferir no Pages `ajuda.html`, home, privacidade e o link do Sobre; login no artefato limpo.
+
+## Decisões abertas
+
+- Nenhuma.
+
+## Release
+
+- App 0.6.1 sem release; a publicada é a 0.6.0.
 
 ## Arquivos-chave
 
@@ -44,4 +52,9 @@
 - `.gitignore` barra planilha, PDF e pacote em qualquer pasta: fixture nova desses tipos precisa de exceção `!caminho`, senão some do Git.
 
 ## Como rodar
-`uv run xl-utils` (`--web`) · `uv run ruff check src tests` · `uv run ruff format --check src tests` · `uv run pyright` · `uv run pytest` · `uv run python scripts/check_docs.py` · `uv run xl-utils-plugin --help` · `powershell -ExecutionPolicy Bypass -File scripts/build_windows.ps1` · `bash scripts/build_linux.sh`
+
+```bash
+uv run xl-utils   # --web: no navegador · plugins: uv run xl-utils-plugin --help
+uv run ruff check src tests && uv run ruff format --check src tests && uv run pyright && uv run pytest
+bash scripts/build_linux.sh   # Windows: scripts/build_windows.ps1 · docs: comando no AGENTS.md
+```

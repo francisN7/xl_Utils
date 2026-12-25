@@ -12,7 +12,9 @@ Nasceu do modelo da skill ``project-context-init``; aqui não há gêmeo ``.mjs`
    docs/reference/;
 5. cobertura de módulos: todo ``src/xl_utils/**/*.py`` (exceto
    ``__init__.py``) aparece pelo caminho relativo a ``src/xl_utils/``
-   (ex.: ``shared/system.py``) em ``architecture.md`` ou ``code-tour.md``.
+   (ex.: ``shared/system.py``) em ``architecture.md`` ou ``code-tour.md``;
+6. backlog do ``docs/roadmap/main.md``: ``## Backlog`` com as partes
+   ``### Do ciclo, em ordem`` e ``### Sem ordem definida``.
 
 Escopo: *.md na raiz e em docs/. Sem checagem de link nos históricos:
 CHANGELOG.md, docs/releases/, o corpo dos ADRs e docs/sessions/ (a spec cita
@@ -45,6 +47,7 @@ SKIP_DIRS = {
 SKIP_LINKS = ["CHANGELOG.md", "docs/releases/", "docs/sessions/"]
 NO_PLACEHOLDER_CHECK = {"docs/sessions/_TEMPLATE.md"}
 BUDGETS = {"AGENTS.md": 100, "docs/state/CURRENT.md": 60}
+BACKLOG_HEADINGS = ("## Backlog", "### Do ciclo, em ordem", "### Sem ordem definida")
 SESSION_MAX = 90
 PACKAGE = ROOT / "src" / "xl_utils"
 MODULE_DOCS = ("docs/reference/architecture.md", "docs/guide/code-tour.md")
@@ -168,6 +171,18 @@ def check_module_coverage() -> None:
             errors.append(f"módulo sem citação em architecture/code-tour -> {rel}")
 
 
+def check_backlog() -> None:
+    roadmap = ROOT / "docs/roadmap/main.md"
+    if not roadmap.exists():
+        return
+    lines = {line.rstrip() for line in read_lines(roadmap)}
+    errors.extend(
+        f'docs/roadmap/main.md: falta o título "{heading}"'
+        for heading in BACKLOG_HEADINGS
+        if heading not in lines
+    )
+
+
 def main() -> int:
     files = collect()
     for file in files:
@@ -176,6 +191,7 @@ def main() -> int:
         check_placeholders(file)
         check_reference_history(file)
     check_module_coverage()
+    check_backlog()
 
     if errors:
         print(
