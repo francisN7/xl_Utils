@@ -14,7 +14,7 @@ import flet as ft
 from xl_utils.core.plugins.api_version import compare_versions
 from xl_utils.core.plugins.package import PackageInfo
 from xl_utils.core.plugins.page import describe_permissions
-from xl_utils.shared.plugins.install import InstalledPlugin
+from xl_utils.shared.plugins.install import InstalledPlugin, InvalidPlugin
 from xl_utils.ui import responsive, theme
 from xl_utils.ui.icons import plugin_icon
 
@@ -221,7 +221,9 @@ def invalid_card(
             "Corrija ou remova esta pasta manualmente; ela não aparece como ferramenta."
         )
     else:
-        hint = "Salve os dados antes de remover." if has_data else ""
+        hint = "Para trocar, use “Instalar plugin” com o pacote novo."
+        if has_data:
+            hint += " Salve os dados antes de remover."
     remove: list[ft.Control] = []
     if on_remove is not None:
         remove.append(
@@ -293,35 +295,11 @@ def install_dialog(
     on_cancel: Callable[[], object],
 ) -> ft.AlertDialog:
     """Confirmação de instalação com nome, API e permissões declaradas."""
-    manifest = info.manifest
-    permissions = ", ".join(describe_permissions(manifest.permissions))
     return ft.AlertDialog(
         modal=True,
         title=ft.Text("Instalar plugin?"),
         content=ft.Column(
-            controls=[
-                ft.Text(
-                    f"{manifest.name} {manifest.version}",
-                    weight=ft.FontWeight.BOLD,
-                ),
-                ft.Text(
-                    f"{manifest.id} · API {manifest.api_label}",
-                    size=theme.FONT_XS,
-                    color=theme.palette.SECONDARY_TEXT,
-                ),
-                ft.Text(manifest.description, size=theme.FONT_SM),
-                ft.Text(
-                    f"Permissões declaradas: {permissions}.",
-                    size=theme.FONT_SM,
-                    color=theme.palette.ORANGE,
-                ),
-                ft.Text(
-                    "O plugin roda no mesmo processo, com os direitos "
-                    "do seu usuário. Instale só o que você confia.",
-                    size=theme.FONT_XS,
-                    color=theme.palette.SECONDARY_TEXT,
-                ),
-            ],
+            controls=[*_package_summary(info), _trust_warning()],
             spacing=8,
             tight=True,
         ),
@@ -330,6 +308,103 @@ def install_dialog(
             ft.FilledButton("Instalar", on_click=lambda _event: on_confirm()),
         ],
         actions_alignment=ft.MainAxisAlignment.END,
+    )
+
+
+def replace_dialog(
+    broken: InvalidPlugin,
+    info: PackageInfo,
+    *,
+    installed_version: str | None,
+    has_data: bool,
+    width: int,
+    on_confirm: Callable[[], None],
+    on_cancel: Callable[[], object],
+) -> ft.AlertDialog:
+    """Troca de um plugin com erro: mostra o motivo e o pacote que entra."""
+    new = info.manifest
+    version = f" (versão {installed_version})" if installed_version else ""
+    body: list[ft.Control] = [
+        ft.Text(f"O plugin instalado{version} não abre:", size=theme.FONT_SM),
+        _alert_row(ft.Icons.ERROR_OUTLINE, f"{broken.code} · {broken.message}"),
+    ]
+    if (
+        installed_version
+        and compare_versions(installed_version, new.version) == "older"
+    ):
+        body.append(
+            _alert_row(
+                ft.Icons.WARNING_AMBER,
+                f"A versão {new.version} é mais antiga que a instalada "
+                f"({installed_version}). Ela pode não entender os dados "
+                "gravados pela mais nova.",
+            )
+        )
+    body.extend(_package_summary(info))
+    if has_data:
+        body.append(_data_kept())
+    body.append(_trust_warning())
+    return ft.AlertDialog(
+        modal=True,
+        title=ft.Text("Substituir o plugin com erro?"),
+        # Rola o diálogo todo: ``scroll`` na coluna esticaria a caixa até o fim.
+        scrollable=True,
+        content=ft.Container(
+            content=ft.Column(controls=body, spacing=8, tight=True),
+            width=width,
+        ),
+        actions=[
+            ft.TextButton("Cancelar", on_click=lambda _event: on_cancel()),
+            ft.FilledButton("Substituir", on_click=lambda _event: on_confirm()),
+        ],
+        actions_alignment=ft.MainAxisAlignment.END,
+    )
+
+
+def _package_summary(info: PackageInfo) -> list[ft.Control]:
+    """Nome, API, descrição e permissões do pacote que vai entrar."""
+    manifest = info.manifest
+    permissions = ", ".join(describe_permissions(manifest.permissions))
+    return [
+        ft.Text(f"{manifest.name} {manifest.version}", weight=ft.FontWeight.BOLD),
+        ft.Text(
+            f"{manifest.id} · API {manifest.api_label}",
+            size=theme.FONT_XS,
+            color=theme.palette.SECONDARY_TEXT,
+        ),
+        ft.Text(manifest.description, size=theme.FONT_SM),
+        ft.Text(
+            f"Permissões declaradas: {permissions}.",
+            size=theme.FONT_SM,
+            color=theme.palette.ORANGE,
+        ),
+    ]
+
+
+def _trust_warning() -> ft.Control:
+    return ft.Text(
+        "O plugin roda no mesmo processo, com os direitos "
+        "do seu usuário. Instale só o que você confia.",
+        size=theme.FONT_XS,
+        color=theme.palette.SECONDARY_TEXT,
+    )
+
+
+def _data_kept() -> ft.Control:
+    return ft.Text(
+        "Os dados que o plugin guardou (data/) são mantidos.", size=theme.FONT_SM
+    )
+
+
+def _alert_row(icon: ft.IconData, text: str) -> ft.Control:
+    """Ícone vermelho e texto na cor comum, que tem contraste no diálogo."""
+    return ft.Row(
+        controls=[
+            ft.Icon(icon, color=theme.palette.RED, size=18),
+            ft.Text(text, size=theme.FONT_SM, expand=True),
+        ],
+        spacing=8,
+        vertical_alignment=ft.CrossAxisAlignment.START,
     )
 
 
@@ -389,10 +464,7 @@ def update_dialog(
                 else "manifesto indisponível",
                 ", ".join(describe_permissions(new.permissions)),
             ),
-            ft.Text(
-                "Os dados que o plugin guardou (data/) são mantidos.",
-                size=theme.FONT_SM,
-            ),
+            _data_kept(),
         ]
     )
     return ft.AlertDialog(
@@ -433,31 +505,16 @@ def _compare_row(label: str, old: str, new: str, *, bold: bool = False) -> ft.Co
 def blocked_dialog(
     plugin_id: str,
     *,
-    on_save: Callable[[], None] | None,
     on_close: Callable[[], object],
 ) -> ft.AlertDialog:
-    """Instalar sobre um plugin com erro: explica; nada é alterado."""
-    text = f"O plugin “{plugin_id}” já está instalado, mas está com erro."
-    actions: list[ft.Control] = [
-        ft.TextButton("Fechar", on_click=lambda _event: on_close())
-    ]
-    if on_save is not None:
-        text += (
-            " Para instalar de novo: salve os dados, remova o plugin "
-            "e instale o pacote."
-        )
-        actions.append(
-            ft.FilledButton(
-                "Salvar dados",
-                icon=ft.Icons.SAVE_OUTLINED,
-                on_click=lambda _event: on_save(),
-            )
-        )
+    """Pasta com erro que é link ou junction: o app não troca; nada muda."""
     return ft.AlertDialog(
         modal=True,
         title=ft.Text("Não dá para atualizar"),
-        content=ft.Text(text),
-        actions=actions,
+        content=ft.Text(
+            f"O plugin “{plugin_id}” já está instalado, mas está com erro."
+        ),
+        actions=[ft.TextButton("Fechar", on_click=lambda _event: on_close())],
         actions_alignment=ft.MainAxisAlignment.END,
     )
 

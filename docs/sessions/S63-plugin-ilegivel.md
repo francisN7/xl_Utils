@@ -29,19 +29,21 @@ e a publicação da 0.7.0.
 
 **Galeria (fora do Git): 2–3**
 
-2. [ ] Montar `artifacts/galeria_s63/index.html`, no molde de `galeria_s62/index.html`; seguir “Galeria de escolhas” e “Antes de mostrar” de `docs/rules/regras-de-design.md`. Dados fictícios, dois temas, 375 e 1200 px, com e sem `data/`. Grupos:
+2. [x] Montar `artifacts/galeria_s63/index.html`, no molde de `galeria_s62/index.html`; seguir “Galeria de escolhas” e “Antes de mostrar” de `docs/rules/regras-de-design.md`. Dados fictícios, dois temas, 375 e 1200 px, com e sem `data/`. Grupos:
    a) o que a janela mostra (título, texto, botão; com ou sem o motivo do erro e a comparação “Instalada × Do pacote”; a versão antiga pode ser desconhecida);
    b) o que acontece com a `data/`: manter; manter e salvar cópia antes, sozinho; ou a pessoa escolhe na janela;
    c) por onde começa: só “Instalar plugin” ou também um botão no cartão com erro;
    d) mensagens de sucesso (com o lugar da cópia, se houver) e de falha · verificar: `verificador-visual` · direto
-3. [ ] ⚠ dono: escolher e aprovar o conjunto. Se mudar as tarefas 4–6, chamar o `planejador` (`replanejar`)
+3. [x] ⚠ dono: escolher e aprovar o conjunto. Se mudar as tarefas 4–6, chamar o `planejador` (`replanejar`)
+
+**Escolhido na galeria (conjunto aprovado pelo dono):** janela com o motivo do erro (e a versão instalada, quando o `install.json` a tiver); “Substituir o plugin com erro?” / “Substituir”, com aviso se o pacote for mais antigo; `data/` só mantida (sem cópia: a tarefa 6 cai); começa só por “Instalar plugin”; cartão com erro diz “Para trocar, use “Instalar plugin” com o pacote novo.” e mantém “Salve os dados antes de remover.”; sucesso “X 2.0.0 instalado no lugar da versão com erro. Os dados foram mantidos.” (a 2ª frase só com dados); falha como hoje.
 
 **Lote 2 (depois da 3, em ordem): 4–7**
 
-4. [ ] Criar o diálogo aprovado — `ui/components/plugin_cards.py`, ao lado de `blocked_dialog` (`:433`), que fica só para link/junction (`_removable(path)` falso) · direto
-5. [ ] Ligar na página — `ui/pages/plugins.py`: `_confirm` (`:371`) oferece a troca e chama `_install_async` com `replace=True`; reusar a trava `_busy` do clique. `_install_async` (`:467`) recebe `info` (opcional: `tests/test_plugins_ui.py:688` chama sem) no lugar de `plugin_id`, para `_after_duplicate` (`:493`) abrir a mesma confirmação, nunca trocar sozinho · direto
-6. [ ] Se a cópia for aprovada: `save_data` (`backups.py:38`) na mesma thread, logo antes de `_install_files`, com `root=self._backups_root` e só se `has_data`; falha na cópia cancela a troca. `_after_change` (`:184`) limpa `_saves`: gravar o aviso depois dela e redesenhar · direto
-7. [ ] Testes em `tests/test_plugins_ui.py`: trocar as expectativas de `:1007` e `:1026`; cobrir confirmar com e sem dados, cancelar (nada muda), falha da troca, falha da cópia, link recusado, clique duplo · verificar: `uv run pytest tests/test_plugins_ui.py tests/test_plugin_page_host.py` · direto
+4. [x] Criar o diálogo aprovado — `ui/components/plugin_cards.py`, ao lado de `blocked_dialog` (`:433`), que fica só para link/junction (`_removable(path)` falso) · direto
+5. [x] Ligar na página — `ui/pages/plugins.py`: `_confirm` (`:371`) oferece a troca e chama `_install_async` com `replace=True`; reusar a trava `_busy` do clique. `_install_async` (`:467`) recebe `info` (opcional: `tests/test_plugins_ui.py:688` chama sem) no lugar de `plugin_id`, para `_after_duplicate` (`:493`) abrir a mesma confirmação, nunca trocar sozinho · direto
+6. [x] Caiu (sem cópia). Era: se a cópia for aprovada: `save_data` (`backups.py:38`) na mesma thread, logo antes de `_install_files`, com `root=self._backups_root` e só se `has_data`; falha na cópia cancela a troca. `_after_change` (`:184`) limpa `_saves`: gravar o aviso depois dela e redesenhar · direto
+7. [x] Testes em `tests/test_plugins_ui.py`: trocar as expectativas de `:1007` e `:1026`; cobrir confirmar com e sem dados, cancelar (nada muda), falha da troca, falha da cópia, link recusado, clique duplo · verificar: `uv run pytest tests/test_plugins_ui.py tests/test_plugin_page_host.py` · direto
 
 **Lote 3 (docs e conferência): 8–9**
 

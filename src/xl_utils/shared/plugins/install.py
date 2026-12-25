@@ -19,6 +19,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 from xl_utils import __version__
+from xl_utils.core.plugins.api_version import parse_semver
 from xl_utils.core.plugins.errors import (
     InstallError,
     ManifestError,
@@ -301,6 +302,20 @@ def scan_installed(
             continue
         valid.append(_installed(path, manifest))
     return ScanResult(tuple(valid), tuple(invalid))
+
+
+def recorded_version(plugin_dir: Path) -> str | None:
+    """Versão anotada no ``install.json``; ``None`` se não der para saber.
+
+    Serve a pasta com erro, cujo manifesto não pode ser lido.
+    """
+    try:
+        record = json.loads((plugin_dir / "install.json").read_text(encoding="utf-8"))
+        version = record["version"]
+        parse_semver(version, field="version", source="install.json")
+    except OSError, ValueError, KeyError, TypeError, PluginError:
+        return None
+    return version
 
 
 def list_installed(*, root: Path | None = None) -> tuple[InstalledPlugin, ...]:

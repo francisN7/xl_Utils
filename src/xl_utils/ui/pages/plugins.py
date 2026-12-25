@@ -31,6 +31,7 @@ from xl_utils.shared.plugins.install import (
     install_package,
     is_junction,
     plugins_root,
+    recorded_version,
     scan_installed,
     uninstall_plugin,
 )
@@ -372,9 +373,17 @@ class PluginsPage:
         page = self._page()
         if page is None:
             return
+        # Antes da releitura: ela descarta a página de um plugin que quebrou no
+        # disco, e a execução em curso ainda grava em ``data/``.
+        running = next(
+            (item for item in self._scan.valid if item.id == info.manifest.id),
+            None,
+        )
+        if running is not None and self._refuse_in_use(running):
+            return
         # A pasta pode ter sido mexida por fora: decide pelo disco de agora.
         self.read()
-        if self._show_blocked(info.manifest.id):
+        if self._offer_replace(archive, info):
             return
         installed = next(
             (item for item in self._scan.valid if item.id == info.manifest.id),
@@ -394,30 +403,28 @@ class PluginsPage:
             if installed is not None:
                 self._start_swap(installed.id)
             page.pop_dialog()
-            page.run_task(
-                self._install_async,
-                archive,
-                installed is not None,
-                info.manifest.id,
-            )
+            page.run_task(self._install_async, archive, installed is not None, info)
 
         if installed is None:
             dialog = plugin_cards.install_dialog(
                 info, on_confirm=confirm, on_cancel=page.pop_dialog
             )
         else:
-            available = (getattr(page, "width", None) or 600) - DIALOG_MARGIN
             dialog = plugin_cards.update_dialog(
                 installed,
                 info,
-                width=int(max(DIALOG_MIN_WIDTH, min(DIALOG_WIDTH, available))),
+                width=_dialog_width(page),
                 on_confirm=confirm,
                 on_cancel=page.pop_dialog,
             )
         page.show_dialog(dialog)
 
-    def _show_blocked(self, plugin_id: str) -> bool:
-        """Instalado com erro não atualiza: avisa e oferece salvar os dados."""
+    def _offer_replace(self, archive: Path, info: PackageInfo) -> bool:
+        """Instalado com erro: pergunta se o pacote entra no lugar.
+
+        ``False`` se não há pasta com erro para este ``id``.
+        """
+        plugin_id = info.manifest.id
         broken = next(
             (item for item in self._scan.invalid if item.path.name == plugin_id),
             None,
@@ -425,16 +432,35 @@ class PluginsPage:
         page = self._page()
         if broken is None or page is None:
             return False
+        if not _removable(broken.path):
+            page.show_dialog(
+                plugin_cards.blocked_dialog(plugin_id, on_close=page.pop_dialog)
+            )
+            return True
+        data = has_data(broken.path)
 
-        def save() -> None:
+        def confirm() -> None:
+            if self._busy:
+                return
+            self._set_busy(True, "Instalando...")
             page.pop_dialog()
-            self._save_broken_clicked(broken.path)
+            done = (
+                f"{info.manifest.name} {info.manifest.version} instalado "
+                "no lugar da versão com erro."
+            )
+            if data:
+                done += " Os dados foram mantidos."
+            page.run_task(self._install_async, archive, True, info, done)
 
         page.show_dialog(
-            plugin_cards.blocked_dialog(
-                plugin_id,
-                on_save=save if has_data(broken.path) else None,
-                on_close=page.pop_dialog,
+            plugin_cards.replace_dialog(
+                broken,
+                info,
+                installed_version=recorded_version(broken.path),
+                has_data=data,
+                width=_dialog_width(page),
+                on_confirm=confirm,
+                on_cancel=page.pop_dialog,
             )
         )
         return True
@@ -465,7 +491,11 @@ class PluginsPage:
             view.update()
 
     async def _install_async(
-        self, archive: Path, replace: bool = False, plugin_id: str = ""
+        self,
+        archive: Path,
+        replace: bool = False,
+        info: PackageInfo | None = None,
+        done: str = "",
     ) -> None:
         self._set_busy(True, "Instalando...")
         duplicate: str | None = None
@@ -485,16 +515,18 @@ class PluginsPage:
             self._end_swap()
             self._set_busy(False, "")
         if duplicate is not None:
-            self._after_duplicate(plugin_id, duplicate)
+            self._after_duplicate(archive, info, duplicate)
             return
         self._after_change(plugin.id)
-        self._ok(f"{plugin.name} {plugin.version} instalado.")
+        self._ok(done or f"{plugin.name} {plugin.version} instalado.")
 
-    def _after_duplicate(self, plugin_id: str, message: str) -> None:
+    def _after_duplicate(
+        self, archive: Path, info: PackageInfo | None, message: str
+    ) -> None:
         """Pasta que apareceu ou quebrou depois do diálogo de instalar."""
         self._ok("")
         self.read()
-        if not self._show_blocked(plugin_id):
+        if info is None or not self._offer_replace(archive, info):
             self._fail("Não foi possível instalar", message)
 
     # --- UI: salvar os dados ----------------------------------------------
@@ -639,6 +671,12 @@ class PluginsPage:
     def _refresh(self) -> None:
         with contextlib.suppress(RuntimeError):
             self.control.update()
+
+
+def _dialog_width(page: ft.Page) -> int:
+    """Largura do diálogo que cabe na janela."""
+    available = (getattr(page, "width", None) or 600) - DIALOG_MARGIN
+    return int(max(DIALOG_MIN_WIDTH, min(DIALOG_WIDTH, available)))
 
 
 def _removable(path: Path) -> bool:
