@@ -76,8 +76,31 @@ UV_VALUE_OPTS = {
     "--extra", "--group", "--package", "--env-file", "--index", "--from",
 }
 TEST_FILE_RE = re.compile(r"\.(?:py|pyi|ts|tsx|js|jsx|mjs|cjs)$")
+NPM_MANAGERS = ("npm", "pnpm", "yarn", "bun")
 NPM_VALIDATION = {"test", "t", "lint", "typecheck", "docs:check", "check", "doctor", "code:report"}
-SCRIPT_VALIDATION = {"check_docs.py", "check-docs.mjs", "check_architecture.py"}
+SCRIPT_VALIDATION = {"check_docs.py", "check-docs.mjs"}
+# Opções que só informam ou corrigem: o comando não valida nada.
+INFO_OPTS = {"--help", "--version", "--collect-only", "--co"}
+FIX_OPTS = {"--fix", "--write"}
+FIX_BODY_RE = re.compile(r"(?<![\w-])--(?:fix|write|apply)(?![\w-])")
+# Opções do pytest cujo valor é um caminho e não um alvo.
+PYTEST_VALUE_OPTS = {"--tb", "-n", "--maxfail", "-W", "-c", "-o", "-p", "--junitxml", "--cov", "--rootdir", "--basetemp", "--confcutdir"}
+# Comandos declarados pelo projeto, na seção Comandos do AGENTS.md (ou do CLAUDE.md).
+SECTION_RE = re.compile(r"^(#{2,6})\s+(?:comandos|commands)\b", re.I)
+LABEL_RE = re.compile(r"\b(?:lint|tipos|types?|typecheck|test(?:e|es|s)?|docs|arquitetura|check|valida\w*)\b", re.I)
+ONE_WORD_COMMANDS = {"pytest", "pyright", "basedpyright", "mypy", "tox", "nox", "phpunit"}
+PLACEHOLDER_RE = re.compile(r"<([^<>]+)>")  # <pacote>, <arquivo>
+PLACEHOLDER = "@@"
+# Opções que rodam só parte dos testes (ou só mostram ajuda).
+NARROW_RE = re.compile(
+    r"^(?:-h$|--lf$|--last-failed|--sw$|--stepwise|--ignore|--deselect|-run(?:=|$)|--run=|--filter|--tests$"
+    r"|--changed|--onlyChanged|--findRelatedTests|--shard|--testNamePattern|--testPathPattern|-Dtest=)")
+NARROW_BY_PROGRAM = {"pytest": r"^-[km]", "py.test": r"^-[km]", "jest": r"^-t", "vitest": r"^-t",
+                     **{m: r"^-t$" for m in ("npm", "pnpm", "yarn", "bun")}}
+# Declarações que não validam: formatam, sobem servidor ou ficam observando.
+ARGUMENT_HINT_RE = re.compile(r"\[[^\]]*\]|(?<=\s)\.\.\.(?=\s|$)")  # [arquivo], ...
+MUTATING_SCRIPT_RE = re.compile(r"(?:^|[:_-])(?:fix|format|fmt|write|dev|watch|serve|start)(?:$|[:_-])")
+QUIET_OPTS = {"-q", "-v", "-vv", "--quiet", "--verbose", "--"}
 # Checks só de documentação: uma execução só com eles libera só mudanças em DOC_FILE_RE.
 DOCS_SCRIPTS = {"check_docs.py", "check-docs.mjs"}
 DOCS_NPM = {"docs:check"}
@@ -106,6 +129,10 @@ class Agent:
     description: str
     exclusivo: list[dict] = field(default_factory=list)
     antes_de: list[dict] = field(default_factory=list)
+    tools: list[str] = field(default_factory=list)
+
+    def rules(self, kind: str) -> bool:
+        return any(r["regra"] == kind for r in self.exclusivo)
 
 
 def read_frontmatter(text: str) -> dict[str, str]:
@@ -190,7 +217,8 @@ def load_agent(path: Path) -> Agent:
     if "garantia" not in meta:
         raise GarantiaError("sem o campo garantia (use garantia: '{}' se não houver)")
     exclusivo, antes_de = parse_garantia(meta["garantia"])
-    return Agent(name, meta["description"], exclusivo, antes_de)
+    tools = [t for t in re.split(r"[\s,\[\]\"']+", str(meta.get("tools") or "")) if t]
+    return Agent(name, meta["description"], exclusivo, antes_de, tools)
 
 
 def load_agents(agents_dir: Path) -> list[Agent]:
@@ -319,37 +347,67 @@ def file_targets(args: list[str]) -> bool:
     return bool(targets) and all(TEST_FILE_RE.search(a.split("::")[0]) or "::" in a for a in targets)
 
 
+def narrows(name: str, arg: str) -> bool:
+    """A opção restringe o que o programa roda."""
+    extra = NARROW_BY_PROGRAM.get(name)
+    return bool(NARROW_RE.match(arg) or extra and re.match(extra, arg))
+
+
+def mutates(prog: Program) -> bool:
+    """O comando formata, sobe servidor ou observa: não é para o verificador rodar."""
+    args = set(prog.args)
+    sub = prog.args[0] if prog.args else ""
+    if prog.name == "cargo" and sub == "fmt":
+        return "--check" not in args
+    if prog.name == "ruff" and sub == "format":
+        return not {"--check", "--diff"} & args
+    if prog.name == "gofmt":
+        return "-l" not in args and "-d" not in args
+    if prog.name == "prettier":
+        return not {"--check", "-c", "-l", "--list-different"} & args
+    if prog.name == "dotnet" and sub == "format":
+        return "--verify-no-changes" not in args
+    if prog.name in NPM_MANAGERS:
+        script = npm_script(prog.name, prog.args) or ""
+        return "check" not in script and bool(MUTATING_SCRIPT_RE.search(script))
+    return False
+
+
 def classify_validation(prog: Program) -> str | None:
-    """Devolve a descrição do validador, ou None se não for (ou se for direcionado)."""
+    """Lista de reserva: a descrição do validador, ou None se não for (ou se for direcionado)."""
     name, args = prog.name, prog.args
+    if (INFO_OPTS | FIX_OPTS) & set(args) or any(narrows(name, a) for a in args):
+        return None
+    positional = [a for a in args if not a.startswith("-")]
     if name in ("pytest", "py.test"):
         targeted = any("::" in a for a in args) or "-k" in args or "--lf" in args or "--last-failed" in args
-        targeted = targeted or any(TEST_FILE_RE.search(a) for a in args if not a.startswith("-"))
+        targets = [a.rstrip("/") for i, a in enumerate(args)
+                   if not a.startswith("-") and (i == 0 or args[i - 1] not in PYTEST_VALUE_OPTS)]
+        targeted = targeted or any(TEST_FILE_RE.search(a) or ("/" in a and a not in (".", "./")) for a in targets)
         return None if targeted else "a bateria de testes (pytest)"
     if name == "unittest":
-        targets = [a for a in args if not a.startswith("-")]
-        if not targets or targets[0] == "discover":
+        if not positional or positional[0] == "discover":
             return "a bateria de testes (unittest)"
         return None
     if name in ("jest", "vitest"):
         targeted = "-t" in args or any(a.startswith("--testNamePattern") for a in args)
-        targeted = targeted or any(TEST_FILE_RE.search(a) or "/" in a for a in args if not a.startswith("-") and a != "run")
+        targeted = targeted or any(TEST_FILE_RE.search(a) or "/" in a for a in positional if a != "run")
         return None if targeted else f"a bateria de testes ({name})"
     if name == "ruff" and args[:1] == ["check"]:
-        return None if file_targets(args[1:]) or "--fix" in args else "o lint (ruff check)"
+        return None if file_targets(args[1:]) else "o lint (ruff check)"
     if name == "ruff" and args[:1] == ["format"] and "--check" in args:
         return None if file_targets(args[1:]) else "a checagem de formato (ruff format --check)"
     if name == "biome" and args[:1] and args[0] in ("check", "ci", "lint"):
-        if "--write" in args or "--apply" in args or file_targets(args[1:]):
+        if "--apply" in args or file_targets(args[1:]):
             return None
         return f"o lint (biome {args[0]})"
     if name == "eslint":
-        return None if "--fix" in args or file_targets(args) else "o lint (eslint)"
+        return None if file_targets(args) else "o lint (eslint)"
     if name in ("tsc", "vue-tsc"):
-        return None if {"--init", "--version", "-v"} & set(args) else "o typecheck (tsc)"
+        return None if {"--init", "-v"} & set(args) else "o typecheck (tsc)"
     if name in ("mypy", "pyright", "basedpyright"):
         return None if file_targets(args) else f"o typecheck ({name})"
-    if name in ("npm", "pnpm", "yarn", "bun"):
+    if name in NPM_MANAGERS:
         script = npm_script(name, args)
         if script in NPM_VALIDATION:
             extra = args[args.index("--") + 1 :] if "--" in args else []
@@ -359,10 +417,44 @@ def classify_validation(prog: Program) -> str | None:
         return None
     if name in SCRIPT_VALIDATION:
         return f"o check do projeto ({name})"
-    if name == "xl-utils-plugin" and args[:1] == ["check"]:
-        return "o check de plugin (xl-utils-plugin check)"
     if name == "make" and args[:1] and args[0] in ("test", "check", "lint"):
         return f"o alvo de validação (make {args[0]})"
+    return classify_other_stacks(name, args, positional)
+
+
+def classify_other_stacks(name: str, args: list[str], positional: list[str]) -> str | None:
+    """Rust, Go, Java, C# e PHP."""
+    sub = positional[0] if positional else ""
+    label = f"a validação do projeto ({name} {sub})".replace(" )", ")")
+    if name == "cargo":
+        if sub in ("test", "nextest"):
+            rest = [a for a in positional[1:] if a != "run"]
+            directed = rest or {"-p", "--package", "--test", "--bin", "--example"} & set(args)
+            return None if directed else label
+        if sub == "fmt":
+            return label if "--check" in args else None
+        return label if sub in ("clippy", "check") else None
+    if name == "go":
+        if sub not in ("test", "vet") or "-run" in args:
+            return None
+        return label if all(a == "./..." for a in positional[1:]) else None
+    if name == "golangci-lint":
+        return label if sub == "run" else None
+    if name in ("mvn", "mvnw"):
+        directed = any(a.startswith("-Dtest=") for a in args)
+        return label if {"test", "verify"} & set(positional) and not directed else None
+    if name in ("gradle", "gradlew"):
+        return label if {"test", "check"} & set(positional) and "--tests" not in args else None
+    if name == "dotnet":
+        if sub == "test":
+            return None if "--filter" in args or len(positional) > 2 else label
+        return label if sub == "format" and "--verify-no-changes" in args else None
+    if name == "composer":
+        script = positional[1] if sub in ("run", "run-script") and len(positional) > 1 else sub
+        return f"a validação do projeto (composer {script})" if script in ("test", "lint", "check") else None
+    if name == "phpunit":
+        directed = "--filter" in args or any(a.endswith(".php") for a in positional)
+        return None if directed else "a bateria de testes (phpunit)"
     return None
 
 
@@ -376,6 +468,22 @@ def npm_script(manager: str, args: list[str]) -> str | None:
     if manager in ("pnpm", "yarn", "bun"):
         return args[0]  # pnpm lint, yarn lint
     return None
+
+
+def script_fixes(prog: Program, cwd: str) -> bool:
+    """O script do package.json ou o alvo do Makefile corrige arquivos."""
+    try:
+        if prog.name in NPM_MANAGERS:
+            script = npm_script(prog.name, prog.args)
+            package = json.loads(Path(cwd, "package.json").read_text(encoding="utf-8"))
+            return bool(FIX_BODY_RE.search(str((package.get("scripts") or {}).get(script) or "")))
+        if prog.name == "make" and prog.args:
+            text = Path(cwd, "Makefile").read_text(encoding="utf-8")
+            recipe = re.search(rf"^{re.escape(prog.args[0])}\s*:.*\n((?:\t.*\n?)*)", text, re.M)
+            return bool(recipe and FIX_BODY_RE.search(recipe.group(1)))
+    except (OSError, ValueError, AttributeError):
+        pass
+    return False
 
 
 def walk_commands(command: str, cwd: str):
@@ -397,26 +505,195 @@ def walk_commands(command: str, cwd: str):
         yield words, cwd
 
 
+def without_redirects(words: list[str]) -> list[str]:
+    out, skip = [], False
+    for word in words:
+        if skip:
+            skip = False
+        elif re.fullmatch(r"&?[<>]{1,3}[&|]?", word):
+            if out and out[-1].isdigit():
+                out.pop()  # o "2" de 2>&1
+            skip = True
+        else:
+            out.append(word)
+    return out
+
+
+def signature(prog: Program) -> tuple[list[str], set[str]]:
+    """(alvos, opções) de um comando, para comparar com o declarado."""
+    args = prog.args
+    if prog.name in NPM_MANAGERS and args[:1] in (["run"], ["run-script"]):
+        args = args[1:]
+    elif prog.name in NPM_MANAGERS and args[:1] == ["t"]:
+        args = ["test", *args[1:]]
+    if prog.name in ("pytest", "py.test"):  # o valor da opção não é alvo
+        args = [a for i, a in enumerate(args)
+                if a.startswith("-") or i == 0 or args[i - 1] not in PYTEST_VALUE_OPTS]
+    targets = sorted(a.rstrip("/") or "/" for a in args if not a.startswith("-"))
+    return targets, {a for a in args if a.startswith("-") and a not in QUIET_OPTS}
+
+
+def relative_dir(cwd: str, root: str) -> str:
+    return os.path.relpath(os.path.realpath(cwd), os.path.realpath(root))
+
+
+@dataclass
+class Declared:
+    """Um comando de validação declarado pelo projeto."""
+
+    key: str
+    name: str
+    targets: list[str]
+    options: set[str]
+    rel: str
+    optional: bool  # tem <...>: é exclusivo, mas não é obrigatório
+    docs: bool
+
+    def matches(self, prog: Program, rel: str) -> bool:
+        if prog.name != self.name or rel != self.rel or (INFO_OPTS | FIX_OPTS) & set(prog.args):
+            return False
+        targets, options = signature(prog)
+        if not self.options <= options:
+            return False
+        if any(narrows(prog.name, o) for o in options - self.options):
+            return False  # opção a mais que roda só parte
+        fixed = [t for t in self.targets if PLACEHOLDER not in t]
+        if not self.optional:
+            return targets == fixed
+        extra = list(targets)
+        for target in fixed:
+            if target not in extra:
+                return False
+            extra.remove(target)
+        return not any(TEST_FILE_RE.search(t) or "::" in t for t in extra)
+
+
+def command_section(text: str) -> list[str]:
+    lines, level, fenced = [], 0, False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        elif not fenced and line.startswith("#"):
+            heading = SECTION_RE.match(line)
+            if heading:
+                level = len(heading.group(1))
+                continue
+            if level and len(line) - len(line.lstrip("#")) <= level:
+                break
+        if level:
+            lines.append(line)
+    return lines
+
+
+def command_entries(lines: list[str]):
+    """Gera (rótulo, trecho de comando, veio de bloco de código)."""
+    fenced, column = False, None
+    for line in lines:
+        text = line.strip()
+        if text.startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced:
+            if text and not text.startswith("#"):
+                command, _, comment = text.removeprefix("$ ").partition(" #")
+                yield comment, command, True
+            continue
+        if not text.startswith("|"):
+            column = None
+        if text.startswith("|"):
+            cells = [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", text.strip("|"))]
+            if column is None:  # cabeçalho
+                column = next((i for i, c in enumerate(cells) if re.search(r"comando|command", c, re.I)), 1)
+            elif column < len(cells) and not re.fullmatch(r":?-+:?", cells[0]):
+                label = " ".join(c for i, c in enumerate(cells) if i < column)
+                for span in re.findall(r"`([^`]+)`", cells[column]):
+                    yield label, span, False
+        elif re.match(r"(?:[-*+]|\d+\.)\s", text):
+            outside = re.split(r"`[^`]*`", text[2:])
+            label = outside[0] if re.search(r"\w", outside[0]) else " ".join(outside)
+            for span in re.findall(r"`([^`]+)`", text):
+                yield label, span, False
+
+
+def declared_validations(root: str) -> list[Declared]:
+    """Os comandos de validação que o projeto declara; lista vazia se não houver."""
+    lines: list[str] = []
+    for name in ("AGENTS.md", "CLAUDE.md"):
+        try:
+            lines = command_section(Path(root, name).read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            continue
+        if lines:
+            break
+    found: dict[str, Declared] = {}
+    for label, span, fenced in command_entries(lines):
+        # Sem isto o < > seria lido como redirecionamento.
+        marked = PLACEHOLDER_RE.sub(lambda m: PLACEHOLDER + m.group(1).replace(" ", "_"),
+                                    ARGUMENT_HINT_RE.sub("", span))
+        for words, here in walk_commands(marked, root):
+            words = without_redirects(words)
+            if not words or words[0].startswith("-") or words[0].endswith("/"):
+                continue
+            if len(words) < 2 and words[0] not in ONE_WORD_COMMANDS:
+                continue
+            prog = program_of(words)
+            if not prog or (INFO_OPTS | FIX_OPTS) & set(prog.args) or mutates(prog):
+                continue
+            wanted = bool(LABEL_RE.search(label)) or "--check" in words
+            if fenced:
+                wanted = wanted or classify_validation(prog) is not None
+            if not wanted:
+                continue
+            targets, options = signature(prog)
+            rel = relative_dir(here, root)
+            shown = re.sub(PLACEHOLDER + r"([^\s/]+)", r"<\1>", " ".join(words))
+            key = shown if rel == "." else f"cd {rel} && {shown}"
+            docs = is_docs_check(prog) or bool(re.search(r"\bdocs\b", label, re.I))
+            optional = PLACEHOLDER in " ".join(words)
+            found[key] = Declared(key, prog.name, targets, options, rel, optional, docs)
+    return list(found.values())
+
+
 def is_docs_check(prog: Program) -> bool:
     if prog.name in DOCS_SCRIPTS:
         return True
-    return prog.name in ("npm", "pnpm", "yarn", "bun") and npm_script(prog.name, prog.args) in DOCS_NPM
+    return prog.name in NPM_MANAGERS and npm_script(prog.name, prog.args) in DOCS_NPM
 
 
-def validations_in(command: str, cwd: str) -> list[tuple[str, bool]]:
-    """Validadores do comando: (descrição, se é só check de docs)."""
+@dataclass
+class Found:
+    what: str
+    docs: bool  # só check de docs
+    keys: list[str]  # comandos declarados que este cobre
+    free: bool  # conta como validação, mas fica livre na conversa (o script corrige)
+
+
+def validations_in(command: str, cwd: str, root: str | None = None,
+                   declared: list[Declared] | None = None) -> list[Found]:
+    """Validadores do comando."""
     found = []
-    for words, _ in walk_commands(command, cwd):
-        prog = program_of(words)
-        what = classify_validation(prog) if prog else None
+    for words, here in walk_commands(command, cwd):
+        prog = program_of(without_redirects(words))
+        if not prog:
+            continue
+        rel = relative_dir(here, root) if root else "."
+        matched = [d for d in declared or [] if d.matches(prog, rel)]
+        what = classify_validation(prog)
+        if what and rel != "." and not rel.startswith("..") and not matched:
+            what = None  # rodado numa subpasta: é parcial
+        if matched:
+            what = what or f"um comando de validação do projeto ({matched[0].key})"
         if what:
-            found.append((what, is_docs_check(prog)))
+            docs = is_docs_check(prog) or bool(matched) and all(d.docs for d in matched)
+            found.append(Found(what, docs, [d.key for d in matched], script_fixes(prog, here)))
     return found
 
 
-def validation_in(command: str, cwd: str) -> str | None:
-    found = validations_in(command, cwd)
-    return found[0][0] if found else None
+def validation_in(command: str, cwd: str, root: str | None = None,
+                  declared: list[Declared] | None = None) -> str | None:
+    """O validador exclusivo do comando, ou None."""
+    found = validations_in(command, cwd, root, declared)
+    return next((f.what for f in found if not f.free), None)
 
 
 def git_parts(words: list[str], here: str) -> tuple[str | None, str]:
@@ -688,16 +965,22 @@ class Hit:
     what: str  # o que a chamada faz, para a mensagem
     tip: str = ""  # como chamar o agente
     escopo: str = "tudo"  # "docs": a execução só valida arquivos de documentação
+    chaves: list[str] = field(default_factory=list)  # comandos declarados cobertos
+    livre: bool = False  # conta para o agente, mas não é negado fora dele
 
 
-def match_exclusive(rule: dict, tool: str, tool_input: dict, cwd: str, state: dict) -> Hit | None:
+def match_exclusive(rule: dict, tool: str, tool_input: dict, cwd: str, state: dict,
+                    root: str | None = None) -> Hit | None:
     kind = rule["regra"]
     if kind == "validacao" and tool == "Bash":
-        found = validations_in(str(tool_input.get("command", "")), cwd)
+        declared = declared_validations(root) if root else []
+        found = validations_in(str(tool_input.get("command", "")), cwd, root, declared)
         if found:
-            return Hit(found[0][0], "Rode antes o formatador e o lint com correção do projeto; depois passe os comandos ou peça 'os do AGENTS.md'. Um teste específico "
+            what = next((f.what for f in found if not f.free), found[0].what)
+            return Hit(what, "Rode antes o formatador e o lint com correção do projeto; depois passe os comandos ou peça 'os do AGENTS.md'. Um teste específico "
                                     "(arquivo, ::nome ou -k) pode rodar aqui.",
-                       "docs" if all(docs for _, docs in found) else "tudo")
+                       "docs" if all(f.docs for f in found) else "tudo",
+                       [k for f in found for k in f.keys], all(f.free for f in found))
     if kind == "captura-local":
         parts = browser_parts(tool)
         if not parts:
@@ -765,6 +1048,17 @@ def deny(reason: str) -> dict:
     }
 
 
+def cannot_capture(agent: Agent, rule: dict, tool: str) -> bool:
+    """O dono da captura não tem ferramenta do navegador usado: negar não teria saída."""
+    parts = browser_parts(tool)
+    if rule["regra"] != "captura-local" or not parts or not agent.tools:
+        return False
+    server = parts[0]
+    if "claude-in-chrome" not in server and "remote-devices" not in server:
+        return False
+    return not any(t.startswith(server.rstrip("_")) for t in agent.tools)
+
+
 UNAVAILABLE = " Se esse agente não estiver disponível nesta sessão, avise o dono (ele pode liberar com #direto)."
 
 
@@ -796,6 +1090,8 @@ def mode_pre(data: dict, project: Path) -> dict | None:
     tool, tool_input = data.get("tool_name", ""), data.get("tool_input") or {}
     cwd = data.get("cwd") or str(project)
     caller = data.get("agent_type") if data.get("agent_id") else None
+    root = repo_root(str(project)) or str(project)
+    warning = None
     with State(data.get("session_id", "")) as st:
         state = st.data
         if caller is None and state.get("direto"):
@@ -805,8 +1101,10 @@ def mode_pre(data: dict, project: Path) -> dict | None:
         for name, item in expand_calls(tool, tool_input):
             for agent in agents:
                 for rule in agent.exclusivo:
-                    hit = match_exclusive(rule, name, item, cwd, sim)
-                    if hit and caller != agent.name:
+                    if cannot_capture(agent, rule, name):
+                        continue
+                    hit = match_exclusive(rule, name, item, cwd, sim, root)
+                    if hit and not hit.livre and caller != agent.name:
                         return deny_exclusive(agent, hit, caller, name)
             for agent in agents:
                 for rule in agent.antes_de:
@@ -818,8 +1116,28 @@ def mode_pre(data: dict, project: Path) -> dict | None:
                         if reason:
                             log("negacoes", f"{caller or 'principal'} {name}: gate {agent.name}")
                             return deny(reason)
+                        warning = warning or no_command_warning(agent, repo_dir, project, state)
             apply_tab_input(sim, name, item)
-    return None
+    return {"systemMessage": warning} if warning else None
+
+
+def no_command_warning(agent: Agent, repo_dir: str, project: Path, state: dict) -> str | None:
+    """Aviso quando a chamada passa só com o relatório, sem nenhum comando reconhecido."""
+    root = repo_root(repo_dir)
+    if not root or root != repo_root(str(project)):
+        return None
+    tree = content_tree(root)
+    declared = required_of(agent, root)
+    if declared and all(d.docs for d in declared):
+        if tree and not only_docs(changed_files(root, None, tree)) and tree != head_tree(root):
+            return ("O projeto só declara check de documentação: o código deste commit não foi validado. "
+                    "Quando houver lint ou testes, declare-os na seção “Comandos” do AGENTS.md.")
+        return None
+    passed = state.get("sem_comando", {}).get(f"{agent.name}|{root}")
+    if not passed or passed != tree:
+        return None
+    return (f"O `{agent.name}` deu verde sem nenhum comando de validação reconhecido. Declare os "
+            "comandos do projeto na seção “Comandos” do AGENTS.md para o commit conferi-los.")
 
 
 def deny_exclusive(agent: Agent, hit: Hit, caller: str | None, tool: str) -> dict:
@@ -848,6 +1166,9 @@ def check_gate(agent: Agent, repo_dir: str, project: Path, state: dict) -> str |
     done = state.get("validado", {}).get(key)
     if done == current:
         return None
+    declared = required_of(agent, root)
+    if not declared and state.get("sem_comando", {}).get(key) == current:
+        return None  # projeto sem comando declarado nem conhecido: passa, com aviso
     files = changed_files(root, done, current)
     docs_run = state.get("validado_docs", {}).get(key) == current
     if docs_run and (only_docs(files) or only_docs(changed_files(root, None, current))):
@@ -856,10 +1177,28 @@ def check_gate(agent: Agent, repo_dir: str, project: Path, state: dict) -> str |
     since = "desde a última execução dele" if done else "e ele ainda não rodou nesta sessão"
     if docs_run:
         since += " com a validação completa (a última só rodou o check de docs, e mudou mais que docs)"
+        if not required_of(agent, root):
+            since += "; declare os comandos do projeto na seção “Comandos” do AGENTS.md"
+    coverage = state.get("cobertura", {}).get(key) or {}
+    covered = set(coverage.get("chaves", [])) if coverage.get("arvore") == current else set()
+    if covered:
+        since = "e a execução dele não cobriu todos os comandos"
+    docs_only = only_docs(changed_files(root, None, current))
+    needed = [d.key for d in declared if d.docs or not docs_only] or [d.key for d in declared]
+    missing = [k for k in needed if k not in covered]
+    if missing:
+        since += "; faltam: " + ", ".join(f"`{k}`" for k in missing)
     return (f"Negado: isto exige o subagente {agent_line(agent)} depois da última mudança no "
             f"repositório, {since}" + (f" (mudou: {shown})" if shown else "") +
             f". Chame-o com a ferramenta Agent, subagent_type \"{agent.name}\", e tente de novo."
             + UNAVAILABLE)
+
+
+def required_of(agent: Agent, root: str) -> list[Declared]:
+    """Comandos declarados que o agente de validação precisa rodar."""
+    if not agent.rules("validacao"):
+        return []
+    return [d for d in declared_validations(root) if not d.optional]
 
 
 def check_chained(repo_dir: str, project: Path, command: str, cwd: str) -> str | None:
@@ -878,6 +1217,7 @@ def mode_post(data: dict, project: Path) -> dict | None:
     tool, tool_input = data.get("tool_name", ""), data.get("tool_input") or {}
     caller = data.get("agent_type") if data.get("agent_id") else None
     agents = {a.name: a for a in load_agents(project / ".claude" / "agents")} if caller else {}
+    root = repo_root(str(project)) or str(project)
     with State(data.get("session_id", "")) as st:
         calls = expand_calls(tool, tool_input)
         executed = "Executed on tabId:" in response_text(data.get("tool_response"))
@@ -890,7 +1230,7 @@ def mode_post(data: dict, project: Path) -> dict | None:
         owner = agents.get(caller or "")
         if owner and owner.antes_de:
             cwd = data.get("cwd") or str(project)
-            hits = [h for r in owner.exclusivo for n, i in calls if (h := match_exclusive(r, n, i, cwd, st.data))]
+            hits = [h for r in owner.exclusivo for n, i in calls if (h := match_exclusive(r, n, i, cwd, st.data, root))]
             if hits:
                 runs = st.data.setdefault("execucoes", {})
                 run = runs.get(data["agent_id"])
@@ -898,6 +1238,8 @@ def mode_post(data: dict, project: Path) -> dict | None:
                     run = runs[data["agent_id"]] = {}
                 for hit in hits:
                     run[hit.escopo] = run.get(hit.escopo, 0) + 1
+                    if hit.chaves:
+                        run["chaves"] = sorted({*run.get("chaves", []), *hit.chaves})
         st.save()
     return None
 
@@ -928,17 +1270,51 @@ def mode_subagent(data: dict, project: Path) -> dict | None:
             if not is_report(message):
                 message = last_message(data.get("agent_transcript_path"))
             end = content_tree(root)
-            ok = bool(any(run.values()) and start and start == end and is_report(message))
-            if ok or start != end:
+            same = bool(start and start == end)
+            ok = same and is_green(message) and record_green(st.data, owner, root, end, run)
+            if same and is_report(message) and not is_green(message):
+                forget_green(st.data, f"{agent_type}|{root}", end)
+            if ok or start != end or (same and is_report(message)):
                 starts.pop(agent_id, None)
                 st.data["execucoes"].pop(agent_id, None)
-            if ok:
-                slot = "validado" if run.get("tudo") else "validado_docs"
-                st.data.setdefault(slot, {})[f"{agent_type}|{root}"] = end
             log("validacoes", f"{agent_type} {root} runs={run} igual={start == end} "
                               f"relatorio={is_report(message)} ok={ok}")
         st.save()
     return None
+
+
+def record_green(state: dict, agent: Agent, root: str, tree: str, run: dict) -> bool:
+    """Registra o que o relatório verde libera; devolve False se não liberar nada."""
+    key = f"{agent.name}|{root}"
+    declared = required_of(agent, root)
+    if declared:
+        coverage = state.get("cobertura", {}).get(key) or {}
+        covered = set(coverage.get("chaves", [])) if coverage.get("arvore") == tree else set()
+        covered |= set(run.get("chaves", []))
+        state.setdefault("cobertura", {})[key] = {"arvore": tree, "chaves": sorted(covered)}
+        docs = {d.key for d in declared if d.docs}
+        if {d.key for d in declared} <= covered:
+            state.setdefault("validado", {})[key] = tree
+        elif docs and docs <= covered:
+            state.setdefault("validado_docs", {})[key] = tree
+        else:
+            return False
+    elif run.get("tudo") or run.get("docs"):
+        state.setdefault("validado" if run.get("tudo") else "validado_docs", {})[key] = tree
+    elif agent.rules("validacao"):
+        state.setdefault("sem_comando", {})[key] = tree
+    else:
+        return False
+    return True
+
+
+def forget_green(state: dict, key: str, tree: str) -> None:
+    """Relatório vermelho ou incompleto apaga o verde anterior da mesma árvore."""
+    for slot in ("validado", "validado_docs", "sem_comando"):
+        if state.get(slot, {}).get(key) == tree:
+            del state[slot][key]
+    if state.get("cobertura", {}).get(key, {}).get("arvore") == tree:
+        del state["cobertura"][key]
 
 
 def last_message(transcript: str | None) -> str | None:
@@ -969,6 +1345,10 @@ def last_message(transcript: str | None) -> str | None:
 
 def is_report(message: object) -> bool:
     return str(message or "").lstrip().startswith("RESULTADO:")
+
+
+def is_green(message: object) -> bool:
+    return str(message or "").strip().split("\n")[0].rstrip() == "RESULTADO: verde"
 
 
 # --------------------------------------------------------------------------

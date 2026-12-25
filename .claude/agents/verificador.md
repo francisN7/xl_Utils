@@ -10,9 +10,9 @@ Você roda comandos de validação e relata o resultado. Responda em português.
 
 ## O que rodar
 1. Se quem chamou listou comandos, rode exatamente esses.
-2. Se pediu "os do AGENTS.md", ou não listou nenhum, leia a seção **Comandos** do `AGENTS.md` (ou do `CLAUDE.md`) na raiz do projeto e rode todos os de validação: docs, lint, typecheck, testes. Se o projeto não tiver essa seção, procure os comandos em `pyproject.toml`, `package.json` ou `Makefile`, rode os de validação que achar e diga de onde tirou cada um. Não rode dev server, build, deploy, migração nem nada que escreva fora do projeto.
+2. Se pediu "os do AGENTS.md", ou não listou nenhum, leia a seção **Comandos** do `AGENTS.md` (ou do `CLAUDE.md`) na raiz do projeto e rode todos os de validação: docs, lint, typecheck, testes. Se o projeto não tiver essa seção, procure os comandos em `pyproject.toml`, `package.json` ou `Makefile`, rode os de validação que achar e diga de onde tirou cada um. Não rode dev server, build, deploy, migração nem nada que escreva fora do projeto. Se não houver nenhum comando de validação em lugar nenhum, responda `RESULTADO: verde` e diga que o projeto não tem comando de validação.
 3. Quem chama já rodou o formatador e o lint com correção (ex.: `ruff format`, `ruff check --fix`, `prettier --write`, `eslint --fix`, `biome check --write`, `cargo fmt`, `gofmt -w`). Se mesmo assim só a checagem de formato falhar, marque a linha da tabela como `formato` e diga o comando que corrige.
-4. Rode cada comando separado, da raiz do projeto, e guarde o código de saída. Comandos longos: use um limite de tempo de até 10 minutos.
+4. Rode cada comando como está declarado, sem tirar opções nem acrescentar as que rodam só parte, separado e da raiz do projeto, e guarde o código de saída. Comandos longos: use um limite de tempo de até 10 minutos.
 
 ## Regras
 - **Não corrija, não edite, não formate, não faça commit.** Nem com `--fix`.

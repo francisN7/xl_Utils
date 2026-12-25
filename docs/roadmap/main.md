@@ -14,7 +14,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S49b | `[ui] page` no manifesto e no loader (`3c5d6e3`), `PluginPage` e opções lidas no loop (`54c5a35`), exemplo “Modelo de página” e testes (`2fe5fea`), docs e 0.6.1 sem release | Exemplo e página com erro no `--web`, dois temas, 1280 e 980 px: anexa, executa, prévia e salva; Cancelar não deu tempo de ver e o Sobre não foi aberto; 1192 testes verdes | [x] |
 | S50 | Ícone do status muda com o estado (`ccda10c`); no `--web`, cada aba desenha com o próprio tema ao navegar e na lista de plugins | Duas abas e uma aba no `--web`; ícone em espera, pronto, salvando, sucesso e erro; testes de tema e ícone falham sem a correção | [x] |
 | S51a | Documentos no padrão das skills (`6ab0cce`); no `agent-skills`, fechamento de ciclo sem perder o backlog e check das duas partes (`adb71e6`) | Lint, tipos, 1196 testes e docs verdes; regra nova testada nos três checks, com e sem os títulos; texto das skills em consenso de dois conselheiros | [x] |
-| S51b | Validação e commit dos hooks em qualquer linguagem (`~/Apps/Rules`) | — | [ ] |
+| S51b | Hook lê os comandos declarados e só libera o commit com verde (`e326602` em `~/Apps/Rules`); aviso sem Python (`583acf5` no `agent-skills`) | 44 testes do hook e 5 do sync; revisão do diff em duas rodadas; commit negado ao vivo antes do `verificador` | [x] |
 | S51c | Agentes e skills em qualquer stack, app nativo e projeto sem Git | — | [ ] |
 
 Ordem: a das sessões acima; depois, os itens de **Do ciclo, em ordem**, na ordem

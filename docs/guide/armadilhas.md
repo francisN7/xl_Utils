@@ -19,7 +19,7 @@
   Flutter só põe `…` com `max_lines`: sem limite, texto em caixa fixa corta ao meio. Cartão: `TITLE_MAX_LINES`/`DESCRIPTION_MAX_LINES` medidos para 200 px.
   `label` de `Checkbox`/`TextField`/`Dropdown` não quebra: rótulo longo vai num `ft.Text` (opção de plugin: máx. 60 caracteres). O `Dropdown` das opções fica estreito (não estica).
 - Plugins: `check` recebe o `.tar.xz`; só o primeiro Executar importa `lib/`; sem sandbox; sidecar SHA-256; nada de `extractall`. `api_version` = major + `api_minor` (ADR 0035).
-- `xl-utils-plugin check`, ruff e pytest inteiro só pelo `verificador` (hook).
+- Os comandos da seção Comandos do `AGENTS.md` são só do `verificador`, e o commit de código exige todos verdes (hook); `xl-utils-plugin check` fica livre.
 - `flet pack` apaga `build/`; exige `_lzma.pyd` e `python3t.dll`; `.iss` é
   UTF-8 com BOM. Flet não é thread-safe: trabalho pesado fora da UI thread.
 - AppImage: piso glibc 2.39; janela é `com.appveyor.flet` (Flet ignora
