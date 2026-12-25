@@ -5,10 +5,10 @@
 
 ## Sessão
 
-- **Última concluída:** S52 — fundo no botão do topo
-- **Próxima:** S53 — ícone de copiar log a 800 px (`docs/sessions/S53-copiar-log-fora-do-cartao.md`)
+- **Última concluída:** S53 — ícone de copiar log dentro do cartão
+- **Próxima:** S54 — aviso de imagem corrompida (`docs/sessions/S54-aviso-imagem-corrompida.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `28fb846` — S51c: cópias, roadmap e spec (último antes da S52)
+- **Retorno:** `8720ed4` — S52: botão do topo, roadmap e spec (último antes da S53)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
@@ -17,7 +17,7 @@
 
 ## Próximo passo
 
-- Executar a S53. A publicação da 0.7.0 é o item 21 do ciclo, o último.
+- Executar a S54. A publicação da 0.7.0 é o item 21 do ciclo, o último.
 
 ## Pendências do dono
 

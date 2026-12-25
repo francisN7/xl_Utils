@@ -119,6 +119,17 @@ def test_copy_failure_is_reported() -> None:
     assert "não foi possível" in panel.log._copy_note.value.lower()
 
 
+def test_log_header_actions_wrap_in_a_narrow_card() -> None:
+    """S53: com o aviso à vista, o ícone de copiar não sai do cartão."""
+    panel = ResultPanel()
+
+    actions = panel.log.control.controls[0].controls[1]
+
+    assert actions.wrap
+    assert actions.expand
+    assert actions.controls[-1] is panel.log._copy_button
+
+
 def test_running_and_info_hide_the_previous_output(tmp_path: Path) -> None:
     """E2-6: executar de novo esconde o caminho e o “Abrir pasta” anteriores."""
     panel = ResultPanel()

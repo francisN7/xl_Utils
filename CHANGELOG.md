@@ -10,6 +10,8 @@ decisões nos ADRs.
 
 - Com a página rolada, o texto dos cartões não se mistura mais com o botão
   **Entrar com Google** (ou a conta) no canto superior.
+- Em janela estreita, o aviso de cópia do log não empurra mais o ícone de
+  **copiar** para fora do cartão.
 - O **ícone do status** do resultado muda junto com o estado (antes ficava
   sempre o “i”).
 - No modo navegador (`--web`), trocar o tema numa aba não mistura mais as cores

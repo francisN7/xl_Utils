@@ -17,7 +17,8 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S51b | Hook lê os comandos declarados e só libera o commit com verde (`e326602` em `~/Apps/Rules`); aviso sem Python (`583acf5` no `agent-skills`) | 44 testes do hook e 5 do sync; revisão do diff em duas rodadas; commit negado ao vivo antes do `verificador` | [x] |
 | S51c | Agentes e skills em qualquer stack, app nativo e projeto sem Git (`71c7f3c`, `2af7c15` em `~/Apps/Rules`; `adfcd27`, `775f1bc` no `agent-skills`) | 47 testes do hook e 5 do sync; dois checks em projeto fictício; `Explore` lê vários `.md` ao vivo | [x] |
 | S52 | Botão do topo com o fundo da página: cartões rolados não se misturam mais com “Entrar com Google” | `--web`, dois temas, 800×600 e 1024×500: texto limpo e painel abre; 1196 testes verdes | [x] |
-| S53 | Ícone de copiar log dentro do cartão com o aviso de falha à vista | — | [ ] |
+| S53 | Aviso de cópia quebra para a linha de cima e o ícone de copiar log fica no cartão | `--web` com cópia forçada a falhar, 800×700 (dois temas) e 1280×800; 1197 testes verdes | [x] |
+| S54 | Aviso de imagem corrompida no Converter PDF sem inglês nem caminho completo | — | [ ] |
 
 Ordem: a das sessões acima; depois, os itens de **Do ciclo, em ordem**, na ordem
 definida pelo dono. Ao fechar o ciclo, esta página vira `NNNN-titulo.md`.
@@ -38,7 +39,7 @@ lista; o dono a ajusta. Item que vira sessão é anotado com `→ SNN`.
 | 2 | **[erros de tela]** Ícone do status do painel de resultado nunca muda (fica o “i” cinza): `StatusHeader.show` grava em `Icon.name`, mas no Flet 1.x o campo é `icon` (visto pelo pyright na S41h, `ui/components/result_status.py`); corrigir com teste que veja o ícone trocar → S50 | médio | baixo | — |
 | 3 | **[erros de tela]** Início rolado: o botão “Entrar com Google” fica sem fundo por cima dos cartões e o texto embaralha (visto na S42f, 800 a 1024 px, dois temas) → S52 | médio | baixo | — |
 | 4 | **[erros de tela]** Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) → S53 | baixo | baixo | — |
-| 5 | **[erros de tela]** Converter PDF para XLSX com imagem corrompida: o aviso traz trecho em inglês (“cannot identify image file”) e o caminho completo (visto na S42f) | baixo | baixo | — |
+| 5 | **[erros de tela]** Converter PDF para XLSX com imagem corrompida: o aviso traz trecho em inglês (“cannot identify image file”) e o caminho completo (visto na S42f) → S54 | baixo | baixo | — |
 | 6 | **[erros de tela]** Seletor de arquivos do Converter PDF para XLSX no desktop tem o título “Selecione a planilha” (visto na S42f, AppImage) | baixo | baixo | — |
 | 7 | **[erros de tela]** Opção `int` de plugin com `min` negativo não pode ser digitada: a página filtra o `-` (`ui/pages/plugin_tool.py`, `NumbersOnlyInputFilter`), mas o formulário de `request.ui` aceita (achado na auditoria da S47, só lendo o código) | baixo | baixo | — |
 | 8 | **[erros de tela]** Trocar arquivo antes de acabar a leitura das abas pode perder as marcas do que continua na lista (`ToolState.select_files`; visto só lendo o código na S47: reproduzir antes) | baixo | baixo | — |
@@ -67,6 +68,7 @@ pelo dono em 2026-12-22.
 | **[0015, cara nova: pede galeria]** Início: título (“O que você precisa fazer hoje?”) e descrição abaixo dele sorteados a cada abertura do app, com muitas opções, cerca de 25 de cada (pedido do dono, 2026-12-11; o dono aprova as frases e a galeria confere se as longas cabem) | baixo | baixo | — |
 | **[0015, cara nova: pede galeria]** Início e barra lateral com uma divisão própria para os plugins, separados abaixo das ferramentas nativas (pedido do dono na galeria da S42d, reafirmado na S45b, quando a barra passa a listar plugins; é mudança visual, pede galeria) | médio | médio | S42d |
 | **[0015, cara nova: pede galeria]** Menu do topo (“Entrar com Google”) fica sobre os cartões ao rolar a página Plugins a 1280×640 (visto na S45b, `--web`; não conferido se é anterior; desde a S52 o botão tem fundo, falta conferir esta página) | médio | baixo | — |
+| **[0015, cara nova: pede galeria]** Painel de resultado a 1280×800: a caixa do log não ocupa a largura do cartão (visto pelo `verificador-visual` na S53, `--web`; não conferido se é anterior) | baixo | baixo | — |
 | **[0016, saúde do código]** Teste de desempenho das ferramentas nativas: medir, ver o que pode rodar melhor e mais rápido e separar o que é erro nosso do que é limite do Python (pedido do dono, 2026-12-11) | alto | médio | — |
 | **[0016, saúde do código]** Arquivos e docs com mais de 500 linhas: listar e ver caso a caso se dá para resumir (docs), refatorar ou dividir melhor as responsabilidades, só se não aumentar a complexidade, porque o objetivo é facilitar a manutenção. Contar também linhas longas demais: juntar texto em linhas enormes para baixar a contagem é trapaça (pedido do dono, 2026-12-11) | médio | médio | — |
 | **[0016, saúde do código]** Conferir se há quebra das regras de código, arquitetura e design (`docs/rules/`), como imports cíclicos e excesso de abstração (pedido do dono, 2026-12-11) | médio | médio | — |

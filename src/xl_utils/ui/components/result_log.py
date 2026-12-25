@@ -8,6 +8,7 @@ from xl_utils.shared.log import RunLog
 from xl_utils.ui import theme
 
 _LOG_MAX_HEIGHT = 160
+_ACTIONS_HEIGHT = 40  # altura do IconButton do cabeçalho
 # A tela mostra só as últimas linhas; “Copiar log” leva todas (lote longo).
 LOG_VISIBLE_LINES = 200
 COPY_FAILED = "Não foi possível copiar."
@@ -77,11 +78,17 @@ class LogSection:
             controls=[
                 ft.Row(
                     controls=[
-                        ft.Text(
-                            "Log",
-                            size=theme.FONT_SM,
-                            weight=ft.FontWeight.BOLD,
-                            color=theme.palette.MUTED,
+                        # Altura da linha dos botões: “Log” fica ao lado deles
+                        # mesmo com o aviso na linha de cima.
+                        ft.Container(
+                            content=ft.Text(
+                                "Log",
+                                size=theme.FONT_SM,
+                                weight=ft.FontWeight.BOLD,
+                                color=theme.palette.MUTED,
+                            ),
+                            height=_ACTIONS_HEIGHT,
+                            alignment=ft.Alignment.CENTER_LEFT,
                         ),
                         ft.Row(
                             controls=[
@@ -90,10 +97,16 @@ class LogSection:
                                 self._copy_button,
                             ],
                             spacing=0,
-                            tight=True,
+                            run_spacing=0,
+                            # No cartão estreito o aviso quebra em vez de
+                            # empurrar o ícone para fora (S53).
+                            wrap=True,
+                            expand=True,
+                            alignment=ft.MainAxisAlignment.END,
                         ),
                     ],
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    vertical_alignment=ft.CrossAxisAlignment.END,
                 ),
                 self._log_box,
             ],
