@@ -273,7 +273,8 @@ Google”.
   sobrar (ordem de e-mail); as outras contas e os arquivos já abertos ficam.
   E-mails longos aparecem truncados com `…`; o valor completo fica no tooltip,
   que surge depois de 3 s de hover.
-- **Engrenagem:** no canto do cabeçalho do painel, abre o diálogo
+- **Engrenagem:** no canto do cabeçalho do painel, centrada na altura dele
+  (botão redondo de 36 px, ADR 0031), abre o diálogo
   **Configurar conta** da conta selecionada (`ui/components/account_settings.py`).
   Nele há a prévia do avatar, **Escolher foto** (PNG, JPEG ou WebP até 10 MB),
   **Remover foto** e o **Apelido** (até 16 caracteres; vazio usa o nome do

@@ -5,10 +5,10 @@
 
 ## Sessão
 
-- **Última concluída:** S59 — plugin não pisca ao “Continuar”
-- **Próxima:** S60 — detalhes visuais finos (`docs/sessions/S60-detalhes-visuais.md`)
+- **Última concluída:** S60 — destaque da engrenagem centrado
+- **Próxima:** S61 — contraste do texto secundário em Plugins (`docs/sessions/S61-contraste-plugins.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `7d8c9a8` — S58 (último antes da S59)
+- **Retorno:** `87f7074` — S59 (último antes da S60)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
@@ -17,7 +17,7 @@
 
 ## Próximo passo
 
-- Abrir a S60 (porte M, precisa de galeria). A publicação da 0.7.0 é o item 21 do ciclo, o último.
+- Abrir a S61 (porte P, precisa de galeria). A publicação da 0.7.0 é o item 21 do ciclo, o último.
 
 ## Pendências do dono
 

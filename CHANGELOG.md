@@ -8,6 +8,7 @@ decisões nos ADRs.
 
 ### Fixed
 
+- No menu da conta, o destaque da engrenagem fica centrado no ícone.
 - Plugin com várias telas não pisca mais ao **Continuar**: a tela fica até a
   próxima pergunta ou o fim e, se demorar, mostra o andamento.
 - Nas ferramentas de PDF e imagem, a área de escolha não fala mais em

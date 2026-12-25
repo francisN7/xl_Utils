@@ -19,6 +19,9 @@ from xl_utils.ui.drive import DriveSession
 PANEL_WIDTH = 280
 # Nome no topo: curto para caber na faixa ``theme.TOP_MENU_RESERVE``.
 TRIGGER_NAME_LIMIT = 16
+# Engrenagem do cabeçalho: botão redondo, com o ícone no centro (ADR 0031).
+GEAR_SIZE = 36
+GEAR_ICON_SIZE = 18
 
 
 class TopMenu:
@@ -289,20 +292,24 @@ def _header(
                     content=ft.Icon(
                         ft.Icons.SETTINGS_OUTLINED,
                         color=theme.palette.SUBTLE_TEXT,
-                        size=18,
+                        size=GEAR_ICON_SIZE,
                     ),
+                    # Sem largura e altura iguais, o mínimo do Flutter alarga o
+                    # botão e o círculo de hover sai do centro do ícone.
+                    width=GEAR_SIZE,
+                    height=GEAR_SIZE,
                     tooltip="Configurar conta",
                     semantic_label="Configurar conta",
                     on_click=on_settings,
                     style=ft.ButtonStyle(
-                        padding=ft.Padding.all(6),
+                        padding=ft.Padding.all((GEAR_SIZE - GEAR_ICON_SIZE) / 2),
                         shape=ft.CircleBorder(),
                         overlay_color=theme.palette.SELECTED_BG,
                     ),
                 ),
             ],
             spacing=12,
-            vertical_alignment=ft.CrossAxisAlignment.START,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
         ),
         padding=ft.Padding(left=14, top=10, right=6, bottom=10),
         width=PANEL_WIDTH,

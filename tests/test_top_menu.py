@@ -323,6 +323,21 @@ def test_header_has_a_gear_that_closes_the_panel(store: accounts.AccountStore) -
     assert gear.close_on_click is True
 
 
+def test_gear_is_a_circle_centered_on_the_icon_and_on_the_header(
+    store: accounts.AccountStore,
+) -> None:
+    menu = TopMenu(_login(store, "ana@example.com"))
+
+    gear = _gear(menu)
+    padding = gear.style.padding
+
+    assert gear.width == gear.height == 36
+    assert padding.left == padding.right == padding.top == padding.bottom
+    assert padding.left * 2 + gear.content.size == gear.width
+    row = menu.panel[0].content
+    assert row.vertical_alignment == ft.CrossAxisAlignment.CENTER
+
+
 def test_gear_opens_the_settings_of_the_selected_account(
     store: accounts.AccountStore,
 ) -> None:

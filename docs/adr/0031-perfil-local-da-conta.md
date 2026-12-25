@@ -58,3 +58,13 @@ foto e recorte.
   não cabe na sessão.
 - **Foto do perfil do Google:** pediria o escopo `profile` ou uma chamada ao
   `userinfo`, contra o escopo mínimo do ADR 0018.
+
+## Adendo (S60): tamanho e altura da engrenagem
+
+- **Problema:** o mínimo de largura do `MenuItemButton` deixava o círculo de
+  hover e foco cerca de 13 px à direita do ícone, nos dois temas. Os 11
+  `IconButton` do app foram medidos e estavam centrados (até 1 px).
+- **Decisão:** `width` = `height` = 36 px, ícone de 18 px, padding 9 nos quatro
+  lados; a engrenagem fica no meio da altura do cabeçalho (`Row` com `CENTER`,
+  que centra também a foto e o bloco nome + e-mail). Continua `MenuItemButton`.
+- **Recusados na galeria:** 30 px e 40 px; alinhar no topo ou na linha do nome.
