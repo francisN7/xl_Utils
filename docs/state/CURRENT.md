@@ -22,11 +22,10 @@
 ## Pendências do dono
 
 - Olhar a troca de tema numa janela visível (os títulos demoraram a mudar de cor na conferência).
-- Push dos commits desde a S49b, do `agent-skills` e de `~/Apps/Rules` (a tag `v0.6.0` já está no GitHub); alerta do Pillow.
-- No `xl_U-Plugins`: commitar o que a S47 editou (guia e `vinculos.md`); nota do Vínculo × “só CLIENTES”.
-- Hook novo (Guia 1.7) e regras de design 1.4 sem levar a `painel`, `lebot`, `compasys`, `livros-voluntarios`, `sFast` e `xl_U-Plugins`: o hook antigo libera commit com relatório vermelho.
-- Reenviar `session-start`, `project-context-init`, `docs-review` e `sincronizar-regras` (`agent-skills/dist/`) em claude.ai → Skills; no `lebot`, organizar o backlog antes de levar o check novo.
-- Opcional: teste versionado dos dois checks de docs no `agent-skills`. Sem execução real: opções de lint de outras stacks e o fluxo sem Git.
+- Push deste repo (desde a S52), `agent-skills`, `~/Apps/Rules`, `lebot`, `compasys`, `livros-voluntarios`, `sFast` (branch `refatorar`) e `xl_U-Plugins` (a tag `v0.6.0` já está no GitHub); alerta do Pillow.
+- Hook novo (Guia 1.7) e regras de design 1.4 copiados no `painel`, mas sem commit lá.
+- Reenviar `session-start`, `project-context-init`, `docs-review` e `sincronizar-regras` (`agent-skills/dist/`) em claude.ai → Skills.
+- Sem execução real: opções de lint de outras stacks e o fluxo sem Git.
 - No desktop: Copiar log/diagnóstico (no `--web` avisou “Não foi possível copiar.”); CNJ com o PDF de 1852 páginas.
 - Conferir no Pages `ajuda.html`, home, privacidade e o link do Sobre; login no artefato limpo.
 
