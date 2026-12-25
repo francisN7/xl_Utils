@@ -192,20 +192,22 @@ class InputController:
 
         O progresso é atualizado aqui, no loop da página, entre um arquivo e
         outro: a thread só lê. Se os arquivos mudarem no meio, a leitura nova
-        é dona do aviso e esta sai sem tocar em nada.
+        é dona do aviso e esta sai sem tocar em nada, mesmo que a lista volte
+        a ser igual: cada troca cria outra lista em ``state.files``.
         """
         state = self._host.state
-        files = list(state.files)
+        source = state.files
+        files = list(source)
         names: dict[Path, list[str]] = {}
         failures: list[str] = []
         for index, path in enumerate(files, start=1):
-            if list(state.files) != files:
+            if state.files is not source or source != files:
                 return
             self._show_sheet_progress(index, len(files))
             found, failed = await asyncio.to_thread(self._read_sheet_names, [path])
             names.update(found)
             failures.extend(failed)
-        if list(state.files) != files:
+        if state.files is not source or source != files:
             return
         self._apply_sheet_names(names, failures)
 

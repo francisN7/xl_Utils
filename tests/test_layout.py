@@ -453,3 +453,29 @@ def test_sheet_load_pushes_the_disabled_button_at_once(
 
     assert page.tasks
     assert pushed and pushed[-1] is True
+
+
+def test_old_sheet_load_of_the_same_list_is_discarded(
+    xlsx_file: Path,
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    files = _copies(xlsx_file, tmp_path, 2)
+    layout = ToolLayout("Repetida", "Teste")
+    layout.state.select_files(files)
+    calls = 0
+
+    async def to_thread(function, *args):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            # Tira um arquivo e o devolve: a lista volta igual, a leitura não.
+            layout.state.select_files(files[:1])
+            layout.state.select_files(files)
+        return function(*args)
+
+    monkeypatch.setattr(asyncio, "to_thread", to_thread)
+    asyncio.run(layout.inputs._load_sheet_names())
+
+    assert calls == 1
+    assert layout.state.sheet_names == {}

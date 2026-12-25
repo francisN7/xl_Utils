@@ -8,6 +8,8 @@ decisões nos ADRs.
 
 ### Fixed
 
+- Trocar os arquivos mais de uma vez enquanto as abas ainda são lidas não perde
+  mais as abas marcadas no arquivo que continua na lista.
 - Opção numérica de plugin com mínimo negativo aceita o sinal de menos.
 - No desktop, o seletor de arquivo do **Converter PDF para XLSX** pede PDF ou
   imagem, em vez de “Selecione a planilha”.

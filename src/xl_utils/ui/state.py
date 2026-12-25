@@ -49,10 +49,10 @@ class ToolState:
         As abas marcadas num arquivo que continua na lista ficam guardadas por
         caminho e voltam na próxima leitura de abas (:meth:`set_sheet_names`).
         """
+        # O que ainda não voltou de uma leitura segue guardado.
+        marks = self.kept_sheets | self.selected_sheets
         self.kept_sheets = {
-            path: set(names)
-            for path, names in self.selected_sheets.items()
-            if path in files and names
+            path: set(names) for path, names in marks.items() if path in files and names
         }
         self.files = list(files)
         self.inputs = {}

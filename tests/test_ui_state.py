@@ -114,3 +114,24 @@ def test_fail_stops_the_run_with_the_detail() -> None:
     assert state.message == ""
     assert state.error == "formato desconhecido"
     assert state.error_detail is None
+
+
+def test_marks_survive_two_file_changes_before_the_sheets_are_read() -> None:
+    kept, added = Path("a.xlsx"), Path("b.xlsx")
+    state = ToolState(files=[kept], selected_sheets={kept: {"Outra"}})
+
+    state.select_files([kept, added])
+    state.select_files([kept])
+    state.set_sheet_names({kept: ["Uma", "Outra"]})
+
+    assert state.selected_sheets == {kept: {"Outra"}}
+
+
+def test_removed_file_leaves_no_mark_behind() -> None:
+    removed, other = Path("a.xlsx"), Path("b.xlsx")
+    state = ToolState(files=[removed], selected_sheets={removed: {"Outra"}})
+
+    state.select_files([removed, other])
+    state.select_files([other])
+
+    assert state.kept_sheets == {}
