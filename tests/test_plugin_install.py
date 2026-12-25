@@ -328,6 +328,66 @@ def test_update_keeps_data(tmp_path: Path) -> None:
     assert_installed(root, "2.0.0")
 
 
+def break_installed(root: Path, how: str) -> None:
+    """Deixa a pasta instalada ilegível para a descoberta."""
+    manifest = root / "autor.teste" / "plugin.toml"
+    if how == "api_1":
+        old = VALID_MANIFEST.replace("api_version = 2", "api_version = 1")
+        manifest.write_text(old, encoding="utf-8")
+    elif how == "toml_quebrado":
+        manifest.write_text("[plugin", encoding="utf-8")
+    else:
+        manifest.unlink()
+    assert scan_installed(root=root).valid == ()
+
+
+UNREADABLE = ("api_1", "toml_quebrado", "sem_manifesto")
+
+
+@pytest.mark.parametrize("how", UNREADABLE)
+def test_update_over_an_unreadable_folder_keeps_data(
+    tmp_path: Path,
+    how: str,
+) -> None:
+    root, package = update_setup(tmp_path)
+    break_installed(root, how)
+
+    install_package(package, root=root, replace=True)
+
+    assert_installed(root, "2.0.0")
+
+
+@pytest.mark.parametrize("how", UNREADABLE)
+def test_failed_update_keeps_the_unreadable_folder(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    how: str,
+) -> None:
+    root, package = update_setup(tmp_path)
+    break_installed(root, how)
+    folder = root / "autor.teste"
+    before = tree(folder)
+
+    def fail(_staging: Path, _target: Path) -> None:
+        raise OSError("falha simulada")
+
+    monkeypatch.setattr(install_module, "_promote", fail)
+    with pytest.raises(InstallError) as error:
+        install_package(package, root=root, replace=True)
+
+    assert error.value.code == "install_failed"
+    assert tree(folder) == before
+    assert not (root / ".staging" / "previous").exists()
+
+
+def tree(folder: Path) -> dict[str, bytes]:
+    return {
+        str(path.relative_to(folder)): path.read_bytes()
+        for path in folder.rglob("*")
+        if path.is_file()
+    }
+
+
 def test_update_without_replace_is_refused(tmp_path: Path) -> None:
     root, package = update_setup(tmp_path)
     with pytest.raises(InstallError) as error:
