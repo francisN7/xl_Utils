@@ -8,6 +8,8 @@ decisões nos ADRs.
 
 ### Fixed
 
+- No desktop, o seletor de arquivo do **Converter PDF para XLSX** pede PDF ou
+  imagem, em vez de “Selecione a planilha”.
 - No **Converter PDF para XLSX**, imagem corrompida ou cortada gera aviso em
   português, só com o nome do arquivo.
 - Com a página rolada, o texto dos cartões não se mistura mais com o botão

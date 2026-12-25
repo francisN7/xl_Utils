@@ -32,6 +32,11 @@ def _dropzone_label(multiple: bool, sheets: bool) -> str:
     return "Clique para selecionar " + ("os arquivos" if multiple else "o arquivo")
 
 
+def _picker_title(sheets: bool) -> str:
+    """Título do seletor nativo: sem planilha aceita, pede PDF ou imagem."""
+    return "Selecione a planilha" if sheets else "Selecione o PDF ou a imagem"
+
+
 class FileInput:
     """Área no estilo dropzone que abre o seletor nativo ao clique."""
 
@@ -48,6 +53,7 @@ class FileInput:
         self._extensions = [suffix.lstrip(".") for suffix in picker_suffixes(accepted)]
         self._mimetypes = mimes_for(accepted)
         sheets = has_spreadsheet(accepted)
+        self._picker_title = _picker_title(sheets)
         self._drive = drive
         self._files: list[Path] = []
         self._formats: dict[Path, FormatCheck] = {}
@@ -131,7 +137,7 @@ class FileInput:
 
     async def _pick(self) -> None:
         files = await self._picker.pick_files(
-            dialog_title="Selecione a planilha",
+            dialog_title=self._picker_title,
             file_type=ft.FilePickerFileType.CUSTOM,
             allowed_extensions=self._extensions,
             allow_multiple=self._multiple,

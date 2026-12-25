@@ -19,7 +19,8 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S52 | Botão do topo com o fundo da página: cartões rolados não se misturam mais com “Entrar com Google” | `--web`, dois temas, 800×600 e 1024×500: texto limpo e painel abre; 1196 testes verdes | [x] |
 | S53 | Aviso de cópia quebra para a linha de cima e o ícone de copiar log fica no cartão | `--web` com cópia forçada a falhar, 800×700 (dois temas) e 1280×800; 1197 testes verdes | [x] |
 | S54 | Aviso de imagem corrompida no Converter PDF sem inglês nem caminho completo | Imagem inválida e truncada em teste; aviso e log conferidos no `--web`, 1280×800; 1199 testes verdes | [x] |
-| S55 | Seletor de arquivo do Converter PDF no desktop com título próprio, não “Selecione a planilha” | — | [ ] |
+| S55 | Seletor de arquivo do Converter PDF no desktop com título próprio, não “Selecione a planilha” | Título por tipo de ferramenta em teste; janela nativa não conferida na tela; 1202 testes verdes | [x] |
+| S56 | Opção `int` de plugin aceita número negativo quando o `min` permite | — | [ ] |
 
 Ordem: a das sessões acima; depois, os itens de **Do ciclo, em ordem**, na ordem
 definida pelo dono. Ao fechar o ciclo, esta página vira `NNNN-titulo.md`.
@@ -42,7 +43,7 @@ lista; o dono a ajusta. Item que vira sessão é anotado com `→ SNN`.
 | 4 | **[erros de tela]** Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) → S53 | baixo | baixo | — |
 | 5 | **[erros de tela]** Converter PDF para XLSX com imagem corrompida: o aviso traz trecho em inglês (“cannot identify image file”) e o caminho completo (visto na S42f) → S54 | baixo | baixo | — |
 | 6 | **[erros de tela]** Seletor de arquivos do Converter PDF para XLSX no desktop tem o título “Selecione a planilha” (visto na S42f, AppImage) → S55 | baixo | baixo | — |
-| 7 | **[erros de tela]** Opção `int` de plugin com `min` negativo não pode ser digitada: a página filtra o `-` (`ui/pages/plugin_tool.py`, `NumbersOnlyInputFilter`), mas o formulário de `request.ui` aceita (achado na auditoria da S47, só lendo o código) | baixo | baixo | — |
+| 7 | **[erros de tela]** Opção `int` de plugin com `min` negativo não pode ser digitada: a página filtra o `-` (`ui/pages/plugin_tool.py`, `NumbersOnlyInputFilter`), mas o formulário de `request.ui` aceita (achado na auditoria da S47, só lendo o código) → S56 | baixo | baixo | — |
 | 8 | **[erros de tela]** Trocar arquivo antes de acabar a leitura das abas pode perder as marcas do que continua na lista (`ToolState.select_files`; visto só lendo o código na S47: reproduzir antes) | baixo | baixo | — |
 | 9 | **[erros de tela]** Ferramenta que lê PDF/imagem: depois de remover o arquivo, a área de escolha diz “selecionar as planilhas”, e o seletor “Abas” aparece só com a pseudo-aba (visto na S42d) | baixo | baixo | — |
 | 10 | **[erros de tela]** Plugin com mais de uma tela pisca ao “Continuar”: o app fecha a tela na hora (`ui/components/plugin_questions.py`, `_send` → `dismiss`) e a página, com a seleção de arquivos, aparece até o plugin pedir a próxima; manter a tela, parada, até a próxima pergunta ou o fim da execução (visto pelo dono no Deduplicar 1.2.0, 2026-12-24; o que mostrar na espera é visual) | médio | baixo | — |

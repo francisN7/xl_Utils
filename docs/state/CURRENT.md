@@ -5,10 +5,10 @@
 
 ## Sessão
 
-- **Última concluída:** S54 — aviso de imagem corrompida em português
-- **Próxima:** S55 — título do seletor no Converter PDF (`docs/sessions/S55-titulo-seletor-pdf.md`)
+- **Última concluída:** S55 — título do seletor no Converter PDF
+- **Próxima:** S56 — opção `int` negativa em plugin (`docs/sessions/S56-opcao-int-negativa.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `bc0f5da` — docs: push feito (último antes da S54)
+- **Retorno:** `908b3e6` — S54 (último antes da S55)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
@@ -17,7 +17,7 @@
 
 ## Próximo passo
 
-- Executar a S55. A publicação da 0.7.0 é o item 21 do ciclo, o último.
+- Executar a S56. A publicação da 0.7.0 é o item 21 do ciclo, o último.
 
 ## Pendências do dono
 

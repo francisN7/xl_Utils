@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import flet as ft
+import pytest
 
 from xl_utils.core.mime import OCR_ACCEPTED, PDF_ACCEPTED, SUPPORTED_SUFFIXES
 from xl_utils.shared.accounts import Account
@@ -319,3 +320,27 @@ def test_image_input_says_file_not_sheet() -> None:
 
     assert sheets._dropzone_text.value == "Clique para selecionar a planilha"
     assert images._dropzone_text.value == "Clique para selecionar os arquivos"
+
+
+@pytest.mark.parametrize(
+    ("accepted", "title"),
+    [
+        (OCR_ACCEPTED, "Selecione o PDF ou a imagem"),
+        (PDF_ACCEPTED, "Selecione a planilha"),
+        (SUPPORTED_SUFFIXES, "Selecione a planilha"),
+    ],
+)
+def test_picker_title_follows_what_the_tool_accepts(
+    monkeypatch: pytest.MonkeyPatch, accepted: frozenset[str], title: str
+) -> None:
+    titles: list[object] = []
+
+    async def fake_pick(_self: ft.FilePicker, **options: object) -> list[object]:
+        titles.append(options["dialog_title"])
+        return []
+
+    monkeypatch.setattr(ft.FilePicker, "pick_files", fake_pick)
+    file_input = FileInput(lambda _paths: None, accepted=accepted)
+    asyncio.run(file_input._pick())
+
+    assert titles == [title]
