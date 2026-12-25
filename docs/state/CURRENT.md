@@ -5,10 +5,10 @@
 
 ## Sessão
 
-- **Última concluída:** S57 — marcas de abas na troca de arquivo
-- **Próxima:** S58 — remover arquivo em ferramenta de PDF/imagem (`docs/sessions/S58-remover-pdf-imagem.md`)
+- **Última concluída:** S58 — texto da entrada de PDF/imagem
+- **Próxima:** S59 — plugin pisca ao “Continuar” (`docs/sessions/S59-piscar-ao-continuar.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `69da718` — S56 (último antes da S57)
+- **Retorno:** `1f8c84b` — S57 (último antes da S58)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
@@ -17,7 +17,7 @@
 
 ## Próximo passo
 
-- Executar a S58. A publicação da 0.7.0 é o item 21 do ciclo, o último.
+- Abrir a S59 (porte M, precisa de galeria). A publicação da 0.7.0 é o item 21 do ciclo, o último.
 
 ## Pendências do dono
 

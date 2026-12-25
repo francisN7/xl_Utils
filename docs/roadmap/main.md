@@ -22,7 +22,8 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S55 | Seletor de arquivo do Converter PDF no desktop com título próprio, não “Selecione a planilha” | Título por tipo de ferramenta em teste; janela nativa não conferida na tela; 1202 testes verdes | [x] |
 | S56 | Opção `int` de plugin aceita número negativo quando o `min` permite | Digitado de verdade no `--web` (-3 chega, -6 recusado, letra barrada), 1280×800; 1209 testes verdes | [x] |
 | S57 | Marcas de abas sobrevivem à troca de arquivo antes de a leitura acabar, e a leitura antiga é descartada | Os dois casos reproduzidos em teste e corrigidos; não conferido na tela; 1212 testes verdes | [x] |
-| S58 | Ferramenta de PDF/imagem volta ao estado vazio certo depois de remover o arquivo | — | [ ] |
+| S58 | Ferramenta de PDF/imagem volta ao estado vazio certo depois de remover o arquivo | Converter PDF no `--web`: texto igual ao da abertura e nenhum chip de aba; 1216 testes verdes | [x] |
+| S59 | Plugin com mais de uma tela não pisca ao “Continuar” | — | [ ] |
 
 Ordem: a das sessões acima; depois, os itens de **Do ciclo, em ordem**, na ordem
 definida pelo dono. Ao fechar o ciclo, esta página vira `NNNN-titulo.md`.
@@ -48,7 +49,7 @@ lista; o dono a ajusta. Item que vira sessão é anotado com `→ SNN`.
 | 7 | **[erros de tela]** Opção `int` de plugin com `min` negativo não pode ser digitada: a página filtra o `-` (`ui/pages/plugin_tool.py`, `NumbersOnlyInputFilter`), mas o formulário de `request.ui` aceita (achado na auditoria da S47, só lendo o código) → S56 | baixo | baixo | — |
 | 8 | **[erros de tela]** Trocar arquivo antes de acabar a leitura das abas pode perder as marcas do que continua na lista (`ToolState.select_files`; visto só lendo o código na S47: reproduzir antes) → S57 | baixo | baixo | — |
 | 9 | **[erros de tela]** Ferramenta que lê PDF/imagem: depois de remover o arquivo, a área de escolha diz “selecionar as planilhas”, e o seletor “Abas” aparece só com a pseudo-aba (visto na S42d) → S58 | baixo | baixo | — |
-| 10 | **[erros de tela]** Plugin com mais de uma tela pisca ao “Continuar”: o app fecha a tela na hora (`ui/components/plugin_questions.py`, `_send` → `dismiss`) e a página, com a seleção de arquivos, aparece até o plugin pedir a próxima; manter a tela, parada, até a próxima pergunta ou o fim da execução (visto pelo dono no Deduplicar 1.2.0, 2026-12-24; o que mostrar na espera é visual) | médio | baixo | — |
+| 10 | **[erros de tela]** Plugin com mais de uma tela pisca ao “Continuar”: o app fecha a tela na hora (`ui/components/plugin_questions.py`, `_send` → `dismiss`) e a página, com a seleção de arquivos, aparece até o plugin pedir a próxima; manter a tela, parada, até a próxima pergunta ou o fim da execução (visto pelo dono no Deduplicar 1.2.0, 2026-12-24; o que mostrar na espera é visual) → S59 | médio | baixo | — |
 | 11 | **[acabamento]** Alinhar detalhes visuais finos. Exemplo visto pelo dono (2026-12-07): o círculo de hover do botão de configurações (engrenagem do menu do topo, `ui/components/top_menu.py`) não fica centrado no ícone. Na sessão, varrer os outros botões de ícone atrás do mesmo tipo de desalinhamento | baixo | baixo | — |
 | 12 | **[acabamento]** Contraste fraco do texto secundário (id · versão, caminho, ajuda do cabeçalho) no tema Dracula nos cartões de Plugins; medido só a olho (visto na S41f) | baixo | baixo | — |
 | 13 | **[acabamento]** Layout de página em janela < 600 px: colunas das ferramentas (Entrada/Opções × Resultado) empilhadas e cabeçalho de Plugins com os botões abaixo do título (visto na S38, `--web` a 375 px: texto quebra letra a letra) | baixo | médio | S38 |

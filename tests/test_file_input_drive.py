@@ -323,6 +323,30 @@ def test_image_input_says_file_not_sheet() -> None:
 
 
 @pytest.mark.parametrize(
+    ("accepted", "multiple", "attached"),
+    [
+        (OCR_ACCEPTED, False, "Trocar o arquivo"),
+        (OCR_ACCEPTED, True, "Adicionar outro arquivo"),
+        (SUPPORTED_SUFFIXES, False, "Trocar a planilha"),
+        (SUPPORTED_SUFFIXES, True, "Adicionar outro arquivo"),
+    ],
+)
+def test_removing_the_file_restores_the_opening_label(
+    tmp_path: Path, accepted: frozenset[str], multiple: bool, attached: str
+) -> None:
+    source = tmp_path / "foto.png"
+    source.write_bytes(b"x")
+    file_input = FileInput(lambda _files: None, accepted=accepted, multiple=multiple)
+    opening = file_input._dropzone_text.value
+
+    file_input.set_files([source])
+    assert file_input._dropzone_text.value == attached
+
+    file_input._remove(source)
+    assert file_input._dropzone_text.value == opening
+
+
+@pytest.mark.parametrize(
     ("accepted", "title"),
     [
         (OCR_ACCEPTED, "Selecione o PDF ou a imagem"),

@@ -8,6 +8,8 @@ decisões nos ADRs.
 
 ### Fixed
 
+- Nas ferramentas de PDF e imagem, a área de escolha não fala mais em
+  “planilha” depois de remover o arquivo, nem ao oferecer a troca.
 - Trocar os arquivos mais de uma vez enquanto as abas ainda são lidas não perde
   mais as abas marcadas no arquivo que continua na lista.
 - Opção numérica de plugin com mínimo negativo aceita o sinal de menos.

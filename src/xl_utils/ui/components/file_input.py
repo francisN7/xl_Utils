@@ -32,6 +32,13 @@ def _dropzone_label(multiple: bool, sheets: bool) -> str:
     return "Clique para selecionar " + ("os arquivos" if multiple else "o arquivo")
 
 
+def _change_label(multiple: bool, sheets: bool) -> str:
+    """Chamada da dropzone já com arquivo: trocar ou acrescentar."""
+    if multiple:
+        return "Adicionar outro arquivo"
+    return "Trocar a planilha" if sheets else "Trocar o arquivo"
+
+
 def _picker_title(sheets: bool) -> str:
     """Título do seletor nativo: sem planilha aceita, pede PDF ou imagem."""
     return "Selecione a planilha" if sheets else "Selecione o PDF ou a imagem"
@@ -53,6 +60,8 @@ class FileInput:
         self._extensions = [suffix.lstrip(".") for suffix in picker_suffixes(accepted)]
         self._mimetypes = mimes_for(accepted)
         sheets = has_spreadsheet(accepted)
+        self._empty_label = _dropzone_label(multiple, sheets)
+        self._change_label = _change_label(multiple, sheets)
         self._picker_title = _picker_title(sheets)
         self._drive = drive
         self._files: list[Path] = []
@@ -63,7 +72,7 @@ class FileInput:
         self._picker_attached = False
 
         self._dropzone_text = ft.Text(
-            _dropzone_label(multiple, sheets),
+            self._empty_label,
             size=theme.FONT_SM,
             weight=ft.FontWeight.BOLD,
         )
@@ -263,16 +272,10 @@ class FileInput:
         self._hint.color = theme.palette.MUTED
         if self._files:
             self._hint.value = f"{len(self._files)} arquivo(s) selecionado(s)."
-            self._dropzone_text.value = (
-                "Adicionar outro arquivo" if self._multiple else "Trocar a planilha"
-            )
+            self._dropzone_text.value = self._change_label
         else:
             self._hint.value = "Nenhum arquivo selecionado."
-            self._dropzone_text.value = (
-                "Clique para selecionar as planilhas"
-                if self._multiple
-                else "Clique para selecionar a planilha"
-            )
+            self._dropzone_text.value = self._empty_label
         self._dropzone.disabled = self._busy
         self._refresh()
 
