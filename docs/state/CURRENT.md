@@ -21,7 +21,7 @@
 
 ## Pendências do dono
 
-- Push deste repo (desde a S52), `agent-skills`, `~/Apps/Rules`, `painel`, `lebot`, `compasys`, `livros-voluntarios`, `sFast` (branch `refatorar`) e `xl_U-Plugins` (a tag `v0.6.0` já está no GitHub); alerta do Pillow.
+- Alerta do Pillow no GitHub.
 - Sem execução real: opções de lint de outras stacks e o fluxo sem Git.
 
 ## Release e decisões
