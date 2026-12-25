@@ -27,7 +27,8 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S60 | Destaque da engrenagem do menu da conta centrado no ícone (36 px, no meio do cabeçalho; ADR 0031, adendo); os 11 `IconButton` medidos, nada a corrigir | Galeria aprovada; desvio de até 1 px no `--web`, dois temas; 1230 testes verdes | [x] |
 | S61 | Texto apagado da tela de Plugins legível no Dracula (token `SECONDARY_TEXT`, ADR 0013, adendo) | Galeria aprovada; escuro de 2,51:1 e 3,03:1 para 4,80:1 e 5,79:1 (claro segue 5,38:1 e 4,97:1); dois temas no `--web`; lint, tipos, testes e docs verdes | [x] |
 | S62 | Janela estreita: ferramentas empilham abaixo de 700 px e Plugins se rearruma abaixo de 801 (itens 13, 14 e 16; ADR 0037, adendo) | Galeria aprovada; `--web` a 375, 600, 800 e 1200 px, dois temas; lint, tipos, testes e docs verdes | [x] |
-| S63 | Atualizar plugin instalado mas ilegível sem apagar a pasta à mão (item 15) | — | [ ] |
+| S63 | Plugin instalado com erro é substituído por “Instalar plugin”, mantendo a `data/` (item 15; ADR 0042, adendo) | Galeria aprovada; troca e cancelamento no `--web`, dois temas, 375 e 1200 px; lint, tipos, testes e docs verdes | [x] |
+| S64 | Selo do topo acompanha a execução e a falha, em vez de ficar em “Pronto” (itens 17 e 19) | — | [ ] |
 
 Ordem: a das sessões acima; depois, os itens de **Do ciclo, em ordem**, na ordem
 definida pelo dono. Ao fechar o ciclo, esta página vira `NNNN-titulo.md`.
@@ -60,9 +61,9 @@ lista; o dono a ajusta. Item que vira sessão é anotado com `→ SNN`.
 | 14 | **[acabamento]** Cabeçalho de Plugins a 800 px: o texto de apoio fica numa coluna de ~130 px e quebra em 9 linhas (visto na S41f; entra junto do item de janela < 600 px acima) → S62 | baixo | baixo | — |
 | 15 | **[acabamento]** Atualizar um plugin instalado mas ilegível (ex.: feito para a API 1): hoje o pacote novo é recusado e é preciso apagar a pasta à mão; falta desenho do caso (dono, 2026-12-22, na S45d) → S63 | baixo | médio | galeria |
 | 16 | **[erros de tela]** Página Plugins a 600×700 (`--web`): o cabeçalho quebra uma letra por linha e “Instalar plugin” e os cartões somem; a 1211 px a descrição já fica em coluna estreita (`ui/pages/plugins.py`, `_build_list`; visto na S45d) → S62 | médio | baixo | — |
-| 17 | **[erros de tela]** Plugin executando: o selo do topo segue “Pronto” enquanto o resultado diz “Executando…” (visto na S45d) | baixo | baixo | — |
+| 17 | **[erros de tela]** Plugin executando: o selo do topo segue “Pronto” enquanto o resultado diz “Executando…” (visto na S45d) → S64 | baixo | baixo | — |
 | 18 | **[acabamento]** Diálogo “Voltar para uma versão mais antiga?” não diz o nome do plugin (texto aprovado no ADR 0043; visto na S45d) | baixo | baixo | dono (texto) |
-| 19 | **[erros de tela]** Página de plugin com erro: o selo do topo segue “Pronto” junto do aviso de falha (visto na S49b) | baixo | baixo | — |
+| 19 | **[erros de tela]** Página de plugin com erro: o selo do topo segue “Pronto” junto do aviso de falha (visto na S49b) → S64 | baixo | baixo | — |
 | 20 | **[erros de tela]** Exceção em `on_click`/`on_change` de controle do plugin escapa do isolamento da página e cai no tratamento do Flet, que pode mostrar a mensagem (revisão da S49b, só lendo o código; documentado em `plugins/ui-e-opcoes.md`) | médio | médio | — |
 | 21 | **[release]** Publicar a `v0.7.0`; é a última sessão do ciclo, depois de todos os outros itens (pedido do dono, 2026-12-24) | alto | médio | itens 1–20 |
 
@@ -89,6 +90,7 @@ pelo dono em 2026-12-22.
 | **[0016, saúde do código]** Rodar o doctor de docs (`docs-review`) depois; inclui o tamanho dos docs vivos, hoje perto de 4.000 linhas contra ~1.300 do padrão (dono, 2026-12-24) | médio | médio | pedido do dono |
 | Paleta por sessão no `--web`: `theme.palette` é do processo, e o que é redesenhado fora da navegação pode pegar o tema de outra aba (revisão da S50; o desktop, com uma sessão, não é afetado) | baixo | alto | — |
 | **[0015, cara nova: pede galeria]** Andamento real (barra com contagem e o que está sendo feito) onde for possível, inclusive nas ferramentas nativas (pedido do dono na galeria da S59) | médio | médio | S59 |
+| **[0015, cara nova: pede galeria]** Cartão de plugin com erro no tema Dracula: o motivo em vermelho tem contraste 3,75:1, abaixo de 4,5:1 (achado na galeria da S63) | médio | baixo | — |
 
 #### Tabela sem grade com célula longa
 

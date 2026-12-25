@@ -130,8 +130,9 @@ descoberta lê `plugin.toml`.
 mesmo id e preserva `data/`. No app, “Instalar plugin” com um id já instalado
 abre a comparação “Instalada” × “Do pacote” (também para reinstalar ou voltar a
 uma versão antiga, com aviso). Plugin executando, salvando ou escolhendo arquivo
-não é atualizado. Plugin ilegível continua recusado: o app explica e oferece
-salvar a `data/` dele.
+não é atualizado. Se o instalado está com erro (ilegível), o app mostra o motivo
+e pergunta se o pacote entra no lugar, mantendo a `data/`. Pasta que é link ou
+junction continua recusada.
 
 1. `data/` é copiada para o staging.
 2. A versão antiga vai para `plugins/.staging/previous/<id>` e a nova é

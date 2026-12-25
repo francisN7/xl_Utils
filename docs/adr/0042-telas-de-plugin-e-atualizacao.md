@@ -68,3 +68,27 @@ planilha. As opções do manifesto saem antes da leitura, e a
 - **Recusado na galeria:** botão contornado ou chip para o guia; botão com texto
   ou linha própria para salvar; aviso na página ou em janela para o resultado.
   Regra do projeto: nada clicável com cara de hiperlink puro.
+
+## Adendo (S63) — substituir o plugin com erro
+
+Revê “Instalar sobre um com erro” do adendo S48.
+
+- **Começo:** só “Instalar plugin”. Pacote com o `id` de uma pasta com erro abre
+  “Substituir o plugin com erro?” (“Cancelar” / “Substituir”).
+- **Janela:** “O plugin instalado (versão X) não abre:” (versão do
+  `install.json`; sem ela, sem o parêntese), `código · motivo`, aviso de versão
+  mais antiga quando for o caso, resumo e permissões do pacote, “Os dados que o
+  plugin guardou (data/) são mantidos.” (só com dados) e o aviso de confiança.
+  Ícones de erro e de aviso em vermelho, texto na cor comum, pelo contraste.
+- **Dados:** só mantidos, sem cópia automática.
+- **Cartão com erro:** “Para trocar, use “Instalar plugin” com o pacote novo.” e,
+  com dados, “Salve os dados antes de remover.”.
+- **Sucesso:** “Nome X instalado no lugar da versão com erro.” e, com dados,
+  “Os dados foram mantidos.”. **Falha:** a mensagem de instalação de sempre.
+- **Recusas:** link ou junction segue em “Não dá para atualizar”, só com
+  “Fechar”; plugin em uso espera. Vale o nome da pasta, não o `id` do manifesto
+  antigo. Pasta que quebra depois da confirmação abre a janela, não troca sozinha.
+- **Recusado na galeria:** janela curta ou comparação lado a lado; “Atualizar”
+  ou “Instalar por cima”; cópia automática ou caixa para escolher; botão no
+  cartão; a frase de sucesso comum; falha com frase extra.
+

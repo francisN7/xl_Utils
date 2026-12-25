@@ -8,6 +8,8 @@ decisões nos ADRs.
 
 ### Fixed
 
+- Plugin instalado que está com erro pode ser substituído por **Instalar
+  plugin**, mantendo os dados, sem apagar a pasta à mão.
 - Em janela estreita no navegador, ferramentas e Plugins se arrumam em uma
   coluna, sem texto quebrando letra a letra.
 - No tema escuro, o texto apagado da tela de Plugins (ajuda, identificador,
