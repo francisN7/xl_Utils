@@ -10,15 +10,16 @@ Nasceu do modelo da skill ``project-context-init``; aqui não há gêmeo ``.mjs`
    docs/sessions/_TEMPLATE.md);
 4. histórico disfarçado de referência ("## Cobertura da SXX") em
    docs/reference/;
-5. cobertura de módulos: todo ``src/xl_utils/**/*.py`` (exceto
+5. títulos do backlog em docs/roadmap/main.md ("## Backlog" e as duas partes);
+6. cobertura de módulos: todo ``src/xl_utils/**/*.py`` (exceto
    ``__init__.py``) aparece pelo caminho relativo a ``src/xl_utils/``
-   (ex.: ``shared/system.py``) em ``architecture.md`` ou ``code-tour.md``;
-6. backlog do ``docs/roadmap/main.md``: ``## Backlog`` com as partes
-   ``### Do ciclo, em ordem`` e ``### Sem ordem definida``.
+   (ex.: ``shared/system.py``) em ``architecture.md`` ou ``code-tour.md``.
 
-Escopo: *.md na raiz e em docs/. Sem checagem de link nos históricos:
-CHANGELOG.md, docs/releases/, o corpo dos ADRs e docs/sessions/ (a spec cita
-arquivos que ainda vão existir). O índice docs/adr/README.md é checado.
+Escopo: *.md na raiz e em docs/; com ``SCAN_ROOT_DIRS = True``, também nas
+outras pastas da raiz (menos as ocultas e as de ``SKIP_DIRS`` e ``BUILD_DIRS``).
+Sem checagem de link nos históricos: CHANGELOG.md, docs/releases/, o corpo dos
+ADRs e docs/sessions/ (a spec cita arquivos que ainda vão existir). O índice
+docs/adr/README.md é checado.
 
 Uso: python3 scripts/check_docs.py
 """
@@ -44,11 +45,17 @@ SKIP_DIRS = {
     "output",
     "tmp",
 }
+# Build e dependências de outras stacks: puladas só fora de docs/.
+BUILD_DIRS = {".gradle", "bin", "obj", "target", "vendor"}
+# True em projeto com .md em outras pastas da raiz (ex.: uma pasta por plugin).
+SCAN_ROOT_DIRS = False
 SKIP_LINKS = ["CHANGELOG.md", "docs/releases/", "docs/sessions/"]
 NO_PLACEHOLDER_CHECK = {"docs/sessions/_TEMPLATE.md"}
 BUDGETS = {"AGENTS.md": 100, "docs/state/CURRENT.md": 60}
-BACKLOG_HEADINGS = ("## Backlog", "### Do ciclo, em ordem", "### Sem ordem definida")
+# Specs concluídas de projeto sem Git: registro, fora do orçamento e dos placeholders.
+DONE_DIR = "docs/sessions/concluidas/"
 SESSION_MAX = 90
+BACKLOG_HEADINGS = ("## Backlog", "### Do ciclo, em ordem", "### Sem ordem definida")
 PACKAGE = ROOT / "src" / "xl_utils"
 MODULE_DOCS = ("docs/reference/architecture.md", "docs/guide/code-tour.md")
 
@@ -65,12 +72,12 @@ errors: list[str] = []
 checked_links = 0
 
 
-def walk(folder: Path) -> list[Path]:
+def walk(folder: Path, skip: set[str] = SKIP_DIRS) -> list[Path]:
     files: list[Path] = []
     for entry in sorted(folder.iterdir()):
         if entry.is_dir():
-            if entry.name not in SKIP_DIRS:
-                files.extend(walk(entry))
+            if entry.name not in skip:
+                files.extend(walk(entry, skip))
         elif entry.name.endswith(".md"):
             files.append(entry)
     return files
@@ -81,6 +88,12 @@ def collect() -> list[Path]:
     docs = ROOT / "docs"
     if docs.is_dir():
         files.extend(walk(docs))
+    if SCAN_ROOT_DIRS:
+        skip = SKIP_DIRS | BUILD_DIRS
+        for folder in sorted(ROOT.iterdir()):
+            hidden = folder.name.startswith(".")
+            if folder.is_dir() and not hidden and folder.name not in skip | {"docs"}:
+                files.extend(walk(folder, skip))
     return files
 
 
@@ -131,7 +144,11 @@ def check_budget(file: Path) -> None:
         lines = len(read_lines(file))
         if lines > BUDGETS[rel]:
             errors.append(f"{rel}: {lines} linhas (máx. {BUDGETS[rel]})")
-    if rel.startswith("docs/sessions/") and not rel.endswith("_TEMPLATE.md"):
+    if (
+        rel.startswith("docs/sessions/")
+        and not rel.startswith(DONE_DIR)
+        and not rel.endswith("_TEMPLATE.md")
+    ):
         lines = len(read_lines(file))
         if lines > SESSION_MAX:
             errors.append(f"{rel}: {lines} linhas (spec máx. {SESSION_MAX})")
@@ -139,7 +156,7 @@ def check_budget(file: Path) -> None:
 
 def check_placeholders(file: Path) -> None:
     rel = relative(file)
-    if rel in NO_PLACEHOLDER_CHECK:
+    if rel in NO_PLACEHOLDER_CHECK or rel.startswith(DONE_DIR):
         return
     for index, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
         match = PLACEHOLDER.search(line)
@@ -175,7 +192,7 @@ def check_backlog() -> None:
     roadmap = ROOT / "docs/roadmap/main.md"
     if not roadmap.exists():
         return
-    lines = {line.rstrip() for line in read_lines(roadmap)}
+    lines = {line.rstrip() for line in roadmap.read_text(encoding="utf-8").splitlines()}
     errors.extend(
         f'docs/roadmap/main.md: falta o título "{heading}"'
         for heading in BACKLOG_HEADINGS
