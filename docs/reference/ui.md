@@ -16,7 +16,10 @@ redesenha quando o modo muda; as páginas não são refeitas. O desktop tem
 600 px (`theme.TOP_BAR_BREAKPOINT`) o conteúdo desce 56 px e o menu do topo
 fica sozinho nessa faixa (sem mudar de pai), e os cabeçalhos que reservavam a
 faixa à direita (criados com `theme.menu_band`) passam a usar a largura toda
-(ADR 0037). A 375 px as ferramentas ainda mostram as duas colunas lado a lado.
+(ADR 0037). Abaixo de 700 px as ferramentas empilham os dois lados, com uma
+rolagem só, e o rodapé põe o resumo numa linha e os botões na largura toda.
+Abaixo de 801 px a tela de Plugins desce os botões do topo, um por linha, e os
+cartões perdem o ícone e descem os botões (`ui/responsive.py`).
 
 A sidebar é um `Column` próprio, não
 um `NavigationRail`: assim ícones, rótulos e o item ativo ficam alinhados de
@@ -44,7 +47,7 @@ O conteúdo abre em uma das duas formas:
   cima” e “lista em 2 colunas”, para o título não sair cortado).
 - **Ferramenta:** cabeçalho + duas colunas (entrada/opções e resultado) + barra
   de ação fixa, separada do corpo por 16 px. As duas colunas rolam na vertical
-  sem barra visível; os cartões recortam o conteúdo e nunca invadem a barra de
+  sem barra visível (empilhadas, a rolagem é uma só); os cartões recortam o conteúdo e nunca invadem a barra de
   ação.
 
 ```text

@@ -479,3 +479,24 @@ def test_redraws_outside_navigation_use_the_session_palette(
     theme.apply("dark")
     pages[0].read()
     assert_light("reler a lista")
+
+
+def test_main_updates_the_body_when_only_the_stacking_changes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "load_theme", lambda: "dark")
+    monkeypatch.setattr(ft.Container, "update", lambda _self: None)
+    updates: list[ft.Stack] = []
+    monkeypatch.setattr(ft.Stack, "update", lambda self: updates.append(self))
+
+    page = _FakePage()
+    page.width = 850
+    app.main(page)
+    updates.clear()
+
+    # 850 para 750 cruza o corte de Plugins sem cruzar o da faixa do menu.
+    page.on_resize(SimpleNamespace(width=750, height=900))
+    assert len(updates) == 1
+
+    page.on_resize(SimpleNamespace(width=740, height=900))
+    assert len(updates) == 1

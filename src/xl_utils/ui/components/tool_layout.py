@@ -11,12 +11,12 @@ from typing import Protocol
 import flet as ft
 
 from xl_utils.core.mime import SUPPORTED_SUFFIXES
-from xl_utils.ui import theme
+from xl_utils.ui import responsive, theme
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.components.sheet_selector import SheetSelector
 from xl_utils.ui.components.tool_busy import ToolBusy
-from xl_utils.ui.components.tool_cards import card, split
+from xl_utils.ui.components.tool_cards import SPLIT_BREAKPOINT, card, split
 from xl_utils.ui.components.tool_drive_save import DriveSaveFlow
 from xl_utils.ui.components.tool_inputs import Hint, InputController, ReadyCheck
 from xl_utils.ui.components.tool_run import RunController, RunHandler
@@ -219,10 +219,18 @@ class ToolLayout:
             content=ft.Column(
                 controls=[
                     ft.Divider(height=1, color=theme.palette.BORDER),
-                    ft.Row(
-                        controls=[self._summary, self._cancel_button, self._run_button],
-                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    responsive.register(
+                        ft.Row(
+                            controls=[
+                                self._summary,
+                                self._cancel_button,
+                                self._run_button,
+                            ],
+                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        ),
+                        SPLIT_BREAKPOINT,
+                        _stack_action_bar,
                     ),
                 ],
                 spacing=10,
@@ -286,6 +294,20 @@ class ToolLayout:
     def _refresh(self) -> None:
         with contextlib.suppress(RuntimeError):
             self.control.update()
+
+
+def _stack_action_bar(row: ft.Row, narrow: bool) -> None:
+    """Na janela estreita, resumo numa linha e cada botão na largura toda."""
+    summary, *buttons = row.controls
+    assert isinstance(summary, ft.Text)
+    row.wrap = narrow
+    summary.expand = None if narrow else True
+    summary.max_lines = None if narrow else 1
+    # Com reticências o Flutter para na primeira linha, mesmo sem ``max_lines``.
+    summary.overflow = ft.TextOverflow.CLIP if narrow else ft.TextOverflow.ELLIPSIS
+    for control in (summary, *buttons):
+        assert isinstance(control, ft.Text | ft.FilledButton | ft.OutlinedButton)
+        control.width = responsive.FULL_WIDTH if narrow else None
 
 
 def _build_options(

@@ -132,6 +132,7 @@ falha se um módulo novo não aparecer aqui ou no code tour.
 | `shared/plugins/ui_bridge.py` | canal `request.ui.ask` entre o `run` e a tela |
 | `shared/plugins/reader.py` | `WorkbookReader`: leitura dos plugins pelo pipeline nativo |
 | `ui/state.py` | `ToolState`, estado de cada ferramenta entre navegações (`start_run`, `fail`) |
+| `ui/responsive.py` | registro dos controles que empilham em janela estreita (ADR 0037) |
 | `ui/theme.py` | `Palette` (tokens Dracula/Alucard, acesso `theme.palette.TOKEN`), `apply` e `restyle` |
 | `ui/assets.py` | acha `assets/` no dev e no executável |
 | `ui/icons.py` | resolve o `[ui] icon` do plugin para um ícone Flet (`extension` se faltar) |

@@ -7,7 +7,10 @@ from collections.abc import Sequence
 
 import flet as ft
 
-from xl_utils.ui import theme
+from xl_utils.ui import responsive, theme
+
+# Abaixo desta largura de janela os dois lados do ``split`` empilham.
+SPLIT_BREAKPOINT = 700
 
 
 def card(
@@ -44,13 +47,31 @@ def split(
     left: ft.Control | Sequence[ft.Control],
     right: ft.Control | Sequence[ft.Control],
 ) -> ft.Row:
-    """Duas colunas de mesma largura, cada uma com a própria rolagem."""
-    return ft.Row(
+    """Duas colunas de mesma largura, cada uma com a própria rolagem.
+
+    Em janela estreita os lados empilham, com uma rolagem só.
+    """
+    row = ft.Row(
         controls=[_side(left), _side(right)],
         spacing=16,
+        # Vão entre os lados quando empilhados.
+        run_spacing=16,
         expand=True,
         vertical_alignment=ft.CrossAxisAlignment.STRETCH,
     )
+    return responsive.register(row, SPLIT_BREAKPOINT, _stack_sides)
+
+
+def _stack_sides(row: ft.Row, narrow: bool) -> None:
+    row.wrap = narrow
+    row.scroll = ft.ScrollMode.HIDDEN if narrow else None
+    for side in row.controls:
+        # O plugin recebe o Row (``ctx.split``) e pode acrescentar outro filho.
+        if not isinstance(side, ft.Column):
+            continue
+        side.expand = None if narrow else 1
+        side.scroll = None if narrow else ft.ScrollMode.HIDDEN
+        side.width = responsive.FULL_WIDTH if narrow else None
 
 
 def _side(content: ft.Control | Sequence[ft.Control]) -> ft.Column:

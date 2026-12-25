@@ -117,3 +117,12 @@ def _menu_band_state(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(theme, "_menu_band_reserved", True)
     monkeypatch.setattr(theme, "_menu_bands", [])
+
+
+@pytest.fixture(autouse=True)
+def _responsive_state(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Largura da janela é estado de módulo: cada teste parte do largo."""
+    from xl_utils.ui import responsive
+
+    monkeypatch.setattr(responsive, "_width", None)
+    monkeypatch.setattr(responsive, "_rules", [])

@@ -5,10 +5,10 @@
 
 ## Sessão
 
-- **Última concluída:** S61 — texto apagado de Plugins legível no Dracula
-- **Próxima:** S62 — janela abaixo de 600 px (`docs/sessions/S62-janela-estreita.md`)
+- **Última concluída:** S62 — janela estreita: ferramentas e Plugins empilham
+- **Próxima:** S63 — atualizar plugin ilegível (`docs/sessions/S63-plugin-ilegivel.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `d6f34e6` — S60 (último antes da S61)
+- **Retorno:** `0045e8a` — S61 (último antes da S62)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
@@ -17,7 +17,7 @@
 
 ## Próximo passo
 
-- Abrir a S62 (porte M, precisa de galeria). A publicação da 0.7.0 é o item 21 do ciclo, o último.
+- Abrir a S63 (porte M, precisa de galeria). A publicação da 0.7.0 é o item 21 do ciclo, o último.
 
 ## Pendências do dono
 
@@ -37,6 +37,7 @@
 ## Armadilhas
 
 - As demais, por área: `docs/guide/armadilhas.md` (procure com `grep` antes de mexer).
+- Janela estreita: só `ui/responsive.py`, mudando propriedades; `expand=None` em `Row(wrap=True)` (ADR 0037, adendo).
 - Tema: cores só por `theme.palette.TOKEN`, nunca `from theme import palette`; o `conftest` fixa a paleta escura, e teste que chama `apply("light")` não a restaura.
 - O Flet ignora trocar um controle por outro “igual” (duas `Column` vazias): teste de troca de página precisa de conteúdo diferente; `scroll` em coluna de diálogo estica a caixa (use `AlertDialog.scrollable`). `PopupMenuItem` sem submenu; `SubmenuButton` sem `close()`: diálogo via `MenuItemButton` (`--web`: ~1 s).
 - Mudou `disabled`/`visible` e vai esperar trabalho assíncrono? Chame `_refresh()` antes: sem `update()` o cliente segue com o estado velho (bug da S37). Spike S28 aceita atraso de leitura: `--atraso SEGUNDOS` (`s37-slow`, 8562).

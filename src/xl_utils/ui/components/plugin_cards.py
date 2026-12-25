@@ -15,7 +15,7 @@ from xl_utils.core.plugins.api_version import compare_versions
 from xl_utils.core.plugins.package import PackageInfo
 from xl_utils.core.plugins.page import describe_permissions
 from xl_utils.shared.plugins.install import InstalledPlugin
-from xl_utils.ui import theme
+from xl_utils.ui import responsive, theme
 from xl_utils.ui.icons import plugin_icon
 
 
@@ -36,6 +36,10 @@ def card(
     )
 
 
+# Abaixo desta largura de janela o cabeçalho e os cartões de Plugins se rearrumam.
+PLUGINS_BREAKPOINT = 801
+
+
 def empty_list() -> ft.Control:
     """Texto da lista sem nenhum plugin."""
     return ft.Text(
@@ -44,6 +48,20 @@ def empty_list() -> ft.Control:
         size=theme.FONT_SM,
         color=theme.palette.SECONDARY_TEXT,
     )
+
+
+def _stack(row: ft.Row) -> ft.Row:
+    return responsive.register(row, PLUGINS_BREAKPOINT, _stack_card_header)
+
+
+def _stack_card_header(row: ft.Row, narrow: bool) -> None:
+    """Na janela estreita o ícone some e os botões descem para baixo do nome."""
+    icon, text = row.controls[:2]
+    assert isinstance(icon, ft.Icon) and isinstance(text, ft.Column)
+    row.wrap = narrow
+    icon.visible = not narrow
+    text.expand = None if narrow else True
+    text.width = responsive.FULL_WIDTH if narrow else None
 
 
 def guide_card(version: str, *, on_open: Callable[[], None]) -> ft.Control:
@@ -117,49 +135,51 @@ def plugin_card(
     return card(
         ft.Column(
             controls=[
-                ft.Row(
-                    controls=[
-                        ft.Icon(
-                            plugin_icon(manifest.ui.icon if manifest else ""),
-                            color=theme.palette.PURPLE,
-                            size=20,
-                        ),
-                        ft.Column(
-                            controls=[
-                                ft.Text(
-                                    plugin.name,
-                                    size=theme.FONT_MD,
-                                    weight=ft.FontWeight.BOLD,
-                                ),
-                                ft.Text(
-                                    f"{plugin.id} · v{plugin.version} · {api}",
-                                    size=theme.FONT_XS,
-                                    color=theme.palette.SECONDARY_TEXT,
-                                ),
-                            ],
-                            spacing=1,
-                            expand=True,
-                        ),
-                        ft.FilledButton(
-                            "Abrir",
-                            icon=ft.Icons.PLAY_ARROW,
-                            on_click=lambda _event: on_open(plugin),
-                        ),
-                        save_button(has_data, on_save=lambda: on_save(plugin)),
-                        ft.OutlinedButton(
-                            "Pasta",
-                            icon=ft.Icons.FOLDER_OPEN,
-                            on_click=lambda _event: on_folder(plugin.path),
-                        ),
-                        ft.IconButton(
-                            icon=ft.Icons.DELETE_OUTLINE,
-                            icon_size=18,
-                            tooltip="Remover plugin",
-                            on_click=lambda _event: on_remove(plugin),
-                        ),
-                    ],
-                    spacing=10,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                _stack(
+                    ft.Row(
+                        controls=[
+                            ft.Icon(
+                                plugin_icon(manifest.ui.icon if manifest else ""),
+                                color=theme.palette.PURPLE,
+                                size=20,
+                            ),
+                            ft.Column(
+                                controls=[
+                                    ft.Text(
+                                        plugin.name,
+                                        size=theme.FONT_MD,
+                                        weight=ft.FontWeight.BOLD,
+                                    ),
+                                    ft.Text(
+                                        f"{plugin.id} · v{plugin.version} · {api}",
+                                        size=theme.FONT_XS,
+                                        color=theme.palette.SECONDARY_TEXT,
+                                    ),
+                                ],
+                                spacing=1,
+                                expand=True,
+                            ),
+                            ft.FilledButton(
+                                "Abrir",
+                                icon=ft.Icons.PLAY_ARROW,
+                                on_click=lambda _event: on_open(plugin),
+                            ),
+                            save_button(has_data, on_save=lambda: on_save(plugin)),
+                            ft.OutlinedButton(
+                                "Pasta",
+                                icon=ft.Icons.FOLDER_OPEN,
+                                on_click=lambda _event: on_folder(plugin.path),
+                            ),
+                            ft.IconButton(
+                                icon=ft.Icons.DELETE_OUTLINE,
+                                icon_size=18,
+                                tooltip="Remover plugin",
+                                on_click=lambda _event: on_remove(plugin),
+                            ),
+                        ],
+                        spacing=10,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    )
                 ),
                 ft.Text(
                     description, size=theme.FONT_SM, color=theme.palette.SUBTLE_TEXT
@@ -215,37 +235,39 @@ def invalid_card(
     return card(
         ft.Column(
             controls=[
-                ft.Row(
-                    controls=[
-                        ft.Icon(
-                            ft.Icons.ERROR_OUTLINE, color=theme.palette.RED, size=20
-                        ),
-                        ft.Column(
-                            controls=[
-                                ft.Text(
-                                    path.name,
-                                    size=theme.FONT_MD,
-                                    weight=ft.FontWeight.BOLD,
-                                ),
-                                ft.Text(
-                                    f"{code} · {message}",
-                                    size=theme.FONT_XS,
-                                    color=theme.palette.RED,
-                                ),
-                            ],
-                            spacing=1,
-                            expand=True,
-                        ),
-                        save_button(has_data, on_save=lambda: on_save(path)),
-                        ft.OutlinedButton(
-                            "Pasta",
-                            icon=ft.Icons.FOLDER_OPEN,
-                            on_click=lambda _event: on_folder(path),
-                        ),
-                        *remove,
-                    ],
-                    spacing=10,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                _stack(
+                    ft.Row(
+                        controls=[
+                            ft.Icon(
+                                ft.Icons.ERROR_OUTLINE, color=theme.palette.RED, size=20
+                            ),
+                            ft.Column(
+                                controls=[
+                                    ft.Text(
+                                        path.name,
+                                        size=theme.FONT_MD,
+                                        weight=ft.FontWeight.BOLD,
+                                    ),
+                                    ft.Text(
+                                        f"{code} · {message}",
+                                        size=theme.FONT_XS,
+                                        color=theme.palette.RED,
+                                    ),
+                                ],
+                                spacing=1,
+                                expand=True,
+                            ),
+                            save_button(has_data, on_save=lambda: on_save(path)),
+                            ft.OutlinedButton(
+                                "Pasta",
+                                icon=ft.Icons.FOLDER_OPEN,
+                                on_click=lambda _event: on_folder(path),
+                            ),
+                            *remove,
+                        ],
+                        spacing=10,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    )
                 ),
                 *(
                     [

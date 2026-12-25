@@ -8,7 +8,7 @@ import flet as ft
 
 from xl_utils.shared import drive_cache, settings
 from xl_utils.shared.plugins.install import ScanResult
-from xl_utils.ui import theme
+from xl_utils.ui import responsive, theme
 from xl_utils.ui.assets import window_icon
 from xl_utils.ui.components.about_dialog import AboutDialog
 from xl_utils.ui.components.client_import import ClientImport
@@ -244,7 +244,8 @@ def main(page: ft.Page) -> None:
         # uma faixa só dele (S38): mover o menu de pai dessincroniza o cliente.
         bar = theme.has_top_bar(width)
         headers = theme.set_menu_band_reserved(not bar)
-        if (content.padding is not None) == bar and not headers:
+        stacked = responsive.set_width(width)
+        if (content.padding is not None) == bar and not headers and not stacked:
             return
         content.padding = ft.Padding.only(top=theme.TOP_BAR_HEIGHT) if bar else None
         menu_overlay.top = theme.TOP_BAR_MENU_TOP if bar else 18
@@ -254,7 +255,7 @@ def main(page: ft.Page) -> None:
             body.update()
 
     def handle_resize(event: ft.PageResizeEvent) -> None:
-        # Só a sidebar e a faixa do menu mudam; as páginas não são refeitas.
+        # Sidebar, faixa do menu e empilhamento mudam; as páginas não são refeitas.
         sidebar.set_compact(is_compact_width(event.width))
         place_menu(event.width)
 

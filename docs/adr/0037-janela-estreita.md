@@ -47,3 +47,23 @@ então o caso estreito é sobretudo o navegador.
 - Layout mobile das páginas fica como está: a 375 px o Início lê bem, mas as
   duas colunas das ferramentas não empilham e o cabeçalho de Plugins aperta o
   título contra os botões (item de backlog).
+
+## Adendo (S62) — páginas empilhadas
+
+Fecha a segunda consequência acima. Aprovado pelo dono em galeria.
+
+- **Ferramentas, largura `< 700`** (`tool_cards.SPLIT_BREAKPOINT`): os lados do
+  `split` empilham, com uma rolagem só; no rodapé, o resumo ocupa uma linha e
+  Executar e Cancelar, a largura toda. Vale para o `ctx.split` dos plugins.
+- **Plugins, `< 801`** (`plugin_cards.PLUGINS_BREAKPOINT`): os botões do topo
+  descem, um por linha, na largura que sobra da reserva do menu; os cartões
+  perdem o ícone e os botões descem, à esquerda.
+- **Técnica:** `ui/responsive.py` registra controle, corte e ajuste; só mudam
+  propriedades (`wrap`, `width`, `expand`), nunca o pai. Filho direto de `Row`
+  com `wrap=True` tem `expand=None`: `False` vira flex 0 no cliente e a janela
+  fica cinza. Ao cruzar o corte, o texto fica; foco e rolagem voltam ao início.
+- **Recusadas:** cortes 601 e 801 nas ferramentas; rodapé como estava, botão à
+  direita ou sem resumo; botões do topo no tamanho natural; cortes 900 e 1100
+  em Plugins; ícone numa linha própria.
+- **Aceito:** entre 900 e 1000 o topo de Plugins segue apertado, e o desktop
+  (mínimo de 980 px) não muda.

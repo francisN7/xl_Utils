@@ -180,7 +180,7 @@ Os valores são lidos na hora.
 | `attachments` | controle com os anexos, as abas e a `note`, sem cartão |
 | `result` | controle do painel de resultado, com prévia e salvar, sem cartão |
 | `card(titulo, controle)` | o cartão das nativas; o título e o número são seus |
-| `split(esquerda, direita)` | duas colunas com rolagem própria; cada lado aceita um controle ou uma lista |
+| `split(esquerda, direita)` | duas colunas com rolagem própria, empilhadas abaixo de 700 px de janela; cada lado aceita um controle ou uma lista |
 
 `page()` **precisa ler** `ctx.attachments` e `ctx.result`; sem isso a página é
 recusada. Eles podem ficar numa tela interna ainda oculta. O modelo dividido é

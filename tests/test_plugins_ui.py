@@ -35,7 +35,7 @@ from xl_utils.shared.plugins.loader import (
     PluginLoadError,
 )
 from xl_utils.shared.progress import NullReporter
-from xl_utils.ui import theme
+from xl_utils.ui import responsive, theme
 from xl_utils.ui.components import plugin_cards
 from xl_utils.ui.pages.plugin_tool import build_plugin_page
 from xl_utils.ui.pages.plugins import PluginsPage
@@ -1097,3 +1097,24 @@ def test_import_of_a_removed_screen_explains_the_update(
     assert layout.result.kind == "error"
     outdated = str(layout.result.status) == "Este plugin precisa ser atualizado"
     assert outdated is (code == "api_removed")
+
+
+def test_header_and_cards_stack_below_801(tmp_path: Path) -> None:
+    root = tmp_path / "plugins"
+    (root / "quebrado").mkdir(parents=True)
+    page = PluginsPage(root=root)
+    column = page.control.content.controls[0].content
+    header = column.controls[0]
+    text, *buttons = header.controls
+
+    responsive.set_width(800)
+    assert header.wrap and text.expand is None
+    assert [item.width for item in (text, *buttons)] == [responsive.FULL_WIDTH] * 3
+
+    # Cartão redesenhado na janela estreita já nasce empilhado.
+    page.refresh_data()
+    assert page._list.controls[0].content.controls[0].wrap
+
+    responsive.set_width(1200)
+    assert not header.wrap and text.expand is True
+    assert [item.width for item in (text, *buttons)] == [None] * 3

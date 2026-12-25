@@ -8,6 +8,8 @@ decisões nos ADRs.
 
 ### Fixed
 
+- Em janela estreita no navegador, ferramentas e Plugins se arrumam em uma
+  coluna, sem texto quebrando letra a letra.
 - No tema escuro, o texto apagado da tela de Plugins (ajuda, identificador,
   versão, caminho e avisos) agora se lê.
 - No menu da conta, o destaque da engrenagem fica centrado no ícone.
