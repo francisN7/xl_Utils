@@ -600,6 +600,7 @@ def test_expired_grant_forgets_the_folder_and_asks_again(
 
     assert drive.forgotten == [("ana@example.com", "pasta")]
     assert page.dialog is not None
+    assert layout.badge.text == "Falta salvar"
 
 
 class _FlakyClient(_SaveClient):

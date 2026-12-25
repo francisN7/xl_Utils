@@ -29,10 +29,10 @@ from xl_utils.ui.components.plugin_step import (
     PluginStep,
     context_line,
 )
+from xl_utils.ui.motion import wants_less_motion
 
 # Espera antes do aviso: resposta rápida não faz nada piscar.
 WAIT_DELAY = 0.3
-MOTION_TIMEOUT = 0.5
 
 
 class ScreenFailed(PluginError):
@@ -269,22 +269,12 @@ class PluginQuestions:
         await asyncio.sleep(WAIT_DELAY)
         if self.step is not step or self.asking:
             return
-        still = await self._still()
+        still = await wants_less_motion()
         if self.step is not step or self.asking:
             return
         step.show_waiting(still)
         if self._visible:
             self._render()
-
-    async def _still(self) -> bool:
-        """O sistema pede menos movimento? Sem resposta, vale o movimento normal."""
-        try:
-            features = await asyncio.wait_for(
-                ft.SemanticsService().get_accessibility_features(), MOTION_TIMEOUT
-            )
-        except Exception:  # plataforma sem o serviço
-            return False
-        return bool(features.disable_animations or features.reduce_motion)
 
     def apply_progress(self, event: ProgressEvent) -> None:
         """Andamento da execução, no loop da página; só vale à espera."""

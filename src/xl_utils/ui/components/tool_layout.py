@@ -15,6 +15,7 @@ from xl_utils.ui import responsive, theme
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.result_panel import ResultPanel
 from xl_utils.ui.components.sheet_selector import SheetSelector
+from xl_utils.ui.components.tool_badge import ToolBadge, badge_state
 from xl_utils.ui.components.tool_busy import ToolBusy
 from xl_utils.ui.components.tool_cards import SPLIT_BREAKPOINT, card, split
 from xl_utils.ui.components.tool_drive_save import DriveSaveFlow
@@ -22,6 +23,7 @@ from xl_utils.ui.components.tool_inputs import Hint, InputController, ReadyCheck
 from xl_utils.ui.components.tool_run import RunController, RunHandler
 from xl_utils.ui.components.tool_save import SaveController
 from xl_utils.ui.drive import DriveSession
+from xl_utils.ui.motion import wants_less_motion
 from xl_utils.ui.state import ToolState
 
 
@@ -90,12 +92,15 @@ class ToolLayout:
             accepted=accepted,
         )
         self.file_input = self.inputs.file_input
+        self.badge = ToolBadge()
+        self._motion_asked = False
         self.result = ResultPanel(
             on_save=self.saver._save_clicked,
             on_save_output=self.saver._save_output_clicked,
             on_save_drive=self.drive_flow._save_drive_clicked,
             on_retry=self.runner._run,
         )
+        self.result.on_update = self._badge_changed
         if drive is not None:
             drive.subscribe(self.drive_flow._drive_changed)
         self.sheet_selector = SheetSelector(
@@ -147,21 +152,7 @@ class ToolLayout:
                             spacing=2,
                             expand=True,
                         ),
-                        ft.Container(
-                            content=ft.Text(
-                                "Pronto",
-                                size=theme.FONT_XS,
-                                weight=ft.FontWeight.BOLD,
-                                color=theme.palette.GREEN,
-                            ),
-                            bgcolor=theme.palette.SUCCESS_BG,
-                            border=ft.Border.all(1, theme.palette.SUCCESS_BORDER),
-                            border_radius=999,
-                            padding=ft.Padding.symmetric(
-                                vertical=5,
-                                horizontal=10,
-                            ),
-                        ),
+                        self.badge.control,
                     ],
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 ),
@@ -292,8 +283,52 @@ class ToolLayout:
         self._refresh()
 
     def _refresh(self) -> None:
+        self._sync_badge()
         with contextlib.suppress(RuntimeError):
             self.control.update()
+
+    def _sync_badge(self) -> bool:
+        """Acerta a etiqueta com o painel; ``True`` se ela mudou. Só no loop."""
+        changed = self.badge.show(
+            badge_state(
+                blocked=self.blocked,
+                kind=self.result.kind,
+                reason=self.busy.reason,
+                cancelling=self.runner.cancelling,
+                save_failed=self.result.save_failed,
+                ready=self.inputs.ready(),
+                loading=self.inputs.sheet_loading,
+                unknown_format=any(
+                    not check.identified for check in self.inputs.formats.values()
+                ),
+                previous=self.badge.state,
+            )
+        )
+        if changed:
+            self._ask_motion()
+        return changed
+
+    def _badge_changed(self) -> None:
+        """Redesenha só a etiqueta quando o painel muda sozinho."""
+        if self._sync_badge():
+            with contextlib.suppress(RuntimeError):
+                self.badge.control.update()
+
+    def _ask_motion(self) -> None:
+        """Na primeira vez que o anel girar, pergunta se o sistema quer menos."""
+        if self._motion_asked or not self.badge.spinning:
+            return
+        page = self._page()
+        if not isinstance(page, ft.Page):
+            return
+        self._motion_asked = True
+        page.run_task(self._read_motion)
+
+    async def _read_motion(self) -> None:
+        if await wants_less_motion():
+            self.badge.keep_still()
+            with contextlib.suppress(RuntimeError):
+                self.badge.control.update()
 
 
 def _stack_action_bar(row: ft.Row, narrow: bool) -> None:

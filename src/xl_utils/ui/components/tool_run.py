@@ -122,6 +122,12 @@ class RunController:
         self._host.result.start_progress(len(self._host.state.files))
         self._host.busy.set("run")
 
+    @property
+    def cancelling(self) -> bool:
+        """Diz se a execução em curso já recebeu o pedido de parar."""
+        token = self._token
+        return self._host.busy.running and token is not None and token.cancelled
+
     def abort(self) -> None:
         """Cancela a execução sem tocar na tela (app fechando, página descartada)."""
         if self._token is not None:

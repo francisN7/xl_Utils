@@ -51,6 +51,9 @@ class ResultPanel:
         self._dispatch: Dispatcher | None = None
         # Quem cobre o painel (tela de plugin) recebe o mesmo andamento.
         self.on_progress: Callable[[ProgressEvent], None] | None = None
+        # Chamado no loop antes de cada redesenho (etiqueta do cabeçalho).
+        self.on_update: Callable[[], None] | None = None
+        self.save_failed = False
         self.preview = PreviewTable()
         self.log = LogSection(
             page=lambda: self._page(),
@@ -150,6 +153,7 @@ class ResultPanel:
         ``keep_progress`` deixa a barra visível (só durante a execução).
         """
         self._kind = kind
+        self.save_failed = False
         self.header.show(icon, color, message, detail)
         self.actions.clear(save=save)
         self.stats.show(stats)
@@ -306,6 +310,7 @@ class ResultPanel:
             save=True,
             stats=self._ready_stats,
         )
+        self.save_failed = True
         self._refresh()
 
     def set_cancelled(
@@ -375,5 +380,7 @@ class ResultPanel:
         self._update_now()
 
     def _update_now(self) -> None:
+        if self.on_update is not None:
+            self.on_update()
         with contextlib.suppress(RuntimeError):
             self.control.update()

@@ -73,7 +73,10 @@ O `ToolLayout` só monta a tela e compõe os controladores, que falam entre si
 pelo layout: `InputController` (`tool_inputs.py`: arquivos, formato e abas),
 `RunController` (`tool_run.py`), `SaveController` (`tool_save.py`) e
 `DriveSaveFlow` (`tool_drive_save.py`); o estado ocupado único (`run`, `save`,
-`pick`), o log e o diagnóstico ficam em `ToolBusy` (`tool_busy.py`).
+`pick`), o log e o diagnóstico ficam em `ToolBusy` (`tool_busy.py`). A etiqueta
+de situação do cabeçalho é `ui/components/tool_badge.py`: a regra pura
+`badge_state` escolhe o texto, e o layout a acerta a cada redesenho. O pedido
+de menos movimento do sistema é lido em `ui/motion.py`.
 
 `RunController._run` é o coração: valida o `ToolState`, chama `check_formats`, bloqueia
 formato não identificado e entrega o handler a `_execute_async`. Com página, o

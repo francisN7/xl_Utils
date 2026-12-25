@@ -41,3 +41,20 @@ dono também pediu tema **Dracula dark**.
 
 > **Adendo (2026-11-06):** o tema claro deixou o backlog e foi entregue como
 > opção salva, aplicada ao reabrir; ver [ADR 0013](0013-tema-claro-e-preferencia.md).
+
+> **Adendo (2026-12-25, S64):** o selo “Pronto” fixo do cabeçalho virou etiqueta
+> de situação, aprovada em galeria. Uma palavra por situação: Pronto, Lendo,
+> Executando, Cancelando, Cancelado, Falhou, Atenção, Falta salvar, Salvando,
+> Salvo, Falha ao salvar e Com erro (página de plugin quebrada, vence todas).
+> Sem os arquivos obrigatórios anexados ela não aparece; o opcional não conta
+> (mesma regra do botão Executar).
+> Arquivo anexado de formato não identificado mostra Atenção, e não Pronto. Pílula com ícone e texto, tokens
+> (texto / fundo / borda): Pronto e Salvo `GREEN`/`SUCCESS_BG`/`SUCCESS_BORDER`;
+> trabalho e Cancelado `YELLOW`/`SURFACE`/`YELLOW`; Falta salvar
+> `PURPLE`/`SELECTED_BG`/`PURPLE`; falhas `RED`/`ERROR_BG`/`RED`; Atenção
+> `CYAN`/`INFO_BG`/`CYAN`. Ícones: check, cancelar, erro, info e salvar; em
+> Lendo, Executando, Cancelando e Salvando, um anel que gira (ampulheta parada
+> se o sistema pede menos movimento). Recusados: só quatro palavras, famílias de
+> palavras, etiqueta só quando há novidade, pílula sem ícone, sem caixa ou
+> neutra, ícone parado, “Aguardando arquivo”, “Pronto” sem arquivo e
+> “Indisponível”. Não testado: leitor de tela.

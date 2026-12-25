@@ -211,6 +211,8 @@ class DriveSaveFlow:
             if page is None:
                 self._host.saver.save_failed(error)
                 return
+            # Nada está sendo gravado enquanto a pessoa escolhe a pasta.
+            self._host.result.back_to_ready()
             self._ask_drive_folder(
                 page,
                 account,

@@ -357,10 +357,10 @@ def test_progress_reaches_the_waiting_step(page: LoopPage) -> None:
 def test_reduced_motion_hides_only_the_endless_bar(
     page: LoopPage, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    async def still(_self: object) -> bool:
+    async def still() -> bool:
         return True
 
-    monkeypatch.setattr(PluginQuestions, "_still", still)
+    monkeypatch.setattr(plugin_questions, "wants_less_motion", still)
     ask = answered(page)
     step = waiting(ask)
 

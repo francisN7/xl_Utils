@@ -207,6 +207,7 @@ def assert_broken(view: ft.Control, kind: str) -> None:
     assert f"O erro foi do tipo {kind}." in shown
     assert layout.blocked
     assert layout._run_button.disabled
+    assert layout.badge.text == "Com erro"
     everything = shown + layout.result.log.text + layout.result.diagnostics
     assert SECRET not in everything
 

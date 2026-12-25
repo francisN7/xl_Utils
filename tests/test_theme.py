@@ -10,6 +10,7 @@ from xl_utils import app
 from xl_utils.shared import settings
 from xl_utils.shared.plugins.install import plugins_root
 from xl_utils.ui import theme
+from xl_utils.ui.components import tool_badge
 from xl_utils.ui.components.sidebar import COMPACT_WIDTH, WIDE_WIDTH, Sidebar
 from xl_utils.ui.pages import PAGES
 from xl_utils.ui.pages.plugins import PluginsPage
@@ -500,3 +501,13 @@ def test_main_updates_the_body_when_only_the_stacking_changes(
 
     page.on_resize(SimpleNamespace(width=740, height=900))
     assert len(updates) == 1
+
+
+@pytest.mark.parametrize("name", ["dark", "light"])
+def test_badge_text_meets_aa(name: str) -> None:
+    palette = theme.PALETTES[name]
+    for look in tool_badge._LOOKS.values():
+        ratio = _contrast(
+            getattr(palette, look.color), getattr(palette, look.background)
+        )
+        assert ratio >= 4.5, (name, look)

@@ -169,6 +169,7 @@ class InputController:
         if not host.state.files:
             self.sheet_loading = False
             host.sheet_selector.set_loading(False)
+            host._refresh()
             return
         self.sheet_loading = True
         self._sheet_progress = (0, 0)
