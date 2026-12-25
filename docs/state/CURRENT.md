@@ -5,10 +5,10 @@
 
 ## Sessão
 
-- **Última concluída:** S53 — ícone de copiar log dentro do cartão
-- **Próxima:** S54 — aviso de imagem corrompida (`docs/sessions/S54-aviso-imagem-corrompida.md`)
+- **Última concluída:** S54 — aviso de imagem corrompida em português
+- **Próxima:** S55 — título do seletor no Converter PDF (`docs/sessions/S55-titulo-seletor-pdf.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `8720ed4` — S52: botão do topo, roadmap e spec (último antes da S53)
+- **Retorno:** `bc0f5da` — docs: push feito (último antes da S54)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
@@ -17,7 +17,7 @@
 
 ## Próximo passo
 
-- Executar a S54. A publicação da 0.7.0 é o item 21 do ciclo, o último.
+- Executar a S55. A publicação da 0.7.0 é o item 21 do ciclo, o último.
 
 ## Pendências do dono
 

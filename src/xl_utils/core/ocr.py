@@ -96,16 +96,31 @@ def _pdf_images(path: Path, dpi: int) -> Generator[Image.Image]:
         document.close()
 
 
+def image_error(path: Path) -> OcrError:
+    """Aviso de imagem que não abre: só o nome; o erro original vai na cadeia."""
+    return OcrError(
+        f"Não foi possível abrir a imagem {path.name}. "
+        "Confira se o arquivo não está corrompido."
+    )
+
+
 def image_frames(path: Path) -> Generator[Image.Image]:
     """Quadros da imagem em tons de cinza (TIFF multipágina dá vários)."""
     try:
         source = Image.open(path)
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
-        raise OcrError(
-            f"Não foi possível abrir a imagem {path.name}: {error}."
-        ) from error
+        raise image_error(path) from error
     try:
-        for frame in ImageSequence.Iterator(source):
-            yield frame.convert("L")
+        frames = ImageSequence.Iterator(source)
+        while True:
+            # Imagem cortada abre, mas falha só ao decodificar o quadro.
+            try:
+                frame = next(frames, None)
+                gray = None if frame is None else frame.convert("L")
+            except (OSError, SyntaxError, ValueError) as error:
+                raise image_error(path) from error
+            if gray is None:
+                break
+            yield gray
     finally:
         source.close()

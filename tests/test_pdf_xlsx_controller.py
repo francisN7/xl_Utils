@@ -1,5 +1,6 @@
 """Testes do controller do Converter PDF para XLSX (PDF com texto, sem OCR)."""
 
+import traceback
 from pathlib import Path
 
 import pypdfium2 as pdfium
@@ -115,3 +116,22 @@ def test_salvo_mantem_texto_e_nao_toca_no_original(tmp_path: Path, name: str) ->
     assert [[cell.value for cell in row] for row in sheet.iter_rows()] == rows
     assert source.read_bytes() == before
     assert sorted(p.name for p in tmp_path.iterdir()) == sorted([name, "saida.xlsx"])
+
+
+@pytest.mark.parametrize("damage", ["lixo", "truncada"])
+def test_imagem_corrompida_avisa_so_com_o_nome(tmp_path: Path, damage: str) -> None:
+    path = tmp_path / "foto.png"
+    if damage == "lixo":
+        path.write_bytes(b"isto nao e uma imagem")
+    else:
+        draw_table(ROWS, borders=True).save(path)
+        path.write_bytes(path.read_bytes()[: path.stat().st_size // 2])
+    with pytest.raises(InputError) as caught:
+        run_pdf_xlsx(path)
+    assert str(caught.value) == (
+        "Não foi possível abrir a imagem foto.png. "
+        "Confira se o arquivo não está corrompido."
+    )
+    # O erro original segue encadeado, para o "Copiar diagnóstico".
+    report = "".join(traceback.format_exception(caught.value))
+    assert "UnidentifiedImageError" in report or "truncated" in report

@@ -8,6 +8,8 @@ decisões nos ADRs.
 
 ### Fixed
 
+- No **Converter PDF para XLSX**, imagem corrompida ou cortada gera aviso em
+  português, só com o nome do arquivo.
 - Com a página rolada, o texto dos cartões não se mistura mais com o botão
   **Entrar com Google** (ou a conta) no canto superior.
 - Em janela estreita, o aviso de cópia do log não empurra mais o ícone de

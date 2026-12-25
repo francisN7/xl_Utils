@@ -24,7 +24,7 @@ from PIL import Image
 from tesserocr import PyTessBaseAPI
 
 from xl_utils.core.mime import PDF_SUFFIX
-from xl_utils.core.ocr import OcrError, image_frames
+from xl_utils.core.ocr import OcrError, image_error, image_frames
 from xl_utils.core.pdf import clean_text, pdf_page_count
 from xl_utils.core.table.layout import OutsideLine, PageTable
 from xl_utils.core.table.page import DEFAULT_SCALE, table_from_image, table_from_words
@@ -105,9 +105,7 @@ def page_count(path: Path, suffix: str | None = None) -> int:
         with Image.open(path) as image:
             return getattr(image, "n_frames", 1)
     except (OSError, Image.DecompressionBombError) as error:
-        raise OcrError(
-            f"Não foi possível abrir a imagem {path.name}: {error}."
-        ) from error
+        raise image_error(path) from error
 
 
 def _is_pdf(path: Path, suffix: str | None) -> bool:
