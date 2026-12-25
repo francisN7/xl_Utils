@@ -22,8 +22,7 @@
 ## Pendências do dono
 
 - Olhar a troca de tema numa janela visível (os títulos demoraram a mudar de cor na conferência).
-- Push deste repo (desde a S52), `agent-skills`, `~/Apps/Rules`, `lebot`, `compasys`, `livros-voluntarios`, `sFast` (branch `refatorar`) e `xl_U-Plugins` (a tag `v0.6.0` já está no GitHub); alerta do Pillow.
-- Hook novo (Guia 1.7) e regras de design 1.4 copiados no `painel`, mas sem commit lá.
+- Push deste repo (desde a S52), `agent-skills`, `~/Apps/Rules`, `painel`, `lebot`, `compasys`, `livros-voluntarios`, `sFast` (branch `refatorar`) e `xl_U-Plugins` (a tag `v0.6.0` já está no GitHub); alerta do Pillow.
 - Reenviar `session-start`, `project-context-init`, `docs-review` e `sincronizar-regras` (`agent-skills/dist/`) em claude.ai → Skills.
 - Sem execução real: opções de lint de outras stacks e o fluxo sem Git.
 - No desktop: Copiar log/diagnóstico (no `--web` avisou “Não foi possível copiar.”); CNJ com o PDF de 1852 páginas.
