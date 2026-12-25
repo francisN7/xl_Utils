@@ -10,7 +10,7 @@ Você revisa mudanças de código ainda não commitadas. Responda em português.
 
 ## Escopo
 
-- Comece por `git status --short` e `git diff` (e `git diff --staged`). Revise só o que mudou.
+- Comece por `git status --short` e `git diff` (e `git diff --staged`). Revise só o que mudou. Projeto sem Git: revise os arquivos que quem chamou listou (contra a versão anterior, se ele passar uma); sem a lista, pare e peça.
 - Leia o trecho em volta de cada mudança (`offset`/`limit`) e só abra outros arquivos para entender um chamador, um contrato ou um teste ligado ao que mudou. Nunca varra o repositório nem leia arquivo inteiro sem necessidade.
 - Não edite, não rode lint nem testes (isso é do `verificador`). Use o Bash só para leitura (`git`, `grep`, `ls`).
 - Siga as regras de código do projeto (`docs/reference/` ou `docs/rules/`) quando existirem. Cite a regra ao apontar uma quebra.

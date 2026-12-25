@@ -95,8 +95,19 @@ PLACEHOLDER = "@@"
 NARROW_RE = re.compile(
     r"^(?:-h$|--lf$|--last-failed|--sw$|--stepwise|--ignore|--deselect|-run(?:=|$)|--run=|--filter|--tests$"
     r"|--changed|--onlyChanged|--findRelatedTests|--shard|--testNamePattern|--testPathPattern|-Dtest=)")
+# Por programa: rodam só parte dos testes ou enfraquecem o lint.
 NARROW_BY_PROGRAM = {"pytest": r"^-[km]", "py.test": r"^-[km]", "jest": r"^-t", "vitest": r"^-t",
-                     **{m: r"^-t$" for m in ("npm", "pnpm", "yarn", "bun")}}
+                     "ruff": r"^(?:-e$|--(?:exit-zero|select|extend-ignore|exclude|extend-exclude"
+                             r"|per-file-ignores|extend-per-file-ignores)(?:=|$))",
+                     "eslint": r"^--(?:rule|suppress-all|suppress-rule)(?:=|$)",
+                     "biome": r"^--(?:only|skip)(?:=|$)",
+                     "golangci-lint": r"^(?:-n$|-D|--(?:issues-exit-code|new(?:-[\w-]+)?|disable(?:-all)?|default|enable-only)(?:=|$))",
+                     "cargo": r"^(?:-A|--(?:allow|cap-lints|no-run|exclude|skip|lib|bins|doc)(?:=|$))",
+                     "go": r"^--?(?:short|skip)(?:=|$)",
+                     **{m: r"^-D(?:skipTests|maven\.test\.skip)(?!=false)" for m in ("mvn", "mvnw")},
+                     **{g: r"^(?:-x$|--exclude-task(?:=|$))" for g in ("gradle", "gradlew")},
+                     **{m: r"^(?:-t$|--(?:exit-zero|select|extend-ignore|rule|suppress-all|suppress-rule|only|skip|short)(?:=|$))"
+                        for m in ("npm", "pnpm", "yarn", "bun")}}
 # Declarações que não validam: formatam, sobem servidor ou ficam observando.
 ARGUMENT_HINT_RE = re.compile(r"\[[^\]]*\]|(?<=\s)\.\.\.(?=\s|$)")  # [arquivo], ...
 MUTATING_SCRIPT_RE = re.compile(r"(?:^|[:_-])(?:fix|format|fmt|write|dev|watch|serve|start)(?:$|[:_-])")
@@ -206,6 +217,12 @@ def check_rule(rule: dict, part: str) -> None:
                     re.compile(rule[key])
                 except re.error as exc:
                     raise GarantiaError(f"regex inválida em '{key}': {exc}") from exc
+    if "tambem" in rule:
+        names = rule["tambem"]
+        if kind != "padrao" or part != "exclusivo":
+            raise GarantiaError("'tambem' só vale em regra 'padrao' de 'exclusivo'")
+        if not isinstance(names, list) or not names or not all(isinstance(n, str) and n for n in names):
+            raise GarantiaError("'tambem' precisa de uma lista de nomes de agentes")
 
 
 def load_agent(path: Path) -> Agent:
@@ -1104,7 +1121,7 @@ def mode_pre(data: dict, project: Path) -> dict | None:
                     if cannot_capture(agent, rule, name):
                         continue
                     hit = match_exclusive(rule, name, item, cwd, sim, root)
-                    if hit and not hit.livre and caller != agent.name:
+                    if hit and not hit.livre and caller not in (agent.name, *rule.get("tambem", ())):
                         return deny_exclusive(agent, hit, caller, name)
             for agent in agents:
                 for rule in agent.antes_de:

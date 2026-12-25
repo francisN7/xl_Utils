@@ -5,10 +5,10 @@
 
 ## Sessão
 
-- **Última concluída:** S51b — hooks em qualquer linguagem
-- **Próxima:** S51c — agentes e skills em qualquer stack (`docs/sessions/S51c-agentes-em-qualquer-stack.md`)
+- **Última concluída:** S51c — agentes e skills em qualquer stack e sem Git
+- **Próxima:** S52 — botão do Google no Início rolado (`docs/sessions/S52-inicio-rolado-botao-google.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `c444528` — S51a: encerramento (último antes da S51b)
+- **Retorno:** `99cb8f8` — S51b: hook, roadmap e spec (último antes da S51c)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
@@ -17,25 +17,22 @@
 
 ## Próximo passo
 
-- Executar a S51c. A publicação da 0.7.0 é o item 21 do ciclo, o último.
+- Executar a S52. A publicação da 0.7.0 é o item 21 do ciclo, o último.
 
 ## Pendências do dono
 
 - Olhar a troca de tema numa janela visível (os títulos demoraram a mudar de cor na conferência).
 - Push dos commits desde a S49b, do `agent-skills` e de `~/Apps/Rules` (a tag `v0.6.0` já está no GitHub); alerta do Pillow.
 - No `xl_U-Plugins`: commitar o que a S47 editou (guia e `vinculos.md`); nota do Vínculo × “só CLIENTES”.
-- Hook novo (Guia 1.6) e regras de design 1.4 sem levar aos outros projetos.
-- Reenviar `session-start` e `project-context-init` (`agent-skills/dist/`) em claude.ai → Skills; no `lebot`, organizar o backlog antes de levar o check novo.
+- Hook novo (Guia 1.7) e regras de design 1.4 sem levar a `painel`, `lebot`, `compasys`, `livros-voluntarios`, `sFast` e `xl_U-Plugins`: o hook antigo libera commit com relatório vermelho.
+- Reenviar `session-start`, `project-context-init`, `docs-review` e `sincronizar-regras` (`agent-skills/dist/`) em claude.ai → Skills; no `lebot`, organizar o backlog antes de levar o check novo.
+- Opcional: teste versionado dos dois checks de docs no `agent-skills`. Sem execução real: opções de lint de outras stacks e o fluxo sem Git.
 - No desktop: Copiar log/diagnóstico (no `--web` avisou “Não foi possível copiar.”); CNJ com o PDF de 1852 páginas.
 - Conferir no Pages `ajuda.html`, home, privacidade e o link do Sobre; login no artefato limpo.
 
-## Decisões abertas
+## Release e decisões
 
-- Nenhuma.
-
-## Release
-
-- App 0.6.1 sem release; a publicada é a 0.6.0.
+- App 0.6.1 sem release; a publicada é a 0.6.0. Nenhuma decisão aberta.
 
 ## Arquivos-chave
 

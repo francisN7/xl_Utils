@@ -1,22 +1,11 @@
 {
   "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagentes.py\"; [ -f \"$f\" ] || { printf '{\"systemMessage\":\"Hooks dos subagentes desligados: %s. Validação e commit não estão sendo conferidos.\"}' \"falta .claude/hooks/subagentes.py\"; exit 0; }; command -v python3 >/dev/null 2>&1 || python -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1 || printf '{\"systemMessage\":\"Hooks dos subagentes desligados: %s. Validação e commit não estão sendo conferidos.\"}' \"Python 3 não encontrado\"; exit 0",
-            "timeout": 20
-          }
-        ]
-      }
-    ],
     "UserPromptSubmit": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagentes.py\"; [ -f \"$f\" ] || exit 0; p=python3; command -v python3 >/dev/null 2>&1 || { python -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1 || exit 0; p=python; }; \"$p\" \"$f\" prompt",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagentes.py\"; [ -f \"$f\" ] && command -v python3 >/dev/null 2>&1 || exit 0; python3 \"$f\" prompt",
             "timeout": 20
           }
         ]
@@ -28,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagentes.py\"; [ -f \"$f\" ] || exit 0; p=python3; command -v python3 >/dev/null 2>&1 || { python -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1 || exit 0; p=python; }; \"$p\" \"$f\" post",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagentes.py\"; [ -f \"$f\" ] && command -v python3 >/dev/null 2>&1 || exit 0; python3 \"$f\" post",
             "timeout": 20
           }
         ]
@@ -39,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagentes.py\"; [ -f \"$f\" ] || exit 0; p=python3; command -v python3 >/dev/null 2>&1 || { python -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1 || exit 0; p=python; }; \"$p\" \"$f\" subagente",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagentes.py\"; [ -f \"$f\" ] && command -v python3 >/dev/null 2>&1 || exit 0; python3 \"$f\" subagente",
             "timeout": 20
           }
         ]
@@ -50,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagentes.py\"; [ -f \"$f\" ] || exit 0; p=python3; command -v python3 >/dev/null 2>&1 || { python -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1 || exit 0; p=python; }; \"$p\" \"$f\" subagente",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagentes.py\"; [ -f \"$f\" ] && command -v python3 >/dev/null 2>&1 || exit 0; python3 \"$f\" subagente",
             "timeout": 20
           }
         ]
@@ -62,7 +51,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagentes.py\"; [ -f \"$f\" ] || exit 0; p=python3; command -v python3 >/dev/null 2>&1 || { python -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1 || exit 0; p=python; }; \"$p\" \"$f\" pre",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagentes.py\"; [ -f \"$f\" ] && command -v python3 >/dev/null 2>&1 || exit 0; python3 \"$f\" pre",
             "timeout": 20,
             "onFailure": "block"
           }

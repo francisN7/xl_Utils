@@ -15,7 +15,8 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S50 | Ícone do status muda com o estado (`ccda10c`); no `--web`, cada aba desenha com o próprio tema ao navegar e na lista de plugins | Duas abas e uma aba no `--web`; ícone em espera, pronto, salvando, sucesso e erro; testes de tema e ícone falham sem a correção | [x] |
 | S51a | Documentos no padrão das skills (`6ab0cce`); no `agent-skills`, fechamento de ciclo sem perder o backlog e check das duas partes (`adb71e6`) | Lint, tipos, 1196 testes e docs verdes; regra nova testada nos três checks, com e sem os títulos; texto das skills em consenso de dois conselheiros | [x] |
 | S51b | Hook lê os comandos declarados e só libera o commit com verde (`e326602` em `~/Apps/Rules`); aviso sem Python (`583acf5` no `agent-skills`) | 44 testes do hook e 5 do sync; revisão do diff em duas rodadas; commit negado ao vivo antes do `verificador` | [x] |
-| S51c | Agentes e skills em qualquer stack, app nativo e projeto sem Git | — | [ ] |
+| S51c | Agentes e skills em qualquer stack, app nativo e projeto sem Git (`71c7f3c`, `2af7c15` em `~/Apps/Rules`; `adfcd27`, `775f1bc` no `agent-skills`) | 47 testes do hook e 5 do sync; dois checks em projeto fictício; `Explore` lê vários `.md` ao vivo | [x] |
+| S52 | Botão “Entrar com Google” do Início rolado | — | [ ] |
 
 Ordem: a das sessões acima; depois, os itens de **Do ciclo, em ordem**, na ordem
 definida pelo dono. Ao fechar o ciclo, esta página vira `NNNN-titulo.md`.
@@ -34,7 +35,7 @@ lista; o dono a ajusta. Item que vira sessão é anotado com `→ SNN`.
 |---|---|---|---|---|
 | 1 | **[erros de tela]** App aberto já no tema claro mistura temas: barra lateral e fundo claros, cartões das ferramentas escuros e texto quase ilegível até trocar o tema duas vezes (visto pelo `verificador-visual` na S41h, `--web`, spike S28 com tema claro salvo); conferir `theme.apply` na abertura × `restyle` só na troca (`app.py:26,101-110`); na S48 a página Plugins também ficou com cores do tema anterior logo após a troca (título, nomes e botões; não confirmei se é anterior à S48) → S50 | alto | baixo | — |
 | 2 | **[erros de tela]** Ícone do status do painel de resultado nunca muda (fica o “i” cinza): `StatusHeader.show` grava em `Icon.name`, mas no Flet 1.x o campo é `icon` (visto pelo pyright na S41h, `ui/components/result_status.py`); corrigir com teste que veja o ícone trocar → S50 | médio | baixo | — |
-| 3 | **[erros de tela]** Início rolado: o botão “Entrar com Google” fica sem fundo por cima dos cartões e o texto embaralha (visto na S42f, 800 a 1024 px, dois temas) | médio | baixo | — |
+| 3 | **[erros de tela]** Início rolado: o botão “Entrar com Google” fica sem fundo por cima dos cartões e o texto embaralha (visto na S42f, 800 a 1024 px, dois temas) → S52 | médio | baixo | — |
 | 4 | **[erros de tela]** Depois de “Não foi possível copiar.”, o aviso empurra o ícone de copiar log para fora do cartão a 800 px (`ui/components/result_log.py`, cabeçalho do log; visto na S41h) | baixo | baixo | — |
 | 5 | **[erros de tela]** Converter PDF para XLSX com imagem corrompida: o aviso traz trecho em inglês (“cannot identify image file”) e o caminho completo (visto na S42f) | baixo | baixo | — |
 | 6 | **[erros de tela]** Seletor de arquivos do Converter PDF para XLSX no desktop tem o título “Selecione a planilha” (visto na S42f, AppImage) | baixo | baixo | — |
