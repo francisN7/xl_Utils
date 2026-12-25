@@ -21,12 +21,8 @@
 
 ## Pendências do dono
 
-- Olhar a troca de tema numa janela visível (os títulos demoraram a mudar de cor na conferência).
 - Push deste repo (desde a S52), `agent-skills`, `~/Apps/Rules`, `painel`, `lebot`, `compasys`, `livros-voluntarios`, `sFast` (branch `refatorar`) e `xl_U-Plugins` (a tag `v0.6.0` já está no GitHub); alerta do Pillow.
-- Reenviar `session-start`, `project-context-init`, `docs-review` e `sincronizar-regras` (`agent-skills/dist/`) em claude.ai → Skills.
 - Sem execução real: opções de lint de outras stacks e o fluxo sem Git.
-- No desktop: Copiar log/diagnóstico (no `--web` avisou “Não foi possível copiar.”); CNJ com o PDF de 1852 páginas.
-- Conferir no Pages `ajuda.html`, home, privacidade e o link do Sobre; login no artefato limpo.
 
 ## Release e decisões
 
