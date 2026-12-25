@@ -383,6 +383,7 @@ escurecidos para manter o contraste AA.
 | Borda | `#44475A` | `#D7D0BC` | divisores e contornos |
 | Texto | `#F8F8F2` | `#1F1F1F` | texto principal |
 | Muted | `#6272A4` | `#6C664B` | texto secundário |
+| Texto secundário legível | `#95A4D4` | `#6C664A` | texto apagado da tela de Plugins (S61) |
 | Texto sutil | `#C9CBDC` | `#4B4636` | itens inativos e log |
 | Texto de chip | `#B8BCD0` | `#4B4636` | chips e títulos de cartão |
 | Primária | `#BD93F9` | `#644AC9` | botão e seleção |

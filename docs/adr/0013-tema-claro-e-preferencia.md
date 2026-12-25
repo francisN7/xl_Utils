@@ -59,3 +59,12 @@ desafio é recolorir o que já está montado.
   preferência explícita é mais previsível.
 - **QSettings ou registry:** adiciona dependência/plataforma; JSON no
   `%LOCALAPPDATA%` é simples, portátil e testável.
+
+## Adendo S61 — texto secundário legível em Plugins
+
+No Dracula o `MUTED` mede 2,51:1 sobre `SURFACE` e 3,03:1 sobre `BACKGROUND`.
+Na galeria (`artifacts/galeria_s61/`, fora do Git) o dono escolheu o token novo
+`SECONDARY_TEXT` (`#95A4D4`: 4,80:1 e 5,79:1) em todo o texto apagado da tela
+de Plugins. No claro é `#6C664A`, um tom ao lado do `MUTED` porque a troca de
+tema mapeia por valor. Recusados: usar `CHIP_TEXT` ou `SUBTLE_TEXT`; mudar só
+os três textos; trocar o `MUTED` no app inteiro (segue fraco fora de Plugins).

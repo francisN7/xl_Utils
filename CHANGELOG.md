@@ -8,6 +8,8 @@ decisões nos ADRs.
 
 ### Fixed
 
+- No tema escuro, o texto apagado da tela de Plugins (ajuda, identificador,
+  versão, caminho e avisos) agora se lê.
 - No menu da conta, o destaque da engrenagem fica centrado no ícone.
 - Plugin com várias telas não pisca mais ao **Continuar**: a tela fica até a
   próxima pergunta ou o fim e, se demorar, mostra o andamento.

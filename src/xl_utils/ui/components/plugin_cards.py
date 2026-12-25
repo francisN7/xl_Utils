@@ -42,7 +42,7 @@ def empty_list() -> ft.Control:
         "Nenhum plugin instalado ainda. Use “Instalar plugin” "
         "com um pacote .tar.xz e o sidecar .sha256.",
         size=theme.FONT_SM,
-        color=theme.palette.MUTED,
+        color=theme.palette.SECONDARY_TEXT,
     )
 
 
@@ -90,7 +90,7 @@ def _status_text(status: tuple[str, str]) -> ft.Control:
     color = {
         "ok": theme.palette.GREEN,
         "error": theme.palette.RED,
-        "running": theme.palette.MUTED,
+        "running": theme.palette.SECONDARY_TEXT,
     }[kind]
     return ft.Text(message, size=theme.FONT_SM, color=color, selectable=True)
 
@@ -134,7 +134,7 @@ def plugin_card(
                                 ft.Text(
                                     f"{plugin.id} · v{plugin.version} · {api}",
                                     size=theme.FONT_XS,
-                                    color=theme.palette.MUTED,
+                                    color=theme.palette.SECONDARY_TEXT,
                                 ),
                             ],
                             spacing=1,
@@ -168,7 +168,7 @@ def plugin_card(
                 ft.Text(
                     str(plugin.path),
                     size=theme.FONT_XS,
-                    color=theme.palette.MUTED,
+                    color=theme.palette.SECONDARY_TEXT,
                     max_lines=1,
                     overflow=ft.TextOverflow.ELLIPSIS,
                     tooltip=str(plugin.path),
@@ -248,7 +248,11 @@ def invalid_card(
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
                 ),
                 *(
-                    [ft.Text(hint, size=theme.FONT_XS, color=theme.palette.MUTED)]
+                    [
+                        ft.Text(
+                            hint, size=theme.FONT_XS, color=theme.palette.SECONDARY_TEXT
+                        )
+                    ]
                     if hint
                     else []
                 ),
@@ -281,7 +285,7 @@ def install_dialog(
                 ft.Text(
                     f"{manifest.id} · API {manifest.api_label}",
                     size=theme.FONT_XS,
-                    color=theme.palette.MUTED,
+                    color=theme.palette.SECONDARY_TEXT,
                 ),
                 ft.Text(manifest.description, size=theme.FONT_SM),
                 ft.Text(
@@ -293,7 +297,7 @@ def install_dialog(
                     "O plugin roda no mesmo processo, com os direitos "
                     "do seu usuário. Instale só o que você confia.",
                     size=theme.FONT_XS,
-                    color=theme.palette.MUTED,
+                    color=theme.palette.SECONDARY_TEXT,
                 ),
             ],
             spacing=8,

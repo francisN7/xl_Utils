@@ -241,7 +241,7 @@ class PluginsPage:
                                             "código: as permissões são avisos, "
                                             "não sandbox.",
                                             size=theme.FONT_SM,
-                                            color=theme.palette.MUTED,
+                                            color=theme.palette.SECONDARY_TEXT,
                                         ),
                                     ],
                                     spacing=2,
@@ -605,7 +605,7 @@ class PluginsPage:
         self._list.disabled = busy
         if message:
             self._notice.value = message
-            self._notice.color = theme.palette.MUTED
+            self._notice.color = theme.palette.SECONDARY_TEXT
         self._refresh()
 
     def _ok(self, message: str) -> None:

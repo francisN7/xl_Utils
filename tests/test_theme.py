@@ -85,6 +85,8 @@ LIGHT_TEXT_PAIRS = [
     ("SUBTLE_TEXT", "SURFACE"),
     ("CHIP_TEXT", "BACKGROUND_DEEP"),
     ("CHIP_TEXT", "SURFACE"),
+    ("SECONDARY_TEXT", "BACKGROUND"),
+    ("SECONDARY_TEXT", "SURFACE"),
     ("PURPLE", "BACKGROUND"),
     ("PURPLE", "SURFACE"),
     ("PINK", "BACKGROUND"),
@@ -107,6 +109,12 @@ def test_light_palette_text_meets_aa(foreground: str, background: str) -> None:
 @pytest.mark.parametrize("background", ["BACKGROUND", "BACKGROUND_DEEP", "SURFACE"])
 def test_dark_primary_text_meets_aa(background: str) -> None:
     assert _contrast(theme.DARK.TEXT, getattr(theme.DARK, background)) >= 4.5
+
+
+@pytest.mark.parametrize("background", ["BACKGROUND", "SURFACE"])
+def test_dark_secondary_text_meets_aa(background: str) -> None:
+    color = theme.DARK.SECONDARY_TEXT
+    assert _contrast(color, getattr(theme.DARK, background)) >= 4.5
 
 
 def test_sidebar_button_toggles_without_a_restart_prompt() -> None:

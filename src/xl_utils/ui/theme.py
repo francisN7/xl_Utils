@@ -17,6 +17,7 @@ class Palette:
     BORDER: str
     TEXT: str
     MUTED: str
+    SECONDARY_TEXT: str
     SUBTLE_TEXT: str
     CHIP_TEXT: str
     PURPLE: str
@@ -41,6 +42,7 @@ DARK = Palette(
     BORDER="#44475A",
     TEXT="#F8F8F2",
     MUTED="#6272A4",
+    SECONDARY_TEXT="#95A4D4",
     SUBTLE_TEXT="#C9CBDC",
     CHIP_TEXT="#B8BCD0",
     PURPLE="#BD93F9",
@@ -66,6 +68,8 @@ LIGHT = Palette(
     BORDER="#D7D0BC",
     TEXT="#1F1F1F",
     MUTED="#6C664B",
+    # Um tom ao lado do MUTED: a troca de tema mapeia por valor.
+    SECONDARY_TEXT="#6C664A",
     SUBTLE_TEXT="#4B4636",
     # Hex próprio: a troca de tema mapeia por valor e precisa ser injetiva.
     CHIP_TEXT="#4A4537",
