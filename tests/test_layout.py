@@ -208,6 +208,17 @@ def test_progress_stage_updates_text_and_log_immediately() -> None:
     assert panel.header._progress_bar.value is None
 
 
+def test_progress_is_forwarded_to_whoever_covers_the_panel() -> None:
+    panel = ResultPanel()
+    seen: list[ProgressEvent] = []
+    panel.on_progress = seen.append
+    event = ProgressEvent(kind="stage", total=1, completed=0, line="Lendo")
+
+    panel.apply_progress(event)
+
+    assert seen == [event]
+
+
 def test_progress_bar_is_indeterminate_while_a_file_runs() -> None:
     panel = ResultPanel()
     panel.set_running("Executando")

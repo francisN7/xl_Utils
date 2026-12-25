@@ -8,6 +8,8 @@ decisões nos ADRs.
 
 ### Fixed
 
+- Plugin com várias telas não pisca mais ao **Continuar**: a tela fica até a
+  próxima pergunta ou o fim e, se demorar, mostra o andamento.
 - Nas ferramentas de PDF e imagem, a área de escolha não fala mais em
   “planilha” depois de remover o arquivo, nem ao oferecer a troca.
 - Trocar os arquivos mais de uma vez enquanto as abas ainda são lidas não perde

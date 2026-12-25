@@ -102,7 +102,10 @@ def build_plugin_page(
         overlay=layout.question_overlay,
         page=lambda: layout._page(),
         files=lambda: _screen_files(layout.state),
+        cancel_run=lambda: layout.runner._cancel_clicked(),
     )
+    # A tela do plugin cobre o painel: o andamento também vai para ela.
+    layout.result.on_progress = questions.apply_progress
 
     parts: list[ft.Control] = []
     if on_back is not None:

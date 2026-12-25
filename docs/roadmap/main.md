@@ -23,7 +23,7 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S56 | Opção `int` de plugin aceita número negativo quando o `min` permite | Digitado de verdade no `--web` (-3 chega, -6 recusado, letra barrada), 1280×800; 1209 testes verdes | [x] |
 | S57 | Marcas de abas sobrevivem à troca de arquivo antes de a leitura acabar, e a leitura antiga é descartada | Os dois casos reproduzidos em teste e corrigidos; não conferido na tela; 1212 testes verdes | [x] |
 | S58 | Ferramenta de PDF/imagem volta ao estado vazio certo depois de remover o arquivo | Converter PDF no `--web`: texto igual ao da abertura e nenhum chip de aba; 1216 testes verdes | [x] |
-| S59 | Plugin com mais de uma tela não pisca ao “Continuar” | — | [ ] |
+| S59 | Plugin com mais de uma tela não pisca ao “Continuar”: a tela fica até a próxima e mostra o andamento após 0,3 s; “Cancelar” vale na espera (ADR 0043, adendo) | Plugin de duas telas no `--web`: sem a página por trás, contagem, erro e cancelamento; lint, tipos, testes e docs verdes | [x] |
 
 Ordem: a das sessões acima; depois, os itens de **Do ciclo, em ordem**, na ordem
 definida pelo dono. Ao fechar o ciclo, esta página vira `NNNN-titulo.md`.
@@ -82,6 +82,7 @@ pelo dono em 2026-12-22.
 | Tela de cópias salvas da `data/` dos plugins, com o botão que a abre: ver a última, restaurar, apagar (pedido do dono, 2026-12-23; depois da S49; é tela nova, pede galeria) | médio | médio | S48 (salvar a `data/`) |
 | **[0016, saúde do código]** Rodar o doctor de docs (`docs-review`) depois; inclui o tamanho dos docs vivos, hoje perto de 4.000 linhas contra ~1.300 do padrão (dono, 2026-12-24) | médio | médio | pedido do dono |
 | Paleta por sessão no `--web`: `theme.palette` é do processo, e o que é redesenhado fora da navegação pode pegar o tema de outra aba (revisão da S50; o desktop, com uma sessão, não é afetado) | baixo | alto | — |
+| **[0015, cara nova: pede galeria]** Andamento real (barra com contagem e o que está sendo feito) onde for possível, inclusive nas ferramentas nativas (pedido do dono na galeria da S59) | médio | médio | S59 |
 
 #### Tabela sem grade com célula longa
 

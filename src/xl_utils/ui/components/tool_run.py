@@ -169,25 +169,30 @@ class RunController:
         reporter = ProgressReporter(emit, on_error=warn)
         self._host.result.set_dispatcher(loop.call_soon_threadsafe)
 
+        # Só o fim posto aqui encerra o consumo: o plugin pode chamar
+        # ``finish()`` e continuar trabalhando.
+        last: list[ProgressEvent] = []
+
         async def execute_and_finish() -> None:
             try:
                 await asyncio.to_thread(self._execute, reporter)
             finally:
                 reporter.finish()
-                events.put_nowait(
+                last.append(
                     ProgressEvent(
                         kind="finish",
                         total=reporter.total,
                         completed=reporter.completed,
                     )
                 )
+                events.put_nowait(last[0])
 
         worker = asyncio.create_task(execute_and_finish())
         try:
             while True:
                 event = await events.get()
                 self._host.result.apply_progress(event)
-                if event.kind == "finish":
+                if last and event is last[0]:
                     break
                 # Deixa o loop processar a atualização enviada pelo painel antes
                 # de consumir o próximo evento; sem isso, lotes rápidos acumulam

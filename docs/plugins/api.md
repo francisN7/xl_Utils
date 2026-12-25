@@ -141,6 +141,9 @@ Flet (ADR 0043). O app põe o título, “Cancelar” e “Continuar”.
 - `wide=True` (app 0.6.1) dá até 1200 px e tira a rolagem do app: o plugin rola
   o que precisar. Sem ele, até 720 px com rolagem.
 - “Cancelar” sempre confirma, porque o app não sabe o que foi preenchido.
+- Depois de “Continuar”, a tela fica até a próxima `ask` ou o fim do `run`. Após
+  0,3 s ela mostra o seu `request.progress`: `stage(text)`, ou `start(n)` e
+  `file_done` para a contagem. Sem isso, só “Trabalhando…”.
 - Declare `min_app_version`: a tela depende da versão do Flet do app.
 - `ScriptedUI` aceita `CustomAnswer` e não chama `build`: teste `read` à parte.
 

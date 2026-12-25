@@ -49,6 +49,8 @@ class ResultPanel:
         self._ready_text = ("Pronto para salvar", "")
         self._ready_stats: Sequence[Stat] = ()
         self._dispatch: Dispatcher | None = None
+        # Quem cobre o painel (tela de plugin) recebe o mesmo andamento.
+        self.on_progress: Callable[[ProgressEvent], None] | None = None
         self.preview = PreviewTable()
         self.log = LogSection(
             page=lambda: self._page(),
@@ -115,6 +117,8 @@ class ResultPanel:
 
     def apply_progress(self, event: ProgressEvent) -> None:
         """Atualiza barra, texto e log sempre no loop da página."""
+        if self.on_progress is not None:
+            self.on_progress(event)
         running = self._kind == "running"
         if event.kind == "log":
             self.log.append(event.text)

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -19,12 +21,14 @@ from xl_utils.core.plugins.custom_screen import (
 )
 from xl_utils.core.plugins.errors import PluginError
 from xl_utils.shared.plugins.ui_bridge import AskCancelled, UiBridge
-from xl_utils.shared.progress import CancelToken
+from xl_utils.shared.progress import CancelToken, ProgressEvent, ProgressKind
+from xl_utils.ui.components import plugin_questions
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.plugin_questions import PluginQuestions, ScreenFailed
 from xl_utils.ui.components.plugin_step import (
     MAX_WIDTH,
     WIDE_WIDTH,
+    PluginStep,
     context_line,
 )
 
@@ -84,8 +88,11 @@ def test_answer_returns_to_the_run_and_closes(page: LoopPage) -> None:
     ask.join()
 
     assert ask.answer == CustomAnswer(-3)
-    assert ask.questions.step is None
     assert not ask.token.cancelled
+    # O passo fica até a próxima pergunta ou o fim da execução.
+    assert ask.questions.step is not None and not ask.questions.asking
+    on_loop(page, ask.questions.dismiss)
+    assert ask.questions.step is None
 
 
 def test_cancel_confirms_first(page: LoopPage) -> None:
@@ -246,3 +253,204 @@ def test_second_question_is_refused_and_the_first_stays(page: LoopPage) -> None:
     assert ask.questions.asking
     on_loop(page, ask.questions.cancel)
     ask.join()
+
+
+def answered(page: LoopPage) -> Ask:
+    """Pergunta já respondida: o passo está à espera."""
+    ask = Ask(page, form_screen())
+    wait_for(lambda: ask.questions.step)
+    on_loop(page, ask.questions._continue_clicked)
+    ask.join()
+    return ask
+
+
+def waiting(ask: Ask) -> PluginStep:
+    step = ask.questions.step
+    assert step is not None
+    wait_for(lambda: step.wait.control.visible)
+    return step
+
+
+def ask_again(ask: Ask) -> threading.Thread:
+    """Segunda pergunta da mesma execução."""
+
+    def run() -> None:
+        with contextlib.suppress(AskCancelled, PluginError):
+            UiBridge(ask.questions.present, ask.token).ask(form_screen())
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    return thread
+
+
+def press_leave(page: LoopPage) -> None:
+    leave = page.dialogs[0].actions[1]
+    on_loop(page, lambda: leave.on_click(None))  # pyright: ignore[reportAttributeAccessIssue, reportOptionalCall]  # botão
+
+
+def test_wait_notice_only_after_the_delay(page: LoopPage) -> None:
+    ask = answered(page)
+    step = waiting(ask)
+
+    assert step.continue_button.disabled
+    assert not step.middle.disabled
+    assert step.wait.text.value == "Trabalhando…" and step.wait.bar.value is None
+
+
+def test_quick_next_question_never_shows_the_notice(page: LoopPage) -> None:
+    ask = answered(page)
+    first = ask.questions.step
+    assert first is not None and not first.wait.control.visible
+    assert not first.continue_button.disabled
+
+    second = ask_again(ask)
+    wait_for(lambda: ask.questions.step is not first and ask.questions.asking)
+    time.sleep(plugin_questions.WAIT_DELAY + 0.1)
+
+    assert ask.questions._overlay.control.visible
+    assert not first.wait.control.visible
+    on_loop(page, ask.questions.cancel)
+    second.join(2)
+    assert not second.is_alive()
+
+
+def event(
+    kind: ProgressKind, completed: int = 0, total: int = 1200, line: str = ""
+) -> ProgressEvent:
+    return ProgressEvent(kind=kind, total=total, completed=completed, line=line)
+
+
+def test_progress_reaches_the_waiting_step(page: LoopPage) -> None:
+    ask = Ask(page, form_screen())
+    wait_for(lambda: ask.questions.step)
+    step = ask.questions.step
+    assert step is not None
+    # Antes da resposta não conta.
+    on_loop(page, lambda: ask.questions.apply_progress(event("stage", line="velho")))
+    on_loop(page, ask.questions._continue_clicked)
+    ask.join()
+
+    def apply(item: ProgressEvent) -> tuple[object, object, object]:
+        on_loop(page, lambda: ask.questions.apply_progress(item))
+        return step.wait.text.value, step.wait.bar.value, step.wait.semantics.label
+
+    assert step.wait.text.value == "Trabalhando…"
+    compare = "Comparando linhas"
+    assert apply(event("stage", line=compare)) == (compare, None, compare)
+    assert apply(event("file_done", 640)) == (
+        f"{compare} · 640 de 1.200",
+        640 / 1200,
+        compare,
+    )
+    assert apply(event("file_done", 1200)) == (compare, None, compare)
+    assert apply(event("file_done", total=0)) == (compare, None, compare)
+    name = ProgressEvent(
+        kind="file_started", total=2, completed=0, index=1, name="a.xlsx"
+    )
+    assert apply(name)[:2] == ("Arquivo 1 de 2: a.xlsx", None)
+    done = ("Arquivo 1 de 2 concluído(s)", 0.5)
+    assert apply(event("file_done", 1, 2))[:2] == done
+    assert apply(event("finish", 2, 2))[:2] == done
+    on_loop(page, ask.questions.dismiss)
+
+
+def test_reduced_motion_hides_only_the_endless_bar(
+    page: LoopPage, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def still(_self: object) -> bool:
+        return True
+
+    monkeypatch.setattr(PluginQuestions, "_still", still)
+    ask = answered(page)
+    step = waiting(ask)
+
+    assert not step.wait.bar.visible
+    on_loop(page, lambda: ask.questions.apply_progress(event("file_done", 600)))
+    assert step.wait.bar.visible
+    on_loop(page, ask.questions.dismiss)
+
+
+def test_cancel_while_waiting_cancels_the_run(page: LoopPage) -> None:
+    ask = answered(page)
+    ask.questions._cancel_run = ask.token.cancel
+
+    on_loop(page, ask.questions._cancel_clicked)
+    press_leave(page)
+
+    assert ask.token.cancelled
+    assert ask.questions.step is None and not page.dialogs
+
+
+def test_end_of_run_closes_the_cancel_dialog(page: LoopPage) -> None:
+    ask = answered(page)
+    on_loop(page, ask.questions._cancel_clicked)
+    assert page.dialogs
+
+    ask.questions.dismiss_from_thread()
+
+    wait_for(lambda: ask.questions.step is None)
+    assert not page.dialogs and not ask.token.cancelled
+
+
+def test_cancel_confirmed_after_the_next_question_closes_it(page: LoopPage) -> None:
+    ask = answered(page)
+    on_loop(page, ask.questions._cancel_clicked)
+    second = ask_again(ask)
+    wait_for(lambda: ask.questions.asking)
+
+    press_leave(page)
+
+    second.join(2)
+    assert not second.is_alive() and ask.token.cancelled
+    assert ask.questions.step is None
+
+
+def test_next_question_out_of_view_mounts_on_return(page: LoopPage) -> None:
+    ask = answered(page)
+    first = ask.questions.step
+    on_loop(page, lambda: ask.questions.set_visible(False))
+    second = ask_again(ask)
+    wait_for(lambda: ask.questions.asking and ask.questions.step is None)
+
+    on_loop(page, lambda: ask.questions.set_visible(True))
+
+    assert ask.questions.step is not None and ask.questions.step is not first
+    on_loop(page, ask.questions.cancel)
+    second.join(2)
+
+
+def test_next_question_replaces_the_step_without_hiding(
+    page: LoopPage, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hidden: list[bool] = []
+    ask = answered(page)
+    monkeypatch.setattr(ask.questions._overlay, "hide", lambda: hidden.append(True))
+    first = ask.questions.step
+
+    second = ask_again(ask)
+    wait_for(lambda: ask.questions.step is not first and ask.questions.asking)
+
+    assert not hidden
+    on_loop(page, ask.questions.cancel)
+    second.join(2)
+
+
+def test_failed_second_screen_closes_the_waiting_step(page: LoopPage) -> None:
+    def build(_context: object) -> CustomView:
+        raise KeyError(SECRET)
+
+    ask = answered(page)
+    errors: list[BaseException] = []
+
+    def run() -> None:
+        try:
+            UiBridge(ask.questions.present, ask.token).ask(CustomScreen("Livre", build))
+        except ScreenFailed as error:
+            errors.append(error)
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    thread.join(2)
+
+    wait_for(lambda: ask.questions.step is None)
+    assert errors and not ask.questions._overlay.control.visible

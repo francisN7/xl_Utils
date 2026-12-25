@@ -4,6 +4,7 @@
 valor de tela ou mensagem de erro do plugin vai para log ou diagnóstico.
 """
 
+import asyncio
 import contextlib
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -13,6 +14,7 @@ import flet as ft
 from xl_utils.core.plugins.custom_screen import CustomAnswer, CustomScreen
 from xl_utils.core.plugins.errors import PluginError
 from xl_utils.shared.plugins.ui_bridge import PendingAsk
+from xl_utils.shared.progress import ProgressEvent
 from xl_utils.ui import theme
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.plugin_free_area import (
@@ -27,6 +29,10 @@ from xl_utils.ui.components.plugin_step import (
     PluginStep,
     context_line,
 )
+
+# Espera antes do aviso: resposta rápida não faz nada piscar.
+WAIT_DELAY = 0.3
+MOTION_TIMEOUT = 0.5
 
 
 class ScreenFailed(PluginError):
@@ -47,12 +53,16 @@ class PluginQuestions:
         overlay: OverlayHost,
         page: Callable[[], ft.Page | None],
         files: Callable[[], Sequence[Path]],
+        cancel_run: Callable[[], None] | None = None,
     ) -> None:
+        """``cancel_run`` cancela a execução quando já não há pergunta aberta."""
         self._name = name
         self._overlay = overlay
         self._page = page
         self._known: ft.Page | None = None
         self._files = files
+        self._cancel_run = cancel_run
+        self._close_dialog: Callable[[], None] | None = None
         self._visible = True
         self._screen: CustomScreen | None = None
         self._pending: PendingAsk | None = None
@@ -117,6 +127,8 @@ class PluginQuestions:
         if self._visible:
             self._mount()
         else:
+            # O passo anterior, ainda à espera, não pode segurar o lugar.
+            self._unmount()
             self._notify()
 
     def set_visible(self, visible: bool) -> None:
@@ -130,6 +142,8 @@ class PluginQuestions:
 
     def dismiss(self) -> None:
         """Tira a tela e solta as referências (execução acabou ou abortada)."""
+        if self._close_dialog is not None:
+            self._close_dialog()
         self._screen = self._pending = None
         self._unmount()
         self._notify()
@@ -243,11 +257,48 @@ class PluginQuestions:
             step.set_error("Resposta não aceita. Confira os campos.")
             self._render()
             return
-        self.dismiss()
+        # O passo fica na tela até a próxima pergunta ou o fim da execução.
+        step.set_error("")
+        self._render()
+        self._notify()
+        page = self.current_page()
+        if page is not None:
+            page.run_task(self._wait, step)
+
+    async def _wait(self, step: PluginStep) -> None:
+        await asyncio.sleep(WAIT_DELAY)
+        if self.step is not step or self.asking:
+            return
+        still = await self._still()
+        if self.step is not step or self.asking:
+            return
+        step.show_waiting(still)
+        if self._visible:
+            self._render()
+
+    async def _still(self) -> bool:
+        """O sistema pede menos movimento? Sem resposta, vale o movimento normal."""
+        try:
+            features = await asyncio.wait_for(
+                ft.SemanticsService().get_accessibility_features(), MOTION_TIMEOUT
+            )
+        except Exception:  # plataforma sem o serviço
+            return False
+        return bool(features.disable_animations or features.reduce_motion)
+
+    def apply_progress(self, event: ProgressEvent) -> None:
+        """Andamento da execução, no loop da página; só vale à espera."""
+        step = self.step
+        if step is None or self.asking or not step.wait.apply(event):
+            return
+        if self._visible and step.wait.control.visible:
+            # Só o aviso: reenviar o passo a cada item pesaria.
+            with contextlib.suppress(RuntimeError):
+                step.wait.control.update()
 
     def _cancel_clicked(self, _event: object = None) -> None:
         # O host não sabe o que o plugin guardou: confirma sempre.
-        if not self.asking:
+        if not self.asking and self.step is None:
             return
         self.confirm(
             "Descartar o que você preencheu?",
@@ -258,9 +309,11 @@ class PluginQuestions:
         )
 
     def cancel(self) -> None:
-        """Fecha sem responder: cancela a execução."""
-        if self._pending is not None:
+        """Cancela a execução, com pergunta aberta ou à espera da próxima."""
+        if self.asking and self._pending is not None:
             self._pending.close()
+        elif self.step is not None and self._cancel_run is not None:
+            self._cancel_run()
         self.dismiss()
 
     def confirm(
@@ -279,11 +332,18 @@ class PluginQuestions:
             on_leave()
             return
 
+        closed = False
+
         def close(action: Callable[[], None] | None) -> None:
+            nonlocal closed
+            if closed:
+                return
+            closed, self._close_dialog = True, None
             page.pop_dialog()
             if action is not None:
                 action()
 
+        self._close_dialog = lambda: close(None)
         page.show_dialog(
             ft.AlertDialog(
                 modal=True,

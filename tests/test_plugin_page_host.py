@@ -21,6 +21,7 @@ from xl_utils.shared.plugins.loader import (
     PluginLoader,
     PluginLoadError,
 )
+from xl_utils.shared.progress import ProgressEvent
 from xl_utils.ui.components.plugin_page import PluginPage
 from xl_utils.ui.components.tool_layout import ToolLayout
 from xl_utils.ui.pages.plugin_tool import (
@@ -408,6 +409,57 @@ def test_updated_plugin_is_remounted(tmp_path: Path) -> None:
     assert "novo" in texts(parts(second)[1].body)  # pyright: ignore[reportArgumentType]  # idem
 
 
+@pytest.mark.parametrize("ending", ["cancel", "error"])
+def test_waiting_step_is_wired_to_the_run(
+    build: Callable[..., ft.Control],
+    xlsx_file: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    ending: str,
+) -> None:
+    source = PAGE_HEAD + "    return PageView(both, dict)\n"
+    source = source.replace(
+        "def run(request):\n    return None\n",
+        "def run(request):\n"
+        "    import time\n"
+        "    from xl_utils.shared.plugins.api import CustomScreen, CustomView\n\n"
+        "    screen = CustomScreen(\n"
+        "        'Qual?', lambda _c: CustomView(ft.Text('x'), lambda: 'sim')\n"
+        "    )\n"
+        "    request.ui.ask(screen)\n"
+        "    while not request.cancel.cancelled:\n"
+        "        time.sleep(0.01)\n"
+        "        if (request.data_dir / 'fim').exists():\n"
+        "            raise RuntimeError('falhou')\n",
+    )
+    view = build(source)
+    layout, _ = parts(view)
+    attach(view, xlsx_file)
+    questions = questions_of(view)
+    assert questions is not None
+    with loop_page() as page:
+        monkeypatch.setattr(layout, "_page", lambda: page)
+        layout.runner._begin(layout.inputs.check_formats())
+        done = threading.Thread(target=layout.runner._execute_sync, daemon=True)
+        done.start()
+        wait_for(lambda: questions.step is not None)
+        on_loop(page, questions._continue_clicked)
+        step = questions.step
+        assert step is not None
+        stage = ProgressEvent(kind="stage", total=0, completed=0, line="Somando")
+        on_loop(page, lambda: layout.result.apply_progress(stage))
+        assert step.wait.text.value == "Somando"
+        if ending == "cancel":
+            on_loop(page, questions.cancel)
+            assert layout.runner._token is not None
+            assert layout.runner._token.cancelled
+        else:
+            for data in (tmp for tmp in xlsx_file.parent.rglob("data") if tmp.is_dir()):
+                (data / "fim").touch()
+        done.join(2)
+        assert not done.is_alive()
+        wait_for(lambda: questions.step is None)
+
+
 def test_page_plugin_can_ask_during_run(
     build: Callable[..., ft.Control],
     xlsx_file: Path,
@@ -438,5 +490,6 @@ def test_page_plugin_can_ask_during_run(
         wait_for(lambda: questions.step is not None)
         on_loop(page, questions._continue_clicked)
         done.join(2)
+        wait_for(lambda: questions.step is None)  # o fim fecha o passo
 
     assert layout.result.status == "Pagina"

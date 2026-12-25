@@ -5,6 +5,7 @@ from pathlib import Path
 
 import flet as ft
 
+from xl_utils.shared.progress import ProgressEvent
 from xl_utils.ui import theme
 
 MAX_WIDTH = 720
@@ -12,6 +13,7 @@ WIDE_WIDTH = 1200
 PADDING = 24
 TRAIL = ("1 Arquivo ✓", "2 Opções", "3 Resultado")
 CURRENT_STEP = 1
+WORKING = "Trabalhando…"
 
 Click = Callable[[object], None]
 
@@ -25,6 +27,64 @@ def context_line(files: Sequence[Path], rows: int | None) -> str:
         return name
     unit = "linha" if rows == 1 else "linhas"
     return f"{name} · {rows:,} {unit}".replace(",", ".")
+
+
+class WaitStatus:
+    """Andamento entre uma resposta e a próxima tela (ADR 0043, adendo S59)."""
+
+    def __init__(self) -> None:
+        self._stage = ""
+        self._still = False
+        self.text = ft.Text(WORKING, size=theme.FONT_XS, color=theme.palette.MUTED)
+        self.bar = ft.ProgressBar(
+            value=None,
+            bar_height=4,
+            color=theme.palette.PURPLE,
+            bgcolor=theme.palette.BORDER,
+            semantics_label="Andamento",
+        )
+        # O leitor de tela anuncia a etapa, não a contagem item a item.
+        self.semantics = ft.Semantics(
+            content=self.text,
+            label=WORKING,
+            live_region=True,
+            exclude_semantics=True,
+        )
+        self.control = ft.Column(
+            controls=[self.semantics, self.bar], spacing=4, visible=False
+        )
+
+    def show(self, still: bool) -> None:
+        """``still`` (menos movimento) troca a barra indeterminada só pelo texto."""
+        self._still = still
+        self.bar.visible = self.bar.value is not None or not still
+        self.control.visible = True
+
+    def apply(self, event: ProgressEvent) -> bool:
+        """Aplica um evento da execução; diz se algo mudou na tela."""
+        if event.kind == "stage":
+            self._stage = event.line
+            return self._set(event.line or WORKING, event.line or WORKING, None)
+        if event.kind == "file_started":
+            self._stage = ""
+            return self._set(event.text, event.text, None)
+        if event.kind != "file_done":
+            return False
+        label = self._stage or WORKING
+        if not event.total > 0 or event.completed >= event.total:
+            return self._set(label, label, None)
+        count = f"{event.completed:,} de {event.total:,}".replace(",", ".")
+        text = f"{self._stage} · {count}" if self._stage else event.text
+        return self._set(text, label, event.value)
+
+    def _set(self, text: str, label: str, value: float | None) -> bool:
+        if (self.text.value, self.bar.value) == (text, value):
+            return False
+        self.text.value = text
+        self.semantics.label = label
+        self.bar.value = value
+        self.bar.visible = value is not None or not self._still
+        return True
 
 
 class PluginStep:
@@ -52,6 +112,8 @@ class PluginStep:
             padding=ft.Padding.symmetric(vertical=8, horizontal=12),
             visible=False,
         )
+
+        self.wait = WaitStatus()
 
         header: list[ft.Control] = [
             _trail(),
@@ -88,6 +150,7 @@ class PluginStep:
                 ),
                 self.middle,
                 self.error_box,
+                self.wait.control,
                 ft.Divider(height=1, color=theme.palette.BORDER),
                 footer,
             ],
@@ -110,6 +173,11 @@ class PluginStep:
         self._error_text.value = f"⚠ {message}" if message else ""
         self.error_box.visible = bool(message)
 
+    def show_waiting(self, still: bool) -> None:
+        """Mostra o andamento e apaga só o “Continuar”; o miolo não muda."""
+        self.wait.show(still)
+        self.continue_button.disabled = True
+
 
 def _trail() -> ft.Control:
     parts: list[ft.Control] = []
@@ -130,4 +198,11 @@ def _trail() -> ft.Control:
     return ft.Row(controls=parts, spacing=6, wrap=True)
 
 
-__all__ = ["MAX_WIDTH", "PADDING", "WIDE_WIDTH", "PluginStep", "context_line"]
+__all__ = [
+    "MAX_WIDTH",
+    "PADDING",
+    "WIDE_WIDTH",
+    "PluginStep",
+    "WaitStatus",
+    "context_line",
+]

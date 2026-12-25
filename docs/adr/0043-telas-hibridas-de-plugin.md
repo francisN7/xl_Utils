@@ -182,3 +182,26 @@ tela entre 0,3 e 1,5 s; página e “Mesclar todos” ~0,25 s; ações num grupo
 de 1 s; busca e filtros em até 3 s. Tempos aproximados, lidos por capturas com o
 painel do navegador oculto. Dentro do cartão o texto suave é `SUBTLE_TEXT`
 (`MUTED` não se lia no Dracula) e o rótulo “Mesclar” travado apaga.
+
+## Adendo S59 — a espera entre uma tela e a próxima
+
+Ao “Continuar”, o passo some e a página aparecia por trás até a próxima
+pergunta. Agora o passo fica montado; a próxima tela o substitui, e fim, erro ou
+cancelamento o fecham.
+
+- **Aviso:** acima do rodapé, o andamento que o plugin informa (`stage`,
+  `file_started`, `file_done`, com “etapa · 640 de 1.200” e barra cheia na
+  fração). Sem informação, “Trabalhando…” e barra indeterminada. Contagem
+  completa volta a indeterminada.
+- **Quando:** 0,3 s depois da resposta; resposta mais rápida não mostra nada.
+- **Tela:** só o “Continuar” apaga; o miolo não muda.
+- **“Cancelar”:** confirma com o texto de sempre e cancela a execução. A
+  confirmação fecha sozinha se a execução acabar antes.
+- **Acessibilidade:** o leitor de tela anuncia a etapa, não a contagem; com menos
+  movimento, a barra indeterminada dá lugar só ao texto.
+- **Sem mudar o contrato:** usa os `ProgressEvent` de hoje, via
+  `ResultPanel.on_progress`.
+- Recusadas: nada mudar; texto no rodapé; anel no botão; barra sem andamento;
+  aviso na hora ou após 1 s; tela igual ou miolo apagado; outro texto de
+  cancelamento ou cancelar direto. Galeria em `artifacts/galeria_s59/` (fora do
+  Git).
