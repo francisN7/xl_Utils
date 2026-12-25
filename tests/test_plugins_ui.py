@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
+import re
 import shutil
 import sys
 import threading
@@ -410,6 +411,70 @@ def test_field_labels_sit_above_the_field_and_wrap(tmp_path: Path) -> None:
             assert title.max_lines is None
             labels.append(title.value)
     assert labels == ["Texto livre", "Limite", "Modo"]
+
+
+@pytest.mark.parametrize(
+    ("bounds", "accepts_minus"),
+    [("min = -5", True), ("min = 0", False), ("min = 1", False), ("", False)],
+)
+def test_int_field_accepts_minus_only_with_negative_min(
+    tmp_path: Path,
+    bounds: str,
+    accepts_minus: bool,
+) -> None:
+    manifest = OPTIONS_MANIFEST.replace("min = 1\n", f"{bounds}\n")
+    plugin = installed_plugin(tmp_path, plugin_id="autor.opcoes", manifest=manifest)
+    page = build_plugin_page(plugin, loader=PluginLoader())
+
+    field = _find(page.data["layout"].control, ft.TextField)[1]
+    pattern = field.input_filter.regex_string
+
+    assert re.match(pattern, "12")
+    assert bool(re.match(pattern, "-")) is accepts_minus
+    assert bool(re.match(pattern, "-3")) is accepts_minus
+    assert not re.match(pattern, "3-")
+    assert not re.match(pattern, "--3")
+
+
+@pytest.mark.parametrize(
+    ("typed", "kind", "message"),
+    [
+        ("-3", "info", "limite=-3"),
+        ("-6", "error", "mínimo é -5"),
+        ("-", "error", "informe um número inteiro"),
+    ],
+)
+def test_negative_int_option_is_validated(
+    tmp_path: Path,
+    xlsx_file: Path,
+    typed: str,
+    kind: str,
+    message: str,
+) -> None:
+    plugin = installed_plugin(
+        tmp_path,
+        plugin_id="autor.opcoes",
+        manifest=OPTIONS_MANIFEST.replace("min = 1\n", "min = -5\n"),
+        files={
+            "main.py": (
+                "from xl_utils.shared.plugins.api import PluginResult\n\n\n"
+                "def run(request):\n"
+                "    limit = request.options['limite']\n"
+                "    return PluginResult(message=f'limite={limit}')\n"
+            )
+        },
+    )
+    page = build_plugin_page(plugin, loader=PluginLoader())
+    layout = page.data["layout"]
+    layout.state.select_files([xlsx_file])
+    layout.state.set_sheet_names({xlsx_file: ["Dados"]}, all_sheets=True)
+    layout._run_button.disabled = False
+    _find(layout.control, ft.TextField)[1].value = typed
+
+    layout.runner._run()
+
+    assert layout.result.kind == kind
+    assert message in " ".join(_texts(layout.result.control))
 
 
 def test_invalid_option_stops_before_the_plugin(

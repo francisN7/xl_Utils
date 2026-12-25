@@ -187,7 +187,7 @@ def _control(option: OptionSpec) -> ft.Control:
     if option.kind == "int":
         return ft.TextField(
             value=str(option.default),
-            input_filter=ft.NumbersOnlyInputFilter(),
+            input_filter=_int_filter(option),
             keyboard_type=ft.KeyboardType.NUMBER,
             dense=True,
             text_size=theme.FONT_SM,
@@ -200,6 +200,13 @@ def _control(option: OptionSpec) -> ft.Control:
         dense=True,
         text_size=theme.FONT_SM,
     )
+
+
+def _int_filter(option: OptionSpec) -> ft.InputFilter:
+    """Aceita o sinal de menos só quando o ``min`` declarado é negativo."""
+    if option.min is not None and option.min < 0:
+        return ft.InputFilter(regex_string=r"^-?[0-9]*$")
+    return ft.NumbersOnlyInputFilter()
 
 
 def _hint(option: OptionSpec) -> str:

@@ -8,6 +8,7 @@ decisões nos ADRs.
 
 ### Fixed
 
+- Opção numérica de plugin com mínimo negativo aceita o sinal de menos.
 - No desktop, o seletor de arquivo do **Converter PDF para XLSX** pede PDF ou
   imagem, em vez de “Selecione a planilha”.
 - No **Converter PDF para XLSX**, imagem corrompida ou cortada gera aviso em
