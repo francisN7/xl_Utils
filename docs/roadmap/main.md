@@ -95,6 +95,7 @@ pelo dono em 2026-12-22.
 | **[0015, cara nova: pede galeria]** Descrição do cabeçalho das ferramentas no tema Dracula tem contraste 3,03:1, abaixo de 4,5:1 (achado na galeria da S64) | médio | baixo | — |
 | **[0015, cara nova: pede galeria]** Andamento real (barra com contagem e o que está sendo feito) onde for possível, inclusive nas ferramentas nativas (pedido do dono na galeria da S59) | médio | médio | S59 |
 | **[0015, cara nova: pede galeria]** Cartão de plugin com erro no tema Dracula: o motivo em vermelho tem contraste 3,75:1, abaixo de 4,5:1 (achado na galeria da S63) | médio | baixo | — |
+| Erro `ValueError` próprio do plugin dentro de `run` aparece como “Falha inesperada” com o nome da classe (Verificar Vínculos, planilha já processada; visto na S67; muda o contrato de plugin) | baixo | médio | — |
 
 #### Tabela sem grade com célula longa
 

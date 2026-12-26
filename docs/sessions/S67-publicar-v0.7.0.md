@@ -25,27 +25,27 @@ Funcionalidade nova; tag e publicação (dono); Pillow (Riscos); mexer no `xl_U-
 
 **Lote 2** (dados só em `artifacts/spike_s67/`, nunca `~/.xl_utils`; 6 e 7: 1280×800, dois temas, console e log limpos):
 
-4. [ ] Montar o perfil: copiar `artifacts/spike_s49a_aceite/profile` (tem vinculos 1.2.0 e deduplicar 1.1.0);
+4. [x] Montar o perfil: copiar `artifacts/spike_s49a_aceite/profile` (tem vinculos 1.2.0 e deduplicar 1.1.0);
    em `../xl_U-Plugins`, `uv run python scripts/pack_plugins.py -o <spike_s67>/pacotes` e `uv run --project
    ../xl_Utils python tests/ficticias.py <spike_s67>/dados`; subir `uv run python scripts/web_isolado.py
    artifacts/spike_s67 --porta 8578`. Cada seletor consome uma linha de `picks.txt` (caminho absoluto):
    reescrever antes de cada passo · verificar: `2 ok, 0 com falha`; página abre · direto
-5. [ ] Atualizar os dois por **Instalar plugin** (o Deduplicar 1.1.0 aparece com erro) · verificar: cartões
+5. [x] Atualizar os dois por **Instalar plugin** (o Deduplicar 1.1.0 aparece com erro) · verificar: cartões
    mostram 1.3.0 e 1.2.0, sem erro · verificador-visual
-6. [ ] Vínculo: (a) AGENDA + PROCESSOS: “6 linha(s) · 4 vínculo(s) · 2 sem vínculo”; (b) FINANCEIRO + PROCESSOS +
+6. [x] Vínculo: (a) AGENDA + PROCESSOS: “6 linha(s) · 4 vínculo(s) · 2 sem vínculo”; (b) FINANCEIRO + PROCESSOS +
    CLIENTES; (c) só AGENDA: recusa clara; (d) saída de (a) como AGENDA: para; com “refazer”, roda; opção sem
    anexo fica apagada · verificar: saída em `dados/output/` contra `tests/test_vinculos_plugin.py:141-211` de lá ·
    verificador-visual na tela, direto no `.xlsx` (depois da 5)
-7. [ ] Deduplicar com `DEDUPLICAR.xlsx`: cancelar na revisão e nos grupos (não grava); fluxo inteiro: trocar
+7. [x] Deduplicar com `DEDUPLICAR.xlsx`: cancelar na revisão e nos grupos (não grava); fluxo inteiro: trocar
    ação, editar nome, `Tirar do grupo`/`Devolver`, prioridade por coluna; rodar de novo só com o padrão ·
    verificar: o padrão dá abas Notas, Clientes (6 linhas) e Homônimos (`test_deduplicar_plugin.py:106-120`) ·
    verificador-visual na tela, direto no `.xlsx` (depois da 5)
-8. [ ] Build local — `bash scripts/build_linux.sh` (sem isolar: lê as credenciais do dono) · verificar: `OCR: ok`,
+8. [x] Build local — `bash scripts/build_linux.sh` (sem isolar: lê as credenciais do dono) · verificar: `OCR: ok`,
    `AppImage:` e `sha256sum -c` em `artifacts/linux/dist` · direto (depois da 6 e da 7)
-9. [ ] Abrir o AppImage com `LOCALAPPDATA=<spike_s67>/perfil_claro`, com `xl_utils/settings.json` =
+9. [x] Abrir o AppImage com `LOCALAPPDATA=<spike_s67>/perfil_claro`, com `xl_utils/settings.json` =
    `{"theme": "light"}`; repetir com `dark` · verificar: sem `Traceback`; `spectacle -b -n -a -o <png>` mostra
    0.7.0 na barra e cores certas. Outra janela na captura? apagar o PNG e deixar para a 14 · direto
-10. [ ] Anotar no `CURRENT.md` o resultado e “S67 aberta: falta publicar” (commit `S67: conferência antes do
+10. [x] Anotar no `CURRENT.md` o resultado e “S67 aberta: falta publicar” (commit `S67: conferência antes do
     push`); `verificador` verde no estado final. Não começar a S68 antes da 15 · direto
 
 **Lote 3** (sem commit; arquivos em `artifacts/release-0.7.0/`). O dono autorizou **um** push, só nesta sessão (2026-12-26):

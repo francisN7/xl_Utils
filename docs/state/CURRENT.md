@@ -17,11 +17,13 @@
 
 ## Próximo passo
 
-- Abrir a S67 (porte M, plano na abertura): item 21, o último do ciclo.
+- **S67 aberta: falta publicar.** Feito até a tarefa 10; seguem push único, build, rascunho, teste do dono e publicação.
+- Conferido (12-26): vinculos 1.3.0 e deduplicar 1.2.0 no `--web`; AppImage local nos dois temas (no terminal do agente, tirar `FLET_FORCE_WEB_SERVER`).
+- Code scanning ligado em 12-26: 7 alertas, todos em testes (S68). Sem PR automático aberto.
+- No `xl_U-Plugins` (não mexer daqui): “Aceitar as 0” e grupo de 1 ainda marcado em “Mesclar”.
 
 ## Pendências do dono
 
-- Alerta do Pillow no GitHub.
 - Sem execução real: opções de lint de outras stacks e o fluxo sem Git.
 
 ## Release e decisões
