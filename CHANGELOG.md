@@ -6,6 +6,10 @@ decisões nos ADRs.
 
 ## Não lançado
 
+## v0.7.0 — 2026-12-26
+
+A v0.6.1 não teve release: esta versão também traz o que está na seção dela.
+
 ### Fixed
 
 - A etiqueta no topo das ferramentas e plugins acompanha a execução, a
