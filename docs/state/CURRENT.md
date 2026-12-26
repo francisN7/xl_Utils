@@ -6,8 +6,8 @@
 ## Sessão
 
 - **Última concluída:** S68 — avisos e PRs do GitHub
-- **Próxima:** a definir (dono escolhe objetivo e itens do ciclo 0016)
-- **Ciclo:** 0016 — a definir (0015 em `docs/roadmap/0015-avisos-e-prs-do-github.md`)
+- **Próxima:** S69 — consertos visuais (`docs/sessions/S69-consertos-visuais.md`)
+- **Ciclo:** 0016 — cara nova (0015 em `docs/roadmap/0015-avisos-e-prs-do-github.md`)
 - **Retorno:** `3ff972e` — S67: hotfix v0.7.1 no backlog do ciclo 0015
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
@@ -17,13 +17,13 @@
 
 ## Próximo passo
 
-- Dono escolher o objetivo e os itens do ciclo 0016 (backlog rotula “cara nova” como 0016).
+- Abrir a S69 (porte M, plano na abertura, pede galeria).
 - No `xl_U-Plugins` (não mexer daqui): “Aceitar as 0” e grupo de 1 ainda marcado em “Mesclar”.
 - No terminal do agente há `FLET_FORCE_WEB_SERVER`: tire antes de abrir o AppImage.
 
 ## Pendências do dono
 
-- Push do commit da S68; depois, conferir se o CodeQL fechou o alerta nº 1.
+- Push dos commits da S68; depois, conferir se o CodeQL fechou o alerta nº 1.
 - Sem execução real: opções de lint de outras stacks e o fluxo sem Git.
 
 ## Release e decisões
