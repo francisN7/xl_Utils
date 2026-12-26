@@ -205,3 +205,13 @@ cancelamento o fecham.
   aviso na hora ou após 1 s; tela igual ou miolo apagado; outro texto de
   cancelamento ou cancelar direto. Galeria em `artifacts/galeria_s59/` (fora do
   Git).
+
+## Adendo (S65, dono, 2026-12-25): nome do plugin ao voltar versão
+
+- **Título:** “Voltar a versão de {nome}?”, no lugar de “Voltar para uma versão
+  mais antiga?”. O aviso em vermelho, a tabela e o botão “Voltar para a X” não
+  mudam.
+- **Nome longo** (até 80 caracteres): aparece inteiro, quebrando em linhas.
+- Recusadas: a frase antiga com o nome; o número da versão no título; o nome só
+  no aviso ou em linha própria; cortar o título na 2ª linha.
+- Galeria em `artifacts/galeria_s65/` (fora do Git).

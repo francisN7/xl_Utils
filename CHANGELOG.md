@@ -11,6 +11,7 @@ decisões nos ADRs.
 - A etiqueta no topo das ferramentas e plugins acompanha a execução, a
   gravação, a falha e o cancelamento, em vez de dizer “Pronto” o tempo todo;
   sem arquivo anexado ela não aparece.
+- A confirmação para voltar um plugin a uma versão mais antiga diz o nome dele.
 - Plugin instalado que está com erro pode ser substituído por **Instalar
   plugin**, mantendo os dados, sem apagar a pasta à mão.
 - Em janela estreita no navegador, ferramentas e Plugins se arrumam em uma

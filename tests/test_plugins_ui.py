@@ -751,7 +751,7 @@ def test_page_of_a_plugin_that_vanished_is_aborted_on_read(tmp_path: Path) -> No
         ("1.0.0", "Reinstalar Plugin de Teste?", "Reinstalar", "já está instalada"),
         (
             "0.9.0",
-            "Voltar para uma versão mais antiga?",
+            "Voltar a versão de Plugin de Teste?",
             "Voltar para a 0.9.0",
             "⚠ A versão 0.9.0 é mais antiga",
         ),
@@ -782,6 +782,27 @@ def test_update_dialog_three_cases(
         assert any(warning in text for text in texts)
     else:
         assert not any("⚠" in text for text in texts)
+
+
+def test_rollback_dialog_keeps_a_long_plugin_name_whole(tmp_path: Path) -> None:
+    name = "Conferência Mensal de Honorários e Custas Processuais dos " + "x" * 22
+    manifest = VALID_MANIFEST.replace('"Plugin de Teste"', f'"{name}"')
+    installed = installed_plugin(tmp_path / "plugins", manifest=manifest)
+    package = valid_package(
+        tmp_path / "plugin.tar.xz",
+        manifest=manifest.replace('"1.0.0"', '"0.9.0"'),
+    )
+    write_sidecar(package)
+    info = PluginsPage(root=tmp_path / "plugins").prepare(package)
+
+    dialog = plugin_cards.update_dialog(
+        installed, info, width=295, on_confirm=lambda: None, on_cancel=lambda: None
+    )
+
+    assert len(name) == 80
+    assert _texts(dialog.title) == [f"Voltar a versão de {name}?"]
+    assert isinstance(dialog.title, ft.Text)
+    assert dialog.title.max_lines is None
 
 
 def _update_screen(

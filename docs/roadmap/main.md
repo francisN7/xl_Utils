@@ -29,7 +29,8 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 | S62 | Janela estreita: ferramentas empilham abaixo de 700 px e Plugins se rearruma abaixo de 801 (itens 13, 14 e 16; ADR 0037, adendo) | Galeria aprovada; `--web` a 375, 600, 800 e 1200 px, dois temas; lint, tipos, testes e docs verdes | [x] |
 | S63 | Plugin instalado com erro é substituído por “Instalar plugin”, mantendo a `data/` (item 15; ADR 0042, adendo) | Galeria aprovada; troca e cancelamento no `--web`, dois temas, 375 e 1200 px; lint, tipos, testes e docs verdes | [x] |
 | S64 | Etiqueta do topo acompanha execução, gravação, falha e cancelamento; sem arquivo não aparece (itens 17 e 19; ADR 0003, adendo) | Galeria aprovada; `--web`, dois temas, 375 e 1200 px (execução e gravação só em teste); 1290 testes verdes | [x] |
-| S65 | Diálogo de voltar versão diz o nome do plugin (item 18) | — | [ ] |
+| S65 | Diálogo de voltar versão diz o nome do plugin: “Voltar a versão de {nome}?” (item 18; ADR 0043, adendo) | Galeria aprovada; `--web`, 375 e 1200 px, dois temas, nome de 80 letras inteiro; 1291 testes verdes | [x] |
+| S66 | Exceção em controle da página do plugin não vaza a mensagem (item 20) | — | [ ] |
 
 Ordem: a das sessões acima; depois, os itens de **Do ciclo, em ordem**, na ordem
 definida pelo dono. Ao fechar o ciclo, esta página vira `NNNN-titulo.md`.
@@ -65,7 +66,7 @@ lista; o dono a ajusta. Item que vira sessão é anotado com `→ SNN`.
 | 17 | **[erros de tela]** Plugin executando: o selo do topo segue “Pronto” enquanto o resultado diz “Executando…” (visto na S45d) → S64 | baixo | baixo | — |
 | 18 | **[acabamento]** Diálogo “Voltar para uma versão mais antiga?” não diz o nome do plugin (texto aprovado no ADR 0043; visto na S45d) → S65 | baixo | baixo | dono (texto) |
 | 19 | **[erros de tela]** Página de plugin com erro: o selo do topo segue “Pronto” junto do aviso de falha (visto na S49b) → S64 | baixo | baixo | — |
-| 20 | **[erros de tela]** Exceção em `on_click`/`on_change` de controle do plugin escapa do isolamento da página e cai no tratamento do Flet, que pode mostrar a mensagem (revisão da S49b, só lendo o código; documentado em `plugins/ui-e-opcoes.md`) | médio | médio | — |
+| 20 | **[erros de tela]** Exceção em `on_click`/`on_change` de controle do plugin escapa do isolamento da página e cai no tratamento do Flet, que pode mostrar a mensagem (revisão da S49b, só lendo o código; documentado em `plugins/ui-e-opcoes.md`) → S66 | médio | médio | — |
 | 21 | **[release]** Publicar a `v0.7.0`; é a última sessão do ciclo, depois de todos os outros itens (pedido do dono, 2026-12-24) | alto | médio | itens 1–20 |
 
 ### Sem ordem definida

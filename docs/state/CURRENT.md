@@ -5,10 +5,10 @@
 
 ## Sessão
 
-- **Última concluída:** S64 — etiqueta do topo acompanha execução, falha e cancelamento
-- **Próxima:** S65 — nome do plugin no diálogo de voltar versão (`docs/sessions/S65-nome-no-dialogo.md`)
+- **Última concluída:** S65 — nome do plugin no diálogo de voltar versão
+- **Próxima:** S66 — exceção em controle do plugin (`docs/sessions/S66-excecao-em-controle-do-plugin.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `d9833a9` — S63 (último antes da S64)
+- **Retorno:** `1c6e7b1` — S64 (último antes da S65)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
@@ -17,7 +17,7 @@
 
 ## Próximo passo
 
-- Abrir a S65 (porte P, precisa de galeria). A publicação da 0.7.0 é o item 21 do ciclo, o último.
+- Abrir a S66 (porte M, plano na abertura). A publicação da 0.7.0 é o item 21 do ciclo, o último.
 
 ## Pendências do dono
 

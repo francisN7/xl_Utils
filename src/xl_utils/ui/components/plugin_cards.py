@@ -424,7 +424,7 @@ def update_dialog(
         "newer": (f"Atualizar {installed.name}?", "Atualizar"),
         "same": (f"Reinstalar {installed.name}?", "Reinstalar"),
         "older": (
-            "Voltar para uma versão mais antiga?",
+            f"Voltar a versão de {installed.name}?",
             f"Voltar para a {new.version}",
         ),
     }[change]
