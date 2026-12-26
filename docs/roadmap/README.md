@@ -37,6 +37,7 @@ Estado: `[ ]` pendente · `[~]` em andamento · `[x]` concluída.
 | [`0012-backlog-e-release-0-5-0.md`](0012-backlog-e-release-0-5-0.md) | fechado | Backlog inteiro e release 0.5.0 | 2026-12-11 |
 | [`0013-api-e-contrato-de-plugins.md`](0013-api-e-contrato-de-plugins.md) | fechado | API e contrato de plugins | 2026-12-23 |
 | [`0014-erros-de-tela-e-acabamento.md`](0014-erros-de-tela-e-acabamento.md) | fechado | Erros de tela e acabamento | 2026-12-26 |
+| [`0015-avisos-e-prs-do-github.md`](0015-avisos-e-prs-do-github.md) | fechado | Avisos de segurança e PRs automáticos | 2026-12-26 |
 
 ## Convenção de nomes
 

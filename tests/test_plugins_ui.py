@@ -953,7 +953,7 @@ def test_guide_that_does_not_open_shows_the_address(tmp_path: Path) -> None:
     plugins._open_guide()
 
     message = str(plugins._notice.value)
-    assert "github.com/" in message
+    assert PLUGIN_GUIDE_URL.removeprefix("https://") in message
     assert "https://" not in message
 
 

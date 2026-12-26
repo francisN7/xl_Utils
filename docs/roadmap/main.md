@@ -1,7 +1,7 @@
 # Roadmap atual
 
-Ciclo ativo: **0015 — avisos de segurança e PRs automáticos do GitHub**.
-Objetivo: resolver os alertas e os PRs e issues de robô deste repositório.
+Ciclo ativo: **0016 — a definir**.
+Objetivo: a definir pelo dono.
 Ciclos fechados: [`README.md`](README.md).
 
 ## Sessões
@@ -11,7 +11,6 @@ a linha recebe entrega e aceite e a spec sai de `docs/sessions/`.
 
 | Sessão | Entrega | Aceite | Estado |
 |---|---|---|---|
-| S68 | Levantar alertas, PRs e issues de robô e propor a ordem (item 1) | — | [ ] |
 
 Ordem: a das sessões acima; depois, os itens de **Do ciclo, em ordem**, na ordem
 definida pelo dono. Ao fechar o ciclo, esta página vira `NNNN-titulo.md`.
@@ -25,10 +24,7 @@ discordar.
 
 O que falta para o objetivo do ciclo. Item que vira sessão é anotado com `→ SNN`.
 
-| # | Item | Valor | Custo | Pré-requisito |
-|---|---|---|---|---|
-| 1 | Resolver os avisos de segurança e os PRs automáticos do GitHub, só neste repositório (pedido do dono, 2026-12-26) → S68 | alto | médio | — |
-| 2 | **[release]** Lançar o hotfix `v0.7.1` com as correções de segurança pedidas pelo GitHub (pedido do dono, 2026-12-26) | alto | médio | item 1 |
+Nenhum item.
 
 ### Sem ordem definida
 
@@ -102,6 +98,8 @@ planilha sem grades.
 
 ## Descartados (não voltam sem decisão nova)
 
+- Hotfix `v0.7.1` — cancelado pelo dono em 2026-12-26: nenhum alerta aponta
+  `src/` e o app sairia igual à 0.7.0.
 - Histórico de execuções — descartado pelo dono ao fechar o ciclo 0004.
 - CLI com `click` — a branch `cli-app` foi apagada; ver ADR 0001.
 - `demoji` — incompatível com Python 3.15 e API removida; ver ADR 0001.

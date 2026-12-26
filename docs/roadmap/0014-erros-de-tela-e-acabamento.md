@@ -1,7 +1,7 @@
 # Ciclo 0014 — erros de tela e acabamento
 
 Fechado em 2026-12-26, com a release `v0.7.0`. Ciclo anterior:
-[`0013-api-e-contrato-de-plugins.md`](0013-api-e-contrato-de-plugins.md) · seguinte: [`main.md`](main.md).
+[`0013-api-e-contrato-de-plugins.md`](0013-api-e-contrato-de-plugins.md) · seguinte: [`0015-avisos-e-prs-do-github.md`](0015-avisos-e-prs-do-github.md).
 
 ## Sessões
 
