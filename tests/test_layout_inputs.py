@@ -152,3 +152,24 @@ def test_initial_marking_depends_on_the_attach_order(
     layout.inputs._labeled_changed(first, [])
 
     assert layout.state.selected_sheets == {books[second]: {names[second][0]}}
+
+
+def test_removing_the_last_optional_input_goes_back_to_waiting(tmp_path: Path) -> None:
+    """S67: entradas todas opcionais não ficam “Pronto” sem arquivo nenhum."""
+    agenda = _book(tmp_path / "agenda.xlsx", "S1")
+    layout = ToolLayout(
+        "Opcionais",
+        "Teste",
+        inputs=("AGENDA", "PROCESSOS"),
+        ready=lambda _state, _files: True,
+    )
+    layout.inputs._start_sheet_load = lambda: None  # type: ignore[method-assign]
+
+    layout.inputs._labeled_changed("AGENDA", [agenda])
+    assert layout.inputs.ready()
+
+    layout.inputs._labeled_changed("AGENDA", [])
+
+    assert not layout.inputs.ready()
+    assert layout._run_button.disabled
+    assert layout.result.status != IDLE_READY

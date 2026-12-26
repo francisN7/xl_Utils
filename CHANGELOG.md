@@ -12,6 +12,8 @@ A v0.6.1 não teve release: esta versão também traz o que está na seção del
 
 ### Fixed
 
+- Em plugin com todos os anexos opcionais, remover os arquivos volta a tela
+  para a espera, com o **Executar** desligado.
 - A etiqueta no topo das ferramentas e plugins acompanha a execução, a
   gravação, a falha e o cancelamento, em vez de dizer “Pronto” o tempo todo;
   sem arquivo anexado ela não aparece.

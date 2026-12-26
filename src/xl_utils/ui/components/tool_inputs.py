@@ -118,8 +118,10 @@ class InputController:
         """Diz se as entradas exigidas pelo fluxo atual estão prontas."""
         if self._host.blocked:
             return False
+        if not self._host.state.files:
+            return False
         if not self.labels:
-            return bool(self._host.state.files)
+            return True
         if self._ready_check is not None:
             return self._ready_check(self._host.state, self._input_files)
         return all(self._input_files.get(label) is not None for label in self.labels)
