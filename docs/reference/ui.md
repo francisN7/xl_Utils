@@ -396,8 +396,8 @@ escurecidos para manter o contraste AA.
 | Andamento | `#F1FA8C` | `#75600F` | execução e aviso de reabertura |
 | Erro | `#FF5555` | `#B02A1C` | falha |
 | Info | `#8BE9FD` | `#036A96` | links e caminhos |
-| Fundo de sucesso | `#22342A` | `#E6F2DB` | selo “Pronto” |
-| Borda de sucesso | `#2C4A38` | `#A9C79A` | contorno do selo |
+| Fundo de sucesso | `#22342A` | `#E6F2DB` | etiqueta “Pronto” e “Salvo” |
+| Borda de sucesso | `#2C4A38` | `#A9C79A` | contorno da etiqueta verde |
 | Fundo de erro | `#3A2428` | `#F8E3DD` | bloco de erro |
 | Fundo de info | `#1F3438` | `#E1EEF2` | bloco informativo |
 | Seleção | `#2D2A47` | `#E7E1F5` | chip de aba selecionado |
@@ -422,6 +422,7 @@ abaixo de `FONT_XS`.
 | Estado | O que mostra |
 |---|---|
 | Vazio | Dropzone e botão desabilitado. |
+| Etiqueta do cabeçalho | Resume a situação com ícone e texto: nada sem os arquivos obrigatórios; Pronto, Lendo, Executando, Cancelando, Cancelado, Falhou, Atenção (aviso ou formato não identificado), Falta salvar, Salvando, Salvo, Falha ao salvar e Com erro (plugin quebrado). Cores e ícones no [ADR 0003](../adr/0003-ui-sidebar-e-inicio.md). |
 | Selecionado | Arquivos, opções (quando existirem) e botão habilitado; o painel diz “Pronto para executar.” (com entrada rotulada faltando, segue pedindo arquivo). |
 | Lendo abas | Spinner “Lendo as abas...” (com vários arquivos, “Lendo as abas (2 de 4)...”, por arquivo) e Executar desabilitado; um clique que chegue antes leva o mesmo aviso ao painel, que volta a “Pronto para executar.” (ou ao pedido de arquivo) quando a leitura termina. |
 | Formato desconhecido | Linha vermelha na entrada; Executar mostra “Não foi possível identificar o formato”. |

@@ -5,10 +5,10 @@
 
 ## Sessão
 
-- **Última concluída:** S63 — plugin com erro é substituído por “Instalar plugin”
-- **Próxima:** S64 — selo do topo na execução e na falha (`docs/sessions/S64-selo-do-topo.md`)
+- **Última concluída:** S64 — etiqueta do topo acompanha execução, falha e cancelamento
+- **Próxima:** S65 — nome do plugin no diálogo de voltar versão (`docs/sessions/S65-nome-no-dialogo.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `cb1fc69` — S62 (último antes da S63)
+- **Retorno:** `d9833a9` — S63 (último antes da S64)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
@@ -17,7 +17,7 @@
 
 ## Próximo passo
 
-- Abrir a S64 (porte M, precisa de galeria). A publicação da 0.7.0 é o item 21 do ciclo, o último.
+- Abrir a S65 (porte P, precisa de galeria). A publicação da 0.7.0 é o item 21 do ciclo, o último.
 
 ## Pendências do dono
 
