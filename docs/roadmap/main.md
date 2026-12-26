@@ -28,6 +28,7 @@ O que falta para o objetivo do ciclo. Item que vira sessão é anotado com `→ 
 | # | Item | Valor | Custo | Pré-requisito |
 |---|---|---|---|---|
 | 1 | Resolver os avisos de segurança e os PRs automáticos do GitHub, só neste repositório (pedido do dono, 2026-12-26) → S68 | alto | médio | — |
+| 2 | **[release]** Lançar o hotfix `v0.7.1` com as correções de segurança pedidas pelo GitHub (pedido do dono, 2026-12-26) | alto | médio | item 1 |
 
 ### Sem ordem definida
 
