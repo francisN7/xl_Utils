@@ -1,7 +1,7 @@
 # Ciclo 0013 — API e contrato de plugins
 
 Fechado em 2026-12-23, com a release `v0.6.0`. Ciclo anterior:
-[`0012-backlog-e-release-0-5-0.md`](0012-backlog-e-release-0-5-0.md) · seguinte: [`main.md`](main.md).
+[`0012-backlog-e-release-0-5-0.md`](0012-backlog-e-release-0-5-0.md) · seguinte: [`0014-erros-de-tela-e-acabamento.md`](0014-erros-de-tela-e-acabamento.md).
 
 ## Sessões
 

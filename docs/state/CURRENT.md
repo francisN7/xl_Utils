@@ -5,10 +5,10 @@
 
 ## Sessão
 
-- **Última concluída:** S66 — exceção em controle do plugin
-- **Próxima:** S67 — publicar a v0.7.0 (`docs/sessions/S67-publicar-v0.7.0.md`)
-- **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `1c0d492` — S65 (último antes da S66)
+- **Última concluída:** S67 — v0.7.0 publicada
+- **Próxima:** S68 — avisos e PRs do GitHub (`docs/sessions/S68-avisos-e-prs-do-github.md`)
+- **Ciclo:** 0015 — avisos de segurança e PRs automáticos (0014 em `docs/roadmap/0014-erros-de-tela-e-acabamento.md`)
+- **Retorno:** `d0d43a9` — S66 (último antes da S67)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
@@ -17,18 +17,19 @@
 
 ## Próximo passo
 
-- **S67 aberta: falta publicar.** Feito até a tarefa 10; seguem push único, build, rascunho, teste do dono e publicação.
-- Conferido (12-26): vinculos 1.3.0 e deduplicar 1.2.0 no `--web`; AppImage local nos dois temas (no terminal do agente, tirar `FLET_FORCE_WEB_SERVER`).
-- Code scanning ligado em 12-26: 7 alertas, todos em testes (S68). Sem PR automático aberto.
+- Abrir a S68 (porte M, plano na abertura): levantar os alertas e PRs automáticos.
+- Code scanning e correções do Dependabot ligados em 12-26: 7 alertas, todos em testes.
 - No `xl_U-Plugins` (não mexer daqui): “Aceitar as 0” e grupo de 1 ainda marcado em “Mesclar”.
+- No terminal do agente há `FLET_FORCE_WEB_SERVER`: tire antes de abrir o AppImage.
 
 ## Pendências do dono
 
+- Push do commit de encerramento da S67.
 - Sem execução real: opções de lint de outras stacks e o fluxo sem Git.
 
 ## Release e decisões
 
-- App 0.6.1 sem release; a publicada é a 0.6.0. Nenhuma decisão aberta.
+- Publicada: 0.7.0 (2026-12-26). Instalador Windows sem teste manual. Nenhuma decisão aberta.
 
 ## Arquivos-chave
 

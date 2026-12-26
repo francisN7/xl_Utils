@@ -36,6 +36,7 @@ Estado: `[ ]` pendente · `[~]` em andamento · `[x]` concluída.
 | [`0011-plugins-no-inicio-e-correcoes.md`](0011-plugins-no-inicio-e-correcoes.md) | fechado | Plugins no Início e correções | 2026-12-07 |
 | [`0012-backlog-e-release-0-5-0.md`](0012-backlog-e-release-0-5-0.md) | fechado | Backlog inteiro e release 0.5.0 | 2026-12-11 |
 | [`0013-api-e-contrato-de-plugins.md`](0013-api-e-contrato-de-plugins.md) | fechado | API e contrato de plugins | 2026-12-23 |
+| [`0014-erros-de-tela-e-acabamento.md`](0014-erros-de-tela-e-acabamento.md) | fechado | Erros de tela e acabamento | 2026-12-26 |
 
 ## Convenção de nomes
 
