@@ -18,7 +18,11 @@ from xl_utils.core.plugins.manifest import MAX_TEXT_LENGTH, OptionSpec
 from xl_utils.core.plugins.page import OptionError, PageSpec, validate
 from xl_utils.shared.log import RunLog
 from xl_utils.shared.plugins.install import InstalledPlugin
-from xl_utils.shared.plugins.loader import PluginLoader, PluginLoadError
+from xl_utils.shared.plugins.loader import (
+    PluginLoader,
+    PluginLoadError,
+    package_name,
+)
 from xl_utils.shared.progress import CancelToken, NullReporter, ProgressReporter
 from xl_utils.ui import theme
 from xl_utils.ui.components.option_fields import checkbox_row, labeled_field
@@ -103,6 +107,7 @@ def build_plugin_page(
         page=lambda: layout._page(),
         files=lambda: _screen_files(layout.state),
         cancel_run=lambda: layout.runner._cancel_clicked(),
+        package=package_name(plugin.id),
     )
     # A tela do plugin cobre o painel: o andamento também vai para ela.
     layout.result.on_progress = questions.apply_progress

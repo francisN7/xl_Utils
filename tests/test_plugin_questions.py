@@ -51,6 +51,7 @@ class Ask:
             overlay=OverlayHost(),
             page=lambda: page,  # pyright: ignore[reportArgumentType, reportReturnType]  # dublê
             files=lambda: [Path("dados.xlsx")],
+            package="pacote",
         )
         self.questions.set_visible(visible)
         self.answer: object = None
@@ -133,6 +134,62 @@ def test_plugin_failure_keeps_only_the_type(
     assert ask.error.__context__ is None and ask.error.__cause__ is None
     assert SECRET not in str(ask.error) and SECRET not in caplog.text
     assert not ask.token.cancelled
+
+
+@pytest.mark.parametrize("answered", [False, True])
+def test_failing_control_of_the_free_area(page: LoopPage, answered: bool) -> None:
+    ask = Ask(page, form_screen())
+    wait_for(lambda: ask.questions.step)
+    area = ask.questions.area
+    assert area is not None
+    (callback,) = area.control._xl_plugin_owner  # pyright: ignore[reportAttributeAccessIssue]
+    if answered:
+        on_loop(page, ask.questions._continue_clicked)
+        ask.join()
+
+    on_loop(page, lambda: callback("KeyError"))
+    ask.join()
+
+    assert ask.questions.step is None and not ask.token.cancelled
+    if answered:  # só tira a tela; a execução segue
+        assert ask.error is None
+    else:
+        assert isinstance(ask.error, ScreenFailed)
+
+
+def test_failing_plugin_dialog_takes_the_screen_down(page: LoopPage) -> None:
+    ask = Ask(page, form_screen())
+    wait_for(lambda: ask.questions.step)
+    (report,) = page._xl_plugin_failures["pacote"]  # pyright: ignore[reportAttributeAccessIssue]
+
+    on_loop(page, lambda: report("KeyError"))
+    ask.join()
+
+    assert isinstance(ask.error, ScreenFailed) and ask.questions.step is None
+    assert not page._xl_plugin_failures["pacote"]  # pyright: ignore[reportAttributeAccessIssue]
+
+
+def test_late_failure_spares_the_next_question(page: LoopPage) -> None:
+    first = Ask(page, form_screen())
+    wait_for(lambda: first.questions.step)
+    (late,) = page._xl_plugin_failures["pacote"]  # pyright: ignore[reportAttributeAccessIssue]
+    on_loop(page, first.questions.cancel)
+    first.join()
+    bridge = UiBridge(first.questions.present, CancelToken())
+
+    def ask_again() -> None:
+        with contextlib.suppress(AskCancelled):
+            bridge.ask(form_screen())
+
+    thread = threading.Thread(target=ask_again, daemon=True)
+    thread.start()
+    wait_for(lambda: first.questions.step)
+
+    on_loop(page, lambda: late("KeyError"))
+
+    assert first.questions.asking and first.questions.step is not None
+    on_loop(page, first.questions.cancel)
+    thread.join(2)
 
 
 def test_value_error_from_read_keeps_the_screen(page: LoopPage) -> None:

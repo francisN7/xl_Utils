@@ -8,7 +8,7 @@ import flet as ft
 
 from xl_utils.shared import drive_cache, settings
 from xl_utils.shared.plugins.install import ScanResult
-from xl_utils.ui import responsive, theme
+from xl_utils.ui import plugin_events, responsive, theme
 from xl_utils.ui.assets import window_icon
 from xl_utils.ui.components.about_dialog import AboutDialog
 from xl_utils.ui.components.client_import import ClientImport
@@ -33,6 +33,7 @@ from xl_utils.ui.theme import build_theme
 
 def main(page: ft.Page) -> None:
     """Monta a janela principal."""
+    plugin_events.install()
     mode = theme.apply(settings.load_theme())
     drive_cache.reset()
     drive = DriveSession()

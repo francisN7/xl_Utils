@@ -15,7 +15,7 @@ from xl_utils.core.plugins.custom_screen import CustomAnswer, CustomScreen
 from xl_utils.core.plugins.errors import PluginError
 from xl_utils.shared.plugins.ui_bridge import PendingAsk
 from xl_utils.shared.progress import ProgressEvent
-from xl_utils.ui import theme
+from xl_utils.ui import plugin_events, theme
 from xl_utils.ui.components.overlay_host import OverlayHost
 from xl_utils.ui.components.plugin_free_area import (
     BOX_MARGIN,
@@ -54,6 +54,7 @@ class PluginQuestions:
         page: Callable[[], ft.Page | None],
         files: Callable[[], Sequence[Path]],
         cancel_run: Callable[[], None] | None = None,
+        package: str,
     ) -> None:
         """``cancel_run`` cancela a execução quando já não há pergunta aberta."""
         self._name = name
@@ -62,6 +63,8 @@ class PluginQuestions:
         self._known: ft.Page | None = None
         self._files = files
         self._cancel_run = cancel_run
+        self._package = package
+        self._unregister: Callable[[], None] | None = None
         self._close_dialog: Callable[[], None] | None = None
         self._visible = True
         self._screen: CustomScreen | None = None
@@ -184,6 +187,8 @@ class PluginQuestions:
         if screen is None or not self.asking:
             return
         failure = ""
+        failed = self._failure_report()
+        self._watch_dialogs(failed)
         try:
             area = FreeArea(screen, self._name, self._width)
         except Exception as error:  # só o tipo: a mensagem pode ter célula
@@ -192,6 +197,7 @@ class PluginQuestions:
             self._fail(failure)
             return
         self.area = area
+        plugin_events.mark(area.control, failed)
         self.step = PluginStep(
             title=screen.title,
             context=context_line(self._files(), self.rows),
@@ -214,7 +220,30 @@ class PluginQuestions:
         if failure:
             self._fail(failure)
 
+    def _failure_report(self) -> Callable[[str], None]:
+        """Aviso preso à pergunta de agora: evento atrasado não derruba a próxima."""
+        pending = self._pending
+
+        def failed(kind: str) -> None:
+            if self._pending is pending:
+                self._fail(kind)
+
+        return failed
+
+    def _watch_dialogs(self, failed: Callable[[str], None]) -> None:
+        """Falha em diálogo aberto pela tela do plugin também a derruba."""
+        self._unwatch_dialogs()
+        page = self.current_page()
+        if page is not None:
+            self._unregister = plugin_events.register(page, self._package, failed)
+
+    def _unwatch_dialogs(self) -> None:
+        if self._unregister is not None:
+            self._unregister()
+            self._unregister = None
+
     def _unmount(self) -> None:
+        self._unwatch_dialogs()
         if self.step is None:
             return
         self.step = self.area = None

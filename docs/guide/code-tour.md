@@ -53,6 +53,7 @@ ui/pages/plugins.py             área: lista, instala, atualiza e remove
 ui/components/plugin_cards.py   cartões e diálogos da área Plugins
 ui/pages/plugin_tool.py         página declarativa montada do manifesto
 ui/components/plugin_page.py    corpo desenhado pelo plugin ([ui] page)
+ui/plugin_events.py             contém exceção em controle de plugin
 ```
 
 ## As paradas
@@ -229,6 +230,7 @@ nada é sobrescrito.
 | `test_drive_write.py` | gravação, sufixo `_001`, pasta e diálogo de concessão |
 | `test_layers.py` | contrato de camadas por `ast`: imports proibidos e ciclos |
 | `test_plugin_loader.py` | import sob demanda, pacote sintético e erros isolados |
+| `test_plugin_events.py` | exceção em controle de plugin, com `Session` real do Flet |
 | `test_plugin_page.py` | tipos de opção, defaults, validação e permissões |
 | `test_plugin_page_host.py` | página desenhada pelo plugin: manifesto, montagem e erros |
 | `test_plugins_ui.py` | lista, instalar/remover, execução e falha de import |

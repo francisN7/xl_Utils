@@ -100,7 +100,7 @@ class PluginLoader:
         manifest: PluginManifest | None = None,
     ) -> PageFunction:
         """Importa e confere a função de ``[ui] page``, no pacote do plugin."""
-        package = _package_name(self.load(plugin, manifest).id)
+        package = package_name(self.load(plugin, manifest).id)
         spec = manifest or plugin.manifest
         assert spec is not None  # ``load`` já recusou a falta de manifesto
         return _import_page(package, plugin.path / "lib", spec)
@@ -108,7 +108,7 @@ class PluginLoader:
     def forget(self, plugin_id: str | None = None) -> None:
         """Descarta o cache e os módulos sintéticos após instalar ou remover."""
         for key in [key for key in self._loaded if plugin_id in (None, key[0])]:
-            _drop_modules(_package_name(key[0]))
+            _drop_modules(package_name(key[0]))
             del self._loaded[key]
 
     def loaded_ids(self) -> tuple[str, ...]:
@@ -124,7 +124,7 @@ def _import_plugin(plugin_dir: Path, manifest: PluginManifest) -> LoadedPlugin:
             "entrypoint_missing",
             f"{manifest.id}: pasta lib/ ausente em {plugin_dir}.",
         )
-    package = _package_name(manifest.id)
+    package = package_name(manifest.id)
     created: list[str] = []
     _drop_modules(package)
     ready = False
@@ -213,7 +213,7 @@ def _import_page(package: str, lib: Path, manifest: PluginManifest) -> PageFunct
     return function
 
 
-def _package_name(plugin_id: str) -> str:
+def package_name(plugin_id: str) -> str:
     """Gera um nome de pacote estável e sem colisão entre ids parecidos."""
     digest = hashlib.sha256(plugin_id.encode("utf-8")).hexdigest()[:8]
     safe = _UNSAFE.sub("_", plugin_id.lower())
