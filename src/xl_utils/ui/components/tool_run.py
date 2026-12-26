@@ -98,7 +98,9 @@ class RunController:
     def _refuse(self, title: str, detail: str, *, retry: bool = False) -> None:
         """Para antes da leitura, com o motivo na tela e no log."""
         self._host.state.fail(detail)
-        self._host.result.set_error(title, detail, retry=retry)
+        self._host.result.set_error(
+            title, detail, retry=retry and not self._host.blocked
+        )
         self._host.busy.record(RunLog().error(f"{title}: {detail}"))
 
     def _begin(self, checks: list[FormatCheck]) -> None:
@@ -121,6 +123,11 @@ class RunController:
         )
         self._host.result.start_progress(len(self._host.state.files))
         self._host.busy.set("run")
+
+    @property
+    def started(self) -> bool:
+        """Diz se alguma execução já começou nesta página."""
+        return self._token is not None
 
     @property
     def cancelling(self) -> bool:
@@ -232,7 +239,9 @@ class RunController:
             failure = error
             self._host.state.error = str(error)
             self._host.state.error_detail = traceback.format_exc()
-            self._host.result.set_error(error.title, error.detail, retry=True)
+            self._host.result.set_error(
+                error.title, error.detail, retry=not self._host.blocked
+            )
             log.error(str(error))
         except Exception as error:  # mostra qualquer falha na UI
             failure = error

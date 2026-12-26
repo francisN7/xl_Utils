@@ -33,6 +33,8 @@ class ToolBusy:
         host = self._host
         self.reason = reason
         busy = bool(reason)
+        # Página de plugin com erro: trocar anexo apagaria o que não se refaz.
+        locked = busy or host.blocked
         cancellable = reason in ("run", "pick")
         host._run_button.visible = not cancellable
         host._run_button.disabled = (
@@ -41,8 +43,8 @@ class ToolBusy:
         host._cancel_button.visible = cancellable
         host._cancel_button.disabled = not cancellable
         for control in host.inputs.file_input_controls():
-            control.set_busy(busy)
-        host.sheet_selector.set_busy(busy)
+            control.set_busy(locked)
+        host.sheet_selector.set_busy(locked)
         host._refresh()
 
     def record(

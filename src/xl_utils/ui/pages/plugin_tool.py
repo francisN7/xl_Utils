@@ -154,6 +154,8 @@ def abort_tool_page(view: ft.Control | None) -> None:
     if isinstance(data, dict):
         data["layout"].runner.abort()
         data["questions"].dismiss()
+        if data.get("plugin_page") is not None:
+            data["plugin_page"].dispose()
 
 
 def _screen_files(state: ToolState) -> list[Path]:

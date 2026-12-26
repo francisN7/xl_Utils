@@ -116,6 +116,10 @@ class SaveActions:
         """Mostra “Executar de novo” depois de uma falha que permite repetir."""
         self._retry_button.visible = True
 
+    def hide_retry(self) -> None:
+        """Ferramenta bloqueada: repetir não faria nada."""
+        self._retry_button.visible = False
+
     def show_local(self, output: Path) -> None:
         """Arquivo gravado no disco: caminho e “Abrir pasta”."""
         self._output = Path(output)

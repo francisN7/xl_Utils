@@ -75,6 +75,8 @@ class ToolLayout:
         self.prepare = prepare
         # Ferramenta que não pode executar (página de plugin com erro).
         self.blocked = False
+        # Chamada a cada mudança de estado, antes de redesenhar (só no loop).
+        self.on_sync: Callable[[], None] | None = None
         self._title = title
         self.busy = ToolBusy(self)
         self.runner = RunController(self, run_handler)
@@ -289,6 +291,8 @@ class ToolLayout:
 
     def _sync_badge(self) -> bool:
         """Acerta a etiqueta com o painel; ``True`` se ela mudou. Só no loop."""
+        if self.on_sync is not None:
+            self.on_sync()
         changed = self.badge.show(
             badge_state(
                 blocked=self.blocked,

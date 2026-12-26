@@ -1,5 +1,8 @@
 """Corpo da página desenhado pelo plugin: monta, lê e isola os erros (ADR 0044).
 
+Controle do plugin que falha com execução ou resultado na tela deixa os anexos
+e o painel no lugar: o aviso substitui só a parte do plugin.
+
 Mensagem de exceção do plugin pode ter conteúdo de célula: tela, log e
 diagnóstico recebem só o tipo. A exceção é o ``ValueError`` de ``read``, que o
 contrato mostra ao usuário.
@@ -8,7 +11,7 @@ contrato mostra ao usuário.
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import cast
 
@@ -18,8 +21,12 @@ from xl_utils.core.errors import InputError
 from xl_utils.core.plugins.custom_page import PageView
 from xl_utils.shared.log import RunLog, build_diagnostics
 from xl_utils.shared.plugins.install import InstalledPlugin
-from xl_utils.shared.plugins.loader import PluginLoader, PluginLoadError
-from xl_utils.ui import theme
+from xl_utils.shared.plugins.loader import (
+    PluginLoader,
+    PluginLoadError,
+    package_name,
+)
+from xl_utils.ui import plugin_events, theme
 from xl_utils.ui.components.plugin_free_area import HostContext
 from xl_utils.ui.components.result_log import COPY_FAILED
 from xl_utils.ui.components.tool_cards import card, split
@@ -86,9 +93,20 @@ class PluginPage:
         self._view: PageView | None = None
         self._mounted = False
         self._page: ft.Page | None = None
+        self._unregister: Callable[[], None] | None = None
+
+    def dispose(self) -> None:
+        """Página descartada: solta o registro que a prenderia na sessão."""
+        if self._unregister is not None:
+            self._unregister()
+            self._unregister = None
 
     def bind(self, layout: ToolLayout) -> None:
         self.layout = layout
+        plugin_events.mark(self.body, self._control_failed)
+        # Ficam dentro do corpo, mas são do app.
+        plugin_events.mark(layout.attachments, None)
+        plugin_events.mark(layout.result.control, None)
 
     def width(self) -> float:
         total = getattr(self._page, "width", None) or DEFAULT_WINDOW_WIDTH
@@ -111,6 +129,10 @@ class PluginPage:
         if self._mounted:
             return
         self._mounted = True
+        if self._page is not None:  # diálogo aberto pelo plugin
+            self._unregister = plugin_events.register(
+                self._page, package_name(self._plugin.id), self._control_failed
+            )
         try:
             function = self._loader.page(self._plugin)
             context = PageContext(self)
@@ -182,8 +204,7 @@ class PluginPage:
                 raise
 
     def _fail(self, error: Exception) -> None:
-        """Troca o corpo pelo aviso e desliga o Executar; Voltar segue."""
-        self._view = None
+        """Falha ao montar, em ``changed`` ou num controle que o Flet recusa."""
         cause = error.__cause__ if isinstance(error, PluginLoadError) else None
         kind = type(cause or error).__name__
         summary = f"A página do plugin {self._plugin.name} falhou ({kind})."
@@ -192,15 +213,81 @@ class PluginPage:
             summary = f"{summary} {error}"
         elif isinstance(error, PluginLoadError):
             summary = f"{summary} Código: {error.code}."
+        self._break(kind, summary)
+
+    def _control_failed(self, kind: str) -> None:
+        """Um controle do plugin levantou; a página só quebra uma vez."""
+        if self._view is not None:
+            summary = f"A página do plugin {self._plugin.name} falhou ({kind})."
+            self._break(kind, summary)
+
+    def _break(self, kind: str, summary: str) -> None:
+        """Tira o que é do plugin da tela e desliga o Executar; Voltar segue.
+
+        Sem execução, a página inteira vira o aviso; com execução ou resultado,
+        os anexos (desativados) e o painel ficam.
+        """
+        self._view = None
         layout = self.layout
+        log = layout.state.log
+        if log is None:
+            layout.busy.record(RunLog().error(summary), diagnostics=False)
+        else:  # a execução em curso escreve no mesmo log: só acrescenta
+            log.error(summary)
+            layout.result.set_log(log)
         layout.blocked = True
-        layout.busy.record(RunLog().error(summary), diagnostics=False)
-        self.body.content = _ErrorNotice(
-            self._plugin.name, kind, self._diagnostics(summary)
-        ).control
+        if layout.busy.reason or layout.runner.started:
+            content = self._partial_notice(kind, summary)
+            layout.result.actions.hide_retry()
+        else:
+            content = self._whole_notice(kind, summary)
+        plugin_events.mark(content, None)
+        self.body.content = content
         with contextlib.suppress(RuntimeError):
             self.body.update()
+        layout.busy.set(layout.busy.reason)  # trava também anexos e abas
         layout.refresh()
+
+    def _partial_notice(self, kind: str, summary: str) -> ft.Control:
+        """O aviso no lugar da parte do plugin; acompanha o fim da execução."""
+        notice = _ErrorNotice(
+            self._plugin.name, self._state_detail(kind), self._diagnostics(summary)
+        )
+
+        def follow() -> None:
+            text = self._state_detail(kind)
+            if notice.detail.value != text:
+                notice.detail.value = text
+                with contextlib.suppress(RuntimeError):
+                    notice.detail.update()
+
+        self.layout.on_sync = follow
+        return split(
+            [notice.box, card("Anexos", self.layout.attachments)],
+            card("Resultado", self.layout.result.control),
+        )
+
+    def _state_detail(self, kind: str) -> str:
+        """O que ainda vale, pelo momento da execução."""
+        layout = self.layout
+        if layout.busy.running:
+            return f"Erro do tipo {kind}. A execução continua."
+        if layout.result.kind == "ready":
+            return f"Erro do tipo {kind}. Confira o resultado antes de salvar."
+        return f"Erro do tipo {kind}."
+
+    def _whole_notice(self, kind: str, summary: str) -> ft.Control:
+        """A página inteira vira o aviso: nada foi executado."""
+        notice = _ErrorNotice(
+            self._plugin.name,
+            f"O erro foi do tipo {kind}. Nada foi lido nem gravado. "
+            "Reinstale o plugin ou peça uma versão nova.",
+            self._diagnostics(summary),
+        )
+        notice.box.width = ERROR_WIDTH
+        return ft.Container(
+            content=notice.box, alignment=ft.Alignment.CENTER, expand=True
+        )
 
     def _diagnostics(self, summary: str) -> str:
         state = self.layout.state
@@ -216,22 +303,18 @@ class PluginPage:
 class _ErrorNotice:
     """Aviso aprovado no ADR 0044: estreito, centralizado e com borda de erro."""
 
-    def __init__(self, name: str, kind: str, diagnostics: str) -> None:
+    def __init__(self, name: str, detail: str, diagnostics: str) -> None:
         self._diagnostics = diagnostics
         self._clipboard: ft.Clipboard | None = None
         self._note = ft.Text("", size=theme.FONT_XS, visible=False)
+        self.detail = ft.Text(detail, size=theme.FONT_SM, color=theme.palette.MUTED)
         lines: list[ft.Control] = [
             ft.Text(
                 f"⚠ A página do plugin {name} falhou.",
                 size=theme.FONT_MD,
                 weight=ft.FontWeight.BOLD,
             ),
-            ft.Text(
-                f"O erro foi do tipo {kind}. Nada foi lido nem gravado. "
-                "Reinstale o plugin ou peça uma versão nova.",
-                size=theme.FONT_SM,
-                color=theme.palette.MUTED,
-            ),
+            self.detail,
             ft.TextButton(
                 "Copiar diagnóstico",
                 icon=ft.Icons.CONTENT_COPY,
@@ -239,16 +322,12 @@ class _ErrorNotice:
             ),
             self._note,
         ]
-        box = ft.Container(
+        self.box = ft.Container(
             content=ft.Column(controls=lines, spacing=10, tight=True),
-            width=ERROR_WIDTH,
             padding=16,
             bgcolor=theme.palette.SURFACE,
             border=ft.Border.all(1, theme.palette.RED),
             border_radius=12,
-        )
-        self.control = ft.Container(
-            content=box, alignment=ft.Alignment.CENTER, expand=True
         )
 
     async def _copy(self, event: ft.Event[ft.TextButton]) -> None:
