@@ -40,8 +40,8 @@ passaram a ser excesso.
 - `read()` roda no loop antes de começar; `[[options]]` passaram a ser lidas no
   mesmo ponto. Os valores não entram no diagnóstico.
 - `page()` precisa ler `ctx.attachments` e `ctx.result`.
-- Manipuladores dos controles do plugin (`on_click`, `on_change`) ficam fora do
-  isolamento do item 7: o erro cai no tratamento do Flet.
+- Manipuladores dos controles do plugin ficavam fora do isolamento do item 7;
+  o adendo da S66 os cobre.
 - Controle fora da árvore não acompanha a troca de tema: navegar por `visible`.
 
 ## Design aprovado (dono, 2026-12-23)
@@ -65,6 +65,25 @@ Sem mascote, som nem animação.
 alto e dentro da tela dividida; “Versão do plugin não funciona mais” e
 “Atualize o plugin Deduplicar clientes”; “Página própria (exemplo)” e “Contar
 por aba (exemplo)”. Galeria em `artifacts/galeria_s49a/` (fora do Git).
+
+## Adendo S66 — exceção em controle do plugin (dono, 2026-12-25)
+
+- `ui/plugin_events.py` embrulha `BaseControl._trigger_event` (interno do Flet; o
+  teste com `Session` real é o alarme numa atualização). Só o tipo sai.
+- Vale também para `changed` e para o que o Flet recusa. Antes de qualquer
+  execução (inclusive recusa por seleção): o mesmo aviso de página com erro.
+- Depois que uma execução começou: o aviso entra no lugar da parte do plugin;
+  anexos (desativados, para não perder o resultado) e painel ficam, “Executar”
+  desliga e “Executar de novo” some. Texto “Erro do tipo {tipo}.”, mais “A
+  execução continua.” ou “Confira o resultado antes de salvar.”; depois de salvar
+  ou de execução que acabou sem resultado, só o tipo.
+- Volta: reabrindo o app ou reinstalando.
+- **Recusadas:** cancelar a execução e descartar o resultado; manter os controles
+  com o aviso por cima (valor inválido derrubaria o app no clique seguinte);
+  botão “Recarregar a página do plugin”; textos longos. Galeria em
+  `artifacts/galeria_s66/` (fora do Git).
+- Não cobre `run_task`, `create_task`, `run_thread` nem `will_unmount`. Diálogo
+  da área livre que falhe depois de a tela sair quebra a página (raro).
 
 ## Spike (Flet, `--web`, 1280×800)
 

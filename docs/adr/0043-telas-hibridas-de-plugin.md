@@ -215,3 +215,9 @@ cancelamento o fecham.
 - Recusadas: a frase antiga com o nome; o número da versão no título; o nome só
   no aviso ou em linha própria; cortar o título na 2ª linha.
 - Galeria em `artifacts/galeria_s65/` (fora do Git).
+
+## Adendo S66
+
+Exceção em controle da área livre, ou em diálogo aberto por ela, vale como “Tela
+falhou”: a tela sai e só o tipo é registrado. Depois da resposta, só a tela sai e
+a execução segue. Mecanismo e página: adendo S66 da [0044](0044-pagina-desenhada-pelo-plugin.md).

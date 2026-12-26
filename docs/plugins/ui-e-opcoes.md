@@ -209,14 +209,17 @@ opcional: sem `split`, o corpo não ganha rolagem do app, então ponha a sua.
 
 ### Erros da página
 
-Falha ao importar, montar, em `changed` ou num controle que o Flet recusa troca o
-corpo por um aviso com o **tipo** do erro, desliga “Executar” e mantém “Voltar”.
+Falha ao importar ou montar, ou antes de executar em `changed` ou num controle
+que o Flet recusa, troca o corpo por um aviso com o **tipo** do erro, desliga “Executar” e mantém “Voltar”.
 A mensagem da exceção nunca aparece, porque pode ter conteúdo de célula. A página
 fica guardada: o erro só some ao reinstalar o plugin ou reabrir o app.
 
-Os manipuladores dos seus próprios controles (`on_click`, `on_change`) **não**
-passam por esse isolamento: uma exceção neles cai no tratamento do Flet, que pode
-mostrar a mensagem e encerrar a sessão. Trate os erros dentro deles.
+Os manipuladores dos seus controles (`on_click`, `on_change`, também em diálogo
+aberto por você) seguem a mesma regra: só o tipo aparece. Antes de executar, a
+página inteira vira o aviso; depois, o aviso entra no lugar da sua parte, o
+resultado fica e “Executar” e os anexos desligam (vale também para `changed`). Na área livre, a tela sai como
+em “Tela falhou”. O que você dispara por fora (`run_task`, `create_task`,
+`run_thread`) não passa por aqui: a mensagem sai no terminal. Trate os erros ali.
 
 ## Opções
 

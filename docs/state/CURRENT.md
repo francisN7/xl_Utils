@@ -5,10 +5,10 @@
 
 ## Sessão
 
-- **Última concluída:** S65 — nome do plugin no diálogo de voltar versão
-- **Próxima:** S66 — exceção em controle do plugin (`docs/sessions/S66-excecao-em-controle-do-plugin.md`)
+- **Última concluída:** S66 — exceção em controle do plugin
+- **Próxima:** S67 — publicar a v0.7.0 (`docs/sessions/S67-publicar-v0.7.0.md`)
 - **Ciclo:** 0014 — erros de tela e acabamento (0013 em `docs/roadmap/0013-api-e-contrato-de-plugins.md`)
-- **Retorno:** `1c6e7b1` — S64 (último antes da S65)
+- **Retorno:** `1c0d492` — S65 (último antes da S66)
 - **Decisões:** ADRs 0015–0044 (adendos: 0004 S41b, 0007 S41c, 0018 S25/S41c, 0019 S22b, 0021 S23b, 0026 S24, 0030 S41b, 0036 S45b, 0038 S41a, 0043 S45b; 0035 S47).
 
 ## Pronto
@@ -17,7 +17,7 @@
 
 ## Próximo passo
 
-- Abrir a S66 (porte M, plano na abertura). A publicação da 0.7.0 é o item 21 do ciclo, o último.
+- Abrir a S67 (porte M, plano na abertura): item 21, o último do ciclo.
 
 ## Pendências do dono
 

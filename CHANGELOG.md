@@ -12,6 +12,9 @@ decisões nos ADRs.
   gravação, a falha e o cancelamento, em vez de dizer “Pronto” o tempo todo;
   sem arquivo anexado ela não aparece.
 - A confirmação para voltar um plugin a uma versão mais antiga diz o nome dele.
+- Erro num botão ou campo de plugin não troca mais o app por uma tela de erro
+  nem mostra a mensagem, que podia ter conteúdo da planilha; aparece só o tipo, e
+  o que já foi calculado continua disponível.
 - Plugin instalado que está com erro pode ser substituído por **Instalar
   plugin**, mantendo os dados, sem apagar a pasta à mão.
 - Em janela estreita no navegador, ferramentas e Plugins se arrumam em uma
