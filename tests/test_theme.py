@@ -246,6 +246,10 @@ class _FakePage:
         self.width: float | None = None
         self.added: list[ft.Control] = []
         self.updates = 0
+        self.tasks: list = []
+
+    def run_task(self, handler, *_args: object, **_kwargs: object) -> None:
+        self.tasks.append(handler)
 
     def add(self, *controls: ft.Control) -> None:
         self.added.extend(controls)
@@ -519,3 +523,56 @@ def test_badge_text_meets_aa(name: str) -> None:
             getattr(palette, look.color), getattr(palette, look.background)
         )
         assert ratio >= 4.5, (name, look)
+
+
+def test_main_menu_follows_the_page_scroll(monkeypatch: pytest.MonkeyPatch) -> None:
+    """S69: o botão da conta rola com o Início e Plugins, sem cobrir cartão."""
+    monkeypatch.setattr(settings, "load_theme", lambda: "dark")
+    monkeypatch.setattr(ft.Container, "update", lambda _self: None)
+    monkeypatch.setattr(ft.Stack, "update", lambda _self: None)
+    handlers: list = []
+    original = app.HomePage
+
+    def spy_home(*args, **kwargs):
+        handlers.append(kwargs["on_scroll"])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(app, "HomePage", spy_home)
+    original_plugins = app.PluginsPage
+    stale: list = []
+
+    def spy_plugins(*args, **kwargs):
+        stale.append(kwargs["on_scroll"])
+        return original_plugins(*args, **kwargs)
+
+    monkeypatch.setattr(app, "PluginsPage", spy_plugins)
+    page = _FakePage()
+    page.width = 1200
+    app.main(page)
+    _content, menu_overlay = page.added[0].controls[1].controls
+    scroll = handlers[0]
+
+    scroll(SimpleNamespace(pixels=40))
+    assert menu_overlay.top == app.MENU_TOP - 40
+
+    # Inércia de outra tela não mexe no menu desta.
+    stale[0](SimpleNamespace(pixels=90))
+    assert menu_overlay.top == app.MENU_TOP - 40
+
+    scroll(SimpleNamespace(pixels=900))
+    assert menu_overlay.top == app.MENU_TOP - app.MENU_SCROLL_AWAY
+
+    scroll(SimpleNamespace(pixels=-20))
+    assert menu_overlay.top == app.MENU_TOP
+
+    # Mudar a janela volta a tela e o menu ao topo.
+    scroll(SimpleNamespace(pixels=900))
+    page.on_resize(SimpleNamespace(width=1200, height=1400))
+    assert menu_overlay.top == app.MENU_TOP
+    assert [task.__name__ for task in page.tasks] == ["scroll_to"]
+
+    scroll(SimpleNamespace(pixels=900))
+    page.on_resize(SimpleNamespace(width=500, height=900))
+    assert menu_overlay.top == theme.TOP_BAR_MENU_TOP
+    scroll(SimpleNamespace(pixels=40))
+    assert menu_overlay.top == theme.TOP_BAR_MENU_TOP

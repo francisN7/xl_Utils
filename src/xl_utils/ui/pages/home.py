@@ -105,9 +105,11 @@ class HomePage:
         self,
         on_open: Callable[[str], None],
         on_open_plugin: Callable[[str], None] | None = None,
+        on_scroll: Callable[[ft.OnScrollEvent], None] | None = None,
     ) -> None:
         self._on_open = on_open
         self._on_open_plugin = on_open_plugin
+        self._on_scroll = on_scroll
         self._plugins: tuple[InstalledPlugin, ...] = ()
         self.control = self._build()
 
@@ -181,6 +183,7 @@ class HomePage:
                 ],
                 spacing=20,
                 scroll=ft.ScrollMode.HIDDEN,
+                on_scroll=self._on_scroll,
                 expand=True,
             ),
             padding=24,

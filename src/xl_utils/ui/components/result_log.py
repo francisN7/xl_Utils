@@ -111,6 +111,8 @@ class LogSection:
                 self._log_box,
             ],
             spacing=4,
+            # A caixa do log vai até a largura do cartão (S69).
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
             visible=False,
         )
 

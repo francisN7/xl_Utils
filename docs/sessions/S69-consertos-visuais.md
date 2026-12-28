@@ -42,16 +42,16 @@ cores (10): vira a S70; avisos em vermelho e o × do Drive não mudam aqui. Troc
 
 **Lote 2 — botão da conta e log (7 → 8 → 9; 10 independente)**
 
-7. [ ] Uma rolagem só em Plugins: tirar `scroll` e `expand` de `self._list` (`ui/pages/plugins.py:105`); rola a coluna de fora (`:288`) · verificar: `uv run pytest tests/test_plugins_ui.py tests/test_plugins_busy.py` · direto
-8. [ ] Botão acompanha a rolagem — `app.py`. O overlay não muda de pai nem é duplicado; só muda o `top`:
+7. [x] Uma rolagem só em Plugins: tirar `scroll` e `expand` de `self._list` (`ui/pages/plugins.py:105`); rola a coluna de fora (`:288`) · verificar: `uv run pytest tests/test_plugins_ui.py tests/test_plugins_busy.py` · direto
+8. [x] Botão acompanha a rolagem — `app.py`. O overlay não muda de pai nem é duplicado; só muda o `top`:
    - `HomePage` (`ui/pages/home.py:183`, repassar em cada `_build`) e `PluginsPage` recebem `on_scroll` e o põem na coluna que rola. São as duas únicas telas que rolam inteiras; nas ferramentas e na pergunta de plugin o cabeçalho é parado.
    - No app: `top = base - min(max(event.pixels, 0), 96)`, `base` = 18. `place_menu` (`:252`) usa a mesma função. Ignorar evento de tela que não é a `current` (inércia após a troca).
    - O handler chama `ft.context.disable_auto_update()` e, só se o `top` mudou, `menu_overlay.update()`; sem isso o Flet compara a página inteira a cada evento.
    - `show` e `open_plugin`: zerar o deslocamento e atualizar o overlay só quando `content.content` troca de controle; clicar em “Início” já no Início não remonta a tela.
    - **Exceções:** abaixo de 600 px o menu fica parado na faixa própria (não cobre nada); na página desenhada pelo plugin a rolagem é dele, o app não a recebe.
    verificar: `tests/test_theme.py` (molde em `:352`): rola, some, volta, troca de tela, evento atrasado, abaixo de 600 · direto
-9. [ ] Antes do commit, ver no `--web` a 1280×640, Início e Plugins: rolar devagar, rápido e voltar ao topo; ir a outra tela e voltar; abrir o menu, rolar; trocar o tema rolado. Rolado até o fim, aumentar a janela, cruzar 981 e 801 e remover plugins: o Flutter pode corrigir a posição sem evento e o botão ficaria sumido no topo. Se ficar, zerar a rolagem (`await coluna.scroll_to(offset=0)`) e o `top` quando a janela ou a lista mudar com o botão deslocado. Tremor ou atraso visível: ⚠ conselheiro, sem trocar o comportamento aprovado · verificador-visual
-10. [ ] `horizontal_alignment=STRETCH` na `ft.Column` de `self.control` — `ui/components/result_log.py:77` (causa provável, não testada) · verificar: propriedade em `tests/test_result_panel_s41c.py` e captura a 1280×800 · direto
+9. [x] Antes do commit, ver no `--web` a 1280×640, Início e Plugins: rolar devagar, rápido e voltar ao topo; ir a outra tela e voltar; abrir o menu, rolar; trocar o tema rolado. Rolado até o fim, aumentar a janela, cruzar 981 e 801 e remover plugins: o Flutter pode corrigir a posição sem evento e o botão ficaria sumido no topo. Se ficar, zerar a rolagem (`await coluna.scroll_to(offset=0)`) e o `top` quando a janela ou a lista mudar com o botão deslocado. Tremor ou atraso visível: ⚠ conselheiro, sem trocar o comportamento aprovado · verificador-visual
+10. [x] `horizontal_alignment=STRETCH` na `ft.Column` de `self.control` — `ui/components/result_log.py:77` (causa provável, não testada) · verificar: propriedade em `tests/test_result_panel_s41c.py` e captura a 1280×800 · direto
 
 **Lote 3 — janela estreita (independentes)**
 

@@ -82,8 +82,10 @@ class PluginsPage:
         backups_root: Path | None = None,
         opener: Callable[[str], bool] = open_url,
         before_draw: Callable[[], None] | None = None,
+        on_scroll: Callable[[ft.OnScrollEvent], None] | None = None,
     ) -> None:
         self._before_draw = before_draw
+        self._on_scroll = on_scroll
         self._loader = loader or PluginLoader()
         self._drive = drive
         self._root = root
@@ -102,7 +104,7 @@ class PluginsPage:
 
         self._scan: ScanResult = scan_installed(root=root)
         self._notice = ft.Text("", size=theme.FONT_SM, color=theme.palette.GREEN)
-        self._list = ft.Column(spacing=12, expand=True, scroll=ft.ScrollMode.HIDDEN)
+        self._list = ft.Column(spacing=12)
         self._install_button = ft.FilledButton(
             "Instalar plugin",
             icon=ft.Icons.ADD,
@@ -291,6 +293,7 @@ class PluginsPage:
                 spacing=12,
                 expand=True,
                 scroll=ft.ScrollMode.HIDDEN,
+                on_scroll=self._on_scroll,
             ),
             padding=24,
             expand=True,

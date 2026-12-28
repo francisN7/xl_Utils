@@ -3,6 +3,7 @@
 import argparse
 import contextlib
 from collections.abc import Callable, Sequence
+from typing import cast
 
 import flet as ft
 
@@ -29,6 +30,11 @@ from xl_utils.ui.pages.plugin_tool import (
 )
 from xl_utils.ui.pages.plugins import PluginsPage
 from xl_utils.ui.theme import build_theme
+
+# Altura do menu do topo e até onde ele acompanha a rolagem: o bastante para o
+# painel aberto também sair da tela.
+MENU_TOP = 18
+MENU_SCROLL_AWAY = 600
 
 
 def main(page: ft.Page) -> None:
@@ -60,6 +66,9 @@ def main(page: ft.Page) -> None:
     # Página à vista: id da sidebar, ou o plugin aberto e de onde veio (ADR 0036).
     current = HOME_ID
     plugin_origin = HOME_ID
+    # Quanto a tela atual rolou e se o menu está na faixa própria.
+    scrolled = 0.0
+    top_bar = False
 
     def use_theme() -> None:
         """Volta a paleta para a desta sessão antes de desenhar.
@@ -106,16 +115,55 @@ def main(page: ft.Page) -> None:
             on_stay=stay,
         )
 
+    def move_menu() -> None:
+        # O menu não muda de pai (S38): acompanha a rolagem só pelo ``top``.
+        top = theme.TOP_BAR_MENU_TOP if top_bar else MENU_TOP - scrolled
+        if menu_overlay.top == top:
+            return
+        menu_overlay.top = top
+        with contextlib.suppress(RuntimeError, AssertionError):
+            menu_overlay.update()
+
+    def follow_scroll(source: str, event: ft.OnScrollEvent) -> None:
+        nonlocal scrolled
+        # Sem isto o Flet compara a página inteira a cada evento de rolagem.
+        ft.context.disable_auto_update()
+        # Inércia da tela anterior pode chegar depois da troca.
+        if source == current:
+            scrolled = min(max(event.pixels, 0), MENU_SCROLL_AWAY)
+            move_menu()
+
+    def rewind() -> None:
+        # Janela maior ou lista menor: o Flutter corrige a posição sem avisar, e
+        # o menu ficaria fora da tela com o conteúdo no topo. Volta os dois.
+        nonlocal scrolled
+        if not scrolled:
+            return
+        view = home.control if current == HOME_ID else plugins.control
+        column = cast(ft.Column, cast(ft.Container, view).content)
+        page.run_task(column.scroll_to, offset=0)
+        scrolled = 0
+        move_menu()
+
+    def put_content(view: ft.Control) -> None:
+        nonlocal scrolled
+        changed = content.content is not view
+        content.content = view
+        if changed:
+            # Tela remontada começa no topo.
+            scrolled = 0
+            move_menu()
+
     def show(page_id: str) -> None:
         nonlocal current
         use_theme()
         current = page_id
         if page_id == HOME_ID:
-            content.content = home.control
+            put_content(home.control)
         else:
             if page_id not in pages:
                 pages[page_id] = pages_by_id[page_id].build(drive)
-            content.content = pages[page_id]
+            put_content(pages[page_id])
             if page_id == plugins_page.id:
                 plugins.refresh_data()
         content.update()
@@ -166,7 +214,7 @@ def main(page: ft.Page) -> None:
             questions.on_waiting = lambda waiting, item=current: sidebar.set_waiting(
                 item, waiting
             )
-        content.content = view
+        put_content(view)
         content.update()
         set_visible(view)
 
@@ -175,6 +223,7 @@ def main(page: ft.Page) -> None:
 
     def plugins_changed(scan: ScanResult) -> None:
         use_theme()
+        rewind()
         home.set_plugins(scan.valid)
         sidebar.set_plugins(scan.valid)
         if current == HOME_ID:
@@ -220,6 +269,7 @@ def main(page: ft.Page) -> None:
     home = HomePage(
         open_tool,
         on_open_plugin=lambda plugin_id: open_plugin(plugin_id, HOME_ID),
+        on_scroll=lambda event: follow_scroll(HOME_ID, event),
     )
     plugins_page = pages_by_id["plugins"]
     plugins = PluginsPage(
@@ -228,6 +278,7 @@ def main(page: ft.Page) -> None:
         on_back=plugin_back,
         on_change=plugins_changed,
         before_draw=use_theme,
+        on_scroll=lambda event: follow_scroll(plugins_page.id, event),
     )
     pages[plugins_page.id] = plugins.control
     home.set_plugins(plugins.scan.valid)
@@ -236,20 +287,21 @@ def main(page: ft.Page) -> None:
     menu_overlay = ft.Container(
         content=top_menu.control,
         right=16,
-        top=18,
+        top=MENU_TOP,
     )
     body = ft.Stack(controls=[content, menu_overlay], expand=True)
 
     def place_menu(width: float | None) -> None:
         # Em página estreita o menu fica no mesmo lugar e o conteúdo desce para
         # uma faixa só dele (S38): mover o menu de pai dessincroniza o cliente.
-        bar = theme.has_top_bar(width)
+        nonlocal top_bar
+        bar = top_bar = theme.has_top_bar(width)
         headers = theme.set_menu_band_reserved(not bar)
         stacked = responsive.set_width(width)
         if (content.padding is not None) == bar and not headers and not stacked:
             return
         content.padding = ft.Padding.only(top=theme.TOP_BAR_HEIGHT) if bar else None
-        menu_overlay.top = theme.TOP_BAR_MENU_TOP if bar else 18
+        menu_overlay.top = theme.TOP_BAR_MENU_TOP if bar else MENU_TOP - scrolled
         # Só o que está à vista vai ao cliente; cabeçalho fora da tela leva o
         # padding novo quando for montado.
         with contextlib.suppress(RuntimeError, AssertionError):
@@ -258,6 +310,7 @@ def main(page: ft.Page) -> None:
     def handle_resize(event: ft.PageResizeEvent) -> None:
         # Sidebar, faixa do menu e empilhamento mudam; as páginas não são refeitas.
         sidebar.set_compact(is_compact_width(event.width))
+        rewind()
         place_menu(event.width)
 
     shell = ft.Row(

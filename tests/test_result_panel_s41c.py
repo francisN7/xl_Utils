@@ -160,3 +160,11 @@ def test_status_icon_follows_the_state() -> None:
 
     assert len({name for name, _ in seen}) == 4
     assert seen[2] == (ft.Icons.CHECK_CIRCLE, theme.palette.GREEN)
+
+
+def test_log_box_takes_the_card_width() -> None:
+    panel = ResultPanel()
+
+    column = panel.log.control
+
+    assert column.horizontal_alignment == ft.CrossAxisAlignment.STRETCH
