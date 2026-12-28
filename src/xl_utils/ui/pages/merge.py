@@ -63,7 +63,7 @@ class MergeOptions:
         self._error = ft.Text(
             "",
             size=theme.FONT_XS,
-            color=theme.palette.RED,
+            color=theme.palette.ERROR_TEXT,
             visible=False,
         )
         self._board = ft.Row(wrap=True, spacing=10, run_spacing=10)

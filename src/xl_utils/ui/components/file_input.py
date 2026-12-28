@@ -235,7 +235,7 @@ class FileInput:
 
     def _show_error(self, message: str) -> None:
         self._hint.value = message
-        self._hint.color = theme.palette.RED
+        self._hint.color = theme.palette.ERROR_TEXT
         self._refresh()
 
     def set_files(self, paths: list[Path]) -> None:
@@ -336,7 +336,7 @@ class FileInput:
                 ft.Text(
                     f"Não foi possível identificar o formato ({check.reason})",
                     size=theme.FONT_XS,
-                    color=theme.palette.RED,
+                    color=theme.palette.ERROR_TEXT,
                 )
             )
         elif check is not None and check.diverges:

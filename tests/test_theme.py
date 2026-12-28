@@ -94,6 +94,8 @@ LIGHT_TEXT_PAIRS = [
     ("GREEN", "BACKGROUND"),
     ("YELLOW", "BACKGROUND"),
     ("RED", "BACKGROUND"),
+    ("ERROR_TEXT", "SURFACE"),
+    ("ERROR_TEXT", "BACKGROUND_DEEP"),
     ("CYAN", "BACKGROUND"),
     ("ORANGE", "BACKGROUND"),
 ]
@@ -115,6 +117,12 @@ def test_dark_primary_text_meets_aa(background: str) -> None:
 @pytest.mark.parametrize("background", ["BACKGROUND", "SURFACE"])
 def test_dark_secondary_text_meets_aa(background: str) -> None:
     color = theme.DARK.SECONDARY_TEXT
+    assert _contrast(color, getattr(theme.DARK, background)) >= 4.5
+
+
+@pytest.mark.parametrize("background", ["SURFACE", "BACKGROUND_DEEP"])
+def test_dark_error_text_meets_aa(background: str) -> None:
+    color = theme.DARK.ERROR_TEXT
     assert _contrast(color, getattr(theme.DARK, background)) >= 4.5
 
 

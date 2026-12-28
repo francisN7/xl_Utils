@@ -338,7 +338,7 @@ class _ErrorNotice:
                 page.services.append(self._clipboard)
             await self._clipboard.set(self._diagnostics)
         except Exception:  # o aviso diz que não copiou
-            self._note.value, self._note.color = COPY_FAILED, theme.palette.RED
+            self._note.value, self._note.color = COPY_FAILED, theme.palette.ERROR_TEXT
         else:
             self._note.value = "Diagnóstico copiado."
             self._note.color = theme.palette.GREEN

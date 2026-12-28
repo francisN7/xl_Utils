@@ -148,7 +148,7 @@ class ToolLayout:
                                 ft.Text(
                                     description,
                                     size=theme.FONT_SM,
-                                    color=theme.palette.MUTED,
+                                    color=theme.palette.SECONDARY_TEXT,
                                 ),
                             ],
                             spacing=2,

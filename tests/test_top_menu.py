@@ -283,7 +283,7 @@ def test_error_appears_on_top_of_the_panel(store: accounts.AccountStore) -> None
 
     note = menu.panel[0]
     assert _texts(note) == ["Acesso negado."]
-    assert note.content.color == theme.palette.RED
+    assert note.content.color == theme.palette.ERROR_TEXT
 
 
 def test_long_email_is_truncated_with_the_full_value_in_tooltip(
@@ -478,7 +478,7 @@ def test_bad_photo_shows_a_message_and_keeps_the_draft(
     assert settings.photo is None
     assert message in settings._message.value
     assert settings._message.visible is True
-    assert settings._message.color == theme.palette.RED
+    assert settings._message.color == theme.palette.ERROR_TEXT
 
 
 def test_photo_is_read_from_the_path_when_bytes_are_missing(

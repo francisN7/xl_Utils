@@ -182,7 +182,10 @@ class SheetSelector:
             return "", theme.palette.MUTED
         if self._failures:
             detail = "\n".join(self._failures)
-            return f"Não foi possível listar as abas:\n{detail}", theme.palette.RED
+            return (
+                f"Não foi possível listar as abas:\n{detail}",
+                theme.palette.ERROR_TEXT,
+            )
         if self._state.files:
             return "Nenhuma aba encontrada.", theme.palette.MUTED
         return "Selecione um arquivo para escolher as abas.", theme.palette.MUTED

@@ -25,6 +25,7 @@ class Palette:
     GREEN: str
     YELLOW: str
     RED: str
+    ERROR_TEXT: str
     CYAN: str
     ORANGE: str
     SUCCESS_BG: str
@@ -50,6 +51,8 @@ DARK = Palette(
     GREEN="#50FA7B",
     YELLOW="#F1FA8C",
     RED="#FF5555",
+    # Texto de erro sobre cartão: o RED não chega a 4,5:1 ali.
+    ERROR_TEXT="#FF7B7B",
     CYAN="#8BE9FD",
     ORANGE="#FFB86C",
     SUCCESS_BG="#22342A",
@@ -78,6 +81,7 @@ LIGHT = Palette(
     GREEN="#14710A",
     YELLOW="#75600F",
     RED="#B02A1C",
+    ERROR_TEXT="#A8281B",
     CYAN="#036A96",
     ORANGE="#A34D14",
     SUCCESS_BG="#E6F2DB",

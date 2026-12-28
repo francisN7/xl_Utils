@@ -188,7 +188,7 @@ class LogSection:
     def _copy_result(self, message: str) -> None:
         self._copy_note.value = message
         self._copy_note.color = (
-            theme.palette.RED if message == COPY_FAILED else theme.palette.GREEN
+            theme.palette.ERROR_TEXT if message == COPY_FAILED else theme.palette.GREEN
         )
         self._copy_note.visible = True
         self._refresh()

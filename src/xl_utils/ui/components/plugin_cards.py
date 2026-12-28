@@ -107,7 +107,7 @@ def _status_text(status: tuple[str, str]) -> ft.Control:
     kind, message = status
     color = {
         "ok": theme.palette.GREEN,
-        "error": theme.palette.RED,
+        "error": theme.palette.ERROR_TEXT,
         "running": theme.palette.SECONDARY_TEXT,
     }[kind]
     return ft.Text(message, size=theme.FONT_SM, color=color, selectable=True)
@@ -253,7 +253,7 @@ def invalid_card(
                                     ft.Text(
                                         f"{code} · {message}",
                                         size=theme.FONT_XS,
-                                        color=theme.palette.RED,
+                                        color=theme.palette.ERROR_TEXT,
                                     ),
                                 ],
                                 spacing=1,

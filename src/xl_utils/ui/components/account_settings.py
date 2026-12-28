@@ -195,7 +195,7 @@ class AccountSettings:
 
     def _show_message(self, text: str) -> None:
         self._message.value = text
-        self._message.color = theme.palette.RED
+        self._message.color = theme.palette.ERROR_TEXT
         self._message.visible = bool(text)
 
     def _update(self) -> None:

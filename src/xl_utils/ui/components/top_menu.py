@@ -156,7 +156,7 @@ class TopMenu:
             return controls
 
         if session.error:
-            controls.append(_note(session.error, theme.palette.RED))
+            controls.append(_note(session.error, theme.palette.ERROR_TEXT))
 
         account = session.active_account
         if account is None:
