@@ -50,17 +50,24 @@ ARCHIVE_EXTENSIONS = ["xz", "txz"]
 DIALOG_WIDTH = 520
 DIALOG_MIN_WIDTH = 240
 DIALOG_MARGIN = 80
+# Abaixo disto os botões do topo espremem o texto e descem (S69).
+HEADER_BREAKPOINT = 981
 
 
 def _stack_header(row: ft.Row, narrow: bool) -> None:
-    """Na janela estreita os botões descem, um por linha, na largura toda."""
-    text, *buttons = row.controls
+    """Abaixo de ``HEADER_BREAKPOINT`` o texto toma a linha e os botões descem."""
+    text = row.controls[0]
     assert isinstance(text, ft.Column)
     row.wrap = narrow
     text.expand = None if narrow else True
-    for control in (text, *buttons):
-        assert isinstance(control, ft.Column | ft.FilledButton | ft.OutlinedButton)
-        control.width = responsive.FULL_WIDTH if narrow else None
+    text.width = responsive.FULL_WIDTH if narrow else None
+
+
+def _stack_header_buttons(row: ft.Row, narrow: bool) -> None:
+    """Na janela estreita os botões vão um por linha, na largura toda."""
+    for button in row.controls[1:]:
+        assert isinstance(button, ft.FilledButton | ft.OutlinedButton)
+        button.width = responsive.FULL_WIDTH if narrow else None
 
 
 class PluginsPage:
@@ -240,42 +247,46 @@ class PluginsPage:
                 content=ft.Column(
                     controls=[
                         responsive.register(
-                            ft.Row(
-                                controls=[
-                                    ft.Column(
-                                        controls=[
-                                            ft.Text(
-                                                "Plugins",
-                                                size=theme.FONT_TITLE,
-                                                weight=ft.FontWeight.BOLD,
-                                            ),
-                                            ft.Text(
-                                                "Ferramentas locais instaladas em "
-                                                f"{self._root or plugins_root()}. "
-                                                "Instalar é confiar no "
-                                                "código: as permissões são avisos, "
-                                                "não sandbox.",
-                                                size=theme.FONT_SM,
-                                                color=theme.palette.SECONDARY_TEXT,
-                                            ),
-                                        ],
-                                        spacing=2,
-                                        expand=True,
-                                    ),
-                                    ft.OutlinedButton(
-                                        "Abrir pasta",
-                                        icon=ft.Icons.FOLDER_OPEN,
-                                        on_click=lambda _event: self._open_folder(
-                                            self._root or plugins_root()
+                            responsive.register(
+                                ft.Row(
+                                    controls=[
+                                        ft.Column(
+                                            controls=[
+                                                ft.Text(
+                                                    "Plugins",
+                                                    size=theme.FONT_TITLE,
+                                                    weight=ft.FontWeight.BOLD,
+                                                ),
+                                                ft.Text(
+                                                    "Ferramentas locais instaladas em "
+                                                    f"{self._root or plugins_root()}. "
+                                                    "Instalar é confiar no "
+                                                    "código: as permissões são avisos, "
+                                                    "não sandbox.",
+                                                    size=theme.FONT_SM,
+                                                    color=theme.palette.SECONDARY_TEXT,
+                                                ),
+                                            ],
+                                            spacing=2,
+                                            expand=True,
                                         ),
-                                    ),
-                                    self._install_button,
-                                ],
-                                spacing=10,
-                                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                                        ft.OutlinedButton(
+                                            "Abrir pasta",
+                                            icon=ft.Icons.FOLDER_OPEN,
+                                            on_click=lambda _event: self._open_folder(
+                                                self._root or plugins_root()
+                                            ),
+                                        ),
+                                        self._install_button,
+                                    ],
+                                    spacing=10,
+                                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                                ),
+                                HEADER_BREAKPOINT,
+                                _stack_header,
                             ),
                             plugin_cards.PLUGINS_BREAKPOINT,
-                            _stack_header,
+                            _stack_header_buttons,
                         ),
                         plugin_cards.guide_card(
                             api_label(API_VERSION, API_MINOR),

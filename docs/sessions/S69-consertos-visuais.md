@@ -55,13 +55,13 @@ cores (10): vira a S70; avisos em vermelho e o × do Drive não mudam aqui. Troc
 
 **Lote 3 — janela estreita (independentes)**
 
-11. [ ] Nome com `max_lines=2`, `ELLIPSIS` e `tooltip=path.name`, em toda largura — `ui/components/file_input.py:326` · verificar: teste em `tests/test_layout_inputs.py` · direto
-12. [ ] Linha “Abas” abaixo de 700 px (`SPLIT_BREAKPOINT`), via `responsive.register` — `ui/components/sheet_selector.py:81`: `spacing` 4; botões com fonte `FONT_XS`, `padding` 4 e `width` explícita (o mínimo do Material é 64 px e estoura os ~212 px úteis). Manter `wrap=True`: contagem longa quebra em vez de cortar. Largo não muda · verificar: teste dos dois lados em `tests/test_responsive.py`; captura a 375 em modo toque com “1 de 1” e “12 de 12” · direto
-13. [ ] Topo de Plugins — `ui/pages/plugins.py:55` e `:275`: separar `_stack_header` em dois registros na mesma `Row`. Abaixo de 981: `wrap` e texto na largura toda (`expand=None`). Abaixo de 801: botões em `FULL_WIDTH`, um por linha, como hoje (S62). Cartões seguem em 801 · verificar: 800, 801, 980 e 981 em `tests/test_responsive.py` · direto
+11. [x] Nome com `max_lines=2`, `ELLIPSIS` e `tooltip=path.name`, em toda largura — `ui/components/file_input.py:326` · verificar: teste em `tests/test_layout_inputs.py` · direto
+12. [x] Linha “Abas” abaixo de 700 px (`SPLIT_BREAKPOINT`), via `responsive.register` — `ui/components/sheet_selector.py:81`: `spacing` 4; botões com fonte `FONT_XS`, `padding` 4 e `width` explícita (o mínimo do Material é 64 px e estoura os ~212 px úteis). Manter `wrap=True`: contagem longa quebra em vez de cortar. Largo não muda · verificar: teste dos dois lados em `tests/test_responsive.py`; captura a 375 em modo toque com “1 de 1” e “12 de 12” · direto
+13. [x] Topo de Plugins — `ui/pages/plugins.py:55` e `:275`: separar `_stack_header` em dois registros na mesma `Row`. Abaixo de 981: `wrap` e texto na largura toda (`expand=None`). Abaixo de 801: botões em `FULL_WIDTH`, um por linha, como hoje (S62). Cartões seguem em 801 · verificar: 800, 801, 980 e 981 em `tests/test_responsive.py` · direto
 
 **Fecho**
 
-14. [ ] Conferir no `--web` (`uv run python scripts/web_isolado.py artifacts/spike_s69 --porta 8569`), dois temas: cartão de erro e troca de tema; Plugins a 600, 800, 801, 900, 980, 981 e 1200; nome longo e “Abas” a 375 · verificador-visual
+14. [x] Conferir no `--web` (`uv run python scripts/web_isolado.py artifacts/spike_s69 --porta 8569`), dois temas: cartão de erro e troca de tema; Plugins a 600, 800, 801, 900, 980, 981 e 1200; nome longo e “Abas” a 375 · verificador-visual
 15. [ ] Docs: `docs/reference/ui.md` (Layout e tabela de tokens), adendos nos ADRs 0013 (`ERROR_TEXT`) e 0037 (botão que rola; o “Aceito” de 900 a 1000 muda), `CHANGELOG.md`; protocolo do `AGENTS.md` com a spec da S70 · direto
 
 Validação (`verificador`) uma vez por lote, antes do commit `S69: …`.

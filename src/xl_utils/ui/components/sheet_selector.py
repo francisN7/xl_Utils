@@ -6,12 +6,26 @@ from pathlib import Path
 
 import flet as ft
 
-from xl_utils.ui import theme
+from xl_utils.ui import responsive, theme
+from xl_utils.ui.components.tool_cards import SPLIT_BREAKPOINT
 from xl_utils.ui.state import ToolState
 
 Selection = dict[Path, set[str]]
 
 LOADING_TEXT = "Lendo as abas..."
+
+
+def _compact_title_row(row: ft.Row, narrow: bool) -> None:
+    """Na janela estreita "Abas", contagem e botões cabem numa linha só."""
+    row.spacing = 4 if narrow else 8
+    # O mínimo do Material (64 px) estoura o cartão a 375 px: largura explícita.
+    for button, width in zip(row.controls[2:], (56, 60), strict=True):
+        assert isinstance(button, ft.TextButton)
+        button.width = width if narrow else None
+        button.style = ft.ButtonStyle(
+            padding=4 if narrow else 8,
+            text_style=ft.TextStyle(size=theme.FONT_XS) if narrow else None,
+        )
 
 
 def loading_text(current: int = 0, total: int = 0) -> str:
@@ -57,35 +71,30 @@ class SheetSelector:
             spacing=8,
             visible=False,
         )
-        self._all_button = ft.TextButton(
-            "Todas",
-            on_click=self._select_all,
-            style=ft.ButtonStyle(padding=8),
-        )
-        self._clear_button = ft.TextButton(
-            "Limpar",
-            on_click=self._clear,
-            style=ft.ButtonStyle(padding=8),
-        )
+        self._all_button = ft.TextButton("Todas", on_click=self._select_all)
+        self._clear_button = ft.TextButton("Limpar", on_click=self._clear)
 
         self.control = ft.Container(
             content=ft.Column(
                 controls=[
-                    ft.Row(
-                        controls=[
-                            ft.Text(
-                                "Abas",
-                                size=theme.FONT_XS,
-                                weight=ft.FontWeight.BOLD,
-                                color=theme.palette.CHIP_TEXT,
-                            ),
-                            self._counter,
-                            self._all_button,
-                            self._clear_button,
-                        ],
-                        spacing=8,
-                        wrap=True,
-                        run_spacing=2,
+                    responsive.register(
+                        ft.Row(
+                            controls=[
+                                ft.Text(
+                                    "Abas",
+                                    size=theme.FONT_XS,
+                                    weight=ft.FontWeight.BOLD,
+                                    color=theme.palette.CHIP_TEXT,
+                                ),
+                                self._counter,
+                                self._all_button,
+                                self._clear_button,
+                            ],
+                            wrap=True,
+                            run_spacing=2,
+                        ),
+                        SPLIT_BREAKPOINT,
+                        _compact_title_row,
                     ),
                     self._loading_row,
                     self._groups,

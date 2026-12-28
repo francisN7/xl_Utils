@@ -1237,6 +1237,20 @@ def test_import_of_a_removed_screen_explains_the_update(
     assert outdated is (code == "api_removed")
 
 
+def test_header_buttons_go_below_the_text_under_981(tmp_path: Path) -> None:
+    page = PluginsPage(root=tmp_path / "plugins")
+    header = page.control.content.controls[0].content.controls[0]
+    text, *buttons = header.controls
+
+    for width in (980, 801):
+        responsive.set_width(width)
+        assert header.wrap and text.width == responsive.FULL_WIDTH
+        assert [item.width for item in buttons] == [None] * 2
+
+    responsive.set_width(981)
+    assert not header.wrap and (text.expand, text.width) == (True, None)
+
+
 def test_header_and_cards_stack_below_801(tmp_path: Path) -> None:
     root = tmp_path / "plugins"
     (root / "quebrado").mkdir(parents=True)

@@ -6,7 +6,9 @@ import flet as ft
 
 from xl_utils.ui import responsive
 from xl_utils.ui.components import plugin_cards, tool_cards
+from xl_utils.ui.components.sheet_selector import SheetSelector
 from xl_utils.ui.components.tool_layout import ToolLayout
+from xl_utils.ui.state import ToolState
 
 
 def _noop(*_args: object) -> None: ...
@@ -100,3 +102,18 @@ def test_plugin_card_built_in_a_narrow_window_is_born_stacked() -> None:
     responsive.set_width(600)
 
     assert _invalid_row().wrap
+
+
+def test_sheet_actions_fit_one_line_in_a_narrow_window() -> None:
+    selector = SheetSelector(ToolState())
+    row = selector.control.content.controls[0]
+    buttons = row.controls[2:]
+
+    responsive.set_width(699)
+    assert row.spacing == 4
+    assert [button.width for button in buttons] == [56, 60]
+    assert row.wrap
+
+    responsive.set_width(700)
+    assert row.spacing == 8
+    assert [button.width for button in buttons] == [None, None]

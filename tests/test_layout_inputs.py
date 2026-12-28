@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
+import flet as ft
 import pandas as pd
 import pytest
 
@@ -30,6 +31,16 @@ def _book(path: Path, *names: str) -> Path:
         for name in names:
             pd.DataFrame({"a": ["1"]}).to_excel(writer, sheet_name=name, index=False)
     return path
+
+
+def test_long_file_name_takes_at_most_two_lines(tmp_path: Path) -> None:
+    source = _book(tmp_path / "relatorio_de_nome_muito_longo.xlsx", "A")
+    layout = ToolLayout("Teste", "Teste")
+
+    name = layout.file_input._file_details(source, 10)[0]
+
+    assert (name.max_lines, name.overflow) == (2, ft.TextOverflow.ELLIPSIS)
+    assert name.tooltip == source.name
 
 
 def test_idle_text_does_not_say_ready_for_a_refused_format(tmp_path: Path) -> None:

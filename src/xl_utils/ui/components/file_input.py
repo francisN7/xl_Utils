@@ -323,7 +323,13 @@ class FileInput:
 
     def _file_details(self, path: Path, size: int) -> list[ft.Control]:
         details: list[ft.Control] = [
-            ft.Text(path.name, size=theme.FONT_SM),
+            ft.Text(
+                path.name,
+                size=theme.FONT_SM,
+                max_lines=2,
+                overflow=ft.TextOverflow.ELLIPSIS,
+                tooltip=path.name,
+            ),
             ft.Text(
                 _format_size(size),
                 size=theme.FONT_XS,
