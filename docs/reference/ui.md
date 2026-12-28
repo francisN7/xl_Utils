@@ -18,8 +18,15 @@ fica sozinho nessa faixa (sem mudar de pai), e os cabeçalhos que reservavam a
 faixa à direita (criados com `theme.menu_band`) passam a usar a largura toda
 (ADR 0037). Abaixo de 700 px as ferramentas empilham os dois lados, com uma
 rolagem só, e o rodapé põe o resumo numa linha e os botões na largura toda.
-Abaixo de 801 px a tela de Plugins desce os botões do topo, um por linha, e os
-cartões perdem o ícone e descem os botões (`ui/responsive.py`).
+Abaixo de 981 px os botões do topo de Plugins descem, lado a lado; abaixo de
+801 px vão um por linha, e os cartões perdem o ícone e descem os botões. Abaixo
+de 700 px a linha “Abas” fica compacta (`ui/responsive.py`). O nome do arquivo
+anexado ocupa até duas linhas, com reticências e dica.
+
+No Início e em Plugins, as telas que rolam inteiras, o menu do topo rola junto
+com o conteúdo e não cobre cartões; mudar a janela ou a lista de plugins volta
+a tela ao topo. Abaixo de 600 px ele fica parado na própria faixa, e a página
+desenhada por um plugin rola sozinha, sem levá-lo.
 
 A sidebar é um `Column` próprio, não
 um `NavigationRail`: assim ícones, rótulos e o item ativo ficam alinhados de
@@ -386,7 +393,7 @@ escurecidos para manter o contraste AA.
 | Borda | `#44475A` | `#D7D0BC` | divisores e contornos |
 | Texto | `#F8F8F2` | `#1F1F1F` | texto principal |
 | Muted | `#6272A4` | `#6C664B` | texto secundário |
-| Texto secundário legível | `#95A4D4` | `#6C664A` | texto apagado da tela de Plugins (S61) |
+| Texto secundário legível | `#95A4D4` | `#6C664A` | texto apagado da tela de Plugins e descrição das ferramentas |
 | Texto sutil | `#C9CBDC` | `#4B4636` | itens inativos e log |
 | Texto de chip | `#B8BCD0` | `#4B4636` | chips e títulos de cartão |
 | Primária | `#BD93F9` | `#644AC9` | botão e seleção |
@@ -394,7 +401,8 @@ escurecidos para manter o contraste AA.
 | Sucesso | `#50FA7B` | `#14710A` | conclusão |
 | Aviso | `#FFB86C` | `#A34D14` | atenção na entrada |
 | Andamento | `#F1FA8C` | `#75600F` | execução e aviso de reabertura |
-| Erro | `#FF5555` | `#B02A1C` | falha |
+| Erro | `#FF5555` | `#B02A1C` | falha: ícones, bordas e texto sobre o fundo |
+| Texto de erro | `#FF7B7B` | `#A8281B` | texto de falha sobre cartão, painel e diálogo |
 | Info | `#8BE9FD` | `#036A96` | links e caminhos |
 | Fundo de sucesso | `#22342A` | `#E6F2DB` | etiqueta “Pronto” e “Salvo” |
 | Borda de sucesso | `#2C4A38` | `#A9C79A` | contorno da etiqueta verde |

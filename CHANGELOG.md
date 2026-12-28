@@ -6,6 +6,15 @@ decisões nos ADRs.
 
 ## Não lançado
 
+### Fixed
+
+- No Início e em Plugins, o botão da conta rola junto com a página em vez de
+  cobrir os cartões.
+- Descrição das ferramentas e textos de erro mais legíveis.
+- A caixa do log ocupa a largura do painel de resultado.
+- Em janela estreita, nome de arquivo longo fica em até duas linhas, a linha
+  “Abas” não quebra e os botões do topo de Plugins não espremem o texto.
+
 ## v0.7.0 — 2026-12-26
 
 A v0.6.1 não teve release: esta versão também traz o que está na seção dela.

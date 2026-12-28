@@ -223,7 +223,9 @@ def main(page: ft.Page) -> None:
 
     def plugins_changed(scan: ScanResult) -> None:
         use_theme()
-        rewind()
+        # No Início a tela é refeita e já nasce no topo.
+        if current == plugins_page.id:
+            rewind()
         home.set_plugins(scan.valid)
         sidebar.set_plugins(scan.valid)
         if current == HOME_ID:

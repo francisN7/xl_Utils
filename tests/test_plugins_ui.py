@@ -12,6 +12,7 @@ import sys
 import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from types import SimpleNamespace
 
 import flet as ft
 import pandas as pd
@@ -1235,6 +1236,23 @@ def test_import_of_a_removed_screen_explains_the_update(
     assert layout.result.kind == "error"
     outdated = str(layout.result.status) == "Este plugin precisa ser atualizado"
     assert outdated is (code == "api_removed")
+
+
+def test_error_notice_scrolls_back_into_view(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """S69: a coluna inteira rola; o aviso no topo precisa voltar à vista."""
+    page = PluginsPage(root=tmp_path / "plugins")
+    tasks: list = []
+    fake = SimpleNamespace(run_task=lambda _handler, *args: tasks.append(args))
+    monkeypatch.setattr(page, "_page", lambda: fake)
+
+    page._fail_text("falhou")
+    assert tasks == []
+
+    page._follow_scroll(SimpleNamespace(pixels=300))
+    page._fail_text("falhou")
+    assert tasks == [(0,)]
 
 
 def test_header_buttons_go_below_the_text_under_981(tmp_path: Path) -> None:

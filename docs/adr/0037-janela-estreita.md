@@ -67,3 +67,22 @@ Fecha a segunda consequência acima. Aprovado pelo dono em galeria.
   em Plugins; ícone numa linha própria.
 - **Aceito:** entre 900 e 1000 o topo de Plugins segue apertado, e o desktop
   (mínimo de 980 px) não muda.
+
+## Adendo (S69) — menu que rola e topo de Plugins
+
+Aprovado pelo dono em galeria (botão da conta: pedido novo, fora das opções).
+
+- **Menu do topo:** no Início e em Plugins acompanha a rolagem e sai da tela.
+  Segue sem mudar de pai: `app.py` muda só o `top`, a partir do `on_scroll`.
+  Ao aumentar a janela ou encolher a lista o Flutter corrige a posição sem
+  evento, então o app volta a tela e o menu ao topo. O menu acompanha até
+  600 px de rolagem, para o painel aberto também sair. Um aviso de erro em
+  Plugins volta a tela ao topo. Abaixo de 600 px de largura o menu fica parado
+  na faixa própria; em página desenhada por plugin não acompanha.
+- **Limitação aceita:** se uma mensagem some com a página rolada até o fim, o
+  menu pode ficar deslocado pela altura dela até a próxima rolagem.
+- **Plugins, `< 981`** (`plugins.HEADER_BREAKPOINT`): os botões do topo descem,
+  lado a lado; abaixo de 801 seguem um por linha. Troca o “Aceito” acima sobre
+  900 a 1000; a 981 o texto ainda fica estreito.
+- **Linha “Abas”, `< 700`:** botões menores e com largura fixa, numa linha.
+- **Recusados:** cabeçalho parado com só a lista rolando; faixa opaca no topo.

@@ -525,6 +525,23 @@ def test_badge_text_meets_aa(name: str) -> None:
         assert ratio >= 4.5, (name, look)
 
 
+def _sidebar_item(control: object, label: str) -> ft.Container:
+    """Item clicável da barra lateral com esse rótulo."""
+    row = getattr(getattr(control, "content", None), "controls", None) or []
+    clickable = isinstance(control, ft.Container) and control.on_click
+    if clickable and len(row) == 2 and getattr(row[1], "value", None) == label:
+        return control
+    children = [getattr(control, "content", None)]
+    children += getattr(control, "controls", None) or []
+    for child in children:
+        if isinstance(child, ft.Control):
+            try:
+                return _sidebar_item(child, label)
+            except LookupError:
+                pass
+    raise LookupError(label)
+
+
 def test_main_menu_follows_the_page_scroll(monkeypatch: pytest.MonkeyPatch) -> None:
     """S69: o botão da conta rola com o Início e Plugins, sem cobrir cartão."""
     monkeypatch.setattr(settings, "load_theme", lambda: "dark")
@@ -571,7 +588,14 @@ def test_main_menu_follows_the_page_scroll(monkeypatch: pytest.MonkeyPatch) -> N
     assert menu_overlay.top == app.MENU_TOP
     assert [task.__name__ for task in page.tasks] == ["scroll_to"]
 
+    # Trocar de tela traz o menu de volta: ela começa no topo.
     scroll(SimpleNamespace(pixels=900))
+    footer = _sidebar_item(page.added[0].controls[0], "Plugins")
+    footer.on_click(None)
+    assert menu_overlay.top == app.MENU_TOP
+    stale[0](SimpleNamespace(pixels=40))
+    assert menu_overlay.top == app.MENU_TOP - 40
+
     page.on_resize(SimpleNamespace(width=500, height=900))
     assert menu_overlay.top == theme.TOP_BAR_MENU_TOP
     scroll(SimpleNamespace(pixels=40))

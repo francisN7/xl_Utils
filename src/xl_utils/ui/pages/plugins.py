@@ -9,6 +9,7 @@ import asyncio
 import contextlib
 from collections.abc import Callable
 from pathlib import Path
+from typing import cast
 
 import flet as ft
 
@@ -93,6 +94,7 @@ class PluginsPage:
     ) -> None:
         self._before_draw = before_draw
         self._on_scroll = on_scroll
+        self._scrolled = 0.0
         self._loader = loader or PluginLoader()
         self._drive = drive
         self._root = root
@@ -304,7 +306,7 @@ class PluginsPage:
                 spacing=12,
                 expand=True,
                 scroll=ft.ScrollMode.HIDDEN,
-                on_scroll=self._on_scroll,
+                on_scroll=self._follow_scroll,
             ),
             padding=24,
             expand=True,
@@ -667,6 +669,7 @@ class PluginsPage:
         if message:
             self._notice.value = message
             self._notice.color = theme.palette.SECONDARY_TEXT
+            self._reveal_notice()
         self._refresh()
 
     def _ok(self, message: str) -> None:
@@ -681,6 +684,20 @@ class PluginsPage:
         self._notice.value = message
         self._notice.color = theme.palette.RED
         self._refresh()
+        self._reveal_notice()
+
+    def _follow_scroll(self, event: ft.OnScrollEvent) -> None:
+        self._scrolled = event.pixels
+        if self._on_scroll is not None:
+            self._on_scroll(event)
+
+    def _reveal_notice(self) -> None:
+        """O aviso fica no topo da coluna que rola: volta até ele (S69)."""
+        page = self._page()
+        if page is None or self._scrolled <= 0:
+            return
+        column = cast(ft.Column, cast(ft.Container, self.control).content)
+        page.run_task(column.scroll_to, 0)
 
     def _refresh(self) -> None:
         with contextlib.suppress(RuntimeError):

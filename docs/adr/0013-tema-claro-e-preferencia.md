@@ -68,3 +68,13 @@ Na galeria (`artifacts/galeria_s61/`, fora do Git) o dono escolheu o token novo
 de Plugins. No claro é `#6C664A`, um tom ao lado do `MUTED` porque a troca de
 tema mapeia por valor. Recusados: usar `CHIP_TEXT` ou `SUBTLE_TEXT`; mudar só
 os três textos; trocar o `MUTED` no app inteiro (segue fraco fora de Plugins).
+
+## Adendo S69 — texto de erro e descrição das ferramentas
+
+No Dracula o `RED` mede 3,75:1 sobre `SURFACE`. Na galeria
+(`artifacts/galeria_s69/`, fora do Git) o dono escolheu o token `ERROR_TEXT`
+(`#FF7B7B`, 4,70:1; no claro `#A8281B`) em todo texto de erro sobre cartão,
+painel ou diálogo. Ícones, bordas e texto sobre o fundo da página seguem `RED`.
+A descrição do cabeçalho das ferramentas passa a `SECONDARY_TEXT`. Recusados:
+texto de erro neutro e motivo em faixa. A simbologia das cores como um todo
+fica para a S70.
